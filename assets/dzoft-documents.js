@@ -44,7 +44,7 @@ function Doc(kind,ref){
    if(cmd.length)pages.push(cmd);
    var total=pages.length,generated='Document généré le '+frDateTime(new Date().toISOString())+' à partir des données enregistrées.';
    pages.forEach(function(p,i){
-    p.push('0.45 0.48 0.58 rg BT /F1 8 Tf '+L+' 40 Td ('+pdfString('DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · roland.dzoagbe@hotmail.com')+') Tj ET');
+    p.push('0.45 0.48 0.58 rg BT /F1 8 Tf '+L+' 40 Td ('+pdfString('DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · dzoft.pro@outlook.com')+') Tj ET');
     p.push('BT /F1 8 Tf '+L+' 28 Td ('+pdfString(generated)+') Tj ET');
     p.push('BT /F1 8 Tf 505 28 Td ('+pdfString('Page '+(i+1)+' / '+total)+') Tj ET 0 0 0 rg');
    });
@@ -74,7 +74,7 @@ function provider(doc,f){
  doc.h('Prestataire');
  doc.text('Roland Dzoagbe, entrepreneur individuel (DZOFT)',{bold:true});
  doc.text('SIRET 104 838 727 00014');
- doc.text('07 82 88 46 46 · roland.dzoagbe@hotmail.com');
+ doc.text('07 82 88 46 46 · dzoft.pro@outlook.com');
  if(f&&f.myaddr)doc.text(f.myaddr);
 }
 function customer(doc,f){

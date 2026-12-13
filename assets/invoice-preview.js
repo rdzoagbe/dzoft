@@ -52,7 +52,7 @@
     '</style></head><body><div class="actions"><strong>Vérification avant émission.</strong> Numéro et date doivent correspondre à votre séquence de facturation. Vérifiez les mentions légales, la TVA, le contexte de la prestation et les conditions contractuelles. Ce document n’est pas automatiquement archivé dans DZOFT. '+
     '<button type="button" onclick="window.print()">Imprimer / Enregistrer en PDF</button></div><main class="sheet">'+
     '<header class="top"><div><strong style="font-size:23px">DZOFT</strong><p>Roland Dzoagbe · Entrepreneur individuel</p><p>SIRET 104 838 727 00014</p></div><div style="text-align:right"><h1>FACTURE</h1><p><b>N° '+esc(number)+'</b></p><p>Émise le '+esc(date(issued))+'</p><p>Devis '+esc(quote.numero||'')+'</p></div></header>'+
-    '<section class="parties"><div class="party"><h2>Émetteur</h2><p><b>Roland Dzoagbe</b></p><p>'+esc(seller)+'</p><p>roland.dzoagbe@hotmail.com</p></div>'+
+    '<section class="parties"><div class="party"><h2>Émetteur</h2><p><b>Roland Dzoagbe</b></p><p>'+esc(seller)+'</p><p>dzoft.pro@outlook.com</p></div>'+
     '<div class="party"><h2>Facturé à</h2><p><b>'+esc(buyer)+'</b></p><p>'+esc(f.corg||'')+'</p><p>'+esc(address)+'</p><p>'+esc(f.ccontact||'')+'</p></div></section>'+
     '<table><thead><tr><th>Prestation / désignation</th><th>Montant</th></tr></thead><tbody><tr><td><b>'+esc(title)+'</b><div class="sub">Sur devis accepté n° '+esc(quote.numero||'')+' — '+esc(String(f.desc||'').slice(0,240))+'</div></td><td>'+esc(amount(amt))+'</td></tr></tbody></table>'+
     '<section class="totals">'+(taxable?'<div class="row"><span>HT</span><span>'+esc(amount(ht))+'</span></div><div class="row"><span>TVA 20 %</span><span>'+esc(amount(vat))+'</span></div>':'')+

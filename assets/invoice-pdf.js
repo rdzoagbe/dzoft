@@ -51,7 +51,7 @@
    text('Roland Dzoagbe - Entrepreneur individuel',11);
    block(f.myaddr,89);
    text('SIRET : 104 838 727 00014',10);
-   text('E-mail : roland.dzoagbe@hotmail.com',10);
+   text('E-mail : dzoft.pro@outlook.com',10);
    y-=8;
    text('CLIENT',12,true);
    text(f.cname,11,true);
