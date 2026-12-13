@@ -545,7 +545,7 @@ td select{width:auto;padding:4px 6px;font-size:13px}
           <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </summary>
           <div class="settings-fold-body">
-            <p class="settings-body-help">Conditions générales de vente (version actuelle 2026-12) : <a href="../cgv.html" target="_blank" rel="noopener">rdzoagbe.github.io/dzoft/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
+            <p class="settings-body-help">Conditions générales de vente (version actuelle 2027-01) : <a href="../cgv.html" target="_blank" rel="noopener">rdzoagbe.github.io/dzoft/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>, <a href="../cgv-2026-12.html" target="_blank" rel="noopener">2026-12</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
             <p class="settings-legal-warning">À compléter dans les CGV : le médiateur de la consommation (article 16), obligatoire pour vos clients particuliers.</p>
           </div>
         </details>
@@ -1596,6 +1596,7 @@ td select{width:auto;padding:4px 6px;font-size:13px}
     ['Ville / zone', 'Town / service area', 'Ville / zone', 'p'],
     ['Objectif principal', 'Main goal', 'Objectif principal', 'o'],
     ['Action principale', 'Primary call to action', 'Action principale', 'o'],
+    ['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p'],
     ['Actions attendues', 'Key actions', 'Actions attendues', 'o'],
     ['Rubriques à prévoir', 'Sections to include', 'Rubriques', 'f'],
     ['Pages estimées', 'Estimated pages', 'Pages estimées', 'f'],
@@ -1743,7 +1744,7 @@ td select{width:auto;padding:4px 6px;font-size:13px}
     var d = new Date(), v = new Date(); v.setDate(v.getDate() + 30);
     c = c || {};
     var f = { num: nextNumber(), date: iso(d), valid: iso(v), cname: c.nom || '', corg: c.entreprise || '', caddr: c.adresse || '',
-              ccontact: c.contact || '', desc: '', deppct: '30', pay: 'Virement bancaire ; solde à la livraison',
+              ccontact: c.contact || '', desc: '', deppct: '50', depauto: true, pay: 'Virement bancaire ; 50 % avant le démarrage, solde à la livraison',
               fix: 'Gratuites pendant 1 mois après la livraison', novat: true };
     return Object.assign({ f: f, lines: [], acc: [] }, extra || {});
   }

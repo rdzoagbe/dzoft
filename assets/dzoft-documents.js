@@ -89,7 +89,7 @@ function amounts(d){
  var novat=f.novat!==false&&f.novat!=='false',vat=novat?0:once*0.2,pct=Math.min(100,Math.max(0,parseFloat(f.deppct)||0));
  return {once:once,vat:vat,ttc:once+vat,month:month*(novat?1:1.2),opt:opt,pct:pct,dep:(once+vat)*pct/100,novat:novat};
 }
-function termsUrl(q){return 'https://rdzoagbe.github.io/dzoft/'+(q.accepted_terms==='v2026-10'?'cgv-2026-10.html':q.accepted_terms==='v2026-11'?'cgv-2026-11.html':'cgv.html');}
+function termsUrl(q){return 'https://rdzoagbe.github.io/dzoft/'+(q.accepted_terms==='v2026-10'?'cgv-2026-10.html':q.accepted_terms==='v2026-11'?'cgv-2026-11.html':q.accepted_terms==='v2026-12'?'cgv-2026-12.html':'cgv.html');}
 function signatureLines(name,at,method,target,extra){
  var how=method==='email'?'avec le code reçu par e-mail à '+(target||'l’adresse du client'):method==='sms'?'avec le code reçu par SMS au '+(target||'numéro du client'):'en ligne';
  return ['Signé électroniquement le '+frDateTime(at)+' par '+(name||'le client')+', '+how+'.'].concat(extra||[]);
@@ -121,7 +121,7 @@ function signedQuote(q){
  if(Number(q.accepted_total)>0&&Math.round(Number(q.accepted_total)*100)!==Math.round(a.ttc*100))doc.row('Montant accepté enregistré à la signature',money(q.accepted_total),{bold:true});
  if(a.month)doc.row('Puis, suivi mensuel (optionnel)',money(a.month)+' / mois');
  if(a.opt)doc.row('Options proposées, non comprises',money(a.opt));
- if(a.pct)doc.row('Acompte à la signature ('+a.pct+' %)',money(a.dep));
+ if(a.pct)doc.row((a.pct>=100?'Paiement intégral à la signature':'Acompte à la signature')+' ('+a.pct+' %)',money(a.dep));
  doc.text(a.novat?'TVA non applicable, article 293 B du CGI.':'Montants hors taxes ; TVA au taux de 20 %.',{size:9});
  var excl=String(f.excl||'').split('\n').map(function(l){return l.trim();}).filter(Boolean);
  if(excl.length){doc.h('Ce devis ne comprend pas');excl.forEach(function(l){doc.text('- '+l);});}

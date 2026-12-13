@@ -23,7 +23,7 @@ test('French and English landing pages describe the scope-bound fixed price',()=
 test('new terms make additional charges conditional on prior express acceptance',()=>{
  for(const p of ['cgv.html','en/cgv.html']){
   const html=read(p);
-  assert.match(html,/Version 2026-12/);
+  assert.match(html,/Version 2027-01/);
   assert.match(html,/before|avant/i);
   assert.match(html,/accord|accept/i);
   assert.match(html,/corrections|corrections/i);
@@ -41,6 +41,15 @@ test('new terms make additional charges conditional on prior express acceptance'
   assert.match(read(p),/Version 2026-11/);
   assert.doesNotMatch(read(p),/Version 2026-12/);
  }
+ // The December terms too (30 % deposit by default), replaced by the 2027-01 payment rule.
+ for(const p of ['cgv-2026-12.html','en/cgv-2026-12.html']){
+  assert.match(read(p),/Version 2026-12/);
+  assert.doesNotMatch(read(p),/Version 2027-01/);
+  assert.match(read(p),/30 ?% (par défaut|by default)/);
+ }
+ assert.match(read('cgv.html'),/cette part est de 100 % lorsque le montant du devis est inférieur à 500 €, et de 50 % à partir de 500 €/);
+ assert.match(read('en/cgv.html'),/this share is 100% when the quote amount is under €500, and 50% from €500/);
+ assert.match(read('cgv.html'),/les sommes déjà versées sont conservées à hauteur de ce travail, et l’excédent est remboursé au client/);
 });
 
 test('December terms: written yes before any extra, quote lists the scope, delivery does not wait for a store',()=>{
@@ -79,8 +88,8 @@ test('request form asks for the must-have list and says extras need a written ye
 
 test('client quote and signature show new terms; accepted October contracts remain unchanged',()=>{
  const s=read('espace/index.html');
- assert.match(s,/TERMS = 'v2026-12'/);
- assert.match(s,/OLD_TERMS = \{'v2026-10':'cgv-2026-10\.html','v2026-11':'cgv-2026-11\.html'\}/);
+ assert.match(s,/TERMS = 'v2027-01'/);
+ assert.match(s,/OLD_TERMS = \{'v2026-10':'cgv-2026-10\.html','v2026-11':'cgv-2026-11\.html','v2026-12':'cgv-2026-12\.html'\}/);
  assert.match(s,/OLD_TERMS\[q\.accepted_terms\]\?'\.\.\/'\+OLD_TERMS\[q\.accepted_terms\]:TERMS_URL/);
  assert.match(s,/showNewScopeClause\(q\)/);
  assert.match(s,/Je comprends que toute prestation supplémentaire sera soumise à un nouveau devis/);

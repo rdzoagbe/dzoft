@@ -108,7 +108,7 @@ test('initial quote editor adds one base preset, included zero-euro scope and a 
  await page.locator('[data-qpc-apply]').click();
  await expect(page.locator('#quote-estimator')).toBeHidden();
  await expect(page.locator('#lines tr.grp')).toHaveCount(3);
- await expect(page.locator('#t-ttc')).toContainText('800,00');
+ await expect(page.locator('#t-ttc')).toContainText(/1\s?100,00/); // PWA package 1 000 € + 100 € extra
  await expect(page.locator('#lines tr:not(.grp)')).toHaveCount(6);
  // Input values are not DOM text, so inspect the actual editable line model and computed totals.
  const lines=await page.locator('#lines tr:not(.grp)').evaluateAll(rows=>rows.map(row=>({
@@ -122,7 +122,7 @@ test('initial quote editor adds one base preset, included zero-euro scope and a 
  await page.locator('[data-qpc-request]').fill('Une connexion et une galerie photo.');
  await page.locator('[data-qpc-detect]').click();
  await expect(page.locator('[data-qpc-select="catalogue-1"]')).toBeDisabled();
- await expect(page.locator('#t-ttc')).toContainText('800,00');
+ await expect(page.locator('#t-ttc')).toContainText(/1\s?100,00/); // PWA package 1 000 € + 100 € extra
 });
 
 test('fresh catalogue may reclassify an included service as paid but cannot precheck it',async({page})=>{
