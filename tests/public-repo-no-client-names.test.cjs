@@ -5,8 +5,18 @@ const test=require('node:test'),assert=require('node:assert'),{execSync}=require
 const root=path.join(__dirname,'..');
 const files=execSync('git ls-files',{cwd:root,encoding:'utf8'}).split('\n').filter(f=>f&&!/\.(png|jpe?g|webp|ico|woff2?|pdf)$/i.test(f)&&f!=='tests/public-repo-no-client-names.test.cjs');
 test('no client app name in the public repository',()=>{
- const hits=files.filter(f=>{try{return /upzone/i.test(fs.readFileSync(path.join(root,f),'utf8'));}catch{return false;}});
+ // Since 13 Dec 2026 (Roland's request, after the public release on both stores) the product is shown in « Réalisations » :
+ // its name may appear on those showcase pages only. The terms the client signed allow it (reference clause, unless
+ // refused in writing). Still never: the client's own name, anything from the quote, or the name anywhere else.
+ const SHOWCASE=['realisations.html','en/realisations.html','projet-upzone.html','en/projet-upzone.html','sitemap.xml','CLAUDE.md','tests/upzone-showcase.test.cjs'];
+ const hits=files.filter(f=>!SHOWCASE.includes(f)).filter(f=>{try{return /upzone/i.test(fs.readFileSync(path.join(root,f),'utf8'));}catch{return false;}});
  assert.deepStrictEqual(hits,[]);
+});
+test('the showcase pages never name the client',()=>{
+ for(const f of ['realisations.html','en/realisations.html','projet-upzone.html','en/projet-upzone.html']){
+  const s=fs.readFileSync(path.join(root,f),'utf8');
+  assert.doesNotMatch(s,/rodney|andrade|projectrodney|prorod/i,f);
+ }
 });
 test('no price from a client quote in the price-level help text',()=>{
  const js=fs.readFileSync(path.join(root,'assets/change-requests.js'),'utf8');
