@@ -255,7 +255,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         <tr class="grand"><td id="t-label">Net à payer</td><td class="num" id="t-ttc">0,00 €</td></tr>
         <tr id="r-month" hidden><td>Puis, suivi mensuel (optionnel)</td><td class="num" id="t-month">0,00 € / mois</td></tr>
         <tr id="r-opt" hidden><td>Options proposées, non comprises</td><td class="num" id="t-opt">0,00 €</td></tr>
-        <tr><td>Acompte à la signature (<span id="t-deppct">30</span> %)</td><td class="num" id="t-dep">0,00 €</td></tr>
+        <tr><td><span id="t-deplabel">Acompte à la signature</span> (<span id="t-deppct">50</span> %)</td><td class="num" id="t-dep">0,00 €</td></tr>
       </table>
     </div>
     <div class="vatline" id="vatline">TVA non applicable, article 293 B du CGI.</div>
@@ -288,9 +288,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <div class="blk">
     <h3>Conditions</h3>
     <div class="conds">
-      <div class="kv"><span>Délai de réalisation</span><input class="f" data-k="delay" placeholder="Ex. : 3 semaines après l’acompte"></div>
-      <div class="kv"><span>Acompte</span><input class="f" id="deppct" data-k="deppct" type="number" min="0" max="100" value="30" style="max-width:70px"> %</div>
-      <div class="kv"><span>Paiement</span><input class="f" data-k="pay" value="Virement bancaire ; solde à la livraison"></div>
+      <div class="kv"><span>Délai de réalisation</span><input class="f" data-k="delay" placeholder="Ex. : 3 semaines après le premier paiement"></div>
+      <div class="kv"><span>À régler à la signature</span><input class="f" id="deppct" data-k="deppct" type="number" min="0" max="100" value="50" style="max-width:70px"> %<input type="checkbox" id="depauto" data-k="depauto" hidden></div>
+      <div class="kv"><span>Paiement</span><input class="f" id="payterms" data-k="pay" value="Virement bancaire ; 50 % avant le démarrage, solde à la livraison"></div>
       <div class="kv"><span>Corrections</span><input class="f" data-k="fix" value="Gratuites pendant 1 mois après la livraison"></div>
     </div>
     <div class="ed" contenteditable="true" data-k="notes" data-ph="Remarques (facultatif)" style="font-size:13px;margin-top:6px"></div>
@@ -331,38 +331,44 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   // A saved quote must finish loading before it can be edited; a signed quote is never repriced.
   var quoteLoaded = !QID, quoteAccepted = false;
   document.getElementById('b-estimate').disabled = !!QID;
+  // Payment rule for new quotes: under 500 € everything is paid before the start; from 500 €, half before and half at delivery.
+  window.DzoftPaymentRule = function(total){
+    return Number(total) > 0 && Number(total) < 500
+      ? {pct: 100, pay: 'Virement bancaire ; paiement intégral avant le démarrage'}
+      : {pct: 50, pay: 'Virement bancaire ; 50 % avant le démarrage, solde à la livraison'};
+  };
   var PRESETS = [
     {l:'Page de présentation', s:'Une page : activité, horaires, tarifs, contacts ; adaptée au téléphone.', parts:[
-      ['Conception de la page', 'Structure, textes et mise en forme', 60],
-      ['Réalisation de la page', 'Adaptée au téléphone et à l’ordinateur', 100],
-      ['Mise en ligne et référencement de base', 'Pour être trouvé sur Google', 40]]},
+      ['Conception de la page', 'Structure, textes et mise en forme', 90],
+      ['Réalisation de la page', 'Adaptée au téléphone et à l’ordinateur', 150],
+      ['Mise en ligne et référencement de base', 'Pour être trouvé sur Google', 60]]},
     {l:'Site vitrine', s:'Trois à cinq pages, formulaire de contact, adapté au téléphone, bases du référencement Google.', parts:[
-      ['Conception et maquette des pages', 'Organisation du site, style et contenus', 80],
-      ['Réalisation de 3 à 5 pages', 'Adaptées au téléphone et à l’ordinateur', 220],
-      ['Formulaire de contact', 'Les messages arrivent dans votre boîte e-mail', 40],
-      ['Référencement de base', 'Titres, descriptions et fiche pour Google', 40],
-      ['Mise en ligne', 'Sur votre nom de domaine', 20]]},
+      ['Conception et maquette des pages', 'Organisation du site, style et contenus', 120],
+      ['Réalisation de 3 à 5 pages', 'Adaptées au téléphone et à l’ordinateur', 330],
+      ['Formulaire de contact', 'Les messages arrivent dans votre boîte e-mail', 60],
+      ['Référencement de base', 'Titres, descriptions et fiche pour Google', 60],
+      ['Mise en ligne', 'Sur votre nom de domaine', 30]]},
     {l:'Application web installable (PWA)', s:'S’installe depuis le navigateur, sur téléphone et ordinateur, sans passer par les stores.', parts:[
-      ['Conception et maquettes des écrans', 'Parcours de l’utilisateur et style', 150],
-      ['Développement de l’application web', 'Fonctionnalités prévues au projet', 400],
-      ['Installation sur téléphone et ordinateur', 'Icône sur l’écran d’accueil, fonctionnement hors ligne', 100],
-      ['Mise en ligne', 'Sur votre nom de domaine', 50]]},
+      ['Conception et maquettes des écrans', 'Parcours de l’utilisateur et style', 200],
+      ['Développement de l’application web', 'Fonctionnalités prévues au projet', 600],
+      ['Installation sur téléphone et ordinateur', 'Icône sur l’écran d’accueil, fonctionnement hors ligne', 130],
+      ['Mise en ligne', 'Sur votre nom de domaine', 70]]},
     {l:'Application mobile iPhone et Android', s:'Publiée sur l’App Store et Google Play, sous votre propre compte.', pf:'both', parts:[
-      ['Conception : parcours et maquettes des écrans', 'Ce que voit et fait l’utilisateur, écran par écran', 300],
-      ['Développement de l’application', 'Une seule application pour iPhone et Android', 900, 'dev'],
-      ['Comptes utilisateurs et base de données', 'Inscription, connexion, données sécurisées', 150],
-      ['Publication sur l’App Store et Google Play', 'Sous votre propre compte développeur', 150, 'pub']]},
-    {l:'Hébergement, mises à jour et suivi', s:'Site en ligne, à jour et sécurisé ; petites modifications incluses. Optionnel, sans engagement.', u:'mois', p:15},
+      ['Conception : parcours et maquettes des écrans', 'Ce que voit et fait l’utilisateur, écran par écran', 400],
+      ['Développement de l’application', 'Une seule application pour iPhone et Android', 1200, 'dev'],
+      ['Comptes utilisateurs et base de données', 'Inscription, connexion, données sécurisées', 200],
+      ['Publication sur l’App Store et Google Play', 'Sous votre propre compte développeur', 200, 'pub']]},
+    {l:'Hébergement, mises à jour et suivi', s:'Site en ligne, à jour et sécurisé ; petites modifications incluses. Optionnel, sans engagement.', u:'mois', p:25},
     {l:'', s:'', u:'forfait', p:0}
   ];
   // Which stores the mobile app goes to: heading, development detail, publication line.
   var PLATFORMS = {
     both: {t:'iPhone et Android', h:'Application mobile iPhone et Android', s:'Publiée sur l’App Store et Google Play, sous votre propre compte.',
-           dev:'Une seule application pour iPhone et Android', pub:'Publication sur l’App Store et Google Play', pp:150},
+           dev:'Une seule application pour iPhone et Android', pub:'Publication sur l’App Store et Google Play', pp:200},
     ios: {t:'iPhone seulement', h:'Application mobile iPhone', s:'Publiée sur l’App Store, sous votre propre compte.',
-          dev:'Application pour iPhone', pub:'Publication sur l’App Store', pp:100},
+          dev:'Application pour iPhone', pub:'Publication sur l’App Store', pp:150},
     android: {t:'Android seulement', h:'Application mobile Android', s:'Publiée sur Google Play, sous votre propre compte.',
-              dev:'Application pour Android', pub:'Publication sur Google Play', pp:100}
+              dev:'Application pour Android', pub:'Publication sur Google Play', pp:150}
   };
   // Where things are hosted: provider suggestions with an indicative cost.
   var PROVIDERS = {
@@ -510,12 +516,17 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     });
     $('r-opt').hidden = !opt; $('t-opt').textContent = eur(opt);
     $('why-opt').hidden = !opt;
-    var novat = $('novat').checked, vat = novat ? 0 : once * 0.2, pct = Math.min(100, Math.max(0, parseFloat($('deppct').value) || 0));
+    var novat = $('novat').checked, vat = novat ? 0 : once * 0.2;
+    // New quotes follow the payment rule (13 Dec 2026): everything before the start under 500 €, half above.
+    // Typing a percentage or payment terms by hand switches the rule off for that quote; older quotes never have it on.
+    if ($('depauto').checked) { var rule = window.DzoftPaymentRule(once + vat); $('deppct').value = rule.pct; $('payterms').value = rule.pay; }
+    var pct = Math.min(100, Math.max(0, parseFloat($('deppct').value) || 0));
     $('t-ht').textContent = eur(once);
     $('r-vat').hidden = novat; $('t-vat').textContent = eur(vat);
     $('t-label').textContent = novat ? 'Net à payer' : 'Total TTC';
     $('t-ttc').textContent = eur(once + vat); lastTotal = Math.round((once + vat) * 100) / 100;
     $('r-month').hidden = !month; $('t-month').textContent = eur(month * (novat ? 1 : 1.2)) + ' / mois';
+    $('t-deplabel').textContent = pct >= 100 ? 'Paiement intégral à la signature' : 'Acompte à la signature';
     $('t-deppct').textContent = pct; $('t-dep').textContent = eur((once + vat) * pct / 100);
     $('vatline').textContent = novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.';
     save();
@@ -699,6 +710,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     $('excl-adders').appendChild(b);
   });
   $('excl').addEventListener('input', syncExcl);
+  ['deppct','payterms'].forEach(function(id){ $(id).addEventListener('input', function(){ $('depauto').checked = false; }); });
   function setField(k, v){
     var el = document.querySelector('[data-k="' + k + '"]'); if (!el) return;
     if (el.isContentEditable) el.innerText = v; else el.value = v;
@@ -710,6 +722,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       else if (el.type !== 'checkbox' && !el.defaultValue) el.value = '';
       else if (el.type !== 'checkbox') el.value = el.defaultValue;
     });
+    $('depauto').checked = true;
     syncExcl();
     var d = new Date(), v = new Date(); v.setDate(v.getDate() + 30);
     $('num').value = nextNum(); $('date').value = iso(d); $('valid').value = iso(v);
@@ -782,6 +795,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if (!l.h && !l.k && /^Développement de l’application$/.test(l.l)) l.k = 'dev';
       if (!l.h && !l.k && /^Publication sur/.test(l.l)) l.k = 'pub';
     });
+    $('depauto').checked = false;
     Object.keys(saved.f || {}).forEach(function(k){
       var el = document.querySelector('[data-k="' + k + '"]'); if (!el) return;
       if (el.type === 'checkbox') el.checked = saved.f[k]; else if (el.isContentEditable) el.innerText = saved.f[k]; else el.value = saved.f[k];
@@ -803,14 +817,16 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if(quoteAccepted)$('b-estimate').title = 'Devis signé : utilisez un supplément depuis le dossier client.';
       $('b-print').disabled = $('b-mail').disabled = $('b-wa').disabled = false;
       var d = q.data || {};
+      if (quoteAccepted && d.f) d.f.depauto = false; // a signed quote keeps the figures it was signed with
       apply(d);
       $('b-follow').hidden = false;
       $('b-follow').href = 'suivi.html?q=' + encodeURIComponent(QID);
       $('b-follow').textContent = q.accepted_at ? 'Dossier client' : 'Suivi du devis';
-      if (q.accepted_at && q.accepted_terms !== 'v2026-11' && q.accepted_terms !== 'v2026-12') {
+      if (q.accepted_at && q.accepted_terms !== 'v2026-11' && q.accepted_terms !== 'v2026-12' && q.accepted_terms !== 'v2027-01') {
          $('scope-change-quote').hidden = true;
          if (q.accepted_terms === 'v2026-10') $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-10.html';
        }
+       if (q.accepted_at && q.accepted_terms === 'v2026-12') $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-12.html';
        if (q.accepted_at && q.accepted_terms === 'v2026-11') {
          $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-11.html';
        }

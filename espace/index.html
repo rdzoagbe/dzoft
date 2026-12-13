@@ -360,10 +360,10 @@ footer{max-width:1180px}
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
-  var TERMS = 'v2026-12', TERMS_URL = '../cgv.html';
-  var OLD_TERMS = {'v2026-10':'cgv-2026-10.html','v2026-11':'cgv-2026-11.html'};
+  var TERMS = 'v2027-01', TERMS_URL = '../cgv.html';
+  var OLD_TERMS = {'v2026-10':'cgv-2026-10.html','v2026-11':'cgv-2026-11.html','v2026-12':'cgv-2026-12.html'};
   function quoteTermsUrl(q){return q && q.accepted_at && OLD_TERMS[q.accepted_terms]?'../'+OLD_TERMS[q.accepted_terms]:TERMS_URL;}
-  function showNewScopeClause(q){return !q.accepted_at || q.accepted_terms==='v2026-11' || q.accepted_terms==='v2026-12';}
+  function showNewScopeClause(q){return !q.accepted_at || q.accepted_terms==='v2026-11' || q.accepted_terms==='v2026-12' || q.accepted_terms==='v2027-01';}
   var GOOGLE_REVIEW = 'https://g.page/r/CYguS5Uj8gxpECE/review';
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   // Interface language: the page-wide dictionary handles fixed labels; sentences built
@@ -735,7 +735,7 @@ footer{max-width:1180px}
       return '<section class="card pay"><h2>' + L('Comment payer', 'How to pay') + '</h2><p class="muted">' + how + '</p>' + invoiceList(q) + (P.iban || P.link ? rib(P, q, true) : '') + '</section>';
     }
     if (invoices(q).length) return '<section class="card"><h2>' + L('Paiement', 'Payment') + '</h2><p class="muted">' + L('Toutes les factures disponibles sont marquées payées. Une éventuelle facture de solde sera ajoutée ici.', 'All current invoices are marked as paid. Any final invoice will be added here.') + '</p>' + invoiceList(q) + '</section>';
-    var due = dep ? [L('Solde, à régler à la livraison', 'Balance, payable on delivery'), a.ttc - a.dep] : [L('Acompte, pour démarrer le projet', 'Deposit, to start the project'), a.dep];
+    var due = dep ? [L('Solde, à régler à la livraison', 'Balance, payable on delivery'), a.ttc - a.dep] : [a.pct >= 100 ? L('Paiement, pour démarrer le projet', 'Payment, to start the project') : L('Acompte, pour démarrer le projet', 'Deposit, to start the project'), a.dep];
     return '<section class="card pay"><h2>' + L('Comment payer', 'How to pay') + '</h2><div class="due"><span>' + due[0] + '</span><b>' + eur(due[1]) + '</b></div>' + rib(P, q) + invoiceList(q) + '</section>';
   }
   function careBlock(q){
@@ -1325,7 +1325,7 @@ footer{max-width:1180px}
       '<tr class="grand"><td>' + (a.novat ? 'Net à payer' : 'Total TTC') + '</td><td class="r">' + eur(a.ttc) + '</td></tr>' +
       (a.month ? '<tr><td>Puis, suivi mensuel (optionnel)</td><td class="r">' + eur(a.month) + ' / mois</td></tr>' : '') +
       (a.opt ? '<tr><td>Options proposées, non comprises</td><td class="r">' + eur(a.opt) + '</td></tr>' : '') +
-      '<tr><td>Acompte à la signature (' + a.pct + ' %)</td><td class="r">' + eur(a.dep) + '</td></tr></table>' +
+      '<tr><td>' + (a.pct >= 100 ? 'Paiement intégral à la signature' : 'Acompte à la signature') + ' (' + a.pct + ' %)</td><td class="r">' + eur(a.dep) + '</td></tr></table>' +
       '<div class="vat">' + (a.novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.') + '</div>';
     h += '<div class="why"><b>Comment lire ce devis.</b> Chaque ligne correspond à une partie du travail, avec son prix : le total en est la somme. ' +
       (a.opt ? 'Les lignes marquées « Option » ne sont pas comprises dans le total : vous choisissez de les ajouter ou non. ' : '') +
@@ -1339,7 +1339,7 @@ footer{max-width:1180px}
       host.map(function(x){ return '<tr><td><b>' + esc(x.l) + '</b></td><td>' + esc(x.w) + '</td><td>' + esc(x.c) + '</td></tr>'; }).join('') + '</tbody></table>';
     h += '<h4>Conditions</h4><div class="conds">' +
       (f.delay ? '<div><span>Délai de réalisation</span>' + esc(f.delay) + '</div>' : '') +
-      '<div><span>Acompte</span>' + a.pct + ' %</div>' + (f.pay ? '<div><span>Paiement</span>' + esc(f.pay) + '</div>' : '') +
+      '<div><span>' + (a.pct >= 100 ? 'À la signature' : 'Acompte') + '</span>' + a.pct + ' %</div>' + (f.pay ? '<div><span>Paiement</span>' + esc(f.pay) + '</div>' : '') +
       (f.fix ? '<div><span>Corrections</span>' + esc(f.fix) + '</div>' : '') + '</div>' +
       (f.notes ? '<p style="margin-top:6px;white-space:pre-wrap;font-size:13px">' + esc(f.notes) + '</p>' : '');
     h += '<p style="margin-top:10px;font-size:12.5px;color:var(--mute)">Conditions générales de vente : <a href="' + quoteTermsUrl(q) + '" target="_blank" rel="noopener">rdzoagbe.github.io/dzoft/' + (q.accepted_at && OLD_TERMS[q.accepted_terms] || 'cgv.html') + '</a></p>';

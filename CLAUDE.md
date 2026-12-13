@@ -10,8 +10,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   93140 Bondy. SIREN 104 838 727, SIRET 104 838 727 00014. TVA non applicable, art. 293 B du CGI.
 - Contact public : roland.dzoagbe@hotmail.com · 07 82 88 46 46 (WhatsApp). Choix de Roland (9 nov. 2026) :
   la même adresse partout (site, mentions, PDF). C’est aussi l’identifiant admin : le second facteur est indispensable.
-- Offres : page de présentation dès 200 €, site vitrine dès 400 €, PWA dès 700 €,
-  application mobile dès 1 500 €, suivi mensuel dès 15 €/mois.
+- Offres (prix relevés le 13 déc. 2026, choix de Roland) : page de présentation dès 300 €, site vitrine dès 600 €, PWA dès 1 000 €,
+  application mobile dès 2 000 €, suivi mensuel dès 25 €/mois pour un site et dès 50 €/mois pour une application.
+- Paiement des nouveaux devis (13 déc. 2026, choix de Roland) : moins de 500 €, tout est réglé avant le démarrage ; à partir de 500 €,
+  50 % avant le démarrage et le solde à la livraison. L’éditeur de devis l’applique seul aux nouveaux devis (`DzoftPaymentRule`, case cachée
+  `depauto`, coupée dès que Roland saisit un pourcentage) ; un devis signé garde son pourcentage. Test `tests/payment-rule.test.cjs`.
 - Ancien nom : RD Créations (abandonné en octobre 2026, ne plus l'utiliser).
 
 ## Le site
@@ -34,15 +37,18 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Accueil (21 nov. 2026, demande de Roland) : bloc « Une nouvelle idée en cours de route ? » sous les prix (3 étapes : le devis dit tout,
   le prix d’abord par écrit, rien sans votre « oui » écrit — 100 € / devis complémentaire, oral sans effet), lien CGV article 3 ;
   même règle dans Services, Méthode et FAQ (FR/EN). À garder aligné sur l’article 3 des CGV. Test `tests/extras-explained.test.cjs`.
-  Estimation publique (13 déc. 2026, demande de Roland) : sur `devis.html` et `en/quote.html`, volet « Estimer le prix de mon projet »
-  (`assets/dzoft-estimate.js`, prix à modifier dans ce seul fichier) : fourchette = prix « à partir de » du type de projet + options cochées,
-  rappel du barème des demandes en cours de route (CGV article 3) et mention « ce n’est pas un devis ». Rien n’est enregistré ; si le
-  visiteur a ouvert le volet, une ligne « Estimation vue sur le site » part avec sa demande (affichée dans l’admin). Les prix de départ
-  et le barème doivent rester égaux à Services et aux CGV : `tests/public-estimate.test.cjs`.
+  Page de devis en trois étapes (13 déc. 2026, demande de Roland) : `devis.html` et `en/quote.html` = 1) type de projet (cartes avec le prix
+  de départ, qui règlent la liste `#projet`), 2) options et fourchette de prix (`assets/dzoft-estimate.js`, seul endroit où changer les prix
+  des options), idée du projet, brief détaillé replié (jamais ouvert d’office), 3) coordonnées, rappel du paiement, envoi. La fourchette =
+  prix « à partir de » + options cochées ; mention « ce n’est pas un devis » ; barème des demandes en cours de route (CGV article 3).
+  Rien n’est enregistré par l’estimation ; une ligne « Estimation vue sur le site » part avec la demande (affichée dans l’admin).
+  Prix de départ, suivi mensuel, barème et règle de paiement doivent rester égaux à Services et aux CGV : `tests/public-estimate.test.cjs`.
+- CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
+  de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
   avant tout supplément (simple réponse écrite jusqu’à 100 €, devis complémentaire signé au-delà), demandes orales sans effet tant
   qu’elles ne sont pas confirmées par écrit, barème indicatif, livraison = version finale remise pour vérification (14 jours), sans
-  attendre Apple ou Google. Versions archivées : `cgv-2026-10.html`, `cgv-2026-11.html` (+ `en/`) ; un devis signé garde sa version
+  attendre Apple ou Google. Versions archivées : `cgv-2026-10.html`, `cgv-2026-11.html`, `cgv-2026-12.html` (+ `en/`) ; un devis signé garde sa version
   (`accepted_terms`). Nouvelle version = archiver l’actuelle, changer `TERMS` dans `espace/index.html`, compléter `OLD_TERMS` et les
   tests `tests/scope-change-terms.test.cjs`. Texte à faire relire par un juriste. Formulaire de devis : fonctions indispensables,
   comptes utilisateurs, mise en ligne, qui valide.

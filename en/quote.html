@@ -59,7 +59,7 @@
      "name": "France"
     }
    ],
-   "priceRange": "From €200",
+   "priceRange": "From €300",
    "currenciesAccepted": "EUR",
    "paymentAccepted": "Bank transfer, card",
    "founder": {
@@ -84,7 +84,7 @@
       },
       "priceSpecification": {
        "@type": "PriceSpecification",
-       "minPrice": 200,
+       "minPrice": 300,
        "priceCurrency": "EUR",
        "valueAddedTaxIncluded": false
       }
@@ -98,7 +98,7 @@
       },
       "priceSpecification": {
        "@type": "PriceSpecification",
-       "minPrice": 400,
+       "minPrice": 600,
        "priceCurrency": "EUR",
        "valueAddedTaxIncluded": false
       }
@@ -112,7 +112,7 @@
       },
       "priceSpecification": {
        "@type": "PriceSpecification",
-       "minPrice": 700,
+       "minPrice": 1000,
        "priceCurrency": "EUR",
        "valueAddedTaxIncluded": false
       }
@@ -126,7 +126,7 @@
       },
       "priceSpecification": {
        "@type": "PriceSpecification",
-       "minPrice": 1500,
+       "minPrice": 2000,
        "priceCurrency": "EUR",
        "valueAddedTaxIncluded": false
       }
@@ -140,7 +140,7 @@
       },
       "priceSpecification": {
        "@type": "UnitPriceSpecification",
-       "price": 15,
+       "price": 25,
        "priceCurrency": "EUR",
        "unitCode": "MON",
        "valueAddedTaxIncluded": false
@@ -353,7 +353,32 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .needs-t small{font-weight:400;color:var(--mute);font-size:12.5px;margin-left:6px}
 .needs .ho-list{margin:10px 0 8px}
 
-.estimate summary{color:var(--ink)}
+.wiz-steps{scroll-margin-top:96px;list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wiz-steps li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#f2f5f9;color:var(--mute);font-size:13px;font-weight:600}
+.wiz-steps li b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#dfe6ee;color:var(--ink2);font-size:12.5px}
+.wiz-steps li[aria-current=step]{background:#eef3ff;color:var(--ink)}
+.wiz-steps li[aria-current=step] b{background:linear-gradient(135deg,#4361EE,#3A4FE0);color:#fff}
+.wiz-steps li.done b{background:#0B1020;color:#fff}
+.wiz-step{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wiz-step[hidden]{display:none}
+.wiz-title{margin:6px 0 0;font-family:Sora,system-ui,sans-serif;font-size:clamp(19px,2.6vw,23px);line-height:1.25;color:var(--ink)}
+.wiz-title:focus{outline:none}
+.kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;padding:14px 16px;min-height:104px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
+.kind b{font-size:15.5px}
+.kind span{font-size:13.5px;line-height:1.4;color:var(--ink2)}
+.kind small{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:var(--blue2)}
+.kind:hover{border-color:#9fb3c8}
+.kind:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kind[aria-pressed=true]{border-color:var(--blue2);background:#eef3ff;box-shadow:0 0 0 3px rgba(67,97,238,.14)}
+.kind:last-child{grid-column:1/-1;min-height:0}
+.wiz-select{display:none}
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+#devis-form .wiz-recap{margin:0;padding:12px 14px;border-radius:12px;background:#0B1020;color:#fff;font-size:14px;line-height:1.45}
+.wiz-recap b{font-family:Sora,system-ui,sans-serif;font-size:16px}
+.estimate fieldset{min-width:0;margin:0;padding:0;border:0}
+.est-pay{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16)}
+@media (max-width:620px){.wiz-step,.kind-grid{grid-template-columns:1fr}.wiz-steps li span{display:none}.wiz-steps li{justify-content:center}.kind{min-height:0}}
 .est-empty{font-size:14px;color:var(--ink2);margin:10px 0 0}
 .est-from,.est-changes ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .est-from li,.est-changes li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -362,8 +387,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .est-result span{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#9fdcec}
 .est-result strong{display:block;margin:4px 0 6px;font-family:Sora,system-ui,sans-serif;font-size:clamp(22px,5vw,28px);line-height:1.2}
 .est-result small{display:block;font-size:13px;line-height:1.45;color:#c4d2e1}
-.est-changes{margin-top:14px;font-size:14px;color:var(--ink2)}
-.est-changes>b{color:var(--ink)}
+.est-changes{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fbfe;font-size:14px;color:var(--ink2)}
+.est-changes summary{cursor:pointer;font-weight:700;color:var(--blue2)}
 .est-changes p{margin:4px 0 0;padding:0;font-size:14px;line-height:1.5}
 .est-changes a{display:inline-block;margin-top:8px;color:var(--link,#3448D6);font-weight:600}
 .est-legal{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
@@ -429,31 +454,35 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     <div class="head">
       <span class="kicker">Free quote</span>
       <h1>Tell me about your project</h1>
-      <p>Your first name, project type and a few lines are enough to get started. The optional brief helps me scope an estimate and reduce follow-up questions.</p>
+      <p>Three steps, about two minutes. You see a price range before you send your request, and I reply within 48 hours.</p>
     </div>
     <div class="cgrid">
       <div class="cleft">
       <form id="devis-form" novalidate>
-        <div><label for="prenom">Your first name</label><input id="prenom" name="prenom" autocomplete="given-name" required></div>
-
-        <div><label for="projet">Type of project</label>
+        <ol class="full wiz-steps" id="wiz-steps" aria-label="Steps of the request">
+          <li data-wiz-dot="1" aria-current="step"><b>1</b><span>Your project</span></li>
+          <li data-wiz-dot="2"><b>2</b><span>Options and price</span></li>
+          <li data-wiz-dot="3"><b>3</b><span>Your details</span></li>
+        </ol>
+        <div class="full wiz-step" data-wiz-step="1">
+          <h2 class="full wiz-title" tabindex="-1">What is your project?</h2>
+          <div class="full kind-grid" role="group" aria-label="Type of project"><button type="button" class="kind" data-kind="Page de présentation" aria-pressed="false"><b>One-page website</b><span>One clear page to present your business.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Site vitrine" aria-pressed="false"><b>Showcase website</b><span>Three to five pages, contact form, the basics for Google.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application web installable (PWA)" aria-pressed="false"><b>Installable web app</b><span>Installs from the browser, without the app stores.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application mobile" aria-pressed="false"><b>Mobile app</b><span>iPhone and Android, published on the stores in your name.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Je ne sais pas encore" aria-pressed="false"><b>Not sure yet</b><span>Describe your idea and I will suggest the right format.</span><small data-kind-price></small></button></div>
+          <div class="full wiz-select"><label for="projet">Type of project</label>
           <select id="projet" name="projet" required>
             <option value="">Choose…</option>
             <option value="Page de présentation">One-page website</option><option value="Site vitrine">Showcase website</option>
             <option value="Application web installable (PWA)">Installable web app (PWA)</option><option value="Application mobile">Mobile app</option>
             <option value="Je ne sais pas encore">Not sure yet</option>
           </select></div>
-        <details class="full quote-more estimate" id="estimate">
-          <summary><span>Estimate the price of my project</span><small>Optional · 1 minute · no commitment</small></summary>
-          <div data-estimate-body></div>
-        </details>
-
-
-
-        <div class="full"><label for="contact">Your email or phone, so I can reply</label><p class="fhelp">Needed only for direct form submission; optional for WhatsApp or email.</p><input id="contact" name="contact" autocomplete="email" placeholder="e.g. name@example.com or +44 7700 900123"></div>
-        <div class="full"><label for="message">Your project idea</label><p class="fhelp" id="message-help">In a few lines, tell me what you want to improve and what the website or app should let people do. Detailed answers are optional.</p><textarea id="message" name="message" rows="7" maxlength="3000" aria-describedby="message-help" placeholder="e.g. I run a bakery in Bondy. I’d like a website with our products, opening hours and cake orders for the weekend. I already have a logo and photos. I’d like it online before Christmas."></textarea></div>
-                <details class="full quote-more" id="quote-more">
-          <summary><span>Help me prepare a more accurate estimate</span><small>Optional · about 3 minutes</small></summary>
+          <p class="full fstatus err" id="wiz-error" role="alert" hidden>Choose a type of project to continue.</p>
+          <div class="full wiz-nav"><span></span><button type="button" class="btn btn-primary" data-wiz-next>Continue</button></div>
+        </div>
+        <div class="full wiz-step" data-wiz-step="2" hidden>
+          <h2 class="full wiz-title" tabindex="-1">What should it include?</h2>
+          <div class="full estimate" id="estimate"><div data-estimate-body></div></div>
+          <div class="full"><label for="message">Your project idea</label><p class="fhelp" id="message-help">In a few lines, tell me what you want to improve and what the website or app should let people do. Detailed answers are optional.</p><textarea id="message" name="message" rows="7" maxlength="3000" aria-describedby="message-help" placeholder="e.g. I run a bakery in Bondy. I’d like a website with our products, opening hours and cake orders for the weekend. I already have a logo and photos. I’d like it online before Christmas."></textarea></div>
+          <details class="full quote-more" id="quote-more">
+          <summary><span>Add more details</span><small>Optional · for a faster quote</small></summary>
           <p class="fhelp">No need for a formal specification. Answer only what you can; these details help me scope the project and reduce follow-up questions.</p>
           <div class="quote-more-grid">
 <div><label for="activite">Your business</label><input id="activite" name="activite" placeholder="e.g. bakery, coach, charity"></div>
@@ -651,8 +680,8 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
           </div>
 <div><label for="budget">Expected budget</label>
           <select id="budget" name="budget">
-            <option value="Je ne sais pas">I don’t know</option><option value="Moins de 300 €">Under €300</option><option value="300 à 700 €">€300 to €700</option>
-            <option value="700 à 1 500 €">€700 to €1,500</option><option value="Plus de 1 500 €">Over €1,500</option>
+            <option value="Je ne sais pas">I don’t know</option><option value="Moins de 500 €">Under €500</option><option value="500 à 1 000 €">€500 to €1,000</option>
+            <option value="1 000 à 2 000 €">€1,000 to €2,000</option><option value="Plus de 2 000 €">Over €2,000</option>
           </select></div>
           <details class="full needs-more" id="needs-more">
             <summary>Accounts and costs to plan for (optional)</summary>
@@ -672,8 +701,15 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
           </details>
           </div>
         </details>
-
-        <p class="in full" id="acc-in" hidden>Signed in as <b id="acc-who"></b>: your request will be added to your client area. <a href="../espace/">Open my client area</a></p>
+          <div class="full wiz-nav"><button type="button" class="btn-text" data-wiz-back>← Back</button><button type="button" class="btn btn-primary" data-wiz-next>Continue</button></div>
+        </div>
+        <div class="full wiz-step" data-wiz-step="3" hidden>
+          <h2 class="full wiz-title" tabindex="-1">Where can I reply to you?</h2>
+          <div><label for="prenom">Your first name</label><input id="prenom" name="prenom" autocomplete="given-name" required></div>
+          <div><label for="contact">Your email or phone, so I can reply</label><p class="fhelp">Needed only for direct form submission; optional for WhatsApp or email.</p><input id="contact" name="contact" autocomplete="email" placeholder="e.g. name@example.com or +44 7700 900123"></div>
+          <p class="full wiz-recap" id="wiz-recap" hidden></p>
+          <p class="full privacy" id="pay-note"><b>Payment.</b> For a project under €500, the price is paid in full before work starts; from €500, 50% before the start and the balance on delivery. The quote is free and does not commit you until you accept it.</p>
+          <p class="in full" id="acc-in" hidden>Signed in as <b id="acc-who"></b>: your request will be added to your client area. <a href="../espace/">Open my client area</a></p>
         <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="full fbtns">
           <button class="btn btn-primary" type="button" id="send-direct" hidden>Send my request</button>
@@ -685,6 +721,8 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
         <p class="full fstatus" id="fstatus" role="status" aria-live="polite"></p>
         <p class="full privacy" id="scope-note"><b>A precise quote, no surprises.</b> The quote lists exactly what the price includes. Anything requested afterwards is priced and submitted for your written agreement before it is done (<a href="cgv.html#a3">article 3 of the terms</a>).</p>
         <p class="full privacy" id="privacy">Whichever button you choose, your request is saved as soon as you click, in my secure follow-up tool (hosted in France), only to reply to you (see the <a href="confidentialite.html">privacy policy</a>). With “Send my request”, it is also emailed to me; with WhatsApp or email, it opens in your app and you send it yourself.</p>
+          <div class="full wiz-nav"><button type="button" class="btn-text" data-wiz-back>← Back</button></div>
+        </div>
       </form>
       </div>
       <div class="direct">
@@ -714,7 +752,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
 <script src="../admin/sb.js?v=20261109-passkey"></script>
 <script src="../assets/rd-reviews.js"></script>
 <script src="../assets/rd-booking.js"></script>
-<script src="../assets/dzoft-estimate.js?v=1"></script>
+<script src="../assets/dzoft-estimate.js?v=4"></script>
 <script>
 (function(){
   document.getElementById('y').textContent = new Date().getFullYear();
@@ -868,7 +906,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       } else {
         status.textContent = 'Thank you ' + who + ', your request has been received. I will reply within 48 hours.' + (me && !results[0] ? ' It was sent by email but could not be added to your client area.' : '');
       }
-      f.reset(); showProjectDetails(); quoteMore.open = false; if (estimate) estimate.reset();
+      f.reset(); showProjectDetails(); quoteMore.open = false; if (estimate) estimate.reset(); syncKinds(); recap();
       [].forEach.call(document.querySelectorAll('.ho-item'), function(b){ b.setAttribute('aria-pressed', 'false'); });
     }).catch(function(){
       status.className = 'full fstatus err';
@@ -909,9 +947,40 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       if (item) item.hidden = project !== 'Application mobile';
       if (project !== 'Application mobile') b.setAttribute('aria-pressed', 'false');
     });
-    if (project && project !== 'Je ne sais pas encore') quoteMore.open = true;
     if (project === 'Application mobile') tickStores();
   }
+  // Three short steps. The list of project types stays the real field; the cards only set it.
+  var projetSel = document.getElementById('projet'), wizStep = 1;
+  function syncKinds(){
+    [].forEach.call(document.querySelectorAll('.kind'), function(b){ b.setAttribute('aria-pressed', b.dataset.kind === projetSel.value ? 'true' : 'false'); });
+  }
+  function recap(){
+    var box = document.getElementById('wiz-recap'), line = estimate ? estimate.line() : '';
+    box.hidden = !line; box.textContent = '';
+    if (line) { var b = document.createElement('b'); b.textContent = line.split(' (')[0]; box.appendChild(document.createTextNode('Your estimate: ')); box.appendChild(b); box.appendChild(document.createTextNode(' (indicative estimate, no commitment).')); }
+  }
+  function goStep(n, quiet){
+    if (n > 1 && !projetSel.value) { document.getElementById('wiz-error').hidden = false; n = 1; }
+    else document.getElementById('wiz-error').hidden = true;
+    wizStep = n;
+    [].forEach.call(document.querySelectorAll('[data-wiz-step]'), function(el){ el.hidden = Number(el.dataset.wizStep) !== n; });
+    [].forEach.call(document.querySelectorAll('[data-wiz-dot]'), function(el){
+      var k = Number(el.dataset.wizDot);
+      if (k === n) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+      el.classList.toggle('done', k < n);
+    });
+    if (n === 2 && estimate) estimate.seen();
+    if (n === 3) recap();
+    if (!quiet) { var t = document.querySelector('[data-wiz-step="' + n + '"] .wiz-title'); if (t) { t.focus({preventScroll: true}); document.getElementById('wiz-steps').scrollIntoView({block: 'start', behavior: 'smooth'}); } }
+  }
+  [].forEach.call(document.querySelectorAll('.kind'), function(b){
+    b.addEventListener('click', function(){ projetSel.value = b.dataset.kind; projetSel.dispatchEvent(new Event('change')); goStep(2); });
+    var k = window.DzoftEstimate && window.DzoftEstimate.KINDS[b.dataset.kind];
+    if (k) b.querySelector('[data-kind-price]').textContent = 'from ' + window.DzoftEstimate.money(k.from);
+  });
+  [].forEach.call(document.querySelectorAll('[data-wiz-next]'), function(b){ b.addEventListener('click', function(){ goStep(wizStep + 1); }); });
+  [].forEach.call(document.querySelectorAll('[data-wiz-back]'), function(b){ b.addEventListener('click', function(){ goStep(wizStep - 1); }); });
+  projetSel.addEventListener('change', syncKinds);
   document.getElementById('projet').addEventListener('change', showProjectDetails);
   pfSel.addEventListener('change', tickStores);
   showProjectDetails();
