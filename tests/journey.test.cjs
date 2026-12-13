@@ -18,7 +18,7 @@ async function requestCase(file, saved, emailed) {
     f:{reset(){resets++;}}, me:{id:'sample-client',email:values.contact},
     valid:()=>true, projet:()=>values.projet, brief:()=> 'Sample brief',
     accEmail:()=>values.contact, selectedChoices:()=>'', label:()=>'', esc:x=>x,
-    showProjectDetails(){}, quoteMore:{}, FORMSPREE_ID:'simulation',
+    showProjectDetails(){}, quoteMore:{}, estimate:null, FORMSPREE_ID:'simulation',
     document:{getElementById:()=>status,querySelectorAll:s=>s==='#send-direct'?[button]:[]},
     window:{RDsb:{submitLead(){writes++;return saved?Promise.resolve():Promise.reject(Error('simulated storage outage'));}}},
     fetch:()=>emailed?Promise.resolve({ok:true}):Promise.reject(Error('simulated mail outage'))

@@ -34,6 +34,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Accueil (21 nov. 2026, demande de Roland) : bloc « Une nouvelle idée en cours de route ? » sous les prix (3 étapes : le devis dit tout,
   le prix d’abord par écrit, rien sans votre « oui » écrit — 100 € / devis complémentaire, oral sans effet), lien CGV article 3 ;
   même règle dans Services, Méthode et FAQ (FR/EN). À garder aligné sur l’article 3 des CGV. Test `tests/extras-explained.test.cjs`.
+  Estimation publique (13 déc. 2026, demande de Roland) : sur `devis.html` et `en/quote.html`, volet « Estimer le prix de mon projet »
+  (`assets/dzoft-estimate.js`, prix à modifier dans ce seul fichier) : fourchette = prix « à partir de » du type de projet + options cochées,
+  rappel du barème des demandes en cours de route (CGV article 3) et mention « ce n’est pas un devis ». Rien n’est enregistré ; si le
+  visiteur a ouvert le volet, une ligne « Estimation vue sur le site » part avec sa demande (affichée dans l’admin). Les prix de départ
+  et le barème doivent rester égaux à Services et aux CGV : `tests/public-estimate.test.cjs`.
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
   avant tout supplément (simple réponse écrite jusqu’à 100 €, devis complémentaire signé au-delà), demandes orales sans effet tant
   qu’elles ne sont pas confirmées par écrit, barème indicatif, livraison = version finale remise pour vérification (14 jours), sans

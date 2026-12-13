@@ -353,6 +353,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .needs-t{display:block;font-size:14px;font-weight:700}
 .needs-t small{font-weight:400;color:var(--mute);font-size:12.5px;margin-left:6px}
 .needs .ho-list{margin:10px 0 8px}
+
+.estimate summary{color:var(--ink)}
+.est-empty{font-size:14px;color:var(--ink2);margin:10px 0 0}
+.est-from,.est-changes ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.est-from li,.est-changes li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.est-plus{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--blue2)}
+.est-result{margin-top:14px;padding:16px;border-radius:12px;background:#0B1020;color:#fff}
+.est-result span{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#9fdcec}
+.est-result strong{display:block;margin:4px 0 6px;font-family:Sora,system-ui,sans-serif;font-size:clamp(22px,5vw,28px);line-height:1.2}
+.est-result small{display:block;font-size:13px;line-height:1.45;color:#c4d2e1}
+.est-changes{margin-top:14px;font-size:14px;color:var(--ink2)}
+.est-changes>b{color:var(--ink)}
+.est-changes p{margin:4px 0 0;padding:0;font-size:14px;line-height:1.5}
+.est-changes a{display:inline-block;margin-top:8px;color:var(--link,#3448D6);font-weight:600}
+.est-legal{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 @media (max-width:620px){.needs .ho-list{grid-template-columns:1fr}.quote-more-grid{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}}
 .needs .ho-item{background:var(--soft);border-color:#c9d6e4;color:var(--ink)}
 .needs .ho-item:hover{background:#e9f1f8}
@@ -429,6 +444,11 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
             <option>Application web installable (PWA)</option><option>Application mobile</option>
             <option>Je ne sais pas encore</option>
           </select></div>
+        <details class="full quote-more estimate" id="estimate">
+          <summary><span>Estimer le prix de mon projet</span><small>Facultatif · 1 minute · sans engagement</small></summary>
+          <div data-estimate-body></div>
+        </details>
+
 
 
         <div class="full"><label for="contact">Votre e-mail ou téléphone, pour vous répondre</label><p class="fhelp">Obligatoire uniquement pour l’envoi direct ; facultatif avec WhatsApp ou e-mail.</p><input id="contact" name="contact" autocomplete="email" placeholder="Ex. : nom@exemple.fr ou 06 12 34 56 78"></div>
@@ -694,10 +714,13 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
 <script src="admin/sb.js?v=20261109-passkey"></script>
 <script src="assets/rd-reviews.js"></script>
 <script src="assets/rd-booking.js"></script>
+<script src="assets/dzoft-estimate.js?v=1"></script>
 <script>
 (function(){
   document.getElementById('y').textContent = new Date().getFullYear();
   var f = document.getElementById('devis-form');
+  // Price estimator: shows a range only; adds one line to the request if the visitor opened it.
+  var estimate = window.DzoftEstimate ? window.DzoftEstimate.attach(document.getElementById('estimate'), document.getElementById('projet')) : null;
   // "Application mobile (iPhone seulement)": the platform travels inside the project type.
   function projet(d){
     var p = d.get('projet') || '', pf = d.get('plateforme') || '';
@@ -730,6 +753,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       if (d.get('mobile_audience')) add('Utilisateurs de l’application mobile : ', 'Mobile app users: ', label('mobile-audience'));
       add('Fonctions mobiles à prévoir : ', 'Mobile app requirements: ', selectedChoices('mobile_features'));
     }
+    if (estimate) add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line());
     add('Actions attendues : ', 'Key actions: ', selectedChoices('actions'));
     add('Fonctions indispensables : ', 'Must-have features: ', (d.get('essentiels') || '').trim().slice(0,1500));
     if (d.get('comptes_utilisateurs')) add('Comptes utilisateurs : ', 'User accounts: ', label('comptes-utilisateurs'));
@@ -841,7 +865,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       } else {
         status.textContent = 'Merci ' + who + ', votre demande est bien reçue. Je vous réponds sous 48 h.' + (me && !results[0] ? ' Elle a été transmise par e-mail, mais n’a pas pu être ajoutée à votre espace.' : '');
       }
-      f.reset(); showProjectDetails(); quoteMore.open = false;
+      f.reset(); showProjectDetails(); quoteMore.open = false; if (estimate) estimate.reset();
       [].forEach.call(document.querySelectorAll('.ho-item'), function(b){ b.setAttribute('aria-pressed', 'false'); });
     }).catch(function(){
       status.className = 'full fstatus err';
