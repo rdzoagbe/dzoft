@@ -102,6 +102,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   déplacés (jamais copiés) dans l’en-tête de leur onglet : « ＋ Mise à jour » dans Travaux et demandes, « € Enregistrer un paiement » et
   « ＋ Ajouter un supplément » dans Paiements (`placeAction` dans `project-workspace-tabs.js`). Menu : 7 entrées gardées tant que Roland
   n’a pas choisi les 4 de la maquette.
+  Étape 3 (14 déc. 2026) : `admin/project-follow.js`, liste unique « Suivis du projet » en haut de Travaux et demandes = étapes et
+  validations (`quotes.steps`, `ask` = retour client), tâches privées (`DzoftWorkItems.list()`) et demandes / suppléments
+  (`DzoftProjectSummary.changes()`, propositions closes exclues : elles restent dans les Archives) ; filtres Tout · À faire · En cours ·
+  Retour client · Terminé ; bandeau « À suivre ». Lecture seule : une ligne ouvre seulement l’endroit où l’élément se gère (étape, tâche,
+  Paiements) ; « ＋ Ajouter un suivi » ouvre un des trois formulaires existants. Tests `tests/project-follow.test.cjs`, e2e « follow-ups ».
   Menu de la fiche projet et de l’éditeur sur téléphone (≤ 950 px, 18 nov. 2026) : fermé = `inert` (ni clavier ni lecteur d’écran),
   ouvert = focus dans le menu, Tab y reste, Échap le ferme et rend le focus au bouton ☰ ; jamais `inert` sur ordinateur (e2e).
   Fiche projet : carte « Journal du projet » (13 nov. 2026), privée : entrées datées {d, k, t} (fait, demande du client,

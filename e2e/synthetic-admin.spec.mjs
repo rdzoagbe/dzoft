@@ -1454,3 +1454,47 @@ test('Payments tab: a reminder shortcut at the top presses the unpaid invoice’
  await expect(page.locator('#iv-remind-top')).toBeHidden();
  expect(errors).toEqual([]);
 });
+
+test('Work tab: one list of follow-ups with filters; a line only opens the place where it is handled',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1#work',{waitUntil:'domcontentloaded'});
+ const list=page.locator('#pf-follow');
+ await expect(list.locator('.pf-row').first()).toBeVisible();
+ // Steps and the two extras of the sample (one signed, one draft) are in the same list.
+ await expect(list).toContainText('Synthetic signed extra');
+ await expect(list).toContainText('Signé, à réaliser');
+ await expect(list).toContainText('Brouillon à relire et à envoyer');
+ // Private tasks are in the list too (the sample has one in progress).
+ await expect(list).toContainText('Synthetic interface review');
+ const all=await list.locator('.pf-row').count();
+ await expect(list.locator('[data-pf-filter="all"]')).toContainText(String(all));
+ // Give the steps real states, as the page does when the owner edits them in place.
+ await page.evaluate(()=>{window.DzoftProjectData.Q.steps=[{t:'Maquettes',done:true,d:'2026-12-01'},{t:'Version de test',ask:true},{t:'Publication'}];window.DzoftProjectFollow.render();});
+ await list.locator('[data-pf-filter="client"]').click();
+ await expect(list.locator('.pf-row')).toHaveCount(1);
+ await expect(list.locator('.pf-row')).toContainText('Version de test');
+ await expect(list.locator('.pf-row')).toContainText('Validation');
+ await list.locator('[data-pf-filter="done"]').click();
+ await expect(list.locator('.pf-row')).toHaveText(/Maquettes/);
+ // A draft extra opens in Paiements, where prices, sending and signature live. The list itself writes nothing.
+ await list.locator('[data-pf-filter="todo"]').click();
+ await list.locator('.pf-row',{hasText:'Synthetic pending proposal'}).click();
+ await list.locator('[data-pf-open]').click();
+ await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Paiements');
+ // « Ajouter un suivi » only offers the three existing forms and can be cancelled.
+ await page.locator('[data-project-tab="work"]').click();
+ await list.locator('[data-pf-add]').first().click();
+ await expect(list.locator('[data-pf-new]')).toHaveCount(3);
+ await list.locator('.pf-add [data-pf-add]').click();
+ await expect(list.locator('[data-pf-new]')).toHaveCount(0);
+ const calls=await page.evaluate(()=>window.__syntheticCalls);
+ expect(calls.filter(c=>/^(update|insert|remove):|save_project_work_item|owner_create_change|owner_price_change|publish_project_updates/.test(c))).toEqual([]);
+ // Choosing « a step the client can see » adds the step with the page's own button and opens the folded editor on it.
+ await list.locator('[data-pf-add]').first().click();
+ await list.locator('[data-pf-new="step"]').click();
+ await expect(page.locator('#steps .st input.t').last()).toBeVisible();
+ await expect(page.locator('#steps .st input.t').last()).toBeFocused();
+ expect(errors).toEqual([]);
+});
