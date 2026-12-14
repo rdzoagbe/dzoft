@@ -74,10 +74,12 @@ function translate(){
  document.getElementById('workspace-next-label').textContent=tr('Prochaine étape','Next step');
  document.getElementById('workspace-access-label').textContent=tr('Espace client','Client access');
  // Actions, not places: the tabs below are the places (17 Nov 2026).
- intro.querySelector('[data-workspace-action=payment]').textContent=tr('€ Enregistrer un paiement','€ Record a payment');
- intro.querySelector('[data-workspace-action=progress]').textContent=tr('✓ Publier une avancée','✓ Publish an update');
- intro.querySelector('[data-workspace-action=message]').textContent=tr('✉ Écrire au client','✉ Message client');
- intro.querySelector('[data-workspace-action=extra]').textContent=tr('＋ Ajouter un supplément','＋ Add extra work');
+ // The buttons may have been moved into their tabs (project-workspace-tabs.js): look them up in the whole page.
+ var label=function(action,fr,english){var b=document.querySelector('[data-workspace-action='+action+']');if(b)b.textContent=tr(fr,english);};
+ label('payment','€ Enregistrer un paiement','€ Record a payment');
+ label('progress','＋ Mise à jour','＋ Update');
+ label('message','Créer un message ↗','Write a message ↗');
+ label('extra','＋ Ajouter un supplément','＋ Add extra work');
  extras.querySelector('summary').textContent=tr('Accès, accord, environnement et historique','Access, agreement, environment & history');
  main.querySelectorAll('summary[data-fr]').forEach(function(s){s.textContent=s.dataset[en()?'en':'fr'];});
  refresh();

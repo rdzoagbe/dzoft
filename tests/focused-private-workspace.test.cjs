@@ -13,8 +13,8 @@ test('project page presents exactly five navigable sections and retains all orig
  const base=read('admin/project-workspace.js');
  const css=read('admin/project-workspace-tabs.css');
  assert.match(html,/project-workspace\.js\?v=.*" defer/);
- assert.match(html,/project-workspace-tabs\.js\?v=(?:20261117-quick|20261117-blue|20261117-docs|20261117-onepage2?|20261214-simple)" defer/);
- assert.match(html,/project-workspace-tabs\.css\?v=(?:20261214-simple|20261115-v2|20261117-blue|20261117-onepage|20261118-newchoice|20261118-backup)/);
+ assert.match(html,/project-workspace-tabs\.js\?v=(?:20261117-quick|20261117-blue|20261117-docs|20261117-onepage2?|20261214-simple2?)" defer/);
+ assert.match(html,/project-workspace-tabs\.css\?v=(?:20261214-simple2?|20261115-v2|20261117-blue|20261117-onepage|20261118-newchoice|20261118-backup)/);
  for(const key of ["overview","work","billing","documents","messages"])
   assert.match(js,new RegExp("id:'"+key+"'"));
  for(const id of ["c-steps","c-changes","c-inv","c-care","c-msg","c-note","c-activity","c-share","c-acc","c-env","c-rv","c-journal","c-docs","c-files"]){
