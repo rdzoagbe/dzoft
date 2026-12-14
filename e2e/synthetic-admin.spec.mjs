@@ -417,7 +417,8 @@ test('Focused project navigation keeps overview, work, money, documents and mess
  await expect(page.locator('[data-project-tab="overview"]')).toHaveAttribute('aria-selected','true');
  // 17 Nov 2026: one project page; the overview shows the client card and the money tiles.
  await expect(page.locator('.project-overview-card')).toHaveCount(0);
- await expect(page.locator('#ps-summary .ps-tile')).toHaveCount(4);
+ await expect(page.locator('#ps-summary .ps-next')).toHaveCount(1);
+ await expect(page.locator('#ps-summary .ps-card')).toHaveCount(3);
  await page.locator('[data-project-tab="work"]').click();
  await expect(page.locator('#project-panel-work')).toBeVisible();
  await expect(page.locator('#c-steps')).toBeVisible();
@@ -433,7 +434,7 @@ test('Focused project navigation keeps overview, work, money, documents and mess
  await page.locator('#project-panel-messages .workspace-fold > summary').filter({hasText:/Historique des e-mails|Email and project activity/}).click();
  await expect(page.locator('#c-activity')).toBeVisible();
  await page.locator('[data-project-tab="overview"]').click();
- await expect(page.locator('#ps-summary .ps-tile').nth(3)).toContainText('€');
+ await expect(page.locator('#ps-summary .ps-row').last()).toContainText('€');
  await expect(page.locator('#project-panel-messages')).toBeHidden();
  const calls=await page.evaluate(()=>window.__syntheticCalls);
  expect(calls.filter(c=>/issue_|record_project_payment|publish_project_updates/.test(c))).toEqual([]);
@@ -669,7 +670,7 @@ test('Dashboard is the global finance page; a project opens on its own page from
  await expect(projectLink).toHaveAttribute('href','suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0');
  await projectLink.click();
  await expect(page).toHaveURL(/\/admin\/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0/);
- await expect(page.locator('#ps-summary .ps-tile').first()).toContainText('1 500');
+ await expect(page.locator('#ps-summary .ps-row').first()).toContainText('1 500');
  expect(errors).toEqual([]);
 });
 });
@@ -679,7 +680,7 @@ test.describe('Cross-page synthetic finance navigation',()=>{
  test('Old project addresses open the matching tab of the one project page; the menu marks Projets',async({page})=>{
  await syntheticOwner(page);
  const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
- for(const [old,tab,target] of [['#documents','Documents','#ps-docs'],['#journal','Travail','#c-journal'],['#invoices','Argent','#c-inv'],['#activity','Messages','#c-msg']]){
+ for(const [old,tab,target] of [['#documents','Documents','#ps-docs'],['#journal','Travaux et demandes','#c-journal'],['#invoices','Paiements','#c-inv'],['#activity','Messages','#c-msg']]){
   await page.goto('admin/projet.html?q='+q+old,{waitUntil:'domcontentloaded'});
   await expect(page).toHaveURL(/\/admin\/suivi\.html\?q=/);
   await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText(tab);
@@ -935,7 +936,8 @@ test('Admin polish: no repeated summary line on the project page, a quiet bin co
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  // The next step is shown once (above the tabs), the balance once (in the money tiles).
  await expect(page.locator('.project-overview-money, .project-overview-line')).toHaveCount(0);
- await expect(page.locator('#ps-summary .ps-tile')).toHaveCount(4);
+ await expect(page.locator('#ps-summary .ps-next')).toHaveCount(1);
+ await expect(page.locator('#ps-summary .ps-card')).toHaveCount(3);
  // One way into an extra on the project page: the action at the top, not a second button in the summary.
  await expect(page.locator('#ps-summary [data-ps-new-extra]')).toHaveCount(0);
  await expect(page.locator('[data-workspace-action="extra"]')).toHaveCount(1);
@@ -993,17 +995,26 @@ test('One project page: summary, five tabs, signed extras only, official documen
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1',{waitUntil:'domcontentloaded'});
- await expect(page.locator('.project-focus-tab')).toHaveText(['Vue d’ensemble','Travail','Argent','Documents','Messages']);
+ await expect(page.locator('.project-focus-tab')).toHaveText(['Vue d’ensemble','Travaux et demandes','Paiements','Documents','Messages']);
  const summary=page.locator('#ps-summary');
  await expect(summary).toContainText('Synthetic Test Customer');
- await expect(summary.locator('.ps-tile').nth(0)).toContainText('1 500');
- // Only the signed extra counts; the proposal is shown apart, not added.
- await expect(summary.locator('.ps-tile').nth(1)).toContainText('200');
- await expect(summary.locator('.ps-tile').nth(1)).toContainText('500');
- await expect(summary.locator('.ps-tile').nth(1)).toContainText('non signés');
- await expect(summary.locator('.ps-tile').nth(2)).toContainText('800');
+ // Simpler overview (14 Dec 2026): one « next action », then work, payments and latest updates.
+ await expect(summary.locator('.ps-next')).toContainText('Prochaine action');
+ const rows=summary.locator('.ps-row');
+ // Agreed amount = signed quote 1 500 + signed extra 200; the unsigned proposal is shown apart, never added.
+ await expect(rows.nth(0)).toContainText('Montant convenu');
+ await expect(rows.nth(0)).toContainText('1 700');
+ await expect(rows.nth(0)).toContainText('200');
+ await expect(rows.nth(1)).toContainText('non signés');
+ await expect(rows.nth(1)).toContainText('500');
+ await expect(rows.nth(2)).toContainText('800');
  // 1 500 + 200 (signed, not yet invoiced) − 800 received = 900, not the server's invoice-based 700.
- await expect(summary.locator('.ps-tile').nth(3)).toContainText('900');
+ await expect(rows.nth(3)).toContainText('Reste à recevoir');
+ await expect(rows.nth(3)).toContainText('900');
+ // The buttons of the overview only open the right tab.
+ await summary.locator('[data-ps-go="billing"]').last().click();
+ await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Paiements');
+ await page.locator('[data-project-tab="overview"]').click();
  await expect(summary).toContainText('Application web installable');
  await expect(summary.locator('.ps-wait')).toContainText('Synthetic pending proposal');
  // Documents: contract, the signed extra (not the proposal), the two payment receipts.
@@ -1019,7 +1030,7 @@ test('One project page: summary, five tabs, signed extras only, official documen
  await expect(page.locator('#c-docs')).toBeVisible();
  // « Ajouter un supplément » opens the priced proposal form in Argent.
  await page.locator('[data-workspace-action="extra"]').click();
- await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Argent');
+ await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Paiements');
  await expect(page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
  // The old address opens the matching tab.
  await page.goto('admin/projet.html?q='+q+'#documents',{waitUntil:'domcontentloaded'});

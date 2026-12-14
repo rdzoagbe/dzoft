@@ -23,6 +23,45 @@ function scope(){
 }
 function tile(label,value,tone,sub){return '<div class="ps-tile'+(tone?' '+tone:'')+'"><span>'+label+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
 
+function row(label,value,tone,sub){return '<div class="ps-row'+(tone?' '+tone:'')+'"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><strong>'+value+'</strong></div>';}
+/* Steps as the client sees them: done, the one in progress (first not done), then to do. Three lines at most here. */
+function stepRows(){
+ var all=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&String(x.t||'').trim();});
+ var done=all.filter(function(x){return x.done;}).length,first=-1;
+ all.forEach(function(x,i){if(first<0&&!x.done)first=i;});
+ var rows=all.map(function(x,i){return {t:x.t,tone:x.done?'green':i===first?'blue':'grey',label:x.done?tr('Terminé','Done'):i===first?tr('En cours','In progress'):tr('À faire','To do')};});
+ var from=first<0?Math.max(0,rows.length-3):Math.max(0,Math.min(first-1,rows.length-3));
+ return {rows:rows.slice(from,from+3),done:done,total:all.length};
+}
+function openInvoices(){
+ return (Array.isArray(state.quote.invoices)?state.quote.invoices:[]).filter(function(x){
+  if(!x||!(Number(x.amt)>0))return false;
+  return paidFor(x.id)+creditFor(x.id)<Number(x.amt)-0.005;
+ });
+}
+/* One thing to do next, in this order: an unpaid invoice, an extra waiting for the client, an extra to send,
+   a client request to price, then the next step. It only points to the right tab: nothing is sent from here. */
+function nextAction(){
+ var ch=state.changes||[],inv=state.tracking?openInvoices():[];
+ if(inv.length){var x=inv[0],left=Math.round((Number(x.amt)-paidFor(x.id)-creditFor(x.id))*100)/100;
+  return {title:tr('Paiement attendu','Payment expected'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' à régler',' to pay'),go:'billing',button:tr('Préparer une relance','Prepare a reminder')};}
+ var sent=ch.filter(function(r){return r.status==='proposed'&&r.sent_at;})[0];
+ if(sent)return {title:tr('Supplément en attente de signature','Extra waiting for signature'),sub:tr('Chez le client depuis le ','With the client since ')+day(sent.sent_at),go:'billing',button:tr('Voir le supplément','See the extra')};
+ var draft=ch.filter(function(r){return r.status==='proposed'&&!r.sent_at;})[0];
+ if(draft)return {title:tr('Supplément à relire et à envoyer','Extra to review and send'),sub:tr('Brouillon : le client ne le voit pas encore.','Draft: the client cannot see it yet.'),go:'billing',button:tr('Ouvrir le brouillon','Open the draft')};
+ var asked=ch.filter(function(r){return r.status==='requested';})[0];
+ if(asked)return {title:tr('Demande du client à chiffrer','Client request to price'),sub:asked.title||'',go:'billing',button:tr('Voir la demande','See the request'),raw:false};
+ var st=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&!x.done&&String(x.t||'').trim();})[0];
+ if(st)return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'work',button:tr('Ouvrir les travaux','Open the work'),raw:true};
+ return {title:tr('Tout est à jour','Everything is up to date'),sub:tr('Aucune action en attente sur ce projet.','Nothing is waiting on this project.')};
+}
+/* Latest three entries: what was published to the client (shared) and the private journal. */
+function latest(){
+ var out=[],up=state.tracking&&Array.isArray(state.tracking.updates)?state.tracking.updates:[];
+ up.forEach(function(u){if(u&&u.summary)out.push({t:u.summary,d:String(u.created_at||'').slice(0,10),shared:true});});
+ (Array.isArray(state.quote.journal)?state.quote.journal:[]).forEach(function(j){if(j&&j.t)out.push({t:j.t,d:String(j.d||'').slice(0,10),shared:false});});
+ return out.sort(function(a,b){return b.d.localeCompare(a.d);}).slice(0,3);
+}
 /* Still to receive = signed contract + signed extras − verified payments (never below 0). The server's own « remaining »
    counts an extra only once it is invoiced, so a signed extra not yet invoiced would be missing from it. */
 function due(){
@@ -41,11 +80,22 @@ function renderSummary(){
   '<small data-no-translate>'+esc([c.entreprise,c.email,c.tel].filter(Boolean).join(' · '))+'</small></div>'+
   (q.accepted_at?'<span class="ps-badge">'+tr('Signé le ','Signed on ')+day(q.accepted_at)+'</span>':'<span class="ps-badge wait">'+tr('Devis non signé','Quote not signed')+'</span>')+'</div>';
  if(q.accepted_at){
-  h+='<div class="ps-tiles">'+
-   tile(tr('Contrat initial','Original contract'),money(num(q.accepted_total)))+
-   tile(tr('Suppléments acceptés','Approved extras'),money(extras),'',proposed?tr('+ ','+ ')+money(proposed)+tr(' proposés, non signés',' proposed, not signed'):'')+
-   tile(tr('Déjà encaissé','Received'),t?money(num(t.received)):'—','green')+
-   tile(tr('Reste à encaisser','Still to receive'),money(due()),'orange')+'</div>'+
+  var act=nextAction(),st=stepRows(),agreed=num(q.accepted_total)===null||extras===null?null:Math.round((num(q.accepted_total)+extras)*100)/100;
+  // Simpler overview (14 Dec 2026, owner's mock-up): what to do next, then work, payments and the latest updates.
+  h+='<div class="ps-next"><div><span class="ps-over">'+tr('Prochaine action','Next action')+'</span><strong'+(act.raw?' data-no-translate':'')+'>'+esc(act.title)+'</strong>'+(act.sub?'<small>'+esc(act.sub)+'</small>':'')+'</div>'+
+   (act.go?'<button type="button" class="btn line" data-ps-go="'+act.go+'">'+esc(act.button)+'</button>':'')+'</div>';
+  h+='<div class="ps-grid"><section class="ps-card"><header><h3>'+tr('Travaux et demandes','Work and requests')+'</h3><button type="button" class="btn sm line" data-ps-go="work">'+tr('Tout voir','See all')+'</button></header>'+
+   (st.rows.length?st.rows.map(function(r){return '<div class="ps-line"><span data-no-translate>'+esc(r.t)+'</span><em class="ps-pill '+r.tone+'">'+esc(r.label)+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Aucune étape pour le moment.','No step yet.')+'</p>')+
+   (st.total?'<footer><small>'+st.done+tr(' étapes terminées sur ',' steps completed out of ')+st.total+'</small><div class="ps-meter"><span style="width:'+Math.round(st.done*100/st.total)+'%"></span></div></footer>':'')+'</section>'+
+   '<div class="ps-side"><section class="ps-card"><header><h3>'+tr('Paiements','Payments')+'</h3></header>'+
+   row(tr('Montant convenu','Agreed amount'),money(agreed),'',extras?tr('dont suppléments signés : ','including signed extras: ')+money(extras):'')+
+   (proposed?row(tr('Suppléments proposés, non signés','Extras proposed, not signed'),'+ '+money(proposed),'muted',''):'')+
+   row(tr('Reçu et confirmé','Received and confirmed'),t?money(num(t.received)):'—','green','')+
+   row(tr('Reste à recevoir','Still to receive'),money(due()),'orange','')+
+   '<footer><button type="button" class="btn sm line" data-ps-go="billing">'+tr('Voir les paiements','See payments')+'</button></footer></section>'+
+   '<section class="ps-card"><header><h3>'+tr('Dernières mises à jour','Latest updates')+'</h3></header>'+
+   (function(){var u=latest();return u.length?u.map(function(x){return '<div class="ps-line"><span data-no-translate>'+esc(x.t)+'</span><em class="ps-pill '+(x.shared?'blue':'grey')+'">'+(x.shared?tr('Partagé','Shared'):tr('Privé','Private'))+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Rien pour le moment.','Nothing yet.')+'</p>';})()+
+   '</section></div></div>'+
    (!t||!state.changes?'<p class="ps-note">'+tr('Certains chiffres sont indisponibles : actualisez la page.','Some figures are unavailable: reload the page.')+'</p>':'');
   var items=scope(),acc=approved(),wait=pending();
   // One way into an extra on this page: « ＋ Ajouter un supplément » in the actions at the top.
@@ -103,6 +153,10 @@ document.addEventListener('click',function(e){
  }catch(err){alert(tr('Le document n’a pas pu être créé : ','The document could not be created: ')+(err&&err.message||''));}
 });
 
+document.addEventListener('click',function(e){
+ var g=e.target.closest&&e.target.closest('[data-ps-go]');if(!g)return;
+ var tab=document.getElementById('project-tab-'+g.dataset.psGo);if(tab){tab.click();tab.scrollIntoView({block:'nearest'});}
+});
 function render(){renderSummary();renderDocuments();}
 /* The extra-work widget (Argent) redraws itself after creating, repricing or withdrawing a proposal. Mark the summary
    stale then, and fetch again when Vue d'ensemble or Documents is shown (not on every keystroke in the calculator). */

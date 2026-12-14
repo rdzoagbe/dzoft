@@ -54,7 +54,7 @@ function refresh(){
  var full=(document.getElementById('ttl')||{}).textContent||'';
  var title=document.getElementById('workspace-title'),sub=document.getElementById('workspace-subtitle');
  title.textContent=full.replace(/^(?:Fiche projet|Projet)\s*·\s*/,'').replace(/^Project record\s*·\s*/,'')||tr('Projet','Project');
- sub.textContent=tr('Toutes vos actions importantes, sans changer de page.','All essential actions, on one page.');
+ sub.textContent='';sub.hidden=true;
  var active=document.querySelectorAll('#steps .st,#payment-steps .st');
  var completed=Array.from(active).filter(function(row){var ck=row.querySelector('input.ck');return ck&&ck.checked;}).length;
  var total=active.length;
@@ -69,7 +69,7 @@ function refresh(){
  document.getElementById('workspace-badge').textContent=total&&completed===total?tr('Terminé','Completed'):tr('En cours','In progress');
 }
 function translate(){
- intro.querySelector('.workspace-overline').textContent=tr('DZOFT · ESPACE PROJET','DZOFT · PROJECT WORKSPACE');
+ intro.querySelector('.workspace-overline').textContent=tr('Projets / Fiche projet','Projects / Project page');
  document.getElementById('workspace-progress-label').textContent=tr('Avancement','Progress');
  document.getElementById('workspace-next-label').textContent=tr('Prochaine étape','Next step');
  document.getElementById('workspace-access-label').textContent=tr('Espace client','Client access');
