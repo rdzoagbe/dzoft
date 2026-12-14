@@ -126,3 +126,11 @@
 .ps-meter{height:4px;border-radius:4px;background:#e6eaf2;overflow:hidden}
 .ps-meter span{display:block;height:100%;background:#4361EE}
 @media(max-width:860px){.ps-grid{grid-template-columns:1fr}}
+
+/* One main action at the top; the others in their tab's heading (14 Dec 2026). */
+.project-panel-heading{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px}
+.project-panel-heading>h2,.project-panel-heading>p{flex-basis:100%;margin-right:0}
+.project-panel-heading>h2{margin-bottom:0}
+.project-panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.workspace-shell .workspace-intro-row{align-items:flex-start}
+.workspace-shell .workspace-actions{margin-top:12px}

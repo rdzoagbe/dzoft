@@ -389,12 +389,18 @@ test('Project quick actions open the payment, publish and message forms without 
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
- await expect(page.locator('[data-workspace-action]')).toHaveText(['€ Enregistrer un paiement','✓ Publier une avancée','✉ Écrire au client','＋ Ajouter un supplément']);
+ // 14 Dec 2026: one main action at the top; each other action sits in the tab it acts on (same four buttons, once each).
+ await expect(page.locator('.workspace-intro [data-workspace-action]')).toHaveText(['Créer un message ↗']);
+ await expect(page.locator('[data-workspace-action]')).toHaveCount(4);
+ await expect(page.locator('#project-panel-work [data-workspace-action]')).toHaveText(['＋ Mise à jour']);
+ await expect(page.locator('#project-panel-billing [data-workspace-action]')).toHaveText(['€ Enregistrer un paiement','＋ Ajouter un supplément']);
  // Even with the payment details folded, the action unfolds them and opens the form.
  await page.evaluate(()=>{const d=document.getElementById('iv-payments-advanced');if(d)d.open=false;});
+ await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="payment"]').click();
  await expect(page.locator('#tracking-admin details.tracking-editor:not(.tracking-report-editor)')).toHaveAttribute('open','');
  await expect(page.locator('#tracking-admin details.tracking-editor:not(.tracking-report-editor)')).toBeVisible();
+ await page.locator('[data-project-tab="work"]').click();
  await page.locator('[data-workspace-action="progress"]').click();
  await expect(page.locator('#tracking-publish details.tracking-editor')).toHaveAttribute('open','');
  await page.locator('[data-workspace-action="message"]').click();
@@ -941,6 +947,7 @@ test('Admin polish: no repeated summary line on the project page, a quiet bin co
  // One way into an extra on the project page: the action at the top, not a second button in the summary.
  await expect(page.locator('#ps-summary [data-ps-new-extra]')).toHaveCount(0);
  await expect(page.locator('[data-workspace-action="extra"]')).toHaveCount(1);
+ await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  await expect(page.locator('#project-panel-billing')).toBeVisible();
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
@@ -1045,6 +1052,7 @@ test('One project page: summary, five tabs, signed extras only, official documen
  expect((await download).suggestedFilename()).toMatch(/^Devis-signe-D-SYNTHETIC-001/);
  await expect(page.locator('#c-docs')).toBeVisible();
  // « Ajouter un supplément » opens the priced proposal form in Argent.
+ await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Paiements');
  await expect(page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
@@ -1106,6 +1114,7 @@ test('Extra calculator: « Du … Au … » dates and a commercial discount in p
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  const form=page.locator('#dzoft-owner-changes form[data-change-offer]').first();
  await expect(form.locator('input[name="since"]')).toBeVisible();
@@ -1193,6 +1202,7 @@ test('Calculator « Annuler » clears the lines and closes the form without savi
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
  await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  const det=page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]');
  await expect(det).toHaveAttribute('open','');

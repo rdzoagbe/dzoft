@@ -32,6 +32,10 @@ test('the buttons above the tabs are actions, not a second set of tabs',()=>{
  for(const a of ['payment','progress','message','extra'])assert.match(ws,new RegExp('data-workspace-action="'+a+'"'));
  assert.doesNotMatch(ws,/data-workspace-action="(?:documents|history)"/);
  assert.match(tabs,/var deep=\{payment:'billing\/pay',progress:'work\/publish',message:'messages\/c-msg'\}\[dest\]/);
+ // 14 Dec 2026: one main action at the top; the same buttons are moved (never copied) into the tab they act on.
+ assert.match(tabs,/placeAction\('progress','work','line'\);\nplaceAction\('payment','billing','main'\);\nplaceAction\('extra','billing','line'\);/);
+ assert.match(tabs,/b\.className='btn '\+cls;box\.appendChild\(b\);/);
+ assert.match(tabs,/main\.addEventListener\('click',function\(event\)\{\n var action=event\.target\.closest\('\[data-workspace-action\]'\);/);
  assert.match(tabs,/if\(dest==='extra'\)\{newExtra\(\);return;\}/);
 });
 
