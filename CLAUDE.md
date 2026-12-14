@@ -97,7 +97,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   tuiles ; Vue d’ensemble = « Prochaine action » (facture impayée, supplément chez le client, brouillon à envoyer, demande à chiffrer,
   sinon prochaine étape : le bouton ouvre seulement le bon onglet), puis Travaux et demandes (3 étapes, progression), Paiements (montant
   convenu, reçu, reste) et Dernières mises à jour (Partagé / Privé). Toutes les fonctions restent dans leurs onglets. Étapes suivantes
-  de la maquette, pas encore faites : liste unique des suivis avec filtres, brouillon de message avec « Informations à inclure », menu.
+  de la maquette, pas encore faites : liste unique des suivis avec filtres, brouillon de message avec « Informations à inclure ».
+  Étape 2 (14 déc. 2026, maquette validée par Roland) : une seule action en haut, « Créer un message ↗ » ; les trois autres boutons sont
+  déplacés (jamais copiés) dans l’en-tête de leur onglet : « ＋ Mise à jour » dans Travaux et demandes, « € Enregistrer un paiement » et
+  « ＋ Ajouter un supplément » dans Paiements (`placeAction` dans `project-workspace-tabs.js`). Menu : 7 entrées gardées tant que Roland
+  n’a pas choisi les 4 de la maquette.
   Menu de la fiche projet et de l’éditeur sur téléphone (≤ 950 px, 18 nov. 2026) : fermé = `inert` (ni clavier ni lecteur d’écran),
   ouvert = focus dans le menu, Tab y reste, Échap le ferme et rend le focus au bouton ☰ ; jamais `inert` sur ordinateur (e2e).
   Fiche projet : carte « Journal du projet » (13 nov. 2026), privée : entrées datées {d, k, t} (fait, demande du client,

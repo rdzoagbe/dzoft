@@ -111,6 +111,22 @@ if(leftover){ // Future app features must not disappear if a new panel was added
  workPane.appendChild(extra);
 }
 
+/* 14 Dec 2026 (owner's mock-up): one main action at the top, « Créer un message ». The other actions sit in the tab
+   they act on: the update in Travaux et demandes, the payment and the extra in Paiements. The same buttons are moved
+   (not copied), so there is still one way into each action on the page. */
+function placeAction(action,pane,cls){
+ var b=intro.querySelector('[data-workspace-action="'+action+'"]'),head=panes[pane].querySelector('.project-panel-heading');
+ if(!b||!head)return;
+ var box=head.querySelector('.project-panel-actions');
+ if(!box){box=document.createElement('div');box.className='project-panel-actions';head.appendChild(box);}
+ b.className='btn '+cls;box.appendChild(b);
+}
+placeAction('progress','work','line');
+placeAction('payment','billing','main');
+placeAction('extra','billing','line');
+var messageAction=intro.querySelector('[data-workspace-action="message"]');
+if(messageAction)messageAction.className='btn main';
+
 // The data may have arrived before these containers existed.
 if(window.DzoftProjectSummary)window.DzoftProjectSummary.render();
 var buttons=Array.from(nav.querySelectorAll('[data-project-tab]'));
@@ -162,7 +178,7 @@ overview.addEventListener('click',function(event){
 });
 // Existing overview actions previously only scrolled. Now they also reveal
 // their corresponding section before focusing the real business component.
-intro.addEventListener('click',function(event){
+main.addEventListener('click',function(event){
  var action=event.target.closest('[data-workspace-action]');
  if(!action)return;
  event.preventDefault();
