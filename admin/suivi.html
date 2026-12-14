@@ -57,6 +57,9 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 .link{display:flex;gap:8px;margin-top:8px}
 .link input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--soft)}
 .ok{background:var(--okbg);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px}
+.invoice-remind-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0 0}
+.invoice-remind-top[hidden]{display:none}
+.invoice-remind-top span{font-size:14px;font-weight:700;color:#8a4b00}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
 .pill{font-size:11.5px;font-weight:800;border-radius:20px;padding:2px 9px;text-transform:uppercase;letter-spacing:.03em;background:#e3f9fd;color:#0b6577}
 .pill.on{background:var(--okbg);color:var(--ok)}
@@ -393,6 +396,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       <div><span>Reste à facturer <small>(pas à encaisser)</small></span><strong id="iv-remaining">—</strong></div>
     </div>
     <div class="invoice-payment-truth" id="iv-payment-truth" aria-live="polite"><strong>Encaissements vérifiés</strong><span>Chargement du solde réellement reçu…</span></div>
+    <p class="invoice-remind-top" id="iv-remind-top" hidden><button class="btn main" type="button" id="iv-remind-top-btn"></button><span id="iv-remind-top-note"></span></p>
     <p class="invoice-amount-explanation" id="iv-explanation" role="status">Vérification du calcul des factures…</p>
     <section class="invoice-stage" aria-labelledby="iv-create-title">
       <div class="invoice-stage-heading"><span class="invoice-step">01</span><div><h3 id="iv-create-title">Créer une facture</h3><p>Préparez et vérifiez le montant <b>avant</b> de confirmer. Le numéro officiel n’est attribué qu’au dernier clic.</p></div></div>
@@ -1007,7 +1011,23 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     }).join('') : '<div class="invoice-empty">Aucune facture émise pour ce projet. Le formulaire ci-dessus vous permet de créer la première.</div>';
     DzoftTracking.lockInvoices(Q);
     renderInvoiceActions();
+    remindShortcut();
   }
+  /* 14 Dec 2026: the reminder button of an unpaid invoice sits far down the page. This shortcut at the top presses that
+     same button (same checks, same window); it appears only while an unpaid invoice offers a reminder. */
+  function remindShortcut(){
+    var box = $('iv-remind-top'), first = document.querySelector('#invs [data-a="payment-reminder"]');
+    if (!box) return;
+    box.hidden = !first;
+    if (!first) return;
+    var row = first.closest('[data-i]'), x = row && Q.invoices[+row.dataset.i];
+    $('iv-remind-top-btn').textContent = il('Relancer le paiement (e-mail ou WhatsApp)','Payment reminder (email or WhatsApp)');
+    $('iv-remind-top-note').textContent = x ? (x.num ? x.num + ' · ' : '') + eur(creditInfo(x).open) + il(' à régler',' to pay') : '';
+  }
+  $('iv-remind-top-btn').onclick = function(){
+    var first = document.querySelector('#invs [data-a="payment-reminder"]');
+    if (first) first.click();
+  };
   /* Real delivery status from the outbox, never from the timestamp recorded
      when the owner clicked Send. Separate client and owner copy are audited. */
   function invoiceTitle(x){ var name=x.n||'Facture'; var known={'Facture de solde':'Final invoice','Facture d’acompte':'Deposit invoice','Facture intermédiaire':'Interim invoice','Facture complémentaire':'Additional invoice'};return document.documentElement.lang==='en'?(known[name]||name):name; }
