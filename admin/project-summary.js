@@ -166,7 +166,7 @@ document.addEventListener('click',function(e){
  var g=e.target.closest&&e.target.closest('[data-ps-go]');if(!g)return;
  var tab=document.getElementById('project-tab-'+g.dataset.psGo);if(tab){tab.click();tab.scrollIntoView({block:'nearest'});}
 });
-function render(){renderSummary();renderDocuments();}
+function render(){renderSummary();renderDocuments();document.dispatchEvent(new CustomEvent('dzoft:project-summary'));}
 /* The extra-work widget (Argent) redraws itself after creating, repricing or withdrawing a proposal. Mark the summary
    stale then, and fetch again when Vue d'ensemble or Documents is shown (not on every keystroke in the calculator). */
 var stale=false;
@@ -188,6 +188,9 @@ function update(input){
  });
 }
 document.addEventListener('dzoft:locale-change',render);
-window.DzoftProjectSummary={update:update,render:render,refreshIfStale:refreshIfStale};
+window.DzoftProjectSummary={update:update,render:render,refreshIfStale:refreshIfStale,
+ /* Read-only views for the single list of follow-ups (project-follow.js). */
+ changes:function(){return (state.changes||[]).slice();},
+ next:function(){return state.quote&&state.quote.accepted_at?nextAction():null;}};
 if(window.DzoftProjectData)update(window.DzoftProjectData);
 })();

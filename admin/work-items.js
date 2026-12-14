@@ -40,6 +40,8 @@ function load(){
   // Automatic GitHub activity groups are kept for the weekly summary only. They are listed as tasks
   // only once the owner has acted on one (moved it out of « to verify », or shared it with the client).
   items=(Array.isArray(data)?data:[]).filter(function(x){return x&&(!x.source_group||x.published_at||x.status!=='review');});loaded=true;render();
+  // The single list of follow-ups (project-follow.js) shows these tasks too; it only reads them.
+  document.dispatchEvent(new CustomEvent('dzoft:work-items'));
  }).catch(function(){
   root.replaceChildren();
   root.append(el('p','jr-task-message error',t('Tâches indisponibles. Votre journal est conservé.','Tasks unavailable. Your journal is preserved.')));
@@ -225,7 +227,9 @@ function syncFromGithub(rows){
  }).finally(function(){autoPromise=null;});
  return autoPromise;
 }
-window.DzoftWorkItems={syncFromGithub:syncFromGithub,refresh:load};
+window.DzoftWorkItems={syncFromGithub:syncFromGithub,refresh:load,
+ /* Read-only copy for the single list of follow-ups (project-follow.js). */
+ list:function(){return items.slice();}};
 var fold=root.closest('details');
 if(fold){
  fold.addEventListener('toggle',function(){if(fold.open&&(!loaded||!busy))load();});

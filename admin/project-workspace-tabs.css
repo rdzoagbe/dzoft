@@ -134,3 +134,27 @@
 .project-panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .workspace-shell .workspace-intro-row{align-items:flex-start}
 .workspace-shell .workspace-actions{margin-top:12px}
+
+/* Stage 3: one list of follow-ups with filters (project-follow.js). */
+.pf-follow{display:grid;gap:14px;margin-bottom:16px}
+.pf-follow[hidden]{display:none}
+.pf-sub{margin:2px 0 0;color:#647089;font-size:13px}
+.pf-filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px}
+.pf-filters button{border:1px solid #cfd6e6;background:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;font-weight:600;color:#3d4660;cursor:pointer;min-height:36px}
+.pf-filters button span{color:#647089;font-weight:500}
+.pf-filters button[aria-pressed=true]{background:#e9edff;border-color:#c6cffa;color:#3448D6}
+.pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #eef1f6;cursor:pointer}
+.pf-row:hover,.pf-row:focus-visible{background:#fafbfe}
+.pf-row:focus-visible{outline:2px solid #4361EE;outline-offset:-2px}
+.pf-row>div{min-width:0}
+.pf-row strong{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.pf-row small{display:block;color:#647089;font-size:13px}
+.pf-right{display:flex;align-items:center;gap:8px;flex:none}
+.pf-right i{font-style:normal;color:#647089}
+.pf-detail{background:#fafbfe;border-top:1px solid #eef1f6;padding:12px 18px}
+.pf-detail p{margin:0 0 10px;color:#3d4660;font-size:14px}
+.pf-add{border-top:1px solid #eef1f6;background:#fafbfe;padding:14px 18px;display:grid;gap:8px}
+.pf-add-choices{display:flex;flex-wrap:wrap;gap:8px}
+.pf-add small{color:#647089;font-size:12.5px}
+.pf-empty{padding:12px 18px;margin:0;border-top:1px solid #eef1f6}
+.ps-pill.amber{background:#fff0d6;color:#8a5200}

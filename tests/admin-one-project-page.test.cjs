@@ -68,7 +68,7 @@ test('the summary and the documents are read-only and use server figures',()=>{
  assert.match(summary,/r\.status==='proposed'&&!r\.sent_at/);
  // The summary is fetched again after the extra-work widget changed, when Vue d'ensemble or Documents is shown.
  assert.match(summary,/new MutationObserver\(function\(\)\{stale=true;\}\)/);
- assert.match(tabs,/\(id==='overview'\|\|id==='documents'\)&&window\.DzoftProjectSummary&&window\.DzoftProjectSummary\.refreshIfStale/);
+ assert.match(tabs,/if\(id!=='billing'&&window\.DzoftProjectSummary&&window\.DzoftProjectSummary\.refreshIfStale\)window\.DzoftProjectSummary\.refreshIfStale\(\);/);
  // Opening the payment form unfolds the sections around it.
  assert.match(read('assets/project-tracking.js'),/for\(var up=target\.parentElement;up;up=up\.parentElement\)if\(up\.tagName==='DETAILS'\)up\.open=true;/);
  assert.match(suivi,/window\.DzoftProjectData = \{ Q: Q, C: C, sb: sb, QID: QID \};/);
