@@ -48,6 +48,9 @@ function openInvoices(){
 function nextAction(){
  var ch=state.changes||[],inv=state.tracking?openInvoices():[];
  if(inv.length){var x=inv[0],left=Math.round((Number(x.amt)-paidFor(x.id)-creditFor(x.id))*100)/100;
+  // The client says it is paid: no reminder is offered for that invoice (same rule as the Payments tab and the server);
+  // the thing to do is to check the bank account and record the payment.
+  if(x.payment_reported_at)return {title:tr('Paiement annoncé par le client, à vérifier','Payment reported by the client, to verify'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' : vérifiez votre compte, puis enregistrez le paiement.',': check your account, then record the payment.'),go:'billing',button:tr('Vérifier le paiement','Verify the payment')};
   return {title:tr('Paiement attendu','Payment expected'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' à régler',' to pay'),go:'billing',button:tr('Préparer une relance','Prepare a reminder')};}
  var sent=ch.filter(function(r){return r.status==='proposed'&&r.sent_at;})[0];
  if(sent)return {title:tr('Supplément en attente de signature','Extra waiting for signature'),sub:tr('Chez le client depuis le ','With the client since ')+day(sent.sent_at),go:'billing',button:tr('Voir le supplément','See the extra')};
@@ -56,6 +59,8 @@ function nextAction(){
  var asked=ch.filter(function(r){return r.status==='requested';})[0];
  if(asked)return {title:tr('Demande du client à chiffrer','Client request to price'),sub:asked.title||'',go:'billing',button:tr('Voir la demande','See the request'),raw:false};
  var st=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&!x.done&&String(x.t||'').trim();})[0];
+ // The deposit step is handled in Paiements (its controls are moved there), every other step in Travaux et demandes.
+ if(st&&st.k==='deposit')return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'billing',button:tr('Voir les paiements','See payments'),raw:true};
  if(st)return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'work',button:tr('Ouvrir les travaux','Open the work'),raw:true};
  return {title:tr('Tout est à jour','Everything is up to date'),sub:tr('Aucune action en attente sur ce projet.','Nothing is waiting on this project.')};
 }

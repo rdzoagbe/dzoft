@@ -1024,6 +1024,13 @@ test('One project page: summary, five tabs, signed extras only, official documen
  await expect(summary.locator('.ps-card').first()).toContainText('Étape B');
  await expect(summary.locator('.ps-next')).not.toContainText('Paiement attendu');
  await expect(summary.locator('.ps-card').first()).toContainText('1 étapes terminées sur 2');
+ // A payment the client reported is to verify, never to chase.
+ await page.evaluate(()=>{const Q=window.DzoftProjectData.Q;Q.invoices=[{id:'rep',num:'F-REP',amt:300,paid:false,payment_reported_at:'2026-12-01T10:00:00Z'}];});
+ await page.locator('[data-project-tab="documents"]').click();
+ await page.locator('[data-project-tab="overview"]').click();
+ await expect(summary.locator('.ps-next')).toContainText('Paiement annoncé par le client, à vérifier');
+ await expect(summary.locator('.ps-next')).toContainText('Vérifier le paiement');
+ await expect(summary.locator('.ps-next')).not.toContainText('relance');
  await expect(summary).toContainText('Application web installable');
  await expect(summary.locator('.ps-wait')).toContainText('Synthetic pending proposal');
  // Documents: contract, the signed extra (not the proposal), the two payment receipts.
