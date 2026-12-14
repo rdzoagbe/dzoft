@@ -204,6 +204,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   propose l’e-mail (PDF archivé + copie de Roland, file d’envoi habituelle) et/ou WhatsApp (message prêt, FR/EN, lien vers la facture
   dans l’espace client, Roland appuie sur Envoyer) ; rien ne part sans « Envoyer ». « Relancer le paiement (e-mail ou WhatsApp) » est
   aussi visible sur chaque facture impayée. Test e2e « Invoice send window ».
+  « Copie à » (14 déc. 2026, demande de Roland : garder une trace sur les deux adresses d’un client) : champ facultatif de la fenêtre de
+  relance, une seule adresse, envoyée en copie du même e-mail (`cc` Brevo), jamais l’adresse principale une seconde fois ; les deux
+  adresses sont notées dans `notifications.recipient` et affichées dans « Dernières relances ». La fiche client ne change pas.
+  Tests `tests/payment-reminder.test.cjs`, `tests/reminder-result.test.cjs`.
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».

@@ -14,7 +14,9 @@
     'PDF privé indisponible':'The private PDF is unavailable.',
     'Relance déjà en cours ou journal indisponible.':'A reminder is already being processed, or the activity log is unavailable.',
     'Traitement en cours — résultat à vérifier':'Processing — check the result',
-    'Service e-mail non configuré':'The email service is not configured.'
+    'Service e-mail non configuré':'The email service is not configured.',
+    'Adresse en copie invalide.':'The copy address is not valid.',
+    'L’adresse en copie est déjà le destinataire principal.':'The copy address is already the main recipient.'
   }; return errors[message] || 'Unable to complete this action. Check the invoice details and your connection, then try again.'; };
   window.DzoftReminder = { open: async function (quoteId, invoiceId) {
     if (document.getElementById('payment-reminder')) return;
@@ -32,11 +34,13 @@
         var p=await call('preview'); invoiceId=p.invoice_id; if(!messageLanguage)messageLanguage=p.lang==='en'?'en':'fr';
         box.innerHTML='<p><b>'+escape(p.client)+'</b> · '+escape(p.amount)+'</p><label>'+(p.deposit_only?t('Acompte prévu au devis accepté','Deposit from the accepted quote'):t('Facture','Invoice'))+'<select data-invoice style="width:100%">'+p.invoices.map(function(i){return '<option value="'+escape(i.id)+'"'+(i.id===invoiceId?' selected':'')+'>'+escape(i.label)+'</option>';}).join('')+'</select></label>'+
           '<p><label><input type="checkbox" data-email '+(p.email?'checked':'disabled')+'> E-mail · '+escape(p.email||t('Adresse manquante dans la fiche client','Add an email to the client record'))+'</label></p>'+
+          '<label>'+t('Copie à (facultatif, une adresse)','Copy to (optional, one address)')+'<input data-cc type="email" autocomplete="off" placeholder="nom@exemple.fr" style="width:100%;box-sizing:border-box"></label>'+
+          '<p style="font-size:13px">'+t('Le même e-mail part aussi à cette adresse ; les deux adresses sont notées dans l’historique.','The same email also goes to this address; both addresses are logged in the history.')+'</p>'+
           '<p><label><input type="checkbox" data-wa> WhatsApp</label></p><label>'+t('Numéro WhatsApp du client (+33…)','Client WhatsApp number (+33…)')+'<input data-phone type="tel" value="'+escape(p.phone?('+'+p.phone):'')+'" style="width:100%;box-sizing:border-box"></label>'+
           '<p style="font-size:13px">'+t('WhatsApp utilise le compte connecté sur cet appareil. Vérifiez qu’il s’agit de votre numéro professionnel, puis appuyez sur Envoyer dans WhatsApp.','WhatsApp uses the account signed in on this device. Check that it is your business number, then tap Send in WhatsApp.')+'</p>'+
           '<label>'+t('Langue du message','Message language')+'<select data-message-language><option value="fr"'+(messageLanguage==='fr'?' selected':'')+'>Français</option><option value="en"'+(messageLanguage==='en'?' selected':'')+'>English</option></select></label><label>'+t('Message au client','Client message')+'<textarea data-message maxlength="3000" rows="7" style="width:100%;box-sizing:border-box">'+escape(p.message)+'</textarea></label>'+
           '<p><label><input type="checkbox" data-pdf '+(p.has_pdf?'checked':'disabled')+'> '+t('Joindre le PDF à l’e-mail (si disponible, 7 Mo max.)','Attach invoice PDF to email (if available, max. 7 MB)')+'</label></p>'+
-          '<button type="button" class="btn main" data-send>'+t('Envoyer la relance','Send reminder')+'</button><p data-result role="status" style="white-space:pre-wrap"></p><h3>'+t('Dernières relances','Recent reminders')+'</h3><div>'+ (p.history.length?p.history.map(function(h){return '<p style="font-size:13px">'+escape(new Date(h.created_at).toLocaleString())+' · '+(h.kind==='payment_whatsapp'?'WhatsApp': 'E-mail')+' · '+escape(h.kind==='payment_whatsapp'&&h.ok?t('Préparé, envoi à confirmer dans WhatsApp','Prepared; confirm sending in WhatsApp'):h.ok?t('Accepté par le service e-mail (réception non confirmée)','Accepted by email service (delivery not confirmed)'):errorText(h.error))+'</p>';}).join(''):t('Aucune relance.','No reminders yet.'))+'</div>';
+          '<button type="button" class="btn main" data-send>'+t('Envoyer la relance','Send reminder')+'</button><p data-result role="status" style="white-space:pre-wrap"></p><h3>'+t('Dernières relances','Recent reminders')+'</h3><div>'+ (p.history.length?p.history.map(function(h){return '<p style="font-size:13px">'+escape(new Date(h.created_at).toLocaleString())+' · '+(h.kind==='payment_whatsapp'?'WhatsApp': 'E-mail')+(h.recipient?' · '+escape(h.recipient):'')+' · '+escape(h.kind==='payment_whatsapp'&&h.ok?t('Préparé, envoi à confirmer dans WhatsApp','Prepared; confirm sending in WhatsApp'):h.ok?t('Accepté par le service e-mail (réception non confirmée)','Accepted by email service (delivery not confirmed)'):errorText(h.error))+'</p>';}).join(''):t('Aucune relance.','No reminders yet.'))+'</div>';
         box.querySelector('[data-message-language]').onchange=function(e){messageLanguage=e.target.value;load();};
         box.querySelector('[data-invoice]').onchange=function(e){invoiceId=e.target.value;load();};
         box.querySelector('[data-send]').onclick=async function(){
@@ -49,6 +53,9 @@
           var message=box.querySelector('[data-message]').value.trim();
           if(!message){status.textContent=t('Ajoutez un message.','Enter a message.');return;}
           var attach=box.querySelector('[data-pdf]').checked;
+          var cc=email?box.querySelector('[data-cc]').value.trim():'';
+          if(cc&&!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(cc)){status.textContent=t('Adresse en copie invalide.','The copy address is not valid.');return;}
+          if(cc&&cc.toLowerCase()===String(p.email||'').toLowerCase()){status.textContent=t('L’adresse en copie est déjà le destinataire principal.','The copy address is already the main recipient.');return;}
           // Reserve a window during the user gesture; asynchronous requests otherwise trigger popup blockers.
           var popup=wa?window.open('about:blank','_blank'):null;
           if(popup)popup.opener=null;
@@ -70,9 +77,9 @@
           function failure(e) {return e.message==='delivery-unknown'?t('Délai dépassé : le résultat de l’envoi est inconnu. Vérifiez l’historique avant toute nouvelle tentative.','Timed out: the sending result is unknown. Check the reminder history before trying again.'):errorText(e.message);}
           try {
             if(email){try {
-              var sent=await deliver('email',{message:message,attach_pdf:attach});
+              var sent=await deliver('email',Object.assign({message:message,attach_pdf:attach},cc?{cc:cc}:{}));
               if(!sent || sent.ok!==true)throw new Error('unconfirmed');
-              outcomes.push({kind:sent.warning?'error':'success',title:t('✓ E-mail envoyé au service de messagerie','✓ Email submitted successfully'),message:t('Destinataire : ','Recipient: ')+p.email+' · '+new Date().toLocaleString(en()?'en-GB':'fr-FR')+'\n'+t('L’envoi a été accepté par Brevo. La réception dans la boîte du client n’est pas encore confirmée.','Brevo accepted the email. Delivery to the client’s inbox is not yet confirmed.')+(sent.warning?'\n'+t('Le journal n’a pas pu être mis à jour. Ne renvoyez pas cet e-mail.','The activity log could not be updated. Do not resend this email.'):'')});
+              outcomes.push({kind:sent.warning?'error':'success',title:t('✓ E-mail envoyé au service de messagerie','✓ Email submitted successfully'),message:t('Destinataire : ','Recipient: ')+p.email+(cc?t(' · copie : ',' · copy: ')+cc:'')+' · '+new Date().toLocaleString(en()?'en-GB':'fr-FR')+'\n'+t('L’envoi a été accepté par Brevo. La réception dans la boîte du client n’est pas encore confirmée.','Brevo accepted the email. Delivery to the client’s inbox is not yet confirmed.')+(sent.warning?'\n'+t('Le journal n’a pas pu être mis à jour. Ne renvoyez pas cet e-mail.','The activity log could not be updated. Do not resend this email.'):'')});
             }catch(e){outcomes.push({kind:'error',title:t('E-mail : envoi non confirmé','Email: sending not confirmed'),message:failure(e)});}draw(false);}
             if(wa){try {
               var prepared=await deliver('whatsapp',{message:message,phone:number});
