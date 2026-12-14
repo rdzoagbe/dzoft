@@ -7,6 +7,7 @@ var quoteId=new URLSearchParams(location.search).get('q');
 var root=document.getElementById('jr-tasks-slot'),sb=window.RDsb;
 if(!quoteId||!root||!sb||!sb.session())return;
 var items=[],busy=false,loaded=false,refreshQueued=false,autoPromise=null,tasksExpanded=false;
+window.DzoftWorkItems={list:function(){return items.slice();}};
 var statusNames={todo:['À faire','To do'],working:['En cours','In progress'],review:['À vérifier','To verify'],done:['Terminé','Completed']};
 var categories={design:['Interface','Interface'],accounts:['Comptes et profils','Accounts and profiles'],venue:['Lieux et événements','Venues and events'],chat:['Messages','Messaging'],safety:['Sécurité','Security'],other:['Autre','Other']};
 var safeGithub={
@@ -40,6 +41,8 @@ function load(){
   // Automatic GitHub activity groups are kept for the weekly summary only. They are listed as tasks
   // only once the owner has acted on one (moved it out of « to verify », or shared it with the client).
   items=(Array.isArray(data)?data:[]).filter(function(x){return x&&(!x.source_group||x.published_at||x.status!=='review');});loaded=true;render();
+  // The single list of follow-ups (project-follow.js) shows these tasks too; it only reads them.
+  document.dispatchEvent(new CustomEvent('dzoft:work-items'));
  }).catch(function(){
   root.replaceChildren();
   root.append(el('p','jr-task-message error',t('Tâches indisponibles. Votre journal est conservé.','Tasks unavailable. Your journal is preserved.')));
