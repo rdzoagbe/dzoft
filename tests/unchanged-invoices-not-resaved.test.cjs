@@ -8,15 +8,16 @@ const html=fs.readFileSync(path.join(__dirname,'..','admin','suivi.html'),'utf8'
 
 test('the page remembers the invoices as loaded and leaves them out of a save when unchanged',()=>{
   assert.match(html,/Q = r && r\[0\];\n      invoicesLoaded = JSON\.stringify\(\(Q && Q\.invoices\) \|\| \[\]\);/);
-  assert.match(html,/if \(sentInvoices === invoicesLoaded\) \{ row = Object\.assign\(\{\}, row\); delete row\.invoices; sentInvoices = null; \}/);
+  assert.match(html,/if \(sentInvoices === invoicesLoaded && !invoiceSavesInFlight\) \{ row = Object\.assign\(\{\}, row\); delete row\.invoices; sentInvoices = null; \}/);
   // a real change is still sent, and becomes the new reference once the server accepted it
-  assert.match(html,/then\(function\(\)\{ if \(sentInvoices !== null\) invoicesLoaded = sentInvoices;/);
+  assert.match(html,/then\(function\(\)\{ if \(counted\) \{ invoiceSavesInFlight--; invoicesLoaded = sentInvoices; \}/);
 });
 
 test('the same logic, run: unchanged → left out, changed → sent',()=>{
-  const a=html.indexOf("  var invoicesLoaded = '[]';"),b=html.indexOf('  // Private recipient used only to prepare a manual e-mail draft.');
+  const a=html.indexOf("  var invoicesLoaded = '[]', invoiceSavesInFlight = 0;"),b=html.indexOf('  // Private recipient used only to prepare a manual e-mail draft.');
   const sent=[];
-  const ctx={$:()=>({}),QID:'q',sb:{update:(t,id,row)=>{sent.push(row);return Promise.resolve();}},load(){},fail(){}};
+  let release=[];
+  const ctx={$:()=>({}),QID:'q',sb:{update:(t,id,row)=>{sent.push(row);return new Promise(r=>release.push(r));}},load(){},fail(){}};
   const fn=new Function('ctx','with(ctx){'+html.slice(a,b)+';return {save:save,set:function(v){invoicesLoaded=v;}};}')(ctx);
   const invoices=[{id:'a',amt:350,num:'F-1'}];
   fn.set(JSON.stringify(invoices));
@@ -24,4 +25,8 @@ test('the same logic, run: unchanged → left out, changed → sent',()=>{
   assert.deepStrictEqual(Object.keys(sent[0]),['steps']);
   fn.save({steps:[],invoices:[{id:'a',amt:350,num:'F-1',file:'x.pdf'}]});
   assert.deepStrictEqual(Object.keys(sent[1]),['steps','invoices']);
+  // An edit is still being saved and the owner puts the original value back: the original must be sent too,
+  // or the server would keep the edit while the page shows the original.
+  fn.save({steps:[],invoices:invoices});
+  assert.deepStrictEqual(Object.keys(sent[2]),['steps','invoices']);
 });

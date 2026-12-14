@@ -618,15 +618,18 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   /* 14 Dec 2026: invoices that were not touched are never sent back. The server keeps amounts as « 350.00 » while the
      browser would send « 350 »; its guard on paid invoices compares the text and refused the whole save (steps, notes and
      the payment reminder that saves first). Only a real change to the invoices is sent. */
-  var invoicesLoaded = '[]';
+  var invoicesLoaded = '[]', invoiceSavesInFlight = 0;
   function save(row, reload){
     $('sync').textContent = 'enregistrement…';
     var sentInvoices = null;
     if (row && 'invoices' in row) {
       sentInvoices = JSON.stringify(row.invoices || []);
-      if (sentInvoices === invoicesLoaded) { row = Object.assign({}, row); delete row.invoices; sentInvoices = null; }
+      // While an earlier save of the invoices is still on its way, the reference is not reliable: send them again.
+      if (sentInvoices === invoicesLoaded && !invoiceSavesInFlight) { row = Object.assign({}, row); delete row.invoices; sentInvoices = null; }
+      else invoiceSavesInFlight++;
     }
-    return sb.update('quotes', QID, row).then(function(){ if (sentInvoices !== null) invoicesLoaded = sentInvoices; $('sync').textContent = 'enregistré ✓'; if (reload) load(); return true; }, function(e){ $('sync').textContent = 'non enregistré'; fail(e); return false; });
+    var counted = sentInvoices !== null;
+    return sb.update('quotes', QID, row).then(function(){ if (counted) { invoiceSavesInFlight--; invoicesLoaded = sentInvoices; } $('sync').textContent = 'enregistré ✓'; if (reload) load(); return true; }, function(e){ if (counted) invoiceSavesInFlight--; $('sync').textContent = 'non enregistré'; fail(e); return false; });
   }
   // Private recipient used only to prepare a manual e-mail draft.
   function mailTo(){ return [C && C.email, C && C.contact].map(function(x){ return (x || '').trim(); }).filter(function(x){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); })[0] || ''; }
