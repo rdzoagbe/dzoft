@@ -1015,6 +1015,15 @@ test('One project page: summary, five tabs, signed extras only, official documen
  await summary.locator('[data-ps-go="billing"]').last().click();
  await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Paiements');
  await page.locator('[data-project-tab="overview"]').click();
+ // Steps are edited in place on the page: the overview follows when it is shown again, without a reload.
+ // An older invoice marked paid with no payment row is already counted by the server: never a « payment expected ».
+ await page.evaluate(()=>{const Q=window.DzoftProjectData.Q;Q.steps=[{t:'Étape A',done:true},{t:'Étape B',done:false}];Q.invoices=[{id:'old',num:'F-OLD',amt:300,paid:true}];});
+ await page.locator('[data-project-tab="documents"]').click();
+ await page.locator('[data-project-tab="overview"]').click();
+ // (this sample has a draft extra, which comes before the next step in « Prochaine action »)
+ await expect(summary.locator('.ps-card').first()).toContainText('Étape B');
+ await expect(summary.locator('.ps-next')).not.toContainText('Paiement attendu');
+ await expect(summary.locator('.ps-card').first()).toContainText('1 étapes terminées sur 2');
  await expect(summary).toContainText('Application web installable');
  await expect(summary.locator('.ps-wait')).toContainText('Synthetic pending proposal');
  // Documents: contract, the signed extra (not the proposal), the two payment receipts.

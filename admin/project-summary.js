@@ -33,9 +33,13 @@ function stepRows(){
  var from=first<0?Math.max(0,rows.length-3):Math.max(0,Math.min(first-1,rows.length-3));
  return {rows:rows.slice(from,from+3),done:done,total:all.length};
 }
+function legacyPaid(x){return !('care' in x)&&x.paid===true&&!receipts().some(function(r){return r.invoice_id===x.id;});}
 function openInvoices(){
  return (Array.isArray(state.quote.invoices)?state.quote.invoices:[]).filter(function(x){
   if(!x||!(Number(x.amt)>0))return false;
+  // Same rule as the server (project_tracking « legacy »): an older invoice marked paid, with no payment row
+  // of its own, is already counted as received. Never ask to chase it.
+  if(legacyPaid(x))return false;
   return paidFor(x.id)+creditFor(x.id)<Number(x.amt)-0.005;
  });
 }
@@ -165,7 +169,7 @@ function watchChanges(){
  var w=document.getElementById('dzoft-owner-changes');if(!w||w._psWatched||typeof MutationObserver!=='function')return;
  w._psWatched=true;new MutationObserver(function(){stale=true;}).observe(w,{childList:true,subtree:true});
 }
-function refreshIfStale(){watchChanges();if(stale&&window.DzoftProjectData){stale=false;update(window.DzoftProjectData);}}
+function refreshIfStale(){watchChanges();if(stale&&window.DzoftProjectData){stale=false;update(window.DzoftProjectData);}else render();}
 function update(input){
  state.sb=input.sb;state.quote=input.Q;state.client=input.C;render();
  if(!input.Q||!input.Q.accepted_at){state.tracking=null;state.changes=[];render();return;}

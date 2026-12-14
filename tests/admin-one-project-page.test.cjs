@@ -44,7 +44,12 @@ test('the summary and the documents are read-only and use server figures',()=>{
  assert.match(summary,/var ACCEPTED=\['approved','in_progress','completed'\]/);
  assert.match(summary,/r\.decided_at&&num\(r\.extra_price\)!==null/);
  assert.match(summary,/settled=Number\(x\.amt\)>0&&got\+cr>=Number\(x\.amt\)-0\.005/);
- assert.doesNotMatch(summary,/x\.paid/);
+ // The only use of the invoice's own flag is the server's « legacy » rule: marked paid AND no payment row of its own.
+ assert.strictEqual((summary.match(/x\.paid/g)||[]).length,1);
+ assert.match(summary,/function legacyPaid\(x\)\{return !\('care' in x\)&&x\.paid===true&&!receipts\(\)\.some\(function\(r\)\{return r\.invoice_id===x\.id;\}\);\}/);
+ assert.match(summary,/if\(legacyPaid\(x\)\)return false;/);
+ // Steps and journal are edited in place on the page: the overview is drawn again each time it is shown.
+ assert.match(summary,/update\(window\.DzoftProjectData\);\}else render\(\);\}/);
  // Still to receive = contract + signed extras − verified payments: a signed extra not yet invoiced is included.
  assert.match(summary,/Math\.max\(0,Math\.round\(num\(q\.accepted_total\)\*100\)\+extras-Math\.round\(\(num\(t\.credits\)\|\|0\)\*100\)-Math\.round\(num\(t\.received\)\*100\)\)\/100/);
  assert.match(summary,/row\(tr\('Reste à recevoir','Still to receive'\),money\(due\(\)\),'orange',''\)/);
