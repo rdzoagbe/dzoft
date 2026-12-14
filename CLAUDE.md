@@ -198,6 +198,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   propose l’e-mail (PDF archivé + copie de Roland, file d’envoi habituelle) et/ou WhatsApp (message prêt, FR/EN, lien vers la facture
   dans l’espace client, Roland appuie sur Envoyer) ; rien ne part sans « Envoyer ». « Relancer le paiement (e-mail ou WhatsApp) » est
   aussi visible sur chaque facture impayée. Test e2e « Invoice send window ».
+  Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
+  paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
+  tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».
   Avoirs (18 nov. 2026, migration `20261118120000_credit_notes.sql`) : une facture émise ne se modifie ni ne se supprime ;
   « Annuler ou réduire (avoir) » sur chaque facture émise par DZOFT (reste à payer > 0) émet un avoir `issue_credit_note`
   (série A-AAAA-NNNN, cite numéro et date de la facture, motif obligatoire, total ou partiel, jamais plus que le reste impayé,

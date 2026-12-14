@@ -1391,3 +1391,29 @@ test('Withdrawn proposals are archived: kept under a closed « Archives » secti
  await expect(old).toContainText('D-SYNTHETIC-001-C1');
  expect(errors).toEqual([]);
 });
+
+test('Payments tab: a reminder shortcut at the top presses the unpaid invoice’s own reminder button',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ // Unpaid final invoice: the shortcut names it and its open amount, above the list of invoices.
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#billing',{waitUntil:'domcontentloaded'});
+ const top=page.locator('#iv-remind-top');
+ await expect(top).toBeVisible();
+ await expect(top).toContainText('Relancer le paiement');
+ await expect(top).toContainText('F-2026-0003');
+ await expect(top).toContainText('700');
+ const original=page.locator('#invs [data-a="payment-reminder"]');
+ await expect(original).toHaveCount(1);
+ const above=await page.evaluate(()=>document.getElementById('iv-remind-top').getBoundingClientRect().top<document.getElementById('invs').getBoundingClientRect().top);
+ expect(above).toBe(true);
+ // Same button, same checks: the shortcut only clicks it.
+ await page.evaluate(()=>{window.__reminderClicks=0;document.querySelector('#invs [data-a="payment-reminder"]').addEventListener('click',()=>{window.__reminderClicks++;});});
+ await page.locator('#iv-remind-top-btn').click();
+ expect(await page.evaluate(()=>window.__reminderClicks)).toBe(1);
+ // Nothing to chase: no shortcut.
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1#billing',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#c-inv')).toBeVisible();
+ await expect(page.locator('#iv-remind-top')).toBeHidden();
+ expect(errors).toEqual([]);
+});
