@@ -42,7 +42,8 @@ function items(){
    en:'The extra '+(r.proposal_number||'')+priceEn+' is waiting for your signature in your client space. Nothing starts without your agreement.'});
  });
  (Array.isArray(q.docs)?q.docs:[]).slice(0,6).forEach(function(doc,i){
-  if(!doc||!String(doc.n||'').trim())return;
+  // Same rule as the client space (okDocs): a document without an https:// link is not shown to the client, so never announce it.
+  if(!doc||!String(doc.n||'').trim()||!/^https:\/\//i.test(String(doc.u||'').trim()))return;
   out.push({id:'doc-'+i,label:tr('Document : ','Document: ')+doc.n,
    fr:'Le document « '+doc.n+' » est disponible dans votre espace client, onglet Documents.',
    en:'The document “'+doc.n+'” is available in your client space, under Documents.'});

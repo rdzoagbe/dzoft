@@ -19,7 +19,7 @@ const summary={
   openInvoices:()=>[{id:'a',num:'F-2026-0003',left:700,reported:false},{id:'b',num:'F-2026-0004',left:50,reported:true}],
   changes:()=>[{id:'c1',status:'proposed',sent_at:'2026-12-01',proposal_number:'D-1-C1',extra_price:100},{id:'c2',status:'proposed',sent_at:null,proposal_number:'D-1-C2',extra_price:40}]
 };
-const project=lang=>({Q:{accepted_at:'2026-11-01',steps:[{t:'Maquettes',done:true},{t:'Version de test',ask:true}],docs:[{n:'Guide de test',u:'https://example.invalid/g'}]},C:{nom:'Camille Durand',lang}});
+const project=lang=>({Q:{accepted_at:'2026-11-01',steps:[{t:'Maquettes',done:true},{t:'Version de test',ask:true}],docs:[{n:'Guide de test',u:'https://example.invalid/g'},{n:'Sans lien',u:''},{n:'Lien non sûr',u:'http://example.invalid/x'}]},C:{nom:'Camille Durand',lang}});
 
 test('only what the client can act on is offered',()=>{
   const {api}=load(project('fr'),summary);
@@ -27,6 +27,8 @@ test('only what the client can act on is offered',()=>{
   assert.strictEqual(ids.join(','),'inv-a,step-1,chg-c1,doc-0');
   // not offered: an invoice the client reported as paid, a step already done, a draft extra the client cannot see
   assert.ok(!ids.includes('inv-b')&&!ids.includes('step-0')&&!ids.includes('chg-c2'));
+  // nor a document the client space would not show (no https:// link)
+  assert.ok(!ids.includes('doc-1')&&!ids.includes('doc-2'));
 });
 
 test('the draft is written in the client’s language and stays factual',()=>{
