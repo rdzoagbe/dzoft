@@ -102,6 +102,9 @@ const syntheticSb = `
   files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),upload:()=>Promise.reject(Error('Read-only fixture'))},
   insert:()=>Promise.reject(Error('Read-only fixture')),
   update:(table,id,values)=>{window.__syntheticCalls.push('update:'+table);
+    // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
+    if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
+      return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
     if(table==='quotes'&&values&&values.progress_draft){quote.progress_draft=values.progress_draft;return Promise.resolve({});}
     if(table==='settings'&&values&&'google_client_id' in values){window.__gcid=values.google_client_id;return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));
@@ -1521,5 +1524,22 @@ test('Messages tab: « Informations à inclure » prepares a draft in the reply 
  expect(calls.filter(c=>/insert:messages|process-notification-outbox|payment-reminder/.test(c))).toEqual([]);
  await box.locator('[data-md-clear]').click();
  await expect(page.locator('#reply')).toHaveValue('');
+ expect(errors).toEqual([]);
+});
+
+test('Payment reminder opens: unchanged invoices are not sent back to the server before it',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1&saveFixture=1#billing',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#iv-remind-top')).toBeVisible();
+ await page.evaluate(()=>{window.__opens=[];window.DzoftReminder.open=(quote,invoice)=>{window.__opens.push(invoice);};});
+ await page.locator('#iv-remind-top-btn').click();
+ // The save before the reminder succeeds because the untouched invoices are left out, and the reminder opens for the unpaid invoice.
+ await expect.poll(()=>page.evaluate(()=>window.__opens)).toEqual(['unpaid-final']);
+ const keys=await page.evaluate(()=>window.__savedKeys);
+ expect(keys.length).toBeGreaterThan(0);
+ for(const k of keys)expect(k).not.toContain('invoices');
+ await expect(page.locator('#sync')).toHaveText('enregistré ✓');
  expect(errors).toEqual([]);
 });

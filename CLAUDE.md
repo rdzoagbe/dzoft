@@ -224,6 +224,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».
+  Factures non renvoyées (14 déc. 2026, la relance affichait « An invoice with recorded receipts cannot be removed or changed ») : le
+  serveur garde les montants « 350.00 », le navigateur renverrait « 350 », et la garde `guard_receipt_invoices` compare le texte. La fiche
+  ne renvoie donc plus les factures quand elles n’ont pas changé (`invoicesLoaded` dans `save()`), ce qui débloque la relance et les
+  enregistrements d’étapes. Reste à faire côté base, avec l’accord de Roland : comparer les montants en nombres dans la garde, sinon une
+  vraie modification de facture (archiver un PDF) sur un projet déjà payé sera encore refusée. Test `tests/unchanged-invoices-not-resaved.test.cjs`.
   Avoirs (18 nov. 2026, migration `20261118120000_credit_notes.sql`) : une facture émise ne se modifie ni ne se supprime ;
   « Annuler ou réduire (avoir) » sur chaque facture émise par DZOFT (reste à payer > 0) émet un avoir `issue_credit_note`
   (série A-AAAA-NNNN, cite numéro et date de la facture, motif obligatoire, total ou partiel, jamais plus que le reste impayé,
