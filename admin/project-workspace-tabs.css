@@ -158,3 +158,15 @@
 .pf-add small{color:#647089;font-size:12.5px}
 .pf-empty{padding:12px 18px;margin:0;border-top:1px solid #eef1f6}
 .ps-pill.amber{background:#fff0d6;color:#8a5200}
+
+/* Stage 4: « Informations à inclure » above the reply box (message-draft.js). */
+.md-box{border:1px solid #e1e6f2;border-radius:12px;padding:12px 14px;margin:12px 0;background:#fafbfe;min-width:0}
+.md-box[hidden]{display:none}
+.md-box legend{font-weight:700;font-size:14px;padding:0 6px}
+.md-list{display:grid;gap:8px;margin-bottom:10px}
+.md-item{display:flex;align-items:flex-start;gap:9px;border:1px solid #e1e6f2;border-radius:10px;padding:9px 11px;background:#fff;font-size:14px;cursor:pointer}
+.md-item input{width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:#4361EE}
+.md-item span{min-width:0;overflow-wrap:anywhere}
+.md-item:has(input:checked){border-color:#4361EE;background:#eef1ff}
+.md-actions{display:flex;flex-wrap:wrap;gap:8px}
+.md-note{margin:8px 0 0;color:#647089;font-size:12.5px}

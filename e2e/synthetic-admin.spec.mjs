@@ -1498,3 +1498,28 @@ test('Work tab: one list of follow-ups with filters; a line only opens the place
  await expect(page.locator('#steps .st input.t').last()).toBeFocused();
  expect(errors).toEqual([]);
 });
+
+test('Messages tab: « Informations à inclure » prepares a draft in the reply box and sends nothing',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('dialog',d=>d.accept());
+ const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#messages',{waitUntil:'domcontentloaded'});
+ const box=page.locator('#md-box');
+ await expect(box).toContainText('Informations à inclure');
+ // The unpaid final invoice of the sample is offered; the draft extra (not sent to the client) is not.
+ await expect(box.locator('.md-item')).toContainText(['F-2026-0003']);
+ await expect(box).not.toContainText('Synthetic pending proposal');
+ await box.locator('.md-item input').first().check();
+ await box.locator('[data-md-prepare]').click();
+ const text=await page.locator('#reply').inputValue();
+ expect(text).toContain('La facture F-2026-0003');
+ expect(text).toContain('est à régler');
+ expect(text).toContain('Roland · DZOFT');
+ // Preparing a draft writes in the box only: no message, no e-mail.
+ const calls=await page.evaluate(()=>window.__syntheticCalls);
+ expect(calls.filter(c=>/insert:messages|process-notification-outbox|payment-reminder/.test(c))).toEqual([]);
+ await box.locator('[data-md-clear]').click();
+ await expect(page.locator('#reply')).toHaveValue('');
+ expect(errors).toEqual([]);
+});
