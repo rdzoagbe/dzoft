@@ -14,7 +14,7 @@ var day=function(v){if(!v)return '';var d=new Date(String(v).length===10?v+'T12:
 var LABELS={client:['Retour client','Waiting for client','amber'],doing:['En cours','In progress','blue'],todo:['À faire','To do','grey'],done:['Terminé','Done','green']};
 var ORDER={client:0,doing:1,todo:2,done:3};
 var CLOSED=['withdrawn','rejected','declined','cancelled'];
-var filter='all',opened=null,adding=false;
+var filter='all',opened=null,adding=false,tasksAsked=false;
 
 var box=document.createElement('section');
 box.id='pf-follow';box.className='pf-follow';
@@ -68,6 +68,8 @@ function render(){
  var q=quote();
  if(!q||!q.accepted_at){box.hidden=true;box.innerHTML='';return;}
  box.hidden=false;
+ // Private tasks are read only when their fold is opened: ask for them once, the first time this list is shown.
+ if(!tasksAsked&&!pane.hidden&&window.DzoftWorkItems&&window.DzoftWorkItems.refresh){tasksAsked=true;window.DzoftWorkItems.refresh();}
  var all=rows(),list=all.filter(function(r){return filter==='all'||r.status===filter;});
  var next=window.DzoftProjectSummary&&window.DzoftProjectSummary.next?window.DzoftProjectSummary.next():null;
  var h='';
@@ -115,7 +117,11 @@ function addNew(kind){
  adding=false;render();
  if(kind==='change'){if(window.DzoftProjectWorkspace)window.DzoftProjectWorkspace.newExtra();return;}
  if(kind==='task'){var slot=document.getElementById('jr-tasks-slot');reveal(slot);var input=slot&&slot.querySelector('.jr-task-new input');if(input)setTimeout(function(){input.focus({preventScroll:true});},350);return;}
- var add=document.getElementById('st-add');reveal(document.getElementById('c-steps'));if(add)add.click();
+ // The step editor is folded by default: add the step, then open the editor on the new line.
+ var add=document.getElementById('st-add');if(add)add.click();
+ var last=document.querySelectorAll('#steps .st');last=last[last.length-1];
+ reveal(last||document.getElementById('steps')||document.getElementById('c-steps'));
+ var field=last&&last.querySelector('input.t');if(field)setTimeout(function(){field.focus({preventScroll:true});},350);
 }
 box.addEventListener('click',function(e){
  var t=e.target;

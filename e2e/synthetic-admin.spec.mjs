@@ -1466,6 +1466,8 @@ test('Work tab: one list of follow-ups with filters; a line only opens the place
  await expect(list).toContainText('Synthetic signed extra');
  await expect(list).toContainText('Signé, à réaliser');
  await expect(list).toContainText('Brouillon à relire et à envoyer');
+ // Private tasks are in the list too (the sample has one in progress).
+ await expect(list).toContainText('Synthetic interface review');
  const all=await list.locator('.pf-row').count();
  await expect(list.locator('[data-pf-filter="all"]')).toContainText(String(all));
  // Give the steps real states, as the page does when the owner edits them in place.
@@ -1489,5 +1491,10 @@ test('Work tab: one list of follow-ups with filters; a line only opens the place
  await expect(list.locator('[data-pf-new]')).toHaveCount(0);
  const calls=await page.evaluate(()=>window.__syntheticCalls);
  expect(calls.filter(c=>/^(update|insert|remove):|save_project_work_item|owner_create_change|owner_price_change|publish_project_updates/.test(c))).toEqual([]);
+ // Choosing « a step the client can see » adds the step with the page's own button and opens the folded editor on it.
+ await list.locator('[data-pf-add]').first().click();
+ await list.locator('[data-pf-new="step"]').click();
+ await expect(page.locator('#steps .st input.t').last()).toBeVisible();
+ await expect(page.locator('#steps .st input.t').last()).toBeFocused();
  expect(errors).toEqual([]);
 });

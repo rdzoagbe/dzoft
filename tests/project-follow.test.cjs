@@ -16,7 +16,12 @@ test('it reads the three existing sources and nothing else',()=>{
   assert.match(js,/window\.DzoftProjectData&&window\.DzoftProjectData\.Q/);
   assert.match(js,/window\.DzoftWorkItems\.list\(\)/);
   assert.match(js,/window\.DzoftProjectSummary\.changes\(\)/);
-  assert.match(read('admin/work-items.js'),/window\.DzoftWorkItems=\{list:function\(\)\{return items\.slice\(\);\}\};/);
+  // one exported object only: an earlier separate assignment was overwritten by the final one
+  const wi=read('admin/work-items.js');
+  assert.strictEqual((wi.match(/window\.DzoftWorkItems=/g)||[]).length,1);
+  assert.match(wi,/window\.DzoftWorkItems=\{syncFromGithub:syncFromGithub,refresh:load,[\s\S]{0,120}list:function\(\)\{return items\.slice\(\);\}\}/);
+  // after a change in Paiements, the list is refreshed when Travaux et demandes is shown again
+  assert.match(read('admin/project-workspace-tabs.js'),/if\(id!=='billing'&&window\.DzoftProjectSummary&&window\.DzoftProjectSummary\.refreshIfStale\)/);
   assert.match(read('admin/project-summary.js'),/changes:function\(\)\{return \(state\.changes\|\|\[\]\)\.slice\(\);\}/);
 });
 

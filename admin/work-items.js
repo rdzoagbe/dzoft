@@ -7,7 +7,6 @@ var quoteId=new URLSearchParams(location.search).get('q');
 var root=document.getElementById('jr-tasks-slot'),sb=window.RDsb;
 if(!quoteId||!root||!sb||!sb.session())return;
 var items=[],busy=false,loaded=false,refreshQueued=false,autoPromise=null,tasksExpanded=false;
-window.DzoftWorkItems={list:function(){return items.slice();}};
 var statusNames={todo:['À faire','To do'],working:['En cours','In progress'],review:['À vérifier','To verify'],done:['Terminé','Completed']};
 var categories={design:['Interface','Interface'],accounts:['Comptes et profils','Accounts and profiles'],venue:['Lieux et événements','Venues and events'],chat:['Messages','Messaging'],safety:['Sécurité','Security'],other:['Autre','Other']};
 var safeGithub={
@@ -228,7 +227,9 @@ function syncFromGithub(rows){
  }).finally(function(){autoPromise=null;});
  return autoPromise;
 }
-window.DzoftWorkItems={syncFromGithub:syncFromGithub,refresh:load};
+window.DzoftWorkItems={syncFromGithub:syncFromGithub,refresh:load,
+ /* Read-only copy for the single list of follow-ups (project-follow.js). */
+ list:function(){return items.slice();}};
 var fold=root.closest('details');
 if(fold){
  fold.addEventListener('toggle',function(){if(fold.open&&(!loaded||!busy))load();});
