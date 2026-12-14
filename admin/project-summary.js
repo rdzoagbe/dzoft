@@ -191,6 +191,8 @@ document.addEventListener('dzoft:locale-change',render);
 window.DzoftProjectSummary={update:update,render:render,refreshIfStale:refreshIfStale,
  /* Read-only views for the single list of follow-ups (project-follow.js). */
  changes:function(){return (state.changes||[]).slice();},
+ /* Unpaid invoices by the recorded payments (same rule as the next action), for the message draft. */
+ openInvoices:function(){return state.quote&&state.tracking?openInvoices().map(function(x){return {id:x.id,num:x.num||'',left:Math.round((Number(x.amt)-paidFor(x.id)-creditFor(x.id))*100)/100,reported:!!x.payment_reported_at};}):[];},
  next:function(){return state.quote&&state.quote.accepted_at?nextAction():null;}};
 if(window.DzoftProjectData)update(window.DzoftProjectData);
 })();

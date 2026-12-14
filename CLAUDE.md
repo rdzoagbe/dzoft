@@ -107,6 +107,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (`DzoftProjectSummary.changes()`, propositions closes exclues : elles restent dans les Archives) ; filtres Tout · À faire · En cours ·
   Retour client · Terminé ; bandeau « À suivre ». Lecture seule : une ligne ouvre seulement l’endroit où l’élément se gère (étape, tâche,
   Paiements) ; « ＋ Ajouter un suivi » ouvre un des trois formulaires existants. Tests `tests/project-follow.test.cjs`, e2e « follow-ups ».
+  Étape 4 (14 déc. 2026) : `admin/message-draft.js`, « Informations à inclure » au-dessus de la réponse (onglet Messages) : factures à régler
+  (hors paiement annoncé par le client), étapes à valider, suppléments envoyés à signer (jamais un brouillon), documents partagés ;
+  « Préparer le brouillon » écrit le texte dans la zone de réponse, dans la langue du client (`clients.lang`), sans jamais dire qu’un paiement
+  est reçu ; rien ne part avant « Envoyer la réponse ». Tests `tests/message-draft.test.cjs`, e2e « Informations à inclure ».
   Menu de la fiche projet et de l’éditeur sur téléphone (≤ 950 px, 18 nov. 2026) : fermé = `inert` (ni clavier ni lecteur d’écran),
   ouvert = focus dans le menu, Tab y reste, Échap le ferme et rend le focus au bouton ☰ ; jamais `inert` sur ordinateur (e2e).
   Fiche projet : carte « Journal du projet » (13 nov. 2026), privée : entrées datées {d, k, t} (fait, demande du client,
