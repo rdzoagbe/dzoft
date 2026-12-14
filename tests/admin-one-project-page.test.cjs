@@ -14,10 +14,10 @@ test('the project page and the quote editor use the dashboard menu names and ord
  assert.doesNotMatch(nav,/\bsb\.(?:update|insert|remove|rpc)\(/);
 });
 
-test('five tabs: Vue d’ensemble, Travail, Argent, Documents, Messages',()=>{
+test('five tabs: Vue d’ensemble, Travaux et demandes, Paiements, Documents, Messages',()=>{
  new vm.Script(tabs);
  const ids=[...tabs.matchAll(/\{id:'([a-z]+)',fr:'([^']+)'/g)].map(m=>m[1]+':'+m[2]);
- assert.deepStrictEqual(ids,['overview:Vue d’ensemble','work:Travail','billing:Argent','documents:Documents','messages:Messages']);
+ assert.deepStrictEqual(ids,['overview:Vue d’ensemble','work:Travaux et demandes','billing:Paiements','documents:Documents','messages:Messages']);
  // Extras live with the money; documents and client files have their own tab.
  assert.match(tabs,/var changes=document\.getElementById\('c-changes'\);\nif\(changes\)billing\.appendChild\(changes\);/);
  assert.match(tabs,/\['c-docs','c-files'\]\.forEach/);
@@ -44,10 +44,24 @@ test('the summary and the documents are read-only and use server figures',()=>{
  assert.match(summary,/var ACCEPTED=\['approved','in_progress','completed'\]/);
  assert.match(summary,/r\.decided_at&&num\(r\.extra_price\)!==null/);
  assert.match(summary,/settled=Number\(x\.amt\)>0&&got\+cr>=Number\(x\.amt\)-0\.005/);
- assert.doesNotMatch(summary,/x\.paid/);
+ // The only use of the invoice's own flag is the server's « legacy » rule: marked paid AND no payment row of its own.
+ assert.strictEqual((summary.match(/x\.paid/g)||[]).length,1);
+ assert.match(summary,/function legacyPaid\(x\)\{return !\('care' in x\)&&x\.paid===true&&!receipts\(\)\.some\(function\(r\)\{return r\.invoice_id===x\.id;\}\);\}/);
+ assert.match(summary,/if\(legacyPaid\(x\)\)return false;/);
+ // Steps and journal are edited in place on the page: the overview is drawn again each time it is shown.
+ assert.match(summary,/update\(window\.DzoftProjectData\);\}else render\(\);\}/);
  // Still to receive = contract + signed extras − verified payments: a signed extra not yet invoiced is included.
  assert.match(summary,/Math\.max\(0,Math\.round\(num\(q\.accepted_total\)\*100\)\+extras-Math\.round\(\(num\(t\.credits\)\|\|0\)\*100\)-Math\.round\(num\(t\.received\)\*100\)\)\/100/);
- assert.match(summary,/tile\(tr\('Reste à encaisser','Still to receive'\),money\(due\(\)\),'orange'\)/);
+ assert.match(summary,/row\(tr\('Reste à recevoir','Still to receive'\),money\(due\(\)\),'orange',''\)/);
+ // Simpler overview (14 Dec 2026): the « next action » only points to a tab; an invoice counts as unpaid from the recorded payments.
+ assert.match(summary,/paidFor\(x\.id\)\+creditFor\(x\.id\)<Number\(x\.amt\)-0\.005/);
+ assert.match(summary,/var tab=document\.getElementById\('project-tab-'\+g\.dataset\.psGo\);if\(tab\)\{tab\.click\(\)/);
+ // A payment the client reported is to verify, never to chase; the deposit step opens Paiements, where it is handled.
+ assert.match(summary,/if\(x\.payment_reported_at\)return \{title:tr\('Paiement annoncé par le client, à vérifier'/);
+ assert.match(summary,/if\(st&&st\.k==='deposit'\)return \{title:st\.t,[^}]*go:'billing'/);
+ // A draft extra (not sent) is never described as waiting for the client.
+ assert.match(summary,/r\.status==='proposed'&&r\.sent_at/);
+ assert.match(summary,/r\.status==='proposed'&&!r\.sent_at/);
  // The summary is fetched again after the extra-work widget changed, when Vue d'ensemble or Documents is shown.
  assert.match(summary,/new MutationObserver\(function\(\)\{stale=true;\}\)/);
  assert.match(tabs,/\(id==='overview'\|\|id==='documents'\)&&window\.DzoftProjectSummary&&window\.DzoftProjectSummary\.refreshIfStale/);

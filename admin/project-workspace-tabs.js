@@ -26,8 +26,8 @@ host.className='project-focus-panels';
 /* One project page (17 Nov 2026): five tabs. « billing » keeps its id so existing links (#billing/pay…) still work. */
 var sections=[
  {id:'overview',fr:'Vue d’ensemble',en:'Overview'},
- {id:'work',fr:'Travail',en:'Work'},
- {id:'billing',fr:'Argent',en:'Money'},
+ {id:'work',fr:'Travaux et demandes',en:'Work and requests'},
+ {id:'billing',fr:'Paiements',en:'Payments'},
  {id:'documents',fr:'Documents',en:'Documents'},
  {id:'messages',fr:'Messages',en:'Messages'}
 ];
@@ -53,7 +53,7 @@ function paneTitle(item,panel){
  h.innerHTML='<h2></h2><p></p>';h.querySelector('h2').dataset.fr=item.fr;
  h.querySelector('h2').dataset.en=item.en;
  var subs={
-  work:['Étapes, avancement publié et journal privé.','Milestones, published progress and private journal.'],
+  work:['Étapes, validations, avancement publié et journal privé, au même endroit.','Milestones, approvals, published progress and private journal, in one place.'],
   billing:['Factures, paiements reçus, suppléments et suivi mensuel.','Invoices, payments received, extra work and monthly maintenance.'],
   documents:['Contrat, compléments, factures et reçus en PDF, puis les fichiers du projet et ceux du client.','Contract, extra work, invoices and receipts as PDF, then project and client files.'],
   messages:['Échanges avec le client et historique des e-mails.','Client conversations and email history.']

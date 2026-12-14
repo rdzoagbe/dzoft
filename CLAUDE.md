@@ -92,6 +92,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   chiffres du serveur ; suivi.html lui passe ses données par `window.DzoftProjectData`). `projet.html` ne fait plus que rediriger
   les anciens liens vers le bon onglet. Même menu partout (`editor-navigation.js` reprend `workspace-nav-v6.js`).
   Test `tests/admin-one-project-page.test.cjs`.
+  Fiche projet simplifiée, étape 1 (14 déc. 2026, maquette fournie par Roland) : onglets renommés Vue d’ensemble · Travaux et demandes ·
+  Paiements · Documents · Messages (identifiants `work` / `billing` inchangés, anciens liens valables) ; en-tête sans slogan ni trois
+  tuiles ; Vue d’ensemble = « Prochaine action » (facture impayée, supplément chez le client, brouillon à envoyer, demande à chiffrer,
+  sinon prochaine étape : le bouton ouvre seulement le bon onglet), puis Travaux et demandes (3 étapes, progression), Paiements (montant
+  convenu, reçu, reste) et Dernières mises à jour (Partagé / Privé). Toutes les fonctions restent dans leurs onglets. Étapes suivantes
+  de la maquette, pas encore faites : liste unique des suivis avec filtres, brouillon de message avec « Informations à inclure », menu.
   Menu de la fiche projet et de l’éditeur sur téléphone (≤ 950 px, 18 nov. 2026) : fermé = `inert` (ni clavier ni lecteur d’écran),
   ouvert = focus dans le menu, Tab y reste, Échap le ferme et rend le focus au bouton ☰ ; jamais `inert` sur ordinateur (e2e).
   Fiche projet : carte « Journal du projet » (13 nov. 2026), privée : entrées datées {d, k, t} (fait, demande du client,
