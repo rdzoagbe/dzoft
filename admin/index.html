@@ -251,7 +251,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="settings-redesign.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261118-onebutton">
+<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261215-first">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261117-blue">
 </head>
@@ -359,6 +359,18 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <div><span class="sd-eyebrow">DZOFT · ADMIN</span><h1 id="sd-title">Tableau de bord</h1><p id="sd-subtitle">Clients, projets, facturation et encaissements au même endroit.</p></div>
           <div class="sd-head-actions"><button type="button" class="btn line" data-go="dossiers" id="sd-find">Rechercher un dossier</button><button type="button" class="btn main" id="sd-new-quote">+ Nouveau devis</button></div>
         </div>
+        <!-- First things first (15 Dec 2026): what needs doing, then the projects; shortcuts and figures come after. -->
+        <div class="sd-content">
+          <aside class="sd-surface sd-actions" aria-labelledby="sd-actions-title">
+            <div class="sd-surface-head"><div><span class="sd-overline">À SUIVRE</span><h2 id="sd-actions-title">À faire</h2><p id="sd-actions-help">Le plus urgent en premier.</p></div></div>
+            <div id="sd-action-list" class="sd-action-list" aria-live="polite"></div>
+            <button type="button" class="sd-text-link" data-go="inbox">Ouvrir les messages →</button>
+          </aside>
+          <section class="sd-surface sd-projects" aria-labelledby="sd-projects-title">
+            <div class="sd-surface-head"><div><span class="sd-overline">VUE D'ENSEMBLE</span><h2 id="sd-projects-title">Projets clients</h2><p>Ouvrez un dossier pour gérer devis, suppléments et factures.</p></div><button class="sd-text-link" type="button" data-go="projects">Tous les projets →</button></div>
+            <div id="sd-project-list" class="sd-project-list"></div>
+          </section>
+        </div>
         <div class="sd-quick" id="sd-quick" role="group" aria-label="Actions rapides" data-no-translate>
           <button type="button" class="sd-quick-btn" data-quick="pay"><span aria-hidden="true">€</span><b>Enregistrer un paiement</b></button>
           <button type="button" class="sd-quick-btn" data-quick="publish"><span aria-hidden="true">↗</span><b>Publier une avancée</b></button>
@@ -383,17 +395,6 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           </form>
         </dialog>
         <div class="sd-stats" id="sd-stats" aria-live="polite"><p class="sd-placeholder">Chargement des indicateurs…</p></div>
-        <div class="sd-content">
-          <section class="sd-surface sd-projects" aria-labelledby="sd-projects-title">
-            <div class="sd-surface-head"><div><span class="sd-overline">VUE D'ENSEMBLE</span><h2 id="sd-projects-title">Projets clients</h2><p>Ouvrez un dossier pour gérer devis, suppléments et factures.</p></div><button class="sd-text-link" type="button" data-go="projects">Tous les projets →</button></div>
-            <div id="sd-project-list" class="sd-project-list"></div>
-          </section>
-          <aside class="sd-surface sd-actions" aria-labelledby="sd-actions-title">
-            <div class="sd-surface-head"><div><span class="sd-overline">À SUIVRE</span><h2 id="sd-actions-title">À faire</h2><p id="sd-actions-help">Le plus urgent en premier.</p></div></div>
-            <div id="sd-action-list" class="sd-action-list" aria-live="polite"></div>
-            <button type="button" class="sd-text-link" data-go="inbox">Ouvrir les messages →</button>
-          </aside>
-        </div>
         <details class="sd-email-history"><summary>Historique des e-mails et notifications</summary><div id="email-delivery-health" role="status">Vérification de l'envoi…</div><div id="email-log"></div></details>
         <p class="sd-verification" id="sd-verification">Les encaissements affichés sont uniquement ceux confirmés dans le suivi du projet. Aucune réception n'est validée automatiquement.</p>
       </div>
@@ -2167,7 +2168,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="installed-app-menu.js?v=20261119-audit-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
-<script src="dashboard-v3.js?v=20261118-backup"></script>
+<script src="dashboard-v3.js?v=20261215-first"></script>
 <script src="unified-app-shell.js?v=20261117-nav7"></script>
 <script src="../assets/change-requests.js?v=20261121-archive"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>

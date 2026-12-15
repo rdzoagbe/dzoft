@@ -87,6 +87,7 @@ function renderActions(data){
   $("sd-action-list").innerHTML=list.length?shown.map(row).join('')+
    (more>0?'<details class="sd-more"><summary>'+tr("Voir les "+more+" autres actions","Show "+more+" more actions")+'</summary>'+list.slice(8).map(row).join('')+'</details>':''):
    '<p class="sd-empty">'+(data.ready?tr("Tout est à jour : aucune action en attente.","All up to date: nothing waiting."):tr("Synchronisation des actions…","Loading actions…"))+'</p>';
+  waitingLine(data,list.length);
   return;
  }
  var tasks=root.DzoftToday?root.DzoftToday.build({
@@ -102,6 +103,15 @@ function renderActions(data){
   return '<button type="button" class="sd-action" data-go="'+esc(a.target)+'">'+
     '<span class="sd-action-dot '+esc(a.category)+'"></span><span class="sd-action-copy"><strong>'+tr(label[0],label[1])+'</strong><small>'+esc(a.name)+(a.amount!==null?" · "+money(a.amount):"")+'</small></span><span class="sd-action-chevron">›</span></button>';
  }).join(''):'<p class="sd-empty">'+(data.ready?tr("Aucune priorité détectée dans les dossiers accessibles.","No outstanding priority found in accessible cases."):tr("Synchronisation des actions…","Loading actions…"))+'</p>';
+ waitingLine(data,Math.min(actions.length,7));
+}
+/* The line under the title says how much is waiting (15 Dec 2026), so the first glance answers « what do I do now? ». */
+function waitingLine(data,n){
+ var global=location.hash==='#/vue-globale'||location.hash==='#vue-globale';
+ if(!data.ready||global)return;
+ $("sd-subtitle").textContent=n?
+   tr(n+(n>1?" choses à faire.":" chose à faire."),n+(n>1?" things to do.":" thing to do.")):
+   tr("Rien d’urgent : tout est à jour.","Nothing urgent: everything is up to date.");
 }
 function translateShell(){
  var global=location.hash==='#/vue-globale'||location.hash==='#vue-globale';
@@ -182,6 +192,6 @@ $("sd-pick").addEventListener("close",function(){
 });
 translateQuick();
 document.addEventListener("dzoft:locale-change",function(){if(lastInput)render(lastInput);});
-window.addEventListener("hashchange",function(){if(lastInput)translateShell();});
+window.addEventListener("hashchange",function(){if(lastInput){translateShell();renderActions(lastInput);}});
 root.DzoftWorkspaceDashboard={render:render};
 })(window);
