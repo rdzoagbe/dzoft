@@ -1823,3 +1823,29 @@ test('Progress by feature: with the admin in English, the client summary stays i
  expect(text).toContain('• Application web installable : réalisé et vérifié de notre côté.');
  expect(errors).toEqual([]);
 });
+
+test('Page translator keeps line breaks of any text it does not translate, in French and in English',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/index.html',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.documentElement.lang==='fr');
+ const check=async()=>page.evaluate(async()=>{
+  const box=document.createElement('div');box.style.whiteSpace='pre-wrap';box.id='tt-box';
+  box.textContent='Bonjour Camille,\n\nLa facture   F-2026-0003 reste à régler.\nBien cordialement,';
+  const known=document.createElement('span');known.id='tt-known';known.textContent='Enregistrer un encaissement vérifié';
+  const editable=document.createElement('div');editable.contentEditable='true';editable.id='tt-edit';editable.textContent='Enregistrer un encaissement vérifié';
+  document.body.append(box,known,editable);
+  await new Promise(r=>setTimeout(r,50));
+  const out={box:box.textContent,known:known.textContent,edit:editable.textContent};
+  box.remove();known.remove();editable.remove();return out;
+ });
+ let r=await check();
+ expect(r.box).toBe('Bonjour Camille,\n\nLa facture   F-2026-0003 reste à régler.\nBien cordialement,');
+ await page.evaluate(()=>{const b=document.querySelector('[data-dzoft-lang="en"]');if(b)b.click();else{localStorage.setItem('dzoft-ui-locale','en');}});
+ if(!(await page.evaluate(()=>document.documentElement.lang==='en'))){await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.documentElement.lang==='en');}
+ r=await check();
+ expect(r.box).toBe('Bonjour Camille,\n\nLa facture   F-2026-0003 reste à régler.\nBien cordialement,');
+ expect(r.known).toBe('Record verified payment'); // the dictionary still works
+ expect(r.edit).toBe('Enregistrer un encaissement vérifié'); // typed text is never rewritten
+ expect(errors).toEqual([]);
+});
