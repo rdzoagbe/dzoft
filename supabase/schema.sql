@@ -1512,7 +1512,7 @@ create or replace function private.guard_receipt_invoices()
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare r record; i jsonb; prev jsonb;
+declare r record; i jsonb; prev jsonb; amount_changed boolean;
 begin
  for r in
   select distinct invoice_id
@@ -1523,8 +1523,12 @@ begin
    where value->>'id'=r.invoice_id;
   select value into prev from jsonb_array_elements(coalesce(old.invoices,'[]'::jsonb))
    where value->>'id'=r.invoice_id;
-  if i is null or i->>'amt' is distinct from prev->>'amt'
-   or i->>'num' is distinct from prev->>'num'
+  if i is null then raise exception 'An invoice with recorded receipts cannot be removed or changed'; end if;
+  if coalesce(i->>'amt','') ~ '^[0-9]+([.][0-9]+)?$' and coalesce(prev->>'amt','') ~ '^[0-9]+([.][0-9]+)?$'
+  then amount_changed := (i->>'amt')::numeric is distinct from (prev->>'amt')::numeric;
+  else amount_changed := i->>'amt' is distinct from prev->>'amt';
+  end if;
+  if amount_changed or i->>'num' is distinct from prev->>'num'
   then raise exception 'An invoice with recorded receipts cannot be removed or changed'; end if;
   if coalesce(current_setting('dzoft.receipt_write',true),'')<>'yes'
    and i->>'paid' is distinct from prev->>'paid'
