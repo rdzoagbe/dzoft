@@ -44,6 +44,14 @@ test('client portal keeps secondary pages available and authenticated',()=>{
  assert.match(html,/client-more/);
  assert.match(html,/NAV\.filter\(function\(n\)\{return primaryNav\.indexOf\(n\[0\]\)<0;\}\)/);
  assert.match(html,/DzoftTracking\.client\(sb\)/);
+ // Phone (15 Dec 2026): four entries + « Plus », which lists every other page.
+ assert.match(html,/var PHONE_NAV = \['accueil','projets','messages','compte'\];/);
+ assert.match(html,/var others = NAV\.filter\(function\(n\)\{ return PHONE_NAV\.indexOf\(n\[0\]\) < 0; \}\);/);
+ assert.match(html,/phoneBar\(page, pend, navigationLink\);/);
+ assert.match(html,/\['nav', 'cbar'\]\.forEach\(function\(id\)\{ var box = \$\(id\), badge = box && box\.querySelector\('a\[href="#\/messages"\] i'\); if \(badge\) badge\.remove\(\); \}\);/,'read messages clear both badges');
+ const css=read('espace/simplified-client.css');
+ assert.match(css,/@media\(max-width:950px\)\{\n body\.dzoft-client \.side\{display:none\}/);
+ assert.match(css,/@media print\{\.cbar\{display:none!important\}\}/);
 });
 
 test('updated scripts parse as JavaScript and provide compact layouts on mobile',()=>{

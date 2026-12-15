@@ -185,6 +185,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 - Clients et Devis, une seule recherche (15 déc. 2026, étape 5 de la revue de l’admin) : la case du haut (« Trouver un client, un devis,
   un projet… ») est la seule visible ; elle remplit les cases de Clients et Devis (`#c-search`, `#q-search`), gardées dans la page mais cachées.
   Une date manquante s’affiche « — », jamais « Invalid Date ». Test `tests/one-search-box.test.cjs`.
+- Espace client, barre du téléphone (15 déc. 2026, étape 6 de la revue, maquette client validée par Roland) : sur téléphone (≤ 950 px),
+  la barre du bas a quatre entrées qui tiennent sur une ligne, Accueil · Projets · Messages · Compte (`PHONE_NAV`, libellés courts, nom
+  complet pour les lecteurs d’écran), et « Plus », qui ouvre les autres pages (Mes demandes, Mes devis, Environnement, Documents ; pastille
+  des devis en attente). Mêmes pages et mêmes adresses qu’avant ; sur ordinateur, le menu latéral ne change pas. Échap ferme « Plus ».
+  Données fictives des tests : `e2e/client-fixture.mjs`. Tests `tests/simplified-workspace.test.cjs`, e2e `client-phone-menu.spec.mjs`.
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
