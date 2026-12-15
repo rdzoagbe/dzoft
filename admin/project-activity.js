@@ -25,6 +25,7 @@ var KIND={
  money:['Argent','Money','money','green'],
  work:['Travail','Work','work','blue'],
  quote:['Devis','Quote','money','grey'],
+ github:['GitHub','GitHub','work','grey'],
  journal:['Journal privé','Private journal','private','grey']
 };
 // The event names the server really writes (project_events.event_type check in supabase/schema.sql).
@@ -80,6 +81,14 @@ function items(){
   var k=JOURNAL[j.k]||JOURNAL.fait;
   out.push({t:t,dateOnly:true,kind:'journal',raw:true,label:tr('Journal · '+k[0],'Journal · '+k[1]),text:String(j.t)});
  });
+ // GitHub days (read by admin/github-journal.js from the address saved on the project): counts and fixed categories only,
+ // never a commit text.
+ var gh=window.DzoftGithubJournal;
+ if(gh&&typeof gh.days==='function')(gh.days()||[]).forEach(function(day){
+  var t=stamp(day&&day.date),n=Number(day&&day.total)||0;if(!t||!n)return;
+  var names=Object.keys(day.groups||{}).sort(function(x,y){return day.groups[y]-day.groups[x];}).map(function(c){return gh.label(c);});
+  out.push({t:t,dateOnly:true,kind:'github',text:n+' '+tr(n>1?'modifications':'modification',n>1?'changes':'change')+(names.length?' · '+names.join(', '):'')});
+ });
  return out.sort(function(a,b){return b.t-a.t;});
 }
 
@@ -110,7 +119,7 @@ box.addEventListener('click',function(e){
  var f=e.target.closest('[data-pa-filter]');if(f){filter=f.dataset.paFilter;more=false;render();var b=box.querySelector('[data-pa-filter="'+filter+'"]');if(b)b.focus();return;}
  if(e.target.closest('[data-pa-more]')){more=!more;render();}
 });
-['dzoft:project-summary','dzoft:locale-change','dzoft:project-data'].forEach(function(n){document.addEventListener(n,render);});
+['dzoft:project-summary','dzoft:locale-change','dzoft:project-data','dzoft:github-days'].forEach(function(n){document.addEventListener(n,render);});
 if(typeof MutationObserver==='function')new MutationObserver(function(){if(!pane.hidden)render();}).observe(pane,{attributes:true,attributeFilter:['hidden']});
 window.DzoftProjectActivity={render:render,items:items};
 render();

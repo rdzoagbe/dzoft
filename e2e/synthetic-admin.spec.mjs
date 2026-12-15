@@ -6,13 +6,13 @@ const syntheticSb = `
 (function(){
  window.__syntheticCalls=[];window.__syntheticVersion='20261114-debug';
  window.__syntheticUnhandled=[];window.addEventListener('unhandledrejection',e=>window.__syntheticUnhandled.push(String(e.reason?.message||e.reason||'unknown').slice(0,180)));
- const qid='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const qid='0f1e2d3c-4b5a-4697-8877-665544332211';
  const now=new Date().toISOString();
  const quote={
   id:qid,numero:'D-SYNTHETIC-001',client_id:'fictional-client',
   accepted_at:now,accepted_total:1500,total:1500,status:'accepté',
   shared:true,invoices:[],steps:[],journal:[{d:now.slice(0,10),k:'fait',t:'Synthetic journal check'}],
-  care:{},env:{},data:{f:{delay:'',pay:'',fix:'',notes:''}}
+  care:{},env:{},data:{f:{delay:'',pay:'',fix:'',notes:''}},github_repo:'example-owner/example-repo'
  };
  // One project page (17 Nov 2026): signed scope, one signed extra and one proposal still awaiting the client.
  const summaryFixture=location.search.includes('summaryFixture=1');
@@ -115,6 +115,7 @@ const syntheticSb = `
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
+    if(table==='quotes'&&values&&'github_repo' in values&&Object.keys(values).length===1){window.__repoSaves=(window.__repoSaves||[]).concat([values.github_repo]);quote.github_repo=values.github_repo;return Promise.resolve({});}
     if(table==='quotes'&&values&&values.progress_draft){quote.progress_draft=values.progress_draft;return Promise.resolve({});}
     if(table==='settings'&&values&&'google_client_id' in values){window.__gcid=values.google_client_id;return Promise.resolve({});}
     if(table==='messages'&&location.search.includes('messagesFixture=1')){const m=(window.__msgs||[]).find(x=>x.id===id);if(m)Object.assign(m,values);return Promise.resolve({});}
@@ -170,7 +171,7 @@ test('Owner dashboard renders real navigation and action panel with synthetic da
 test('Client project weekly review and private task statuses render without a real account',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{
   waitUntil:'domcontentloaded'
  });
  await page.locator('[data-project-tab="work"]').click();
@@ -196,7 +197,7 @@ test('Read-only synthetic owner tests never emit network requests containing rea
  page.on('request',req=>{
   if(req.url().includes('supabase.co/rest/v1')||req.url().includes('supabase.co/functions/v1'))external.push(req.url());
  });
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0');
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211');
  await page.locator('[data-project-tab="work"]').click();
  await page.locator('details > summary').filter({hasText:'Journal privé du projet'}).first().click();
  await expect.poll(async()=> {
@@ -216,7 +217,7 @@ test('Brevo status appears per recipient in the authenticated admin, without sen
 });
 test('Brevo status appears in private project activity with synthetic, read-only rows',async({page})=>{
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#activity-log')).toContainText('Delivered');
  await expect(page.locator('#activity-log')).toContainText('Accepted by Brevo');
 });
@@ -346,7 +347,7 @@ test('Installed mobile one-menu navigates to clean accordion Settings',async({pa
 
 test('Invoice creator shows editable server-approved amount and prevents an excessive invoice',async({page})=>{
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  const amount=page.locator('#iv-amount');
  await expect(amount).toBeEnabled();
@@ -402,7 +403,7 @@ test('One search finds clients, quotes and projects without leaving the private 
 test('Project quick actions open the payment, publish and message forms without new backend calls',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  // 14 Dec 2026: one main action at the top; each other action sits in the tab it acts on (same four buttons, once each).
  await expect(page.locator('.workspace-intro [data-workspace-action]')).toHaveText(['Créer un message ↗']);
  await expect(page.locator('[data-workspace-action]')).toHaveCount(4);
@@ -428,7 +429,7 @@ test('Project quick actions open the payment, publish and message forms without 
 test('Focused project navigation keeps overview, work, money, documents and messages accessible',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  const tabs=page.locator('.project-focus-tab');
  await expect(tabs).toHaveCount(5);
  await expect(page.locator('#project-panel-overview')).toBeVisible();
@@ -502,7 +503,7 @@ test('Financial dashboard shows actual receipts and outstanding money separately
 
 test('Keeping progress private cannot publish or email the client',async({page})=>{
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="work"]').click();
  await expect(page.locator('.tracking-private-intro')).toBeVisible();
  const editor=page.locator('#tracking-publish details.tracking-editor');
@@ -531,7 +532,7 @@ test.describe('Populated invoice layout and bilingual receipts',()=>{
  // bypasses Playwright route mocks on reload and replaces the fake owner session.
  await page.route('**/admin/sw.js',route=>route.abort('blockedbyclient'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const url='admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&invoiceFixture=1';
+ const url='admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1';
  await page.goto(url,{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  const records=page.locator('.invoice-record');
@@ -597,7 +598,7 @@ test('Desktop shows sidebar navigation once and keeps direct logout; mobile reta
 test('Unpaid official invoice routes to verified receipt editor without recording money',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&invoiceFixture=1',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  const invoices=page.locator('#invs .invr');
  await expect(invoices).toHaveCount(3);
@@ -657,7 +658,7 @@ test('Settings language reacts to updated text and accessible labels, but never 
 test('Standalone quote editor surfaces failed saves and supports Retry without real data writes',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('admin/devis.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#sheet')).toBeVisible();
  const name=page.locator('#c-name');
  await expect(name).toBeVisible();
@@ -689,9 +690,9 @@ test('Dashboard is the global finance page; a project opens on its own page from
  await expect(page.locator('#sd-stats')).toContainText('1 500');
  await expect(page.locator('#app .side [data-route="tableau-de-bord"]')).toHaveAttribute('aria-current','page');
  const projectLink=page.locator('#sd-project-list a.sd-project').first();
- await expect(projectLink).toHaveAttribute('href','suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0');
+ await expect(projectLink).toHaveAttribute('href','suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211');
  await projectLink.click();
- await expect(page).toHaveURL(/\/admin\/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0/);
+ await expect(page).toHaveURL(/\/admin\/suivi\.html\?q=0f1e2d3c-4b5a-4697-8877-665544332211/);
  await expect(page.locator('#ps-summary .ps-row').first()).toContainText('1 500');
  expect(errors).toEqual([]);
 });
@@ -701,7 +702,7 @@ test.describe('Cross-page synthetic finance navigation',()=>{
  test.use({serviceWorkers:'block'}); // Prevent registered PWA SW intercepting mocked sb.js on the next page.
  test('Old project addresses open the matching tab of the one project page; the menu marks Projets',async({page})=>{
  await syntheticOwner(page);
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  for(const [old,tab,target] of [['#documents','Documents','#ps-docs'],['#journal','Travaux et demandes','#c-journal'],['#invoices','Paiements','#c-inv'],['#activity','Messages','#c-msg']]){
   await page.goto('admin/projet.html?q='+q+old,{waitUntil:'domcontentloaded'});
   await expect(page).toHaveURL(/\/admin\/suivi\.html\?q=/);
@@ -719,9 +720,9 @@ test('Dashboard quick buttons open the right form inside the project, after choo
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#sd-quick [data-quick]')).toHaveCount(2);
  await page.locator('#sd-quick [data-quick="pay"]').click();
- await expect(page).toHaveURL(/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0#billing$/);
+ await expect(page).toHaveURL(/suivi\.html\?q=0f1e2d3c-4b5a-4697-8877-665544332211#billing$/);
  await expect(page.locator('#tracking-admin details.tracking-editor:not(.tracking-report-editor)')).toHaveAttribute('open','');
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0#work/publish',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211#work/publish',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#tracking-publish details.tracking-editor')).toHaveAttribute('open','');
  await expect(page).toHaveURL(/#work$/);
  // Several projects: a dialog asks which one; Cancel goes nowhere.
@@ -733,9 +734,9 @@ test('Dashboard quick buttons open the right form inside the project, after choo
  await expect(page.locator('#sd-pick')).toBeHidden();
  await expect(page).toHaveURL(/#\/tableau-de-bord$/);
  await page.locator('#sd-new-quote').click();await page.locator('#sd-new-extra-choice').click();
- await page.locator('#sd-pick-select').selectOption('c8a50cee-3856-4539-98a3-f5df201dbff0');
+ await page.locator('#sd-pick-select').selectOption('0f1e2d3c-4b5a-4697-8877-665544332211');
  await page.locator('#sd-pick-go').click();
- await expect(page).toHaveURL(/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0#billing/);
+ await expect(page).toHaveURL(/suivi\.html\?q=0f1e2d3c-4b5a-4697-8877-665544332211#billing/);
  await expect(page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
  expect(errors).toEqual([]);
 });
@@ -767,9 +768,9 @@ test('« + Nouveau devis ou supplément » asks first: new project, or extra on 
  await page.locator('#sd-new-extra-choice').click();
  await expect(page.locator('#sd-pick')).toBeVisible();
  expect(await page.evaluate(()=>(window.__syntheticCalls||[]).filter(c=>/create_priced|price_change|change_proposal/.test(c)).length)).toBe(before);
- await page.locator('#sd-pick-select').selectOption('c8a50cee-3856-4539-98a3-f5df201dbff0');
+ await page.locator('#sd-pick-select').selectOption('0f1e2d3c-4b5a-4697-8877-665544332211');
  await page.locator('#sd-pick-go').click();
- await expect(page).toHaveURL(/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0#billing/);
+ await expect(page).toHaveURL(/suivi\.html\?q=0f1e2d3c-4b5a-4697-8877-665544332211#billing/);
  await expect(page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
  expect(errors).toEqual([]);
 });
@@ -912,7 +913,7 @@ test('Price list lives on the Catalogue page; the project calculator links to it
  // Read-only fixture: saving reports an error instead of pretending it worked.
  await box.locator('[data-tier-save]').click();
  await expect(box.locator('.dzoft-change-message')).toContainText(/Read-only fixture/);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0#billing/new-extra',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211#billing/new-extra',{waitUntil:'domcontentloaded'});
  const dialog=page.locator('#dzoft-owner-changes');
  await expect(dialog.locator('.dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
  await expect(dialog.locator('.dzoft-price-link a')).toHaveAttribute('href','./#/catalogue');
@@ -923,7 +924,7 @@ test('Price list lives on the Catalogue page; the project calculator links to it
 test('The project page has the dashboard menu and a way back to Projets',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
@@ -954,7 +955,7 @@ test('Dashboard shows money at a glance and one to-do list, without the old shor
 test('Admin polish: no repeated summary line on the project page, a quiet bin count',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  // The next step is shown once (above the tabs), the balance once (in the money tiles).
  await expect(page.locator('.project-overview-money, .project-overview-line')).toHaveCount(0);
@@ -998,7 +999,7 @@ test('Phone bar shows four main entries and « Plus » opens the rest',async({pa
 test('Project documents: contract, invoices and payments first, with archived invoice PDFs',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&invoiceFixture=1#documents',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1#documents',{waitUntil:'domcontentloaded'});
  const box=page.locator('#ps-docs');
  await expect(box.locator('.ps-doc-group').first()).toHaveText(/Contrat|Contract/);
  await expect(box).toContainText(/Factures|Invoices/);
@@ -1016,7 +1017,7 @@ test('Project documents: contract, invoices and payments first, with archived in
 test('One project page: summary, five tabs, signed extras only, official documents and the old address',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.project-focus-tab')).toHaveText(['Vue d’ensemble','Travaux et demandes','Paiements','Documents','Messages']);
  const summary=page.locator('#ps-summary');
@@ -1074,7 +1075,7 @@ test('One project page: summary, five tabs, signed extras only, official documen
  await expect(page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]')).toHaveAttribute('open','');
  // The old address opens the matching tab.
  await page.goto('admin/projet.html?q='+q+'#documents',{waitUntil:'domcontentloaded'});
- await expect(page).toHaveURL(/suivi\.html\?q=c8a50cee-3856-4539-98a3-f5df201dbff0#documents$/);
+ await expect(page).toHaveURL(/suivi\.html\?q=0f1e2d3c-4b5a-4697-8877-665544332211#documents$/);
  await expect(page.locator('.project-focus-tab[aria-selected="true"]')).toHaveText('Documents');
  if(testInfo.project.name.includes('mobile')){
   const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
@@ -1086,7 +1087,7 @@ test('One project page: summary, five tabs, signed extras only, official documen
 test('Invoice send window prepares editable Outlook and WhatsApp drafts without sending',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&invoiceFixture=1',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{window.__opened=[];window.open=(u)=>{window.__opened.push(String(u));return {opener:null,closed:false,close(){}};};});
  await page.locator('[data-project-tab="billing"]').click();
  const final=page.locator('#invs .invr').filter({hasText:'F-2026-0003'});
@@ -1096,7 +1097,7 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
  await expect(d).toBeVisible();
  await expect(d.locator('[data-subject]')).toHaveValue(/Facture F-2026-0003/);
  await expect(d.locator('[data-email-body]')).toHaveValue(/facture n° F-2026-0003 d’un montant de 700,00/);
- await expect(d.locator('[data-email-body]')).toHaveValue(/espace\/\?projet=c8a50cee-3856-4539-98a3-f5df201dbff0&facture=unpaid-final&inscription=1/);
+ await expect(d.locator('[data-email-body]')).toHaveValue(/espace\/\?projet=0f1e2d3c-4b5a-4697-8877-665544332211&facture=unpaid-final&inscription=1/);
  await expect(d.locator('[data-msg]')).toHaveValue(/facture n° F-2026-0003/);
  await d.locator('[data-lang]').selectOption('en');
  await expect(d.locator('[data-msg]')).toHaveValue(/Here is your invoice F-2026-0003 for €700\.00/);
@@ -1129,7 +1130,7 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
 test('Extra calculator: « Du … Au … » dates and a commercial discount in percent, recalculated with the lines',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  const form=page.locator('#dzoft-owner-changes form[data-change-offer]').first();
@@ -1170,7 +1171,7 @@ test('Invoice credit note: « Annuler ou réduire (avoir) » with full/partial a
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&invoiceFixture=1',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  const final=page.locator('#invs .invr').filter({hasText:'F-2026-0003'});
  const btn=final.locator('[data-a="credit-note"]');
@@ -1217,7 +1218,7 @@ test('Calculator « Annuler » clears the lines and closes the form without savi
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="billing"]').click();
  await page.locator('[data-workspace-action="extra"]').click();
  const det=page.locator('#dzoft-owner-changes .dzoft-change-new[data-new-proposal]');
@@ -1249,7 +1250,7 @@ test('An unsent draft extra can be edited in place: add a line and a 30 % discou
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const card=page.locator('#dzoft-owner-changes [data-change-card="33333333-3333-4333-8333-333333333333"]');
  await expect(card).toContainText('400,00');
  const edit=card.locator('details.dzoft-change-edit');
@@ -1291,7 +1292,7 @@ test('Project page menu on a phone: closed = unreachable, open = focus inside, E
  test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  const aside=page.locator('#dzoft-editor-sidebar'),toggle=page.locator('.dzoft-editor-menu-toggle');
  await expect(toggle).toBeVisible();
  // Closed: the off-screen menu is inert (no keyboard focus, hidden from screen readers).
@@ -1317,7 +1318,7 @@ test('Payments tab: three chips show one block at a time; buttons that aim at a 
  await syntheticOwner(page);
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#billing',{waitUntil:'domcontentloaded'});
  const chips=page.locator('.money-parts [data-money-part]'),inv=page.locator('#c-inv'),extras=page.locator('#c-changes'),care=page.locator('#c-care');
  await expect(chips).toHaveCount(3);
@@ -1354,7 +1355,7 @@ test('Project timeline: one private list, newest first, with filters; nothing is
  await syntheticOwner(page);
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.method()!=='GET'&&/supabase/.test(r.url()))writes.push(r.url());});
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
  const feed=page.locator('#pa-feed');
  await expect(feed).toBeVisible();
  await expect(feed.locator('h3')).toHaveText('Fil du projet');
@@ -1375,7 +1376,7 @@ test('Project timeline: one private list, newest first, with filters; nothing is
 
 test('Project timeline: real event names, payments matched by receipt, this project’s messages, e-mail notes, journal refresh',async({page})=>{
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#pa-feed')).toBeVisible();
  const r=await page.evaluate(()=>{
   const d=window.DzoftProjectData,qid=d.Q.id,save=Object.assign({},d);
@@ -1420,7 +1421,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
  test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const [url,current] of [['admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0','./#/projets'],['admin/devis.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',null]]){
+ for(const [url,current] of [['admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211','./#/projets'],['admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',null]]){
   await page.goto(url,{waitUntil:'domcontentloaded'});
   const bar=page.locator('.dzoft-editor-phonebar'),bottom=page.locator('.dzoft-editor-bottom'),more=bottom.locator('.dzoft-editor-more'),aside=page.locator('#dzoft-editor-sidebar');
   await expect(bar).toBeVisible();await expect(bar.locator('.dzoft-editor-menu-toggle')).toBeVisible();
@@ -1449,7 +1450,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
 test('The phone bars stay hidden on a computer',async({page},testInfo)=>{
  test.skip(testInfo.project.name.includes('mobile'),'Desktop layout only');
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#dzoft-editor-sidebar')).toBeVisible();
  await expect(page.locator('.dzoft-editor-phonebar')).toBeHidden();
  await expect(page.locator('.dzoft-editor-bottom')).toBeHidden();
@@ -1458,7 +1459,7 @@ test('The phone bars stay hidden on a computer',async({page},testInfo)=>{
 test('Project page menu on a computer stays reachable (never inert)',async({page},testInfo)=>{
  test.skip(testInfo.project.name.includes('mobile'),'Desktop layout only');
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  const aside=page.locator('#dzoft-editor-sidebar');
  await expect(aside).toBeVisible();
  expect(await aside.evaluate(a=>a.inert)).toBe(false);
@@ -1467,7 +1468,7 @@ test('Project page menu on a computer stays reachable (never inert)',async({page
 
 test('Journal « Importer des lignes » › Annuler forgets the pasted text and saves nothing',async({page})=>{
  await syntheticOwner(page);
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await page.locator('[data-project-tab="work"]').click();
  await page.locator('details > summary').filter({hasText:'Journal privé du projet'}).first().click();
  const writes=[];
@@ -1488,7 +1489,7 @@ test('Editing a draft keeps an older discount saved in euros exact until its per
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1&euroDiscount=1#billing/c-changes',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&draftFixture=1&euroDiscount=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const edit=page.locator('#dzoft-owner-changes details.dzoft-change-edit');
  await edit.locator('summary').click();
  const form=edit.locator('form[data-edit]');
@@ -1514,7 +1515,7 @@ test('Editing a draft keeps an older discount saved in euros exact until its per
 test('« Préparer l’e-mail » opens Hotmail (Outlook.com) with the quote, not the default mail app',async({page})=>{
  await syntheticOwner(page);
  await page.addInitScript(()=>{window.__opened=[];window.open=(u,t)=>{window.__opened.push(u);return {opener:1};};});
- await page.goto('admin/devis.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#b-mail')).toBeEnabled();
  await page.locator('#b-mail').click();
  await expect.poll(()=>page.evaluate(()=>window.__opened.length)).toBe(1);
@@ -1531,7 +1532,7 @@ test('Cancel buttons close what they opened, without saving (withdraw, paste a r
  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
  page.on('dialog',d=>d.dismiss());
  // 1. Withdraw / reject a proposal: behind its own toggle; Cancel empties the reason and closes it.
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const box=page.locator('#dzoft-owner-changes details.dzoft-change-reject-box').first();
  await expect(box).not.toHaveAttribute('open','');
  await expect(box.locator('input[name=reason]')).toBeHidden();
@@ -1544,7 +1545,7 @@ test('Cancel buttons close what they opened, without saving (withdraw, paste a r
  await box.locator('summary').click();
  await expect(box.locator('input[name=reason]')).toHaveValue('');
  // 2. External invoice form: Cancel hides it.
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0#billing',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211#billing',{waitUntil:'domcontentloaded'});
  const add=page.locator('#iv-add');
  if(await add.isVisible()){
   await add.click();await expect(page.locator('#iv-external-form')).toBeVisible();
@@ -1570,7 +1571,7 @@ test('Cancel buttons close what they opened, without saving (withdraw, paste a r
 test('Withdrawn proposals are archived: kept under a closed « Archives » section, live ones stay on top',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&archiveFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&archiveFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const root=page.locator('#dzoft-owner-changes');
  const live=root.locator('[data-change-card="44444444-4444-4444-8444-444444444444"]');
  await expect(live).toBeVisible();
@@ -1590,7 +1591,7 @@ test('Withdrawn proposals are archived: kept under a closed « Archives » secti
 test('Payments tab: a reminder shortcut at the top presses the unpaid invoice’s own reminder button',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  // Unpaid final invoice: the shortcut names it and its open amount, above the list of invoices.
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#billing',{waitUntil:'domcontentloaded'});
  const top=page.locator('#iv-remind-top');
@@ -1616,7 +1617,7 @@ test('Payments tab: a reminder shortcut at the top presses the unpaid invoice’
 test('Work tab: one list of follow-ups with filters; a line only opens the place where it is handled',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1#work',{waitUntil:'domcontentloaded'});
  const list=page.locator('#pf-follow');
  await expect(list.locator('.pf-row').first()).toBeVisible();
@@ -1661,7 +1662,7 @@ test('Messages tab: « Informations à inclure » prepares a draft in the reply 
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#messages',{waitUntil:'domcontentloaded'});
  const box=page.locator('#md-box');
  await expect(box).toContainText('Informations à inclure');
@@ -1685,7 +1686,7 @@ test('Messages tab: « Informations à inclure » prepares a draft in the reply 
 test('Payment reminder opens: unchanged invoices are not sent back to the server before it',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
  await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1&saveFixture=1#billing',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#iv-remind-top')).toBeVisible();
  await page.evaluate(()=>{window.__opens=[];window.DzoftReminder.open=(quote,invoice)=>{window.__opens.push(invoice);};});
@@ -1728,4 +1729,33 @@ test('Messages: list and conversation in the page, no pop-up; a typed reply surv
  if(phone){await page.click('.msgs-back');await expect(page.locator('.msgs-list')).toBeVisible();await expect(page.locator('.msgs-thread')).toBeHidden();}
  else{await page.fill('#msgs-search','invoices');await expect(cards).toHaveCount(1);await expect(cards.first()).toContainText('Second Synthetic Customer');}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('Project GitHub address: saved on the project only, cleaned up, and its days appear in the project timeline',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const day=new Date().toISOString().slice(0,10);
+ await page.route('https://api.github.com/**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify([
+  {sha:'a'.repeat(40),commit:{committer:{date:day+'T10:00:00Z'},message:'Fix mobile layout\n\nprivate body'}},
+  {sha:'b'.repeat(40),commit:{committer:{date:day+'T11:00:00Z'},message:'Admin portal tweak'}}])}));
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="work"]').click();
+ await page.locator('details > summary').filter({hasText:'Journal privé du projet'}).first().click();
+ const box=page.locator('#gh-repo');
+ await expect(box).toHaveValue('example-owner/example-repo');
+ // A wrong address is refused before anything is saved.
+ await box.fill('not a repository');
+ await page.locator('#gh-repo-save').click();
+ expect(await page.evaluate(()=>window.__repoSaves||[])).toEqual([]);
+ // A full github.com address is cut down to « owner/name ».
+ await box.fill('https://github.com/other-owner/other-repo.git');
+ await box.press('Enter');
+ await expect.poll(()=>page.evaluate(()=>window.__repoSaves||[])).toEqual(['other-owner/other-repo']);
+ await expect(box).toHaveValue('other-owner/other-repo');
+ await expect(page.locator('#jr-github-slot')).toContainText('GITHUB · other-owner/other-repo');
+ // The « Fil du projet » shows the day as a count and fixed themes, never a commit text.
+ const feed=page.locator('.pa-list');
+ await expect(feed).toContainText(/2 modifications/);
+ await expect(feed).not.toContainText(/Fix mobile layout|private body|Admin portal tweak/);
+ expect(errors).toEqual([]);
 });

@@ -5,20 +5,21 @@ const vm=require('node:vm');
 const path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 
-function boot(quote){
+const QUOTE='0f1e2d3c-4b5a-4697-8877-665544332211';
+function boot(quote,repo){
  const calls=[],root={closest(){return {open:false,addEventListener(){}};}};
  const sb={session(){return {access_token:'synthetic'};},rpc(name,payload){
    calls.push({name,payload});return Promise.resolve({id:'synthetic-task',...payload});
  }};
  const ctx={location:{search:'?q='+quote},URLSearchParams,
-  window:{RDsb:sb},document:{getElementById(id){return id==='jr-tasks-slot'?root:null;},addEventListener(){},documentElement:{lang:'fr'}},
+  window:{RDsb:sb,DzoftProjectData:{Q:{id:QUOTE,github_repo:repo===undefined?'example-owner/example-repo':repo}}},document:{getElementById(id){return id==='jr-tasks-slot'?root:null;},addEventListener(){},documentElement:{lang:'fr'}},
   console};
  vm.runInNewContext(read('admin/work-items.js'),ctx);
  return {ui:ctx.window.DzoftWorkItems,calls};
 }
 
 test('automatic intake sends only fixed date/category values and removes duplicate groups',async()=>{
- const {ui,calls}=boot('c8a50cee-3856-4539-98a3-f5df201dbff0');
+ const {ui,calls}=boot(QUOTE);
  const date=new Date().toISOString().slice(0,10);
  await ui.syncFromGithub([
   {date,groups:{qr:3,securite:2,'Claude-Session':8}},
@@ -29,7 +30,7 @@ test('automatic intake sends only fixed date/category values and removes duplica
  assert.equal(calls.length,1);
  assert.equal(calls[0].name,'sync_project_github_groups');
  const p=calls[0].payload;
- assert.equal(p.p_quote,'c8a50cee-3856-4539-98a3-f5df201dbff0');
+ assert.equal(p.p_quote,QUOTE);
  assert.equal(p.p_items.length,2);
  assert.deepEqual([...p.p_items.map(x=>x.group)].sort(),['qr','securite']);
  for(const x of p.p_items){
@@ -43,7 +44,7 @@ test('automatic GitHub intake rejects foreign quote and unsafe categories',async
  const {ui,calls}=boot('a36fe804-d77e-40f1-988a-fake00000000');
  await assert.rejects(()=>ui.syncFromGithub([{date,groups:{qr:2}}]));
  assert.equal(calls.length,0);
- const valid=boot('c8a50cee-3856-4539-98a3-f5df201dbff0');
+ const valid=boot(QUOTE);
  const result=await valid.ui.syncFromGithub([{date,groups:{'Claude-session':7}}]);
  assert.equal(result.checked,0);
  assert.equal(valid.calls.length,0);
@@ -68,7 +69,7 @@ test('project task SQL uses owner-only RPCs, RLS, fixed provenance and atomic on
  assert.match(sql,/alter table public\.project_work_items enable row level security/);
  assert.match(sql,/revoke all on public\.project_work_items from public,anon,authenticated/);
  assert.match(sql,/auth\.uid\(\) is null or not public\.is_owner\(\)/);
- assert.match(sql,/p_quote <> 'c8a50cee-3856-4539-98a3-f5df201dbff0'/);
+ assert.match(sql,/p_quote <> '[0-9a-f-]{36}'/); // old rule, replaced by quotes.github_repo (20261215120000)
  assert.match(sql,/project_work_items_unique_source unique\(quote_id,source_date,source_group\)/);
  assert.match(sql,/if item\.status<>'done' then/);
  assert.match(sql,/perform private\.publish_project_updates/);

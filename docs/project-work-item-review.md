@@ -11,7 +11,7 @@ The client's **private project journal** now contains a small tasks area above t
 
 You may add manual tasks on any accepted project. The existing quote milestones, journal, payment history and client portal remain intact. Task statuses are distinct from client-approved milestones and do not change them automatically.
 
-The public GitHub activity feed for **ProjectRodney/ProRod main** still auto-refreshes when DZOFT is open. Reading a recent dated category now **automatically creates or reuses** one owner-private task with a fixed category label/date, initially **À vérifier**. GitHub commits themselves never mark work complete or publish to the client.
+The public GitHub activity feed for the repository saved on the project (`quotes.github_repo`) still auto-refreshes when DZOFT is open. Reading a recent dated category now **automatically creates or reuses** one owner-private task with a fixed category label/date, initially **À vérifier**. GitHub commits themselves never mark work complete or publish to the client.
 
 The database stores only `source_date` and `source_group` from GitHub. It never stores commit subjects, bodies, author names or emails, AI co-author/trailer metadata, model/vendor names, code, diffs, SHA values, or session URLs. Repeat synchronization preserves each existing work item (including its owner-edited status) and does not create duplicates. The database rejects any AI/model/source/author metadata keys.
 

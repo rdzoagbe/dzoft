@@ -13,15 +13,16 @@ class Node {
  setAttribute(k,v){this.attributes[k]=v;}
  closest(){return null;}
 }
-function contextFor(query,commits){
+function contextFor(query,commits,repo){
  const root=new Node('div'),calls=[];
  const ctx={
-  window:{setInterval:()=>0},
+  window:{setInterval:()=>0,DzoftProjectData:repo?{Q:{id:'0f1e2d3c-4b5a-4697-8877-665544332211',github_repo:repo}}:undefined},
+  CustomEvent:function(n){this.type=n;},
   document:{
    visibilityState:'visible',
    getElementById(id){return id==='jr-github-slot'?root:null;},
    createElement(tag){return new Node(tag);},
-   addEventListener(){}
+   addEventListener(){},dispatchEvent(){}
   },
   location:{search:query},
   URLSearchParams,Date,console,
@@ -37,11 +38,11 @@ test('Client activity updates automatically without copying AI metadata, commit 
   commit('b'.repeat(40),'2026-11-13T15:10:01Z','Fix user login issue and internal API token leak'),
   commit('c'.repeat(40),'2026-11-12T12:00:00Z','Fix client mobile layout')
  ];
- const {ctx,root,calls}=contextFor('?q=c8a50cee-3856-4539-98a3-f5df201dbff0',data);
+ const {ctx,root,calls}=contextFor('?q=0f1e2d3c-4b5a-4697-8877-665544332211',data,'example-owner/example-repo');
  vm.runInNewContext(read('admin/github-journal.js'),ctx,{filename:'admin/github-journal.js'});
  for(let i=0;i<5;i++)await new Promise(setImmediate);
  assert.equal(calls.length,1);
- assert.match(calls[0].url,/^https:\/\/api\.github\.com\/repos\/ProjectRodney\/ProRod\/commits\?sha=main/);
+ assert.match(calls[0].url,/^https:\/\/api\.github\.com\/repos\/example-owner\/example-repo\/commits\?per_page=100$/);
  assert.equal(calls[0].opts.credentials,'omit');
  const visible=root.textContent;
  assert.match(visible,/Activité de développement/);
@@ -49,10 +50,17 @@ test('Client activity updates automatically without copying AI metadata, commit 
  assert.match(visible,/Administration/);
  assert.doesNotMatch(visible,/Co-Authored-By|Claude-Session|claude\.ai|Claude Fable|noreply@example|internal API token|leak|a{40}|b{40}|print-friendly|user login/i);
 });
-test('the GitHub synchronization is limited to the known client quote',()=>{
+test('without a GitHub address on the project, nothing is read from GitHub',()=>{
  const {ctx,calls}=contextFor('?q=random-client-project',[]);
  vm.runInNewContext(read('admin/github-journal.js'),ctx);
  assert.equal(calls.length,0);
+ const bad=contextFor('?q=x',[],'not a repo/../x');
+ vm.runInNewContext(read('admin/github-journal.js'),bad.ctx);
+ assert.equal(bad.calls.length,0);
+});
+test('no client project or repository is written in the journal code',()=>{
+ const js=read('admin/github-journal.js');
+ assert.doesNotMatch(js,new RegExp(['Project'+'Rodney','Pro'+'Rod','[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'].join('|'),'i'));
 });
 test('journal quick add and legacy notes remain local and private',()=>{
  const html=read('admin/suivi.html'),js=read('admin/github-journal.js');
@@ -74,7 +82,7 @@ test('automatic viewer passes only synthetic safe activity groups into the owner
    'QR code printable poster\\n\\nCo-Authored-By: Claude <private@example.com>\\nClaude-Session: https://claude.ai/code/secret'),
   commit('e'.repeat(40),date+'T12:30:00Z','Mobile layout update')
  ];
- const {ctx,root,calls}=contextFor('?q=c8a50cee-3856-4539-98a3-f5df201dbff0',commitData);
+ const {ctx,root,calls}=contextFor('?q=0f1e2d3c-4b5a-4697-8877-665544332211',commitData,'example-owner/example-repo');
  let received=null;
  ctx.window.DzoftWorkItems={syncFromGithub(groups){
   received=groups;return Promise.resolve({added:2,checked:2});

@@ -1,8 +1,9 @@
+-- Needs a project with a GitHub address (quotes.github_repo); the project is read from the database, never written here.
 -- Run only in one transaction: no live data, published updates or emails persist.
 begin;
 do $test$
 declare
- qid uuid:='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ qid uuid:=(select id from public.quotes where github_repo is not null order by id limit 1);
  old_manual jsonb;
  old_total numeric;
  manual_after jsonb;

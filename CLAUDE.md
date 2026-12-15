@@ -370,8 +370,14 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   séparateurs par jour, filtres Tout · Client · Argent · Travail · Journal privé, 20 éléments puis « Afficher les plus anciens ». Sources déjà
   chargées par la fiche (`DzoftProjectData` : `events` + « Client informé par e-mail » si un e-mail au client est parti, `msgs`, paiements de
   `TRK.receipts` sans événement, `Q.journal` marqué « Journal · … »). Lecture seule, propriétaire seul, jamais dans l’espace client.
-  Tests `tests/project-activity-feed.test.cjs`, e2e « Project timeline ». Restent : changements GitHub et mises en ligne par projet
-  (adresse du dépôt sur la fiche, fonction planifiée), puis l’étape 2 (avancement par fonction, résumé relu avant envoi).
+  Tests `tests/project-activity-feed.test.cjs`, e2e « Project timeline ».
+  Adresse GitHub par projet (15 déc. 2026, accord de Roland, migration `20261215120000_project_github_repo.sql`) : `quotes.github_repo`
+  (« propriétaire/nom », privé, jamais renvoyé au client), champ « Dépôt GitHub du projet » dans le journal privé de `suivi.html` ;
+  l’activité GitHub (jours et thèmes, jamais le texte des modifications) est lue pour chaque projet qui en a une : journal, brouillon
+  d’avancement, fonction planifiée `sync-project-github` (10 projets au plus par passage) et « Fil du projet » (ligne « GitHub »).
+  Plus aucun numéro de projet ni dépôt de client dans le code (seules les anciennes migrations en gardent la trace) : l’adresse du projet
+  en cours est saisie dans la base. Tests `tests/project-github-repo.sql`, `tests/public-repo-no-client-names.test.cjs`, e2e « Project GitHub address ».
+  Restent : mises en ligne par projet, puis l’étape 2 (avancement par fonction, résumé relu avant envoi).
 
 ## En attente côté Roland
 - Nom de domaine `dzoft.fr` + `dzoft.com` (libres, chez OVHcloud) : plus tard, quand le premier

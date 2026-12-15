@@ -11,7 +11,7 @@ function prepareWeekly(){
  const ctx={window:win,document:{
   getElementById(id){return id==='jr-weekly-slot'?root:null;},
   addEventListener(){},documentElement:{lang:'fr'}},
-  location:{search:'?q=c8a50cee-3856-4539-98a3-f5df201dbff0'},
+  location:{search:'?q=0f1e2d3c-4b5a-4697-8877-665544332211'},
   URLSearchParams,Date,console};
  vm.runInNewContext(read('admin/weekly-review.js'),ctx);
  return win.DzoftWeeklyReview;

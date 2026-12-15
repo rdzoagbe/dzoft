@@ -88,7 +88,7 @@ test('Client portal sign-in, sign-up and recovery remain reachable, without leak
 });
 
 test('Private client project page redirects an unauthenticated visitor to login', async ({page}) => {
-  await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0', {waitUntil: 'domcontentloaded'});
+  await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211', {waitUntil: 'domcontentloaded'});
   await expect(page).toHaveURL(/\/admin\/?(?:\?.*)?$/);
   await expect(page.locator('#f-login')).toBeVisible();
   await expect(page.locator('#jr-tasks-slot')).toHaveCount(0);
