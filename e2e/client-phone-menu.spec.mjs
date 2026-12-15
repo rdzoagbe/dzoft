@@ -66,3 +66,12 @@ test('Client project page: the approval title reads as one line; the header does
  expect(await title.evaluate(h=>h.children.length)).toBe(1);
  await expect(page.locator('.phead .pill').first()).toHaveText('En cours');
 });
+
+test('Client area: invoice numbers stay on one line',async({page,context})=>{
+ await mount(context);
+ await page.goto('espace/index.html#/documents',{waitUntil:'domcontentloaded'});
+ const nums=page.locator('.invl .nb');
+ await expect(nums.first()).toBeVisible();
+ const lines=await nums.evaluateAll(n=>n.map(x=>x.getClientRects().length));
+ expect(lines.every(l=>l===1)).toBe(true);
+});

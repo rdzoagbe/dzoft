@@ -246,6 +246,7 @@ a.item:hover{border-color:#b9cbe0;box-shadow:0 2px 10px rgba(8,22,38,.06)}
 @keyframes invoice-target{0%,35%{background:#eaf0ff}100%{background:#fff}}
 .invl li>div{flex:1;min-width:180px}
 .invl .amt{display:block;font-size:13.5px;color:var(--ink2)}
+.nb{white-space:nowrap} /* an invoice or quote number never breaks at its hyphens (15 Dec 2026) */
 .withdraw{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
 .withdraw b{font-size:14px}.withdraw p{font-size:13.5px;margin-top:2px}
 .withdraw .chk{margin-top:8px}
@@ -757,7 +758,7 @@ footer{max-width:1180px}
       var url = /^https:\/\//i.test(x.u || '') ? x.u : '';
       var accountUrl = './?inscription=1&projet=' + encodeURIComponent(q.id) + (x.id ? '&facture=' + encodeURIComponent(x.id) : '');
       var pdf = x.file ? (token ? '<a class="btn line sm" href="' + accountUrl + '">' + L('Créer mon espace pour télécharger le PDF', 'Create my account to download the PDF') + '</a>' : '<button class="btn line sm" type="button" data-invoice-file="' + esc(x.file) + '" aria-label="' + L('Télécharger ', 'Download ') + esc(x.fileName || x.n || L('la facture', 'the invoice')) + '">' + L('Télécharger le PDF ↓', 'Download PDF ↓') + '</button>') : '';
-      return '<li' + (x.id ? ' data-invoice-id="' + esc(x.id) + '" data-invoice-total="' + esc(x.amt) + '"' : '') + '><div><b>' + esc(invoiceName(x)) + '</b>' + (x.num ? ' <span class="muted">' + L('n° ', 'no. ') + esc(x.num) + '</span>' : '') + (x.amt ? '<span class="amt">' + eur(x.amt) + '</span>' : '') + '</div>' +
+      return '<li' + (x.id ? ' data-invoice-id="' + esc(x.id) + '" data-invoice-total="' + esc(x.amt) + '"' : '') + '><div><b>' + esc(invoiceName(x)) + '</b>' + (x.num ? ' <span class="muted">' + '<span class="nb">' + L('n° ', 'no. ') + esc(x.num) + '</span></span>' : '') + (x.amt ? '<span class="amt">' + eur(x.amt) + '</span>' : '') + '</div>' +
         '<span class="pill ' + (x.paid || cancelledInv(q, x) ? 'ok' : 'warn') + '">' + (cancelledInv(q, x) ? L('Annulée par avoir', 'Cancelled by credit note') : x.paid ? L('Paiement reçu et confirmé', 'Payment received and confirmed') : x.payment_reported_at ? L('Paiement envoyé — en attente de confirmation', 'Payment sent — awaiting confirmation') : L('À régler', 'To pay')) + '</span>' +
         (url ? '<a class="btn ' + (!openInv(q, x) ? 'line' : 'main') + ' sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + (!openInv(q, x) ? L('Voir la facture', 'View invoice') : L('Voir et payer', 'View and pay')) + ' ↗</a>' : '') + pdf + (x.payment_confirmed_at ? '<p class="muted">' + L('Confirmé par Roland le ', 'Confirmed by Roland on ') + esc(day(x.payment_confirmed_at)) + '</p>' : x.payment_reported_at ? '<p class="muted">' + L('Merci ! Votre déclaration du ' + esc(day(x.payment_reported_at)) + ' a été transmise. Roland confirmera la réception après vérification.', 'Thank you! Your notice of ' + esc(day(x.payment_reported_at)) + ' has been sent. Roland will confirm receipt once he has checked.') + '</p>' : !token && q.accepted_at && openInv(q, x) && x.id && x.num && +x.amt > 0 ? '<button class="btn main sm" type="button" data-report-payment="' + esc(x.id) + '" data-payment-quote="' + esc(q.id) + '">' + (/acompte/i.test(x.n || '') ? L('J’ai envoyé l’acompte', 'I’ve sent the deposit') : L('J’ai effectué le paiement', 'I’ve sent the payment')) + '</button>' : '') + '</li>';
     }).join('') + '</ul>';
@@ -878,7 +879,7 @@ footer{max-width:1180px}
     var pdf = L('PDF', 'PDF (in French)'), f = (q.data && q.data.f) || {};
     var inv = invoiceList(q).replace(/<h3 class="subh">[^<]*<\/h3>/, '');
     return '<section class="card official-docs" data-official-docs="' + esc(q.id) + '"><h2><span>' + L('Documents officiels · ', 'Official documents · ') + raw(title(q)) + '</span></h2>' +
-      '<h3 class="subh">' + L('Contrat', 'Contract') + '</h3><ul class="invl"><li><div><b>' + L('Devis signé', 'Signed quote') + '</b> <span class="muted" data-no-translate>' + L('n° ', 'no. ') + esc(f.num || q.numero || '') + '</span><small class="muted"> · ' + L('signé le ', 'signed on ') + day(q.accepted_at) + '</small></div>' +
+      '<h3 class="subh">' + L('Contrat', 'Contract') + '</h3><ul class="invl"><li><div><b>' + L('Devis signé', 'Signed quote') + '</b> <span class="muted" data-no-translate>' + '<span class="nb">' + L('n° ', 'no. ') + esc(f.num || q.numero || '') + '</span></span><small class="muted"> · ' + L('signé le ', 'signed on ') + day(q.accepted_at) + '</small></div>' +
       '<button class="btn line sm" type="button" data-doc-pdf="quote" data-q="' + esc(q.id) + '">' + pdf + '</button></li>' +
       '<li><div><b>' + L('Conditions générales de vente acceptées', 'Accepted terms of sale') + '</b>' + (q.accepted_terms ? ' <span class="muted">' + L('version ', 'version ') + esc(String(q.accepted_terms).replace(/^v/, '')) + '</span>' : '') + '</div><a class="btn line sm" href="' + quoteTermsUrl(q) + '" target="_blank" rel="noopener">' + L('Voir', 'View') + ' ↗</a></li></ul>' +
       '<div data-doc-slot="changes"></div>' +
