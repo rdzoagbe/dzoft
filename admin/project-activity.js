@@ -32,7 +32,8 @@ var KIND={
 // The event names the server really writes (project_events.event_type check in supabase/schema.sql).
 var EVENT_KIND={quote_published:'quote',quote_accepted:'client',step_validation_requested:'work',step_progress:'work',
  client_step_validated:'client',invoice_shared:'money',client_file_uploaded:'client',review_submitted:'client',payment_reported:'client',
- progress_digest:'work',payment_received:'money',payment_reopened:'money',change_proposed:'money',change_signed:'client'};
+ progress_digest:'work',payment_received:'money',payment_reopened:'money',change_proposed:'money',change_signed:'client',
+ feature_validation_requested:'work',client_feature_validated:'client'};
 var METHODS={transfer:['virement','bank transfer'],card:['carte','card'],cash:['espèces','cash'],other:['autre','other']};
 var JOURNAL={fait:['Fait','Done'],demande:['Demande du client','Client request'],'décision':['Décision','Decision'],attente:['En attente','Waiting']};
 var FILTERS=[['all','Tout','All'],['client','Client','Client'],['money','Argent','Money'],['work','Travail','Work'],['private','Journal privé','Private journal']];
@@ -96,6 +97,7 @@ function items(){
  var FP=window.DzoftFeatureProgress,fp=q.feature_progress&&Array.isArray(q.feature_progress.items)?q.feature_progress.items:[];
  fp.forEach(function(f){(Array.isArray(f&&f.h)?f.h:[]).forEach(function(c){
   var t=stamp(c&&c.d);if(!t)return;
+  if(c&&c.by==='client')return; // the client's own approval is already listed from its event
   out.push({t:t,dateOnly:true,kind:'feature',raw:true,text:String(f.t||'')+' → '+(FP?FP.label(c.s):c.s)});
  });});
  // GitHub days (read by admin/github-journal.js from the address saved on the project): counts and fixed categories only,

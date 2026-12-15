@@ -104,6 +104,8 @@ function eventCopyEn(type: string, summary: string, quote: any, message: string,
     step_validation_requested: `Your approval is needed${number} · DZOFT`,
     step_progress: `Your project is moving forward${number} · DZOFT`,
     client_step_validated: `Approval received${number} · DZOFT`,
+    feature_validation_requested: `Your approval is needed${number} · DZOFT`,
+    client_feature_validated: `Approval received${number} · DZOFT`,
     invoice_shared: `Your invoice is available${number} · DZOFT`,
   };
   const intros: Record<string, string> = {
@@ -113,6 +115,8 @@ function eventCopyEn(type: string, summary: string, quote: any, message: string,
     step_validation_requested: `Please check the “${detail}” stage in your client area and let us know whether you approve it.`,
     step_progress: `The “${detail}” stage of your project is complete. Full progress details are in your client area.`,
     client_step_validated: `Your approval of the “${detail}” stage has been recorded.`,
+    feature_validation_requested: `Please check the “${detail}” feature in your client area and let us know whether you approve it.`,
+    client_feature_validated: `Your approval of the “${detail}” feature has been recorded.`,
     invoice_shared: `The invoice “${detail}” is available. You can also find it, with the payment details, in your client area.`,
   };
   return { subject: subjects[type] || `DZOFT update${number}`, intro: intros[type] || "There is an update on your project in your client area.", body };
@@ -169,6 +173,8 @@ function eventCopy(type: string, summary: string, quote: any, message: string, i
     step_validation_requested: `Votre validation est attendue${number} · DZOFT`,
     step_progress: `Votre projet avance${number} · DZOFT`,
     client_step_validated: `Validation reçue${number} · DZOFT`,
+    feature_validation_requested: `Votre validation est attendue${number} · DZOFT`,
+    client_feature_validated: `Validation reçue${number} · DZOFT`,
     invoice_shared: `Votre facture est disponible${number} · DZOFT`,
     client_file_uploaded: `Nouveau fichier client${number} · DZOFT`,
     review_submitted: `Nouvel avis reçu${number} · DZOFT`,
@@ -181,6 +187,8 @@ function eventCopy(type: string, summary: string, quote: any, message: string, i
   if (type === "step_validation_requested") intro = `Merci de vérifier l’étape « ${detail} » dans votre espace et de nous indiquer si vous la validez.`;
   if (type === "step_progress") intro = `L’étape « ${detail} » de votre projet est terminée. Le détail de l’avancement est dans votre espace client.`;
   if (type === "client_step_validated") intro = `Votre validation de l’étape « ${detail} » a bien été enregistrée.`;
+  if (type === "feature_validation_requested") intro = `Merci de vérifier la fonction « ${detail} » dans votre espace et de nous indiquer si vous la validez.`;
+  if (type === "client_feature_validated") intro = `Votre validation de la fonction « ${detail} » a bien été enregistrée.`;
   if (type === "invoice_shared") intro = `La facture « ${detail} » est disponible. Vous pouvez aussi retrouver la facture et les informations de règlement dans votre espace client.`;
   if (type === "client_file_uploaded") intro = `${summary}.`;
   if (type === "review_submitted") intro = `${summary}. Ouvrez la fiche du projet pour la relire.`;
@@ -195,6 +203,8 @@ function eventCopy(type: string, summary: string, quote: any, message: string, i
       step_validation_requested: `Validation demandée au client${number} · DZOFT`,
       step_progress: `Jalon envoyé au client${number} · DZOFT`,
       client_step_validated: `Étape validée par le client${number} · DZOFT`,
+      feature_validation_requested: `Validation d’une fonction demandée au client${number} · DZOFT`,
+      client_feature_validated: `Fonction validée par le client${number} · DZOFT`,
       invoice_shared: `Facture envoyée au client${number} · DZOFT`,
       client_file_uploaded: `Fichier reçu du client${number} · DZOFT`,
       review_submitted: `Nouvel avis client${number} · DZOFT`,

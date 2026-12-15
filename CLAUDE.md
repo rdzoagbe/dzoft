@@ -400,7 +400,16 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Roland seul, après une validation écrite, avec confirmation. Chaque changement apparaît dans le fil (« Fonction »). « Préparer un résumé
   pour le client » ouvre Messages avec les fonctions cochées (`message-draft.js`, « Voici où en est votre projet : », « Prévu » jamais
   annoncé, langue du client) ; rien ne part avant « Envoyer la réponse ». Tests `tests/feature-progress.{test.cjs,sql}`, e2e « Progress by feature ».
-  Restent : mises en ligne par projet, validation d’une fonction par le client dans son espace, « client informé » par fonction.
+  Étape 2, seconde partie (15 déc. 2026, « Go 1 & 2 » de Roland, migration `20261215180000_feature_approval.sql`) : sur une fonction
+  « Testé », « Demander la validation au client » (`askAt`, confirmation) ; un déclencheur à part (`quotes_feature_events`, colonne
+  feature_progress seulement) crée l’événement `feature_validation_requested` (e-mail au client) puis `client_feature_validated`
+  (e-mail + notification à Roland). Le client ne voit QUE les fonctions demandées (`my_/portal_feature_approvals`, jamais les autres
+  statuts) et valide avec son nom (`my_/portal_validate_feature`, même modèle que `client_validate`) : carte « Votre validation est
+  attendue », « À faire » de l’accueil, liste « Fonctions validées ». Repasser une fonction en cours retire la demande. « Client informé »
+  sous chaque fonction : demande de validation ou message envoyé depuis la fiche qui la nomme (« • Nom : … », `told`, événement
+  `dzoft:message-sent`), sinon « Statut actuel pas encore annoncé au client ». Textes des e-mails dans `process-notification-outbox`.
+  Tests `tests/feature-approval.sql`, `tests/feature-progress.test.cjs`, e2e `client-feature-approval.spec.mjs` et « ask the client to approve ».
+  Restent : mises en ligne par projet.
 
 ## En attente côté Roland
 - Nom de domaine `dzoft.fr` + `dzoft.com` (libres, chez OVHcloud) : plus tard, quand le premier
