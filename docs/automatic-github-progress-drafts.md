@@ -2,7 +2,7 @@
 
 ## Daily workflow
 
-DZOFT's existing vetted integration reads **ProjectRodney/ProRod** on `main`. It does not copy raw commit titles, authors, AI session text, secrets, diffs, or code into the project database. GitHub categories and dates are owner-private.
+DZOFT's existing vetted integration reads the public GitHub repository saved on each project (`quotes.github_repo`, default branch). A project without an address is never read. It does not copy raw commit titles, authors, AI session text, secrets, diffs, or code into the project database. GitHub categories and dates are owner-private.
 
 - The existing background sync, scheduled at **:17 and :47 UTC**, saves new permitted date/category groups. A database trigger prepares a **private auto progress draft** whenever new GitHub groups are imported.
 - Opening or refreshing the DZOFT admin project page performs a metadata-free, client-side GitHub synchronisation (using the existing reviewed category filter) and recomputes the private draft. **Refresh from GitHub** lets the owner run the sync on demand.

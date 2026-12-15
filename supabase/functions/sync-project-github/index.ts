@@ -10,8 +10,12 @@ function adminKey(): string {
   } catch (_) { /* Older projects may have only a legacy service role key. */ }
   return LEGACY_KEY;
 }
-const GITHUB_API = "https://api.github.com/repos/ProjectRodney/ProRod/commits?sha=main&per_page=100";
-const PROJECT_QUOTE = "c8a50cee-3856-4539-98a3-f5df201dbff0";
+// Projects come from the database (quotes.github_repo, set on each project page): no project is written here.
+const REPO_FORMAT = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const MAX_PROJECTS = 10; // public GitHub API: 60 calls an hour without a key; the job runs twice an hour.
+function commitsUrl(repo: string): string {
+  return "https://api.github.com/repos/" + repo + "/commits?per_page=100";
+}
 const GROUPS: Array<[string, RegExp]> = [
   ["administration", /admin|dashboard|tableau de bord|back.?office|moderation|modération|management|portal/i],
   ["qr", /\bqr\b|qr code|scanner/i],
@@ -75,13 +79,13 @@ async function supabaseRpc(name: string, body: Record<string, unknown>): Promise
 }
 // Retry only temporary GitHub/network failures. Explicit auth failures and
 // exhausted rate limits are not retried. This never logs response bodies.
-async function readGitHubWithRetry(): Promise<Response> {
+async function readGitHubWithRetry(url: string): Promise<Response> {
   const waits = [0, 900, 1600];
   for (let attempt = 0; attempt < waits.length; attempt++) {
     if (waits[attempt]) await new Promise(resolve => setTimeout(resolve, waits[attempt]));
     let result: Response;
     try {
-      result = await fetch(GITHUB_API, {
+      result = await fetch(url, {
         headers: {
           "accept": "application/vnd.github+json",
           "user-agent": "DZOFT-Private-Background-Sync",
@@ -114,19 +118,34 @@ Deno.serve(async (req: Request) => {
     const verified = await supabaseRpc("verify_project_sync_token",{p_token:token});
     if (verified !== true) return response(401,{error:"Unauthorized"});
 
-    phase = "github";
-    const source = await readGitHubWithRetry();
-    const safe = safeSummary(await source.json());
+    phase = "projects";
+    const listed = await supabaseRpc("background_github_projects",{});
+    const projects = (Array.isArray(listed) ? listed : []).filter((p: unknown) => {
+      const row = p as Record<string, unknown>;
+      return row && typeof row.quote === "string" && typeof row.repo === "string" && REPO_FORMAT.test(row.repo);
+    }).slice(0, MAX_PROJECTS) as Array<{quote: string; repo: string}>;
 
-    phase = "database";
-    const added = await supabaseRpc("background_import_project_groups",{p_items:safe}) as
-      {added?:number;checked?:number;client_notified?:boolean};
-    if (added?.client_notified !== false) throw new Error("Unexpected write response");
+    let checked = 0, added = 0, failed = 0;
+    for (const project of projects) {
+      try {
+        phase = "github";
+        const source = await readGitHubWithRetry(commitsUrl(project.repo));
+        const safe = safeSummary(await source.json());
+        phase = "database";
+        const result = await supabaseRpc("background_import_project_groups",{p_quote:project.quote,p_items:safe}) as
+          {added?:number;checked?:number;client_notified?:boolean};
+        if (result?.client_notified !== false) throw new Error("Unexpected write response");
+        checked += Number(result.checked)||0; added += Number(result.added)||0;
+      } catch (error) {
+        // One project's failure (rate limit, repository renamed) never stops the others.
+        if (error instanceof Error && error.message === "github_rate_limit") { failed++; break; }
+        failed++;
+      }
+    }
 
-    // Never log or echo GitHub messages, author info, code, SHA or AI metadata.
-    return response(200,{
-      ok:true,checked:Number(added.checked)||0,added:Number(added.added)||0,
-      client_notified:false
+    // Never log or echo GitHub messages, author info, code, SHA, AI metadata or repository names.
+    return response(failed && !added && !checked ? 503 : 200,{
+      ok:failed===0,projects:projects.length,checked,added,failed,client_notified:false
     });
   } catch (error) {
     var status = error instanceof Error ? error.message : "";

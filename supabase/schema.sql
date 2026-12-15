@@ -1,7 +1,8 @@
 -- ============================================================================
 -- DZOFT · copie de référence du schéma Supabase (projet rzghbvmszbjlqkdjzpxc)
 -- Régénérée le 2026-11-17 directement depuis la base réelle (catalogue Postgres),
--- mise à jour le 2026-11-18 (avoirs / credit notes, migration 20261118120000_credit_notes.sql) :
+-- mise à jour le 2026-11-18 (avoirs / credit notes, migration 20261118120000_credit_notes.sql)
+-- et le 2026-12-15 (adresse GitHub du projet, migration 20261215120000_project_github_repo.sql) :
 -- tables, contraintes, index, RLS et politiques, déclencheurs, droits, fonctions.
 --
 -- Ce fichier documente l'état de la base. Ce n'est PAS un script d'installation à
@@ -304,7 +305,8 @@ create table public.quotes (
   ext_link text not null default ''::text,
   journal jsonb not null default '[]'::jsonb,
   progress_draft jsonb,
-  progress_auto_draft jsonb
+  progress_auto_draft jsonb,
+  github_repo text
 );
 alter table public.quotes enable row level security;
 
@@ -466,6 +468,7 @@ alter table public.project_work_items add constraint project_work_items_status_c
 alter table public.project_work_items add constraint project_work_items_title_check CHECK (((length(btrim(title)) >= 3) AND (length(btrim(title)) <= 160)));
 alter table public.project_work_items add constraint project_work_items_unique_source UNIQUE (quote_id, source_date, source_group);
 alter table public.quotes add constraint quotes_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
+alter table public.quotes add constraint quotes_github_repo_format CHECK (((github_repo IS NULL) OR (github_repo ~ '^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$'::text)));
 alter table public.quotes add constraint quotes_ext_link_check CHECK (((ext_link = ''::text) OR (ext_link ~* '^https://'::text)));
 alter table public.quotes add constraint quotes_lead_id_fkey FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE SET NULL;
 alter table public.quotes add constraint quotes_pkey PRIMARY KEY (id);
@@ -729,84 +732,20 @@ end
 $function$
 ;
 
-create or replace function private.background_import_project_groups(p_items jsonb)
+create or replace function private.background_import_project_groups(p_quote uuid, p_items jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare
-  quote_uuid uuid := 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid;
-  n int; added int := 0;
-  v jsonb; d text; dt date; grp text; title_part text; cat text; fresh uuid;
+declare r jsonb;
 begin
-  if jsonb_typeof(p_items) is distinct from 'array' then
-    raise exception 'Expected safe category array';
-  end if;
-  n := jsonb_array_length(p_items);
-  if n > 40 then raise exception 'Too many activity categories'; end if;
-  if not exists (
-    select 1 from public.quotes q where q.id=quote_uuid
-      and q.accepted_at is not null and q.deleted_at is null
-  ) then
-    raise exception 'Project unavailable';
-  end if;
-  for v in select value from jsonb_array_elements(p_items) loop
-    if jsonb_typeof(v) is distinct from 'object'
-      or not (v ? 'date') or not (v ? 'group')
-      or (select count(*) from jsonb_object_keys(v)) <> 2
-      or jsonb_typeof(v->'date') is distinct from 'string'
-      or jsonb_typeof(v->'group') is distinct from 'string' then
-      raise exception 'Raw metadata rejected';
-    end if;
-    d := v->>'date'; grp := v->>'group';
-    if d !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'Invalid date'; end if;
-    dt := d::date;
-    if dt < current_date-interval '21 days' or dt > current_date+1 then
-      raise exception 'Date outside window';
-    end if;
-    title_part := case grp
-      when 'administration' then 'Administration'
-      when 'qr' then 'QR codes et accès aux lieux'
-      when 'evenements' then 'Lieux et événements'
-      when 'profils' then 'Profils et inscription'
-      when 'securite' then 'Sécurité et accès'
-      when 'messagerie' then 'Messages et notifications'
-      when 'interface' then 'Interface et affichage'
-      when 'donnees' then 'Données et configuration'
-      when 'tests' then 'Tests et correctifs'
-      when 'livraison' then 'Mises en ligne'
-      when 'fonctionnalites' then 'Fonctionnalités'
-      when 'other' then 'Développement et maintenance'
-      else null end;
-    if title_part is null then raise exception 'Unknown activity group'; end if;
-    cat := case grp
-      when 'qr' then 'venue'
-      when 'evenements' then 'venue'
-      when 'profils' then 'accounts'
-      when 'securite' then 'safety'
-      when 'messagerie' then 'chat'
-      when 'interface' then 'design'
-      else 'other' end;
-    fresh := null;
-    insert into public.project_work_items
-      (quote_id,title,status,category,source_date,source_group,created_by)
-    values (
-      quote_uuid,'GitHub · '||title_part||' (à vérifier)',
-      'review',cat,dt,grp,'00000000-0000-0000-0000-000000000001'::uuid
-    )
-    on conflict on constraint project_work_items_unique_source do nothing
-    returning id into fresh;
-    if fresh is not null then added:=added+1; end if;
-  end loop;
-  insert into private.project_git_sync_state
-    (singleton,last_success_at,last_inserted,last_checked)
-    values(true,now(),added,n)
-    on conflict(singleton) do update
-    set last_success_at=excluded.last_success_at,
-        last_inserted=excluded.last_inserted,
-        last_checked=excluded.last_checked;
-  return jsonb_build_object('added',added,'checked',n,'client_notified',false);
+  r := private.import_github_groups(p_quote, p_items, '00000000-0000-0000-0000-000000000001'::uuid);
+  insert into private.project_git_sync_state (singleton,last_success_at,last_inserted,last_checked)
+    values (true, now(), (r->>'added')::int, (r->>'checked')::int)
+    on conflict (singleton) do update set last_success_at=excluded.last_success_at,
+      last_inserted=excluded.last_inserted, last_checked=excluded.last_checked;
+  return r;
 end $function$
 ;
 
@@ -1287,6 +1226,17 @@ begin
 end $function$
 ;
 
+create or replace function private.github_project(p_quote uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select exists (select 1 from public.quotes q where q.id = p_quote and q.github_repo is not null
+                   and q.accepted_at is not null and q.deleted_at is null);
+$function$
+;
+
 create or replace function private.dzoft_refresh_github_insert_trigger()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -1297,8 +1247,7 @@ declare target uuid;
 begin
  for target in
    select distinct quote_id from new_github_items
-   where source_group is not null
-     and quote_id='c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid
+   where source_group is not null and private.github_project(quote_id)
  loop
    perform private.dzoft_refresh_github_progress_draft(target);
  end loop;
@@ -1321,7 +1270,7 @@ declare
  previous_published_hash text;
  previous_batch text;
 begin
- if p_quote is distinct from 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid then
+ if not private.github_project(p_quote) then
     return jsonb_build_object('configured',false,'updates','[]'::jsonb);
  end if;
  select * into q from public.quotes where id=p_quote for update;
@@ -2515,7 +2464,7 @@ begin
   raise exception 'Invalid GitHub source metadata';
  end if;
  if p_source_group is not null and (
-    p_quote <> 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid or
+    not private.github_project(p_quote) or
     p_source_group not in ('administration','qr','evenements','profils','securite',
       'messagerie','interface','donnees','tests','livraison','fonctionnalites','other')
  ) then raise exception 'Unapproved GitHub source'; end if;
@@ -2549,46 +2498,21 @@ begin
 end $function$
 ;
 
-create or replace function private.sync_project_github_groups(p_quote uuid, p_items jsonb)
+create or replace function private.import_github_groups(p_quote uuid, p_items jsonb, p_by uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
 declare
-  v jsonb;
-  d_text text;
-  d date;
-  g text;
-  label text;
-  work_category text;
-  created uuid;
-  n int;
-  added int := 0;
+  v jsonb; d_text text; d date; g text; label text; work_category text; created uuid; n int; added int := 0;
 begin
-  if auth.uid() is null or not public.is_owner() then
-    raise exception 'Owner access required';
-  end if;
-  if p_quote is distinct from 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid then
-    raise exception 'Unapproved project source';
-  end if;
-  if not exists (
-    select 1 from public.quotes q
-    where q.id = p_quote and q.deleted_at is null and q.accepted_at is not null
-  ) then
-    raise exception 'Accepted project required';
-  end if;
-  if jsonb_typeof(p_items) is distinct from 'array' then
-    raise exception 'Expected categories array';
-  end if;
+  if not private.github_project(p_quote) then raise exception 'Unapproved project source'; end if;
+  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'Expected categories array'; end if;
   n := jsonb_array_length(p_items);
-  if n > 40 then
-    raise exception 'Too many categories per sync';
-  end if;
-
+  if n > 40 then raise exception 'Too many categories per sync'; end if;
   for v in select value from jsonb_array_elements(p_items) loop
-    -- Fail closed: objects must contain EXACTLY date and group; no extra
-    -- author, raw message, code, model, session or untrusted metadata fields.
+    -- Fail closed: objects must contain EXACTLY date and group; no author, raw message, code or session.
     if jsonb_typeof(v) is distinct from 'object'
       or not (v ? 'date') or not (v ? 'group')
       or (select count(*) from jsonb_object_keys(v)) <> 2
@@ -2596,15 +2520,10 @@ begin
       or jsonb_typeof(v->'group') is distinct from 'string' then
       raise exception 'Forbidden GitHub metadata';
     end if;
-    d_text := v->>'date';
-    g := v->>'group';
-    if d_text !~ '^\d{4}-\d{2}-\d{2}$' then
-      raise exception 'Invalid activity date';
-    end if;
+    d_text := v->>'date'; g := v->>'group';
+    if d_text !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'Invalid activity date'; end if;
     d := d_text::date;
-    if d < current_date-interval '21 days' or d > current_date+1 then
-      raise exception 'Activity outside recent window';
-    end if;
+    if d < current_date-interval '21 days' or d > current_date+1 then raise exception 'Activity outside recent window'; end if;
     label := case g
       when 'administration' then 'Administration'
       when 'qr' then 'QR codes et accès aux lieux'
@@ -2619,33 +2538,33 @@ begin
       when 'fonctionnalites' then 'Fonctionnalités'
       when 'other' then 'Développement et maintenance'
       else null end;
-    if label is null then
-      raise exception 'Unapproved activity category';
-    end if;
+    if label is null then raise exception 'Unapproved activity category'; end if;
     work_category := case g
-      when 'qr' then 'venue'
-      when 'evenements' then 'venue'
-      when 'profils' then 'accounts'
-      when 'securite' then 'safety'
-      when 'messagerie' then 'chat'
-      when 'interface' then 'design'
+      when 'qr' then 'venue' when 'evenements' then 'venue'
+      when 'profils' then 'accounts' when 'securite' then 'safety'
+      when 'messagerie' then 'chat' when 'interface' then 'design'
       else 'other' end;
-
     created := null;
-    insert into public.project_work_items
-       (quote_id,title,status,category,source_date,source_group,created_by)
-    values (p_quote,'GitHub · '||label||' (à vérifier)',
-            'review',work_category,d,g,auth.uid())
+    insert into public.project_work_items (quote_id,title,status,category,source_date,source_group,created_by)
+    values (p_quote,'GitHub · '||label||' (à vérifier)','review',work_category,d,g,p_by)
     on conflict on constraint project_work_items_unique_source do nothing
     returning id into created;
     if created is not null then added := added + 1; end if;
   end loop;
-  return jsonb_build_object(
-    'added',added,'checked',n,'visibility','private',
-    'status','review','client_notified',false
-  );
-end
-$function$
+  return jsonb_build_object('added',added,'checked',n,'visibility','private','status','review','client_notified',false);
+end $function$
+;
+
+create or replace function private.sync_project_github_groups(p_quote uuid, p_items jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  if auth.uid() is null or not public.is_owner() then raise exception 'Owner access required'; end if;
+  return private.import_github_groups(p_quote, p_items, auth.uid());
+end $function$
 ;
 
 create or replace function private.update_project_payment_status(p_quote uuid, p_id uuid, p_status text, p_reported_on date)
@@ -2752,12 +2671,24 @@ AS $function$
 $function$
 ;
 
-create or replace function public.background_import_project_groups(p_items jsonb)
+create or replace function public.background_github_projects()
  RETURNS jsonb
  LANGUAGE sql
+ STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  select private.background_import_project_groups(p_items);
+  select coalesce(jsonb_agg(jsonb_build_object('quote', q.id, 'repo', q.github_repo) order by q.accepted_at), '[]'::jsonb)
+  from public.quotes q where q.github_repo is not null and q.accepted_at is not null and q.deleted_at is null;
+$function$
+;
+
+create or replace function public.background_import_project_groups(p_quote uuid, p_items jsonb)
+ RETURNS jsonb
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select private.background_import_project_groups(p_quote, p_items);
 $function$
 ;
 
@@ -4238,7 +4169,8 @@ grant execute on function public.owner_list_credit_notes() to authenticated;
 grant execute on function admin_notify_quote(uuid) to authenticated;
 grant execute on function attach_generated_invoice_pdf(uuid,text,text,bigint) to authenticated;
 grant execute on function auto_issue_project_receipt_invoice(uuid,uuid,text) to authenticated;
-grant execute on function background_import_project_groups(jsonb) to service_role;
+grant execute on function background_github_projects() to service_role;
+grant execute on function background_import_project_groups(uuid,jsonb) to service_role;
 grant execute on function brevo_delivery_candidates(text) to service_role;
 grant execute on function brevo_delivery_monitor() to authenticated;
 grant execute on function brevo_delivery_recent_candidates(text) to service_role;

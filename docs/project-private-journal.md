@@ -4,7 +4,7 @@
 
 Open **DZOFT Admin → Dossiers → Projets → projet pilote → Journal privé du projet**.
 
-- Opening the private journal reads recent public activity from `ProjectRodney/ProRod`, branch `main`, through the GitHub REST API.
+- Opening the private journal reads recent public activity from the repository saved on the project (`quotes.github_repo`), default branch, through the GitHub REST API.
 - DZOFT groups commits by **calendar date + fixed activity category**.
 - Recent, previously untracked groups are **automatically added** to `Tâches et validations` with the status **À vérifier**. No button is needed.
 - On the next opening or while the admin page stays visible, synchronization runs again; previously added groups are not duplicated or reset.

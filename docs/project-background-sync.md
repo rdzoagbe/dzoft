@@ -4,7 +4,7 @@
 
 The private pilot project can now synchronize GitHub activity **even when the admin PWA is closed**.
 
-- Source: public `ProjectRodney/ProRod`, branch `main`, maximum 100 recent commits.
+- Source: the public repository saved on each project (`quotes.github_repo`, « Adresse GitHub du projet » on the project page), default branch, maximum 100 recent commits, at most 10 projects per run.
 - Cadence: PostgreSQL Cron at minutes **17 and 47** of every hour, UTC (~30 minutes; this is polling, **not instant push-triggered webhooks**).
 - The cron job invokes the separately deployed `sync-project-github` Supabase Edge Function.
 - Authentication uses a **random purpose-specific secret generated in Supabase Vault**. It is never committed to GitHub or shown to a client. The Edge Function validates it via a server-only RPC before contacting GitHub.

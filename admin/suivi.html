@@ -272,7 +272,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/vendor/qrcode-generator.js?v=20261115-offline"></script>
 <script src="../assets/invoice-preview.js?v=20261115-pay-template"></script>
 <script src="../assets/invoice-pdf.js?v=20261115-pay-template&multi=20261115&accepted=20261115&recap=20261115"></script>
-<script src="../assets/project-tracking.js?v=20261118-avoirs-ux20261120"></script>
+<script src="../assets/project-tracking.js?v=20261215-repo"></script>
 </head>
 <body class="dzoft-admin dzoft-editor">
 <header class="top">
@@ -359,6 +359,11 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     </form>
     <div id="jr-weekly-slot" aria-live="polite"></div>
     <div id="jr-tasks-slot" aria-live="polite"></div>
+    <div class="jr-repo">
+      <label for="gh-repo">Dépôt GitHub du projet <span class="muted">(public, facultatif)</span></label>
+      <div class="row" style="display:flex;gap:8px;align-items:center"><input id="gh-repo" style="flex:1;min-width:0" autocomplete="off" spellcheck="false" placeholder="propriétaire/nom ou adresse github.com"><button class="btn sm line" type="button" id="gh-repo-save">Enregistrer</button></div>
+      <p class="muted" id="gh-repo-help">Les changements de code s’affichent ici et dans le « Fil du projet », regroupés par jour et par thème (jamais le texte des modifications). Jamais montrés au client.</p>
+    </div>
     <div id="jr-github-slot"></div>
     <div class="jr-manual-title"><h3>Notes et décisions</h3></div>
     <div id="jr-filters" role="group" aria-label="Filtrer les notes"></div>
@@ -562,6 +567,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     ['c-share', 'c-acc', 'c-note', 'c-steps', 'c-journal', 'c-docs', 'c-env', 'c-msg', 'c-activity'].forEach(function(id){ $(id).hidden = false; });
     $('c-inv').hidden = !Q.accepted_at; $('c-changes').hidden = !Q.accepted_at; $('c-care').hidden = false;
     $('iv-account-note').hidden = !!(C && C.user_id);
+    if (document.activeElement !== $('gh-repo')) $('gh-repo').value = Q.github_repo || '';
     $('ext').value = Q.ext_link || ''; $('ext-open').hidden = !Q.ext_link; if (Q.ext_link) $('ext-open').href = Q.ext_link;
     $('c-files').hidden = !(C && C.user_id);
     $('ttl').textContent = 'Projet · ' + (Q.numero || 'devis') + (C ? ' · ' + C.nom : '');
@@ -667,6 +673,26 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     };
   }
   function later(){ $('sync').textContent = 'modifications non enregistrées…'; clearTimeout(timer); timer = setTimeout(function(){ save({ client_note: $('note').value, steps: Q.steps, docs: Q.docs || [], env: Q.env || [], invoices: Q.invoices || [] }); }, 700); }
+
+  /* Project GitHub address (15 Dec 2026): « owner/name », or a github.com address cut down to it. Private to the owner. */
+  function repoFrom(text){
+    var v = String(text || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+    return v;
+  }
+  $('gh-repo-save').onclick = function(){
+    var box = $('gh-repo'), v = repoFrom(box.value);
+    if (v && !/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/.test(v)) { box.style.borderColor = 'var(--err)'; toast('Écrivez « propriétaire/nom », par exemple dzoft/mon-projet.'); box.focus(); return; }
+    box.style.borderColor = ''; box.value = v;
+    if ((Q.github_repo || '') === v) { toast('Rien à changer.'); return; }
+    var btn = this; btn.disabled = true;
+    save({ github_repo: v || null }).then(function(ok){
+      btn.disabled = false; if (!ok) return;
+      Q.github_repo = v || null;
+      document.dispatchEvent(new CustomEvent('dzoft:project-data'));
+      toast(v ? 'Dépôt GitHub enregistré : son activité apparaît dans le journal et le fil du projet.' : 'Dépôt GitHub retiré.');
+    }, function(){ btn.disabled = false; });
+  };
+  $('gh-repo').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('gh-repo-save').click(); } });
 
   /* sharing */
   $('ext').onchange = function(){
@@ -1750,12 +1776,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
 <script src="project-summary.js?v=20261215-money"></script>
 <script src="project-workspace-tabs.js?v=20261215-money2" defer></script>
-<script src="github-journal.js?v=20261114-github-auto" defer></script>
-<script src="work-items.js?v=20261214-follow2" defer></script>
+<script src="github-journal.js?v=20261215-repo" defer></script>
+<script src="work-items.js?v=20261215-repo" defer></script>
 <script src="project-follow.js?v=20261215-money2" defer></script>
-<script src="project-activity.js?v=20261215-feed2" defer></script>
+<script src="project-activity.js?v=20261215-repo" defer></script>
 <script src="message-draft.js?v=20261214-draft2" defer></script>
-<script src="weekly-review.js?v=20261117-neutral" defer></script>
+<script src="weekly-review.js?v=20261215-repo" defer></script>
 <script src="editor-navigation.js?v=20261215-one-menu"></script>
 </body>
 </html>

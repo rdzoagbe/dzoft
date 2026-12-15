@@ -5,7 +5,9 @@
 var q=new URLSearchParams(location.search).get("q");
 var root=document.getElementById("jr-weekly-slot");
 var sb=window.RDsb;
-if(q!=="c8a50cee-3856-4539-98a3-f5df201dbff0" || !root || !sb || !sb.session())return;
+if(!q || !root || !sb || !sb.session())return;
+// Shown only for a project with a GitHub address (quotes.github_repo); the server applies the same rule.
+function hasRepo(){var d=window.DzoftProjectData;return !!(d&&d.Q&&d.Q.id===q&&d.Q.github_repo);}
 var loaded=false,loading=false;
 var label={
  administration:"Administration",qr:"Venue QR codes",evenements:"Venues and events",
@@ -42,6 +44,7 @@ function summary(items){
  return {start:start,counts:counts,names:names,total:rows.length,days:Object.keys(days).length,text:text};
 }
 function load(){
+ if(!hasRepo()){root.replaceChildren();return;}
  if(loading)return;loading=true;
  root.replaceChildren(node("p","muted","Loading private weekly review…"));
  Promise.all([
@@ -103,4 +106,5 @@ if(fold){
  if(fold.open)load();
 }else load();
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&fold&&fold.open)load();});
+document.addEventListener("dzoft:project-data",function(){if(!fold||fold.open)load();});
 })();

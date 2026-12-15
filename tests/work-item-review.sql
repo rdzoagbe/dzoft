@@ -1,3 +1,4 @@
+-- Needs a project with a GitHub address (quotes.github_repo); the project is read from the database, never written here.
 -- Rollback-only integration suite. Absolutely no actual customer updates/emails persist.
 begin;
 do $test$
@@ -66,18 +67,18 @@ begin
  end;
  -- Explicitly authorized project's source import contains only generic category/date.
  ret:=public.save_project_work_item(
- 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid,null,
+ (select id from public.quotes where github_repo is not null order by id limit 1),null,
  'GitHub · QR codes et accès aux lieux (à examiner)','todo','venue',
  current_date,'qr');
  second_id:=(ret->>'id')::uuid;
  ret:=public.save_project_work_item(
- 'c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid,null,
+ (select id from public.quotes where github_repo is not null order by id limit 1),null,
  'GitHub · QR codes et accès aux lieux (à examiner)','todo','venue',
  current_date,'qr');
  if second_id<>(ret->>'id')::uuid then
   raise exception 'Duplicate GitHub review task created'; end if;
  if (select count(*) from public.project_work_items
-  where public.project_work_items.quote_id='c8a50cee-3856-4539-98a3-f5df201dbff0'::uuid
+  where public.project_work_items.quote_id=(select id from public.quotes where github_repo is not null order by id limit 1)
    and source_date=current_date and source_group='qr')<>1 then
   raise exception 'GitHub source uniqueness failed'; end if;
 

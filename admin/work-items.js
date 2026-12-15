@@ -215,8 +215,9 @@ function sanitizedActivity(rows){
  return out;
 }
 function syncFromGithub(rows){
- if(quoteId!=='c8a50cee-3856-4539-98a3-f5df201dbff0')
-  return Promise.reject(new Error('Unapproved project'));
+ var d=window.DzoftProjectData;
+ if(!(d&&d.Q&&d.Q.id===quoteId&&d.Q.github_repo))
+  return Promise.reject(new Error('Unapproved project')); // the server applies the same rule (quotes.github_repo)
  var safe=sanitizedActivity(rows);
  if(!safe.length)return Promise.resolve({added:0,checked:0,client_notified:false});
  if(autoPromise)return autoPromise;

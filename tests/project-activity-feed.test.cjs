@@ -36,3 +36,17 @@ test('review fixes (15 Dec 2026): real event names, receipt identity, this proje
   assert.match(suivi,/select=id,event_key,event_type,summary,created_at,message_id/);
   assert.match(suivi,/function renderJournal\(\)\{\n    Q\.journal = [^\n]+\n    document\.dispatchEvent\(new CustomEvent\('dzoft:project-data'\)\)/);
 });
+
+test('GitHub days (15 Dec 2026): counts and fixed categories only, from the address saved on the project',()=>{
+  assert.match(feed,/github:\['GitHub','GitHub','work','grey'\]/);
+  assert.match(feed,/gh\.days\(\)/);
+  assert.match(feed,/gh\.label\(c\)/);
+  assert.match(feed,/'dzoft:github-days'/);
+  // Never a commit message, author or link: only the day's total and category names.
+  const block=feed.slice(feed.indexOf('var gh=window.DzoftGithubJournal'),feed.indexOf('return out.sort'));
+  assert.ok(block.length>100);
+  assert.doesNotMatch(block,/\.message|\.sha|\.author|html_url|api\.github/);
+  const gh=read('admin/github-journal.js');
+  assert.match(gh,/days:function\(\)\{return lastSummary\.slice\(\);\}/);
+  assert.match(gh,/dispatchEvent\(new CustomEvent\('dzoft:github-days'\)\)/);
+});

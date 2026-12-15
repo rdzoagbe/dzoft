@@ -1,15 +1,15 @@
 /* DZOFT private GitHub activity viewer. Sends ONLY fixed date/category pairs
  * to the owner-guarded private task intake. No commit message, author, AI
  * attribution, code, diff, SHA or session is sent to Supabase/client portal.
- * The client's repo is public and a reviewed, fixed allowlist; no GitHub key used. */
+ * The repository is the project's own public address (quotes.github_repo, typed on the project page,
+ * 15 Dec 2026): no project or repository is written in this file. No GitHub key used. */
 (function(){
 'use strict';
-var quoteId=new URLSearchParams(location.search).get('q');
-var CLIENT_QUOTE='c8a50cee-3856-4539-98a3-f5df201dbff0';
-if(quoteId!==CLIENT_QUOTE)return;
 var root=document.getElementById('jr-github-slot');
 if(!root)return;
-var url='https://api.github.com/repos/ProjectRodney/ProRod/commits?sha=main&per_page=100';
+var REPO=/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+var repo='',url='',lastSummary=[];
+function repoOf(){var d=window.DzoftProjectData,r=d&&d.Q&&d.Q.github_repo;return typeof r==='string'&&REPO.test(r)?r:'';}
 var ttl=15*60*1000,last=0,loading=false;
 var categories=[
  ['administration',/admin|dashboard|tableau de bord|back.?office|moderation|modération|management|portal/i,'Administration'],
@@ -52,7 +52,7 @@ function draw(rows){
  var box=document.createElement('section');box.className='jr-github';
  var head=document.createElement('div');head.className='jr-github-head';
  var title=document.createElement('div');
- var eyebrow=document.createElement('span');eyebrow.className='jr-source';eyebrow.textContent='GITHUB · ProRod · main';
+ var eyebrow=document.createElement('span');eyebrow.className='jr-source';eyebrow.textContent='GITHUB · '+repo;
  var h=document.createElement('h3');h.textContent='Activité de développement';
  var subtitle=document.createElement('p');subtitle.className='muted';
  subtitle.textContent='Les activités récentes sont regroupées par jour et par thème pour le résumé de la semaine. Aucun message de commit, code, attribution IA ni session ne sont enregistrés.';
@@ -91,6 +91,7 @@ function status(text){
  var p=document.createElement('p');p.className='muted jr-github-status';p.setAttribute('role','status');p.textContent=text;root.append(p);
 }
 function load(force){
+ if(!repo)return;
  if(loading||(!force&&last&&Date.now()-last<ttl))return;
  if(document.visibilityState==='hidden')return;
  loading=true;status('Lecture sécurisée des activités GitHub…');
@@ -102,6 +103,7 @@ function load(force){
   if(!Array.isArray(payload))throw new Error('Unexpected GitHub data');
   last=Date.now();
   var summary=summarize(payload),notice=draw(summary);
+  lastSummary=summary;document.dispatchEvent(new CustomEvent('dzoft:github-days')); // the « Fil du projet » lists them
   if(!window.DzoftWorkItems||typeof window.DzoftWorkItems.syncFromGithub!=='function'){
    notice.textContent='Synchronisation automatique indisponible. Rechargez votre espace privé.';
    return;
@@ -135,6 +137,19 @@ function init(){
   if(document.visibilityState==='visible'&&(!parent||parent.open))load();
  });
 }
-window.DzoftGithubJournal={refresh:function(){return load(true);}};
-init();
+window.DzoftGithubJournal={refresh:function(){return load(true);},
+ // Read-only copy for the « Fil du projet »: [{date,total,groups:{category:count}}], never commit text.
+ days:function(){return lastSummary.slice();},
+ label:function(category){var m=categories.filter(function(c){return c[0]===category;})[0];return m?m[2]:'Développement et maintenance';}};
+// Starts once the project is loaded and has a GitHub address; follows a change of address.
+var started=false;
+function follow(){
+ var next=repoOf();
+ if(next===repo)return;
+ repo=next;url=repo?'https://api.github.com/repos/'+repo+'/commits?per_page=100':'';last=0;lastSummary=[];
+ if(!repo){root.replaceChildren();document.dispatchEvent(new CustomEvent('dzoft:github-days'));return;}
+ if(!started){started=true;init();}else load(true);
+}
+document.addEventListener('dzoft:project-data',follow);
+follow();
 })();

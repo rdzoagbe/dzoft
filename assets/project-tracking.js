@@ -489,13 +489,13 @@
     note.append(text,skip);pf.insertBefore(note,rows);pub.querySelector('details.tracking-editor').open=true;
    }
    function refreshAuto(){
-     if(q.id!=='c8a50cee-3856-4539-98a3-f5df201dbff0')return Promise.resolve(null);
+     if(!q.github_repo)return Promise.resolve(null); // projects with a GitHub address only (quotes.github_repo)
      return sb.rpc('owner_refresh_github_progress_draft',{p_quote:q.id},true).then(function(doc){
        if(pub.isConnected)offerAuto(doc);return doc;
      }).catch(function(err){var m=pub.querySelector('[role=status]');if(m)status(m,t('Brouillon GitHub non actualisé. ','GitHub draft unavailable. ')+(err.message||''),true);return null;});
    }
    global.DzoftTracking.refreshGithubDraft=refreshAuto;
-   if(q.id==='c8a50cee-3856-4539-98a3-f5df201dbff0'){
+   if(q.github_repo){
      var refresh=document.createElement('button');refresh.type='button';refresh.className='btn sm line tracking-github-refresh';
      refresh.textContent=t('↻ Actualiser depuis GitHub','↻ Refresh from GitHub');
      refresh.onclick=function(){
