@@ -5,7 +5,7 @@ async function scenario(email,wa,fail,cc){
  const close={disabled:false,textContent:''},popup={closed:false,location:{},close(){this.closed=true;}};
  const controls={'[data-email]':{checked:email},'[data-wa]':{checked:wa},'[data-phone]':{value:'+33612345678'},'[data-message]':{value:'Test message'},'[data-pdf]':{checked:false},'[data-cc]':{value:cc||''},'[data-result]':{},'[data-outcome]':{focus(){}}};
  const box={innerHTML:'',querySelector:s=>controls[s]};let calls=[],sent=[];
- const ctx={box,busy:false,dialog:{querySelector:()=>close,scrollTop:0},p:{email:'test@example.com'},window:{open:()=>popup},t:(fr,en)=>en,en:()=>true,escape:String,errorText:()=> 'Service error',setTimeout,clearTimeout,Date,call:async (action,values)=>{calls.push(action);sent.push(values);if(action===fail)throw Error('failure');return action==='email'?{ok:true}:{ok:true,url:'https://wa.me/33612345678?text=test'};}};
+ const ctx={box,busy:false,previewing:false,dialog:{querySelector:()=>close,scrollTop:0},p:{email:'test@example.com'},window:{open:()=>popup},t:(fr,en)=>en,en:()=>true,escape:String,errorText:()=> 'Service error',setTimeout,clearTimeout,Date,call:async (action,values)=>{calls.push(action);sent.push(values);if(action===fail)throw Error('failure');return action==='email'?{ok:true}:{ok:true,url:'https://wa.me/33612345678?text=test'};}};
  vm.createContext(ctx);await vm.runInContext('(async function(){'+body+'})()',ctx);return {box,close,calls,sent};
 }
 (async()=>{
@@ -22,3 +22,6 @@ async function scenario(email,wa,fail,cc){
 // 15 Dec 2026: the page translator rewrites text nodes and collapses their line breaks. The message box holds the text that
 // is sent to the client, so it must be left alone (the reminder arrived as one block of text).
 require('node:assert/strict').match(source,/<textarea data-message data-no-translate /,'the client message box is never rewritten by the translator');
+// A new preview (delivery date, language, invoice) keeps the owner's choices and cannot be overtaken by a send.
+require('node:assert/strict').match(source,/kept=q\('\[data-send\]'\)\?\{email:.*cc:.*wa:.*phone:.*pdf:/,'choices are kept across a new preview');
+require('node:assert/strict').match(source,/if\(busy\|\|previewing\)return;/,'no send while the preview is being recalculated');

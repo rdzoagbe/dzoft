@@ -27,9 +27,13 @@
     dialog.querySelector('[data-close]').onclick = function(){if(!busy) dialog.close();};
     dialog.addEventListener('cancel',function(e){if(busy)e.preventDefault();});
     dialog.addEventListener('close',function(){dialog.remove();});
-    var box=dialog.querySelector('[data-content]'); var messageLanguage=null; // first preview: the client's saved language
-    var call=function(action,extra){return window.RDsb.fn('payment-reminder',Object.assign({action:action,quote_id:quoteId,invoice_id:invoiceId},messageLanguage?{lang:messageLanguage}:{},extra||{}));};
+    var box=dialog.querySelector('[data-content]'); var messageLanguage=null; var delivered=''; var previewing=false; // first preview: the client's saved language
+    var call=function(action,extra){return window.RDsb.fn('payment-reminder',Object.assign({action:action,quote_id:quoteId,invoice_id:invoiceId},messageLanguage?{lang:messageLanguage}:{},delivered?{delivered:delivered}:{},extra||{}));};
     async function load(){
+      // A new preview rebuilds the window: keep what the owner already chose (channels, copy address, number, PDF), and
+      // never let a reminder leave with the text of the previous preview.
+      var q=function(sel){return box.querySelector(sel);}, kept=q('[data-send]')?{email:q('[data-email]').checked,cc:q('[data-cc]').value,wa:q('[data-wa]').checked,phone:q('[data-phone]').value,pdf:q('[data-pdf]').checked}:null;
+      previewing=true; if(q('[data-send]'))q('[data-send]').disabled=true;
       try {
         var p=await call('preview'); invoiceId=p.invoice_id; if(!messageLanguage)messageLanguage=p.lang==='en'?'en':'fr';
         box.innerHTML='<p><b>'+escape(p.client)+'</b> · '+escape(p.amount)+'</p><label>'+(p.deposit_only?t('Acompte prévu au devis accepté','Deposit from the accepted quote'):t('Facture','Invoice'))+'<select data-invoice style="width:100%">'+p.invoices.map(function(i){return '<option value="'+escape(i.id)+'"'+(i.id===invoiceId?' selected':'')+'>'+escape(i.label)+'</option>';}).join('')+'</select></label>'+
@@ -38,13 +42,15 @@
           '<p style="font-size:13px">'+t('Le même e-mail part aussi à cette adresse ; les deux adresses sont notées dans l’historique.','The same email also goes to this address; both addresses are logged in the history.')+'</p>'+
           '<p><label><input type="checkbox" data-wa> WhatsApp</label></p><label>'+t('Numéro WhatsApp du client (+33…)','Client WhatsApp number (+33…)')+'<input data-phone type="tel" value="'+escape(p.phone?('+'+p.phone):'')+'" style="width:100%;box-sizing:border-box"></label>'+
           '<p style="font-size:13px">'+t('WhatsApp utilise le compte connecté sur cet appareil. Vérifiez qu’il s’agit de votre numéro professionnel, puis appuyez sur Envoyer dans WhatsApp.','WhatsApp uses the account signed in on this device. Check that it is your business number, then tap Send in WhatsApp.')+'</p>'+
-          '<label>'+t('Langue du message','Message language')+'<select data-message-language><option value="fr"'+(messageLanguage==='fr'?' selected':'')+'>Français</option><option value="en"'+(messageLanguage==='en'?' selected':'')+'>English</option></select></label><label>'+t('Message au client','Client message')+'<textarea data-message data-no-translate maxlength="3000" rows="16" style="width:100%;box-sizing:border-box">'+escape(p.message)+'</textarea></label>'+
+          '<label>'+t('Langue du message','Message language')+'<select data-message-language><option value="fr"'+(messageLanguage==='fr'?' selected':'')+'>Français</option><option value="en"'+(messageLanguage==='en'?' selected':'')+'>English</option></select></label>'+(p.balance?'<label>'+t('Date de livraison (mise en ligne)','Delivery date (go-live)')+'<input data-delivered type="date" value="'+escape(p.delivery||'')+'" style="width:100%;box-sizing:border-box"></label><p style="font-size:13px">'+(p.delivery?(p.delivery_recorded&&!delivered?t('Reprise de l’étape « Mise en ligne » du projet. La fin des corrections gratuites est calculée à partir de cette date.','Taken from the project’s “Go-live” step. The end of free corrections is calculated from this date.'):t('Utilisée pour ce message seulement. Cochez l’étape « Mise en ligne » du projet pour l’enregistrer.','Used for this message only. Tick the project’s “Go-live” step to record it.')):t('Non enregistrée sur ce projet : indiquez-la pour que le message donne la date de fin des corrections gratuites.','Not recorded on this project: enter it so the message gives the end date of free corrections.'))+'</p>':'')+'<label>'+t('Message au client','Client message')+'<textarea data-message data-no-translate maxlength="3000" rows="16" style="width:100%;box-sizing:border-box">'+escape(p.message)+'</textarea></label>'+
           '<p><label><input type="checkbox" data-pdf '+(p.has_pdf?'checked':'disabled')+'> '+t('Joindre le PDF à l’e-mail (si disponible, 7 Mo max.)','Attach invoice PDF to email (if available, max. 7 MB)')+'</label></p>'+
           '<button type="button" class="btn main" data-send>'+t('Envoyer la relance','Send reminder')+'</button><p data-result role="status" style="white-space:pre-wrap"></p><h3>'+t('Dernières relances','Recent reminders')+'</h3><div>'+ (p.history.length?p.history.map(function(h){return '<p style="font-size:13px">'+escape(new Date(h.created_at).toLocaleString())+' · '+(h.kind==='payment_whatsapp'?'WhatsApp': 'E-mail')+(h.recipient?' · '+escape(h.recipient):'')+' · '+escape(h.kind==='payment_whatsapp'&&h.ok?t('Préparé, envoi à confirmer dans WhatsApp','Prepared; confirm sending in WhatsApp'):h.ok?t('Accepté par le service e-mail (réception non confirmée)','Accepted by email service (delivery not confirmed)'):errorText(h.error))+'</p>';}).join(''):t('Aucune relance.','No reminders yet.'))+'</div>';
+        if(kept){if(!q('[data-email]').disabled)q('[data-email]').checked=kept.email;q('[data-cc]').value=kept.cc;q('[data-wa]').checked=kept.wa;q('[data-phone]').value=kept.phone;if(!q('[data-pdf]').disabled)q('[data-pdf]').checked=kept.pdf;}
         box.querySelector('[data-message-language]').onchange=function(e){messageLanguage=e.target.value;load();};
         box.querySelector('[data-invoice]').onchange=function(e){invoiceId=e.target.value;load();};
+        if(box.querySelector('[data-delivered]'))box.querySelector('[data-delivered]').onchange=function(e){delivered=e.target.value;load();};
         box.querySelector('[data-send]').onclick=async function(){
-          if(busy)return;
+          if(busy||previewing)return;
           var email=box.querySelector('[data-email]').checked, wa=box.querySelector('[data-wa]').checked;
           var status=box.querySelector('[data-result]');
           if(!email&&!wa){status.textContent=t('Choisissez au moins un canal.','Select at least one channel.');return;}
@@ -94,7 +100,8 @@
           // Keep the result visible until dismissed; never retry a successful channel automatically.
 
         };
-      } catch(e){box.textContent=errorText(e.message);var link=document.createElement('a');link.href='suivi.html?q='+encodeURIComponent(quoteId);link.textContent=t('Ouvrir la fiche projet et les factures','Open project and invoices');box.appendChild(document.createElement('br'));box.appendChild(link);}
+        previewing=false;
+      } catch(e){previewing=false;box.textContent=errorText(e.message);var link=document.createElement('a');link.href='suivi.html?q='+encodeURIComponent(quoteId);link.textContent=t('Ouvrir la fiche projet et les factures','Open project and invoices');box.appendChild(document.createElement('br'));box.appendChild(link);}
     }
     await load();
   }};
