@@ -69,7 +69,36 @@ test('approval by the client (15 Dec 2026): asked only from « Testé », withdr
 });
 test('« client informed »: an approval request or a sent message that names the feature',()=>{
   assert.match(js,/document\.addEventListener\('dzoft:message-sent'/);
-  assert.match(js,/body\.indexOf\('• '\+y\.t\+' :'\)>=0/);
+  assert.match(js,/window\.DzoftFeatureTold\.apply\(list\(\),body,today\(\)\)/);
+  assert.ok(suivi.indexOf('feature-told.js?v=')>0&&suivi.indexOf('feature-told.js?v=')<suivi.indexOf('feature-progress.js?v='));
   assert.match(suivi,/dispatchEvent\(new CustomEvent\('dzoft:message-sent', \{ detail: \{ body: t \} \}\)\)/);
   assert.match(js,/Statut actuel pas encore annoncé au client/);
+});
+
+// Same rule on the Messages screen (15 Dec 2026): a reply that names a feature marks it « client informed » on that project.
+test('feature-told: one rule for the project page and the Messages screen',async()=>{
+  const vm=require('vm'),win={};vm.runInNewContext(read('admin/feature-told.js'),{window:win});
+  const T=win.DzoftFeatureTold;
+  const items=[{id:'f1',t:'Connexion',s:'built'},{id:'f2',t:'Profil',s:'planned'},{id:'f3',t:'Paiement',s:'tested'}];
+  const r=T.apply(items,'Bonjour,\n• Connexion : terminée\n• Profil : prévu\n',  '2026-12-15');
+  assert.equal(r.changed,true);
+  assert.equal(JSON.stringify(r.items[0].told),'{"s":"built","d":"2026-12-15"}');
+  assert.equal(r.items[1].told,undefined,'planned is never announced');
+  assert.equal(r.items[2].told,undefined,'not named');
+  assert.equal(items[0].told,undefined,'the list given is not changed');
+  assert.equal(T.apply(items,'Merci !').changed,false);
+  // Messages screen: only the client's projects that changed are saved, the rest of feature_progress is kept.
+  const calls=[];const sb={
+    select:(table,q)=>{calls.push(['select',table,q]);return Promise.resolve([{id:'q1',feature_progress:{items,extra:1}},{id:'q2',feature_progress:{items:[{id:'f1',t:'Autre',s:'built'}]}}]);},
+    update:(table,id,row)=>{calls.push(['update',table,id,row]);return Promise.resolve({});}};
+  const n=await T.markForClient(sb,'c1','• Paiement : testé');
+  assert.equal(n,1);
+  assert.match(calls[0][2],/client_id=eq\.c1&feature_progress=not\.is\.null&deleted_at=is\.null/);
+  assert.equal(calls.length,2);assert.equal(calls[1][2],'q1');
+  assert.equal(calls[1][3].feature_progress.extra,1);
+  assert.equal(calls[1][3].feature_progress.items[2].told.s,'tested');
+  assert.equal(await T.markForClient(sb,'c1','  '),0);
+  const index=read('admin/index.html');
+  assert.match(index,/<script src="feature-told\.js\?v=20261215"><\/script>/);
+  assert.match(index,/window\.DzoftFeatureTold\.markForClient\(sb, id, t\)/);
 });

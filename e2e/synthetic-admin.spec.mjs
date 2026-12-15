@@ -16,6 +16,8 @@ const syntheticSb = `
  };
  // One project page (17 Nov 2026): signed scope, one signed extra and one proposal still awaiting the client.
  const summaryFixture=location.search.includes('summaryFixture=1');
+ // featureFixture: a saved feature list, to check « client informed » from the Messages screen.
+ if(location.search.includes('featureFixture=1'))quote.feature_progress={items:[{id:'f1',t:'Connexion',s:'built'},{id:'f2',t:'Profil',s:'planned'}]};
  if(summaryFixture)quote.accepted_data={f:{num:'D-SYNTHETIC-001'},lines:[{l:'Application web installable',q:1,p:1200},{l:'Comptes utilisateurs',q:1,p:300}]};
  if(location.search.includes('invoiceFixture=1')){
     quote.invoices=[
@@ -1736,6 +1738,26 @@ test('Messages: list and conversation in the page, no pop-up; a typed reply surv
  if(phone){await page.click('.msgs-back');await expect(page.locator('.msgs-list')).toBeVisible();await expect(page.locator('.msgs-thread')).toBeHidden();}
  else{await page.fill('#msgs-search','invoices');await expect(cards).toHaveCount(1);await expect(cards.first()).toContainText('Second Synthetic Customer');}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('Messages screen: a reply that names a feature marks it « client informed » on that project, planned ones never',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/index.html?messagesFixture=1&featureFixture=1#/messages/fictional-client',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#mt-list .bub')).toHaveCount(1);
+ // A reply that names no feature saves nothing on the project.
+ await page.fill('#mt-reply','Merci, je regarde.');
+ await page.click('#mt-send');
+ await expect(page.locator('#mt-list .bub')).toHaveCount(2);
+ await page.waitForTimeout(300);
+ expect(await page.evaluate(()=>window.__fpSaves||[])).toEqual([]);
+ // A reply written like the summary marks the named feature, with its current status.
+ await page.fill('#mt-reply','Bonjour,\n• Connexion : construite\n• Profil : prévu');
+ await page.click('#mt-send');
+ await expect.poll(()=>page.evaluate(()=>(window.__fpSaves||[]).length)).toBe(1);
+ const saved=await page.evaluate(()=>window.__fpSaves[0].items);
+ expect(saved[0].told).toEqual({s:'built',d:new Date().toLocaleDateString('sv-SE')});
+ expect(saved[1].told).toBeUndefined();
+ expect(await page.evaluate(()=>window.__syntheticCalls.filter(c=>c==='insert:messages').length)).toBe(2);
 });
 
 test('Project GitHub address: saved on the project only, cleaned up, and its days appear in the project timeline',async({page})=>{

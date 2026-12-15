@@ -2049,6 +2049,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       sendingReply = false; delete msgDrafts[id];
       if (threadFor === id && $('mt-reply')) { $('mt-reply').value = ''; $('mt-send').disabled = false; }
       toast('Réponse envoyée.'); loadThread(); refreshMessages();
+      // « Client informé » per feature, on whichever of the client's projects the message names (feature-told.js).
+      if (window.DzoftFeatureTold) window.DzoftFeatureTold.markForClient(sb, id, t).catch(function(){});
       sb.fn('process-notification-outbox', {}).then(function(){ toast('Réponse envoyée et notification e-mail traitée.'); }, function(){ toast('Réponse envoyée. L’e-mail est en file et sera relancé automatiquement.'); });
     }, function(e){ sendingReply = false; if ($('mt-send')) $('mt-send').disabled = false; fail(e); });
   }
@@ -2186,6 +2188,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 })();
 </script>
 <script src="simplified-ui.js?v=20261117-nav7"></script>
+<script src="feature-told.js?v=20261215"></script>
 <script src="case-finder.js?v=20261117-cards"></script>
 <script src="installed-app-menu.js?v=20261119-audit-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
