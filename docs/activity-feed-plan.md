@@ -3,6 +3,10 @@
 Décidé avec Roland le 13 novembre 2026. Outil interne DZOFT : ne touche le devis d’aucun client.
 
 ## Étape 1 : le fil
+
+État au 15 décembre 2026 : le fil existe (`admin/project-activity.js`) avec les événements, les messages, les paiements
+reçus et le journal privé. Pas encore : les changements GitHub et les mises en ligne propres à chaque projet.
+
 - Dans « Travaux & demandes » de la fiche projet (`admin/suivi.html`), un seul fil, du plus récent au plus ancien.
 - Sources :
   - événements déjà enregistrés (`project_events` : devis accepté, étape validée, message, fichier, facture, avis) ;
