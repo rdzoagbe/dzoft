@@ -166,6 +166,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   même e-mail de notification, lecture marquée à l’ouverture. Le traducteur de page ne touche plus aucune zone de saisie (`textarea`) ni
   le texte des clients (`data-no-translate`). Tests `tests/messages-screen.test.cjs`, e2e « Messages: list and conversation ».
   Règle de la revue : pour tout ce qui envoie quelque chose à un client, essayer aussi avec l’admin en anglais et de vrais clics.
+- Un seul en-tête et un seul menu (15 déc. 2026, étape 2 de la revue de l’admin) : sur téléphone, la fiche projet et l’éditeur de devis ont
+  la même barre sombre en haut (logo, « Gestion », bouton ☰) et la même barre du bas que le tableau de bord (Tableau de bord, Clients,
+  Projets, Messages + « Plus », qui ouvre le menu complet, le même volet que ☰ ; Échap rend le focus au bouton qui l’a ouvert). La barre
+  d’outils de l’éditeur de devis ne suit plus l’écran sur téléphone. Sur ordinateur, le menu latéral de ces pages est aligné au pixel sur
+  celui du tableau de bord (logo, première entrée, couleurs). Tout est dans `admin/editor-navigation.{js,css}` ; rien n’est imprimé.
+  Tests `tests/one-menu-everywhere.test.cjs`, e2e « Same phone header and bottom bar ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
