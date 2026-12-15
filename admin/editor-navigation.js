@@ -34,9 +34,23 @@
   }).join('')+'</nav>';
  var toggle=document.createElement('button');
  toggle.type='button';toggle.className='dzoft-editor-menu-toggle';toggle.setAttribute('aria-label','Ouvrir la navigation');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','dzoft-editor-sidebar');toggle.textContent='☰';
- var bar=body.querySelector(quotePage?'.tools':'header.top .in');
- if(bar)bar.insertBefore(toggle,bar.firstChild);
+ /* Phone (15 Dec 2026): the same dark top bar and the same bottom bar as the dashboard, so every admin page opens and
+    moves the same way. The top bar carries the logo and the ☰ button; the bottom bar has the dashboard's four entries
+    and « Plus », which opens the full menu (the same drawer as ☰). Both are hidden on a computer and in print. */
+ var phonebar=document.createElement('div');
+ phonebar.className='dzoft-editor-phonebar';
+ phonebar.innerHTML='<a class="dzoft-editor-phonebrand" href="./#/tableau-de-bord"><img alt="" src="../assets/dzoft-mark.svg" width="34" height="34"><span><b>DZOFT</b><small data-fr="Gestion" data-en="Workspace">Gestion</small></span></a>';
+ phonebar.appendChild(toggle);
+ var bottom=document.createElement('nav');
+ bottom.className='dzoft-editor-bottom';
+ bottom.setAttribute('aria-label','Raccourcis');
+ bottom.innerHTML=paths.filter(function(p){return /\/(tableau-de-bord|clients|projets|messages)$/.test(p.route||'');}).map(function(p){
+   return '<a href="'+esc(p.route)+'"'+(p.active?' aria-current="page"':'')+' data-fr="'+esc(p.fr)+'" data-en="'+esc(p.en)+'"><span aria-hidden="true">'+esc(p.icon)+'</span><span class="dzoft-editor-item-label">'+esc(p.fr)+'</span></a>';
+ }).join('')+'<button type="button" class="dzoft-editor-more" aria-expanded="false" aria-controls="dzoft-editor-sidebar"><span aria-hidden="true">⋯</span><span class="dzoft-editor-item-label">Plus</span></button>';
+ var more=bottom.querySelector('.dzoft-editor-more');
+ body.prepend(phonebar);
  body.prepend(aside);
+ body.appendChild(bottom);
  var overlay=document.createElement('button');
  overlay.type='button';overlay.className='dzoft-editor-overlay';overlay.setAttribute('aria-label','Fermer la navigation');overlay.hidden=true;body.appendChild(overlay);
  /* On a phone (≤ 950 px, same limit as editor-navigation.css) the closed menu slides off screen: it is made inert so
@@ -49,17 +63,22 @@
    aside.inert=mobile.matches&&!open;
    overlay.hidden=!mobile.matches||!open;
    toggle.setAttribute('aria-expanded',String(mobile.matches&&open));
+   more.setAttribute('aria-expanded',String(mobile.matches&&open));
  }
+ var opener=toggle; // focus goes back to the button that opened the menu (☰ or « Plus »)
  function close(giveFocusBack){
    var was=isOpen();
    body.classList.remove('dzoft-editor-menu-open');sync();
-   if(giveFocusBack&&was)toggle.focus();
+   if(giveFocusBack&&was)(opener.offsetParent?opener:toggle).focus();
  }
- toggle.addEventListener('click',function(){
+ function flip(from){
    var open=!isOpen();
+   if(open)opener=from;
    body.classList.toggle('dzoft-editor-menu-open',open);sync();
    if(open){var first=aside.querySelector('a[href]');if(first)first.focus();}
- });
+ }
+ toggle.addEventListener('click',function(){flip(toggle);});
+ more.addEventListener('click',function(){flip(more);});
  overlay.addEventListener('click',function(){close(true);});
  document.addEventListener('keydown',function(e){
    if(!mobile.matches||!isOpen())return;
@@ -79,6 +98,10 @@
    aside.querySelectorAll('a[data-fr][data-en]').forEach(function(a){
      a.querySelector('.dzoft-editor-item-label').textContent=a.dataset[english?'en':'fr'];
    });
+   bottom.querySelectorAll('a[data-fr][data-en]').forEach(function(a){a.querySelector('.dzoft-editor-item-label').textContent=a.dataset[english?'en':'fr'];});
+   more.querySelector('.dzoft-editor-item-label').textContent=english?'More':'Plus';
+   bottom.setAttribute('aria-label',english?'Shortcuts':'Raccourcis');
+   var small=phonebar.querySelector('small');small.textContent=small.dataset[english?'en':'fr'];
    toggle.setAttribute('aria-label',english?'Open navigation':'Ouvrir la navigation');
    overlay.setAttribute('aria-label',english?'Close navigation':'Fermer la navigation');
    aside.setAttribute('aria-label',english?'DZOFT navigation':'Navigation DZOFT');

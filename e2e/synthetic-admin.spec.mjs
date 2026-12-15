@@ -1311,6 +1311,45 @@ test('Project page menu on a phone: closed = unreachable, open = focus inside, E
  expect(errors).toEqual([]);
 });
 
+test('Same phone header and bottom bar on the project page and the quote editor as on the dashboard',async({page},testInfo)=>{
+ test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const [url,current] of [['admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0','./#/projets'],['admin/devis.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',null]]){
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  const bar=page.locator('.dzoft-editor-phonebar'),bottom=page.locator('.dzoft-editor-bottom'),more=bottom.locator('.dzoft-editor-more'),aside=page.locator('#dzoft-editor-sidebar');
+  await expect(bar).toBeVisible();await expect(bar.locator('.dzoft-editor-menu-toggle')).toBeVisible();
+  await expect(bottom).toBeVisible();
+  expect(await bottom.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).toEqual(['./#/tableau-de-bord','./#/clients','./#/projets','./#/messages']);
+  if(current)await expect(bottom.locator('a[aria-current="page"]')).toHaveAttribute('href',current);else await expect(bottom.locator('a[aria-current="page"]')).toHaveCount(0);
+  // The bar never widens the page and sits at the bottom of the screen.
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  const box=await bottom.boundingBox(),view=page.viewportSize();expect(box.y+box.height).toBeLessThanOrEqual(view.height);expect(box.y).toBeGreaterThan(view.height-120);
+  // « Plus » opens the full menu (seven entries); Escape closes it and gives focus back to « Plus ».
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded','true');
+  expect(await aside.evaluate(a=>a.inert)).toBe(false);
+  await expect(aside.locator('nav a')).toHaveCount(7);
+  await expect(aside.locator('a[href]').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
+  expect(await aside.evaluate(a=>a.inert)).toBe(true);
+ }
+ // A bottom-bar entry really leaves for the dashboard page.
+ await page.locator('.dzoft-editor-bottom a[href="./#/messages"]').click();
+ await expect(page).toHaveURL(/admin\/(index\.html)?#\/messages/);
+ expect(errors).toEqual([]);
+});
+
+test('The phone bars stay hidden on a computer',async({page},testInfo)=>{
+ test.skip(testInfo.project.name.includes('mobile'),'Desktop layout only');
+ await syntheticOwner(page);
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#dzoft-editor-sidebar')).toBeVisible();
+ await expect(page.locator('.dzoft-editor-phonebar')).toBeHidden();
+ await expect(page.locator('.dzoft-editor-bottom')).toBeHidden();
+});
+
 test('Project page menu on a computer stays reachable (never inert)',async({page},testInfo)=>{
  test.skip(testInfo.project.name.includes('mobile'),'Desktop layout only');
  await syntheticOwner(page);

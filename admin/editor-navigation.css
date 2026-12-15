@@ -2,15 +2,16 @@
    Print output stays unchanged and free of navigation. */
 @media screen {
  body.dzoft-admin.dzoft-editor{--navy:#171b30;--blue:#2445df;--blue2:#1836c2;background:#f7f8fd}
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar{position:fixed;z-index:22;inset:0 auto 0 0;width:238px;display:flex;flex-direction:column;overflow-y:auto;background:#171b30;color:#fff;padding:24px 12px 18px}
- body.dzoft-admin.dzoft-editor .dzoft-editor-logo{display:flex;gap:12px;align-items:center;padding:2px 12px 28px;color:#fff;font-size:23px;text-decoration:none;letter-spacing:-.04em}
- body.dzoft-admin.dzoft-editor .dzoft-editor-logo img{width:35px;height:35px}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar{position:fixed;z-index:22;inset:0 auto 0 0;width:238px;display:flex;flex-direction:column;overflow-y:auto;background:#171b30;color:#fff;padding:98px 12px 18px}
+ /* Same logo block and same first-entry position as the dashboard menu (unified-app-shell.css), to the pixel. */
+ body.dzoft-admin.dzoft-editor .dzoft-editor-logo{position:absolute;top:0;left:0;width:238px;max-width:100%;height:78px;display:flex;gap:11px;align-items:center;padding:18px 23px;color:#fff;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.035em}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-logo img{width:34px;height:34px}
  body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav{display:flex;flex-direction:column;gap:4px}
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a{display:flex;align-items:center;gap:13px;min-height:45px;padding:9px 12px;border-radius:10px;color:#e4e5f7;font-size:13px;font-weight:650;text-decoration:none}
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a:hover{background:#2b314d;color:#fff}
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a[aria-current=page]{background:linear-gradient(105deg,#4363f7,#1636cf);color:#fff}
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a>span:first-child{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;font-size:19px}
- body.dzoft-admin.dzoft-editor .dzoft-editor-divider{height:1px;margin:12px 10px;background:#3b3d58}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a{display:flex;align-items:center;gap:13px;min-height:45px;padding:10px 13px;border-radius:10px;color:#e4e5f7;font-size:13px;font-weight:650;text-decoration:none}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a:hover{background:#2d304c;color:#fff}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a[aria-current=page]{background:linear-gradient(110deg,#4261f2,#1638d9);color:#fff;box-shadow:0 6px 17px rgba(15,40,158,.19)}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar nav>a>span:first-child{display:inline-grid;place-items:center;width:23px;flex:0 0 23px;font-size:20px;line-height:1;font-weight:400}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-divider{height:1px;margin:14px 10px;background:#3a3c59}
  body.dzoft-admin.dzoft-editor>.tools,body.dzoft-admin.dzoft-editor>header.top{margin-left:238px;background:#fff;color:#222740;min-height:64px;display:flex;align-items:center;border-bottom:1px solid #e7e9f3;box-shadow:none}
  body.dzoft-admin.dzoft-editor>.tools .tb{color:#2442ce;background:#f4f6ff;border:1px solid #e0e5fa}
  body.dzoft-admin.dzoft-editor>.tools .tb:hover{background:#e8ecff;color:#112dae}
@@ -25,8 +26,17 @@
  body.dzoft-admin.dzoft-editor>main#main{width:calc(100% - 238px - 36px);max-width:1250px;margin-right:18px}
  body.dzoft-admin.dzoft-editor .dzoft-editor-menu-toggle{display:none;align-items:center;justify-content:center;min-width:41px;min-height:41px;border:1px solid #dde1f6;border-radius:10px;background:#f1f3ff;color:#213fce;font-size:21px;cursor:pointer}
  body.dzoft-admin.dzoft-editor .dzoft-editor-overlay{display:none}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebar,body.dzoft-admin.dzoft-editor .dzoft-editor-bottom{display:none}
 }
 @media screen and (max-width:950px){
+ /* Same dark top bar as the dashboard: logo on the left, ☰ on the right. */
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 12px 8px 14px;background:#171b30;color:#fff}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebrand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebrand span{display:flex;flex-direction:column;line-height:1.25}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebrand b{font:700 15px Sora,system-ui;letter-spacing:-.01em}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebrand small{font-size:12px;color:#9fb3c8}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebar .dzoft-editor-menu-toggle{min-width:44px;min-height:44px;border-color:#3b415f;background:#262b47;color:#fff}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-phonebar :focus-visible,body.dzoft-admin.dzoft-editor .dzoft-editor-bottom :focus-visible{outline:3px solid #9aacff;outline-offset:2px}
  body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar{width:min(280px,88vw);transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 20px 40px rgba(0,0,0,.15)}
  body.dzoft-admin.dzoft-editor.dzoft-editor-menu-open .dzoft-editor-sidebar{transform:translateX(0)}
  body.dzoft-admin.dzoft-editor>.tools,body.dzoft-admin.dzoft-editor>header.top{margin-left:0}
@@ -37,6 +47,18 @@
  body.dzoft-admin.dzoft-editor .dzoft-editor-menu-toggle{display:inline-flex}
  body.dzoft-admin.dzoft-editor.dzoft-editor-menu-open .dzoft-editor-overlay{display:block;position:fixed;inset:0;z-index:21;border:0;background:rgba(11,16,32,.5)}
 }
+@media screen and (max-width:650px){
+ /* Same bottom bar as the dashboard (same limit: 650 px): four entries and « Plus ». */
+ body.dzoft-admin.dzoft-editor .dzoft-editor-bottom{display:flex;align-items:stretch;position:fixed;z-index:18;left:8px;right:8px;bottom:7px;min-height:70px;padding:8px;border-radius:16px;background:#171b30}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-bottom>a,body.dzoft-admin.dzoft-editor .dzoft-editor-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:1 1 0;min-width:0;min-height:54px;padding:6px 2px;border:0;border-radius:10px;background:none;color:#e4e5f7;font:inherit;font-size:10px;font-weight:650;text-align:center;text-decoration:none;cursor:pointer}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-more{color:#cfd5f4;font-weight:400}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-bottom>a>span:first-child,body.dzoft-admin.dzoft-editor .dzoft-editor-more>span:first-child{font-size:19px;line-height:1}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-bottom>a[aria-current=page]{background:linear-gradient(110deg,#4261f2,#1638d9);color:#fff;box-shadow:0 6px 17px rgba(15,40,158,.19)}
+ body.dzoft-admin.dzoft-editor{padding-bottom:92px}
+ body.dzoft-admin.dzoft-editor .toast{bottom:96px}
+ /* The quote editor's tool strip no longer follows the screen on a phone: it took a third of it. */
+ body.dzoft-admin.dzoft-editor>.tools{position:static}
+}
 @media screen and (max-width:600px){
  body.dzoft-admin.dzoft-editor>.tools{gap:6px;padding:10px;flex-wrap:wrap}
  body.dzoft-admin.dzoft-editor>.tools b{flex:0 1 auto;order:0}
@@ -45,7 +67,7 @@
  body.dzoft-admin.dzoft-editor>.workspace-shell{padding-left:12px;padding-right:12px}
 }
 @media print{
- body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar,body.dzoft-admin.dzoft-editor .dzoft-editor-menu-toggle,body.dzoft-admin.dzoft-editor .dzoft-editor-overlay{display:none!important}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar,body.dzoft-admin.dzoft-editor .dzoft-editor-menu-toggle,body.dzoft-admin.dzoft-editor .dzoft-editor-overlay,body.dzoft-admin.dzoft-editor .dzoft-editor-phonebar,body.dzoft-admin.dzoft-editor .dzoft-editor-bottom{display:none!important}
 }
 /* 17 Nov 2026: « ce projet » under entries that open this project's section. */
 
