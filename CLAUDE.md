@@ -172,6 +172,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   d’outils de l’éditeur de devis ne suit plus l’écran sur téléphone. Sur ordinateur, le menu latéral de ces pages est aligné au pixel sur
   celui du tableau de bord (logo, première entrée, couleurs). Tout est dans `admin/editor-navigation.{js,css}` ; rien n’est imprimé.
   Tests `tests/one-menu-everywhere.test.cjs`, e2e « Same phone header and bottom bar ».
+- Tableau de bord, l’essentiel d’abord (15 déc. 2026, étape 3 de la revue de l’admin) : sous le titre, une ligne dit combien de choses
+  attendent (« 2 choses à faire. », « Rien d’urgent : tout est à jour. », FR/EN ; la Vue globale garde sa phrase) ; puis « À faire » et
+  « Projets en cours », puis les deux raccourcis, puis les chiffres. Mêmes blocs qu’avant, rien n’est retiré ; l’ordre de lecture est celui
+  de l’écran (plus de réordonnancement CSS). Test `tests/dashboard-first-things-first.test.cjs`.
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
