@@ -1917,3 +1917,40 @@ test('Payment reminders are tracked: last reminder under the invoice, in the tim
  await expect(page.locator('#pa-feed')).toContainText('Relance de paiement envoyée par e-mail · F-2026-0003');
  expect(errors).toEqual([]);
 });
+
+test('Progress by feature: ask the client to approve, and « client informed » after a message that mentions the feature',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1&messagesFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="work"]').click();
+ const card=page.locator('#fp-card');
+ // « Testé »: the ask button appears; asking needs a confirmation.
+ await card.locator('select[data-fp-status="f2"]').selectOption('tested');
+ await expect.poll(()=>page.evaluate(()=>(window.__fpSaves||[]).length)).toBe(1);
+ await expect(card.locator('[data-fp="f2"]')).toContainText('Statut actuel pas encore annoncé au client');
+ page.once('dialog',d=>d.dismiss());
+ await card.locator('[data-fp-ask="f2"]').click();
+ expect(await page.evaluate(()=>window.__fpSaves.length)).toBe(1);
+ page.once('dialog',d=>d.accept());
+ await card.locator('[data-fp-ask="f2"]').click();
+ await expect.poll(()=>page.evaluate(()=>window.__fpSaves.length)).toBe(2);
+ const asked=await page.evaluate(()=>window.__fpSaves[1].items.find(x=>x.id==='f2'));
+ expect(asked.askAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+ await expect(card.locator('[data-fp="f2"]')).toContainText('(demande de validation) · en attente du client');
+ await expect(card.locator('[data-fp-ask="f2"]')).toContainText('Redemander');
+ // Back to « En cours » before approval: the request is withdrawn.
+ await card.locator('select[data-fp-status="f1"]').selectOption('working');
+ await expect.poll(()=>page.evaluate(()=>window.__fpSaves.length)).toBe(3);
+ // A summary sent from Messages marks the feature as « client informed ».
+ await card.locator('[data-fp-summary]').click();
+ await page.locator('#md-box input[data-md="feat-f1"]').check();
+ await page.locator('#md-box [data-md-prepare]').click();
+ await page.locator('#b-reply').click();
+ await expect.poll(()=>page.evaluate(()=>window.__fpSaves.length)).toBe(4);
+ const told=await page.evaluate(()=>window.__fpSaves[3].items.find(x=>x.id==='f1').told);
+ expect(told.s).toBe('working');
+ await page.locator('[data-project-tab="work"]').click();
+ await expect(card.locator('[data-fp="f1"]')).toContainText('Client informé le');
+ await expect(card.locator('[data-fp="f1"]')).toContainText('(message)');
+ expect(errors).toEqual([]);
+});

@@ -135,3 +135,7 @@ body.dzoft-client .tracking-balance-unavailable{margin:10px 0;padding:12px;backg
  body.dzoft-client .cbar :focus-visible{outline:3px solid #a096ff;outline-offset:2px}
 }
 @media print{.cbar{display:none!important}}
+/* Approved features (15 Dec 2026) */
+.feat-done{list-style:none;padding:0;margin:0}
+.feat-done li{padding:8px 0;border-top:1px solid #eef1f6}
+.feat-done li:first-child{border-top:0}

@@ -264,7 +264,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261215-one-menu">
-<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-tracked">
+<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-approval">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue">
 <link rel="stylesheet" href="invoice-workflow.css?v=20261117-blue">
@@ -1756,6 +1756,8 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     var t = $('reply').value.trim(); if (!t) { $('reply').focus(); return; }
     sb.insert('messages', { client_id: C.id, quote_id: QID, author: 'moi', body: t }).then(function(){
       $('reply').value = '';
+      // « Client informé » per feature (feature-progress.js reads which features the message mentions).
+      document.dispatchEvent(new CustomEvent('dzoft:message-sent', { detail: { body: t } }));
       sb.fn('process-notification-outbox', {}).then(function(){ toast('Réponse envoyée et notification e-mail traitée.'); return load(); }, function(){ toast('Réponse envoyée. L’e-mail est en file et sera relancé automatiquement.'); return load(); });
     }, fail);
   };
@@ -1808,8 +1810,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="github-journal.js?v=20261215-repo" defer></script>
 <script src="work-items.js?v=20261215-repo" defer></script>
 <script src="project-follow.js?v=20261215-money2" defer></script>
-<script src="feature-progress.js?v=20261215-features" defer></script>
-<script src="project-activity.js?v=20261215-tracked" defer></script>
+<script src="feature-progress.js?v=20261215-approval" defer></script>
+<script src="project-activity.js?v=20261215-approval" defer></script>
 <script src="message-draft.js?v=20261215-features" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>
 <script src="editor-navigation.js?v=20261215-one-menu"></script>

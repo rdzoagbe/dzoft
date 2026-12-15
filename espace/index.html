@@ -355,7 +355,7 @@ footer{max-width:1180px}
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261215-repo"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261215-phonebar">
+<link rel="stylesheet" href="simplified-client.css?v=20261215-features">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261121-archive"></script>
 <script>
@@ -522,7 +522,7 @@ footer{max-width:1180px}
     if (token) {
       return sb.rpc('portal_get', { p_token: token }).then(function(d){
         if (!d) { try { localStorage.removeItem('rd-espace'); } catch(e){} show('s-bad'); return; }
-        D = d; show('app'); syncLanguage(); route(); loadCredits();
+        D = d; show('app'); syncLanguage(); route(); loadCredits(); loadFeatures();
       }, function(){ show('s-err'); });
     }
     if (!sb.session()) { form(createAccount ? 'f-signup' : 'f-login'); return Promise.resolve(); }
@@ -530,7 +530,7 @@ footer{max-width:1180px}
       if (owner) return;
       return sb.rpc('my_space', {}, true).then(function(d){
       D = d; var current = sb.session(); activeClientUserId = current && current.user && current.user.id;
-      $('b-out').hidden = false; show('app'); restoreRequestedRoute(); syncLanguage(); route(); loadCredits();
+      $('b-out').hidden = false; show('app'); restoreRequestedRoute(); syncLanguage(); route(); loadCredits(); loadFeatures();
     }, function(err){
       if (/administrateur/.test(err.message)) { form('f-login', L('Impossible de vérifier votre accès administrateur. Réessayez.', 'Your admin access could not be checked. Please try again.')); return; }
       if (/confirm/.test(err.message)) { sb.signOut(); form('f-login', L('Adresse pas encore confirmée : cliquez sur le lien reçu par e-mail.', 'Email address not confirmed yet: click the link in the email we sent you.')); return; }
@@ -743,6 +743,15 @@ footer{max-width:1180px}
     var changed = JSON.stringify(CREDITED[id] || {}) !== JSON.stringify(m); CREDITED[id] = m; return changed;
   }
   // Loads the credit notes of every project with invoices, then redraws once if anything changed.
+  /* Features Roland asked the client to approve (15 Dec 2026): only those, never his internal statuses. Optional read. */
+  function loadFeatures(){
+    return call('feature_approvals', {}).then(function(map){
+      if (!D) return; D.features = map && typeof map === 'object' ? map : {};
+      if (Object.keys(D.features).length && !$('app').hidden) route();
+    }, function(){ if (D) D.features = {}; });
+  }
+  function featuresOf(q){ return (D && D.features && Array.isArray(D.features[q.id])) ? D.features[q.id] : []; }
+  function featuresToApprove(q){ return featuresOf(q).filter(function(f){ return !f.validated; }); }
   function loadCredits(){
     var list = projects().filter(function(q){ return invoices(q).length; });
     return Promise.all(list.map(function(q){
@@ -958,6 +967,7 @@ footer{max-width:1180px}
       if (!started) todo.push([L('Pour avancer sur « ' + title(q) + ' » : envoyez vos textes, photos et votre logo', 'To move “' + title(q) + '” forward: send your texts, photos and logo'), '#/documents', L('Envoyer', 'Send'), 4]);
     });
     projects().forEach(function(q){ steps(q).filter(function(s){ return s.ask && !s.done; }).forEach(function(s){ todo.push([L('Votre validation est attendue : « ' + s.t + ' » (' + title(q) + ')', 'Your approval is needed: “' + stepT(s) + '” (' + title(q) + ')'), '#/projets/' + q.id, L('Voir et valider', 'Review and approve'), 0]); }); });
+    projects().forEach(function(q){ featuresToApprove(q).forEach(function(f){ todo.push([L('Votre validation est attendue : « ' + f.t + ' » (' + title(q) + ')', 'Your approval is needed: “' + f.t + '” (' + title(q) + ')'), '#/projets/' + q.id, L('Voir et valider', 'Review and approve'), 0]); }); });
     projects().forEach(function(q){ invoices(q).filter(function(x){ return openInv(q, x) && !x.payment_reported_at; }).forEach(function(x){ todo.push([L('Facture à régler : ', 'Invoice to pay: ') + invoiceName(x) + (x.num ? L(' n° ', ' no. ') + x.num : ''), '#/projets/' + q.id + '/paiements', L('Voir et payer', 'View and pay'), 3]); }); });
     projects().forEach(function(q){ if (liveDone(q) && !q.review) todo.push([L('« ' + title(q) + ' » est en ligne : donnez votre avis en deux minutes', '“' + title(q) + '” is live: give your feedback in two minutes'), '#/projets/' + q.id + '/avis', L('Donner mon avis', 'Give my feedback'), 5]); });
     if (un) todo.push([L(un + ' nouveau' + (un > 1 ? 'x' : '') + ' message' + (un > 1 ? 's' : '') + ' de Roland', un + ' new message' + (un > 1 ? 's' : '') + ' from Roland'), '#/messages', L('Lire', 'Read'), 2]);
@@ -1121,6 +1131,15 @@ footer{max-width:1180px}
     wireReview(q);
     if (typeof window !== 'undefined' && window.DzoftChanges && document.getElementById('dzoft-client-changes')) window.DzoftChanges.client(document.getElementById('dzoft-client-changes'),{call:call,quoteId:q.id,clientName:(D.client||{}).nom||'',en:EN(),terms:{version:q.accepted_terms||TERMS,url:quoteTermsUrl(q),quote:q.numero||''},sendCode:function(changeId){ return sb.fn('change-sign-code', { change_id: changeId, token: token || undefined, lang: EN() ? 'en' : 'fr' }); }});
     if (/\/avis$/.test(location.hash) && $('avis')) $('avis').scrollIntoView();
+    [].forEach.call(document.querySelectorAll('.valid-feature'), function(box){
+      var b = box.querySelector('[data-fv]'), msg = box.querySelector('.msgline'), fid = box.dataset.feature;
+      b.onclick = function(){
+        b.disabled = true; msg.className = 'msgline ok'; msg.textContent = L('Enregistrement…', 'Saving…');
+        call('validate_feature', { p_quote: q.id, p_feature: fid, p_name: D.client.nom || 'Client' }).then(function(){
+          return loadFeatures().then(function(){ route(); });
+        }, function(){ b.disabled = false; msg.className = 'msgline err'; msg.textContent = L('La validation n’a pas abouti. Réessayez.', 'Your approval was not saved. Please try again.'); });
+      };
+    });
     [].forEach.call(document.querySelectorAll('.valid'), function(box){
       var b = box.querySelector('[data-v]'), msg = box.querySelector('.msgline'), st = box.dataset.step;
       b.onclick = function(){
@@ -1139,8 +1158,23 @@ footer{max-width:1180px}
     if (!sub && focusInvoice && focusProject === q.id) return 'paiements';
     return TABS.some(function(t){ return t[0] === sub; }) ? sub : 'apercu';
   }
+  function featureCards(q){
+    return featuresToApprove(q).map(function(f){
+      return '<section class="card accept valid-feature" data-feature="' + esc(f.id) + '"><h2><span>' + L('Votre validation est attendue : ', 'Your approval is needed: ') + raw(f.t) + '</span></h2>' +
+        '<p>' + L('Vérifiez cette fonction. Si elle vous convient, validez-la. Sinon, dites-moi ce qu’il faut changer.', 'Please check this feature. If it suits you, approve it. Otherwise, tell me what needs to change.') + '</p>' +
+        '<div class="row"><button class="btn main" type="button" data-fv="ok">' + L('Je valide « ', 'I approve “') + raw(f.t) + L(' »', '”') + '</button><a class="btn line" href="#/messages">' + L('Demander des changements', 'Ask for changes') + '</a></div>' +
+        '<p class="msgline" role="status" aria-live="polite"></p><p class="legal">' + L('Votre validation est enregistrée avec votre nom, la date et l’heure.', 'Your approval is recorded with your name, the date and the time.') + '</p></section>';
+    }).join('');
+  }
+  function approvedFeatures(q){
+    var done = featuresOf(q).filter(function(f){ return f.validated; });
+    if (!done.length) return '';
+    return '<section class="card"><h2>' + L('Fonctions validées', 'Approved features') + '</h2><ul class="feat-done">' + done.map(function(f){
+      return '<li>✓ <span data-no-translate>' + esc(f.t) + '</span>' + (f.vat ? ' · ' + L('validée le ', 'approved on ') + new Date(f.vat).toLocaleDateString(EN() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' }) : '') + '</li>';
+    }).join('') + '</ul></section>';
+  }
   function validationCards(q){
-    return steps(q).filter(function(s){ return s.ask && !s.done; }).map(function(s){
+    return featureCards(q) + steps(q).filter(function(s){ return s.ask && !s.done; }).map(function(s){
       return '<section class="card accept valid" data-step="' + esc(s.k) + '"><h2><span>' + L('Votre validation est attendue : ', 'Your approval is needed: ') + raw(stepT(s)) + '</span></h2>' +
         (s.note ? '<p class="note2">' + raw(s.note) + '</p>' : '') +
         '<p>' + L('Vérifiez cette étape' + (okDocs(q).length ? ' (voir l’onglet Documents)' : '') + '. Si tout vous convient, validez-la : je passe à la suite. Sinon, dites-moi ce qu’il faut changer.', 'Please check this stage' + (okDocs(q).length ? ' (see the Documents tab)' : '') + '. If everything suits you, approve it and I’ll move on. If not, tell me what to change.') + '</p>' +
@@ -1156,7 +1190,8 @@ footer{max-width:1180px}
     var h = back('projets', L('Mes projets', 'My projects'));
     h += '<div class="phead"><h1 data-no-translate>' + esc(title(q)) + '</h1><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span><span class="num"><a href="#/devis/' + q.id + '">' + L('Devis ', 'Quote ') + esc(q.numero) + '</a></span><a class="btn line sm phead-msg" href="#/messages">' + L('Écrire à Roland', 'Message Roland') + '</a></div>';
     h += '<nav class="ptabs" aria-label="' + L('Sections du projet', 'Project sections') + '">' + TABS.map(function(t){
-      var badge = t[0] === 'apercu' && steps(q).some(function(s){ return s.ask && !s.done; }) ? ' <i>1</i>' : '';
+      var asks = steps(q).filter(function(s){ return s.ask && !s.done; }).length + featuresToApprove(q).length;
+      var badge = t[0] === 'apercu' && asks ? ' <i>' + asks + '</i>' : '';
       return '<a href="#/projets/' + q.id + (t[0] === 'apercu' ? '' : '/' + t[0]) + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + L(t[1], t[2]) + badge + '</a>';
     }).join('') + '</nav>';
     if (tab === 'apercu') {
@@ -1174,6 +1209,7 @@ footer{max-width:1180px}
     } else if (tab === 'avancement') {
       h += validationCards(q);
       h += '<section class="card"><h2>' + L('Étapes', 'Stages') + ' <span class="pc">' + completedStages(q) + '</span></h2>' + bar(p) + '<div style="margin-top:16px">' + stepsList(q) + '</div></section>';
+      h += approvedFeatures(q);
       h += '<section class="card"><h2>' + L('Avancées publiées', 'Published updates') + '</h2><div class="tracking-slot" data-project-tracking="' + esc(q.id) + '" data-tracking-part="updates"></div></section>';
       h += '<section class="card" id="dzoft-client-changes-card"><h2>' + L('Demandes de modification', 'Change requests') + '</h2><div id="dzoft-client-changes"></div></section>';
     } else if (tab === 'paiements') {

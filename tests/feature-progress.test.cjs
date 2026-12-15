@@ -52,3 +52,24 @@ test('the database field is private and bounded',()=>{
   assert.match(sql,/coalesce\(jsonb_typeof\(feature_progress->'items'\), ''\) = 'array'/);
   assert.match(read('tests/feature-progress.sql'),/A client function mentions feature_progress/);
 });
+
+test('approval by the client (15 Dec 2026): asked only from « Testé », withdrawn if work resumes, client sees only what was asked',()=>{
+  assert.match(js,/if\(!it\|\|it\.s!=='tested'\)return;/);
+  assert.match(js,/it\.askAt=new Date\(\)\.toISOString\(\);/);
+  assert.match(js,/if\(s!=='tested'&&s!=='validated'&&it\.askAt\)\{delete it\.askAt;\}/);
+  const mig=read('supabase/migrations/20261215180000_feature_approval.sql');
+  assert.match(mig,/after update of feature_progress on public\.quotes/);
+  assert.match(mig,/nullif\(f ->> 'askAt', ''\) is not null/);
+  assert.match(mig,/grant execute on function public\.portal_feature_approvals\(uuid\), public\.portal_validate_feature\(uuid, uuid, text, text\) to anon, authenticated;/);
+  // The client never receives the internal status.
+  assert.doesNotMatch(mig.split('client_feature_approvals')[1].split('$$;')[0],/'s', f ->> 's'/);
+  const client=read('espace/index.html');
+  assert.match(client,/call\('feature_approvals', \{\}\)/);
+  assert.match(client,/call\('validate_feature', \{ p_quote: q\.id, p_feature: fid, p_name: D\.client\.nom \|\| 'Client' \}\)/);
+});
+test('« client informed »: an approval request or a sent message that names the feature',()=>{
+  assert.match(js,/document\.addEventListener\('dzoft:message-sent'/);
+  assert.match(js,/body\.indexOf\('• '\+y\.t\+' :'\)>=0/);
+  assert.match(suivi,/dispatchEvent\(new CustomEvent\('dzoft:message-sent', \{ detail: \{ body: t \} \}\)\)/);
+  assert.match(js,/Statut actuel pas encore annoncé au client/);
+});

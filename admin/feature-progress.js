@@ -45,7 +45,7 @@ function save(items){
  var value={items:items.slice(0,MAX)};
  saving=true;render();
  return d.sb.update('quotes',d.QID,{feature_progress:value}).then(function(){
-  d.Q.feature_progress=value;saving=false;
+  var cur=data();if(cur.Q)cur.Q.feature_progress=value;saving=false; // the page may have reloaded its project meanwhile
   document.dispatchEvent(new CustomEvent('dzoft:project-data')); // the « Fil du projet » shows the change
   render();
  },function(err){saving=false;render();alert(tr('Enregistrement impossible. Rien n’a été changé.','Could not save. Nothing was changed.'));throw err;});
@@ -57,8 +57,42 @@ function setStatus(id,s){
    'Did the client approve “'+it.t+'” in writing (message, e-mail)?\n\nPublishing code never counts as approval.')))return render();
  if(it.s==='validated'&&!confirm(tr('Retirer la validation du client pour « '+it.t+' » ?','Remove the client’s approval for “'+it.t+'”?')))return render();
  it.s=s;it.d=today();it.h=(Array.isArray(it.h)?it.h:[]).concat([{s:s,d:it.d}]).slice(-HISTORY);
+ // Back to work before the client approved: the request is withdrawn, the client no longer sees it.
+ if(s!=='tested'&&s!=='validated'&&it.askAt){delete it.askAt;}
  save(items).catch(function(){});
 }
+
+/* What the client knows (15 Dec 2026): an approval request (e-mail + client area) or a message that mentions the feature
+   (« told », recorded when « Envoyer la réponse » sends it). */
+function clientLine(x){
+ if(x.s==='validated'&&x.vby)return '<small class="fp-client fp-ok-text">'+esc(tr('Validé par ','Approved by '))+'<span data-no-translate>'+esc(x.vby)+'</span>'+
+  esc((x.vat?tr(' le ',' on ')+day(String(x.vat).slice(0,10)):'')+tr(' dans son espace client',' in the client area'))+'</small>';
+ if(x.s==='planned')return '';
+ var c=[];
+ if(x.askAt&&(x.s==='tested'||x.s==='validated'))c.push({d:String(x.askAt).slice(0,10),how:tr('demande de validation','approval request')});
+ if(x.told&&x.told.s===x.s&&x.told.d)c.push({d:x.told.d,how:tr('message','message')});
+ c.sort(function(a,b){return a.d<b.d?1:-1;});
+ var waiting=x.askAt&&x.s==='tested'?' · '+tr('en attente du client','waiting for the client'):'';
+ if(!c.length)return '<small class="fp-client fp-todo">'+esc(tr('Statut actuel pas encore annoncé au client','Current status not yet shared with the client'))+'</small>';
+ return '<small class="fp-client">'+esc(tr('Client informé le ','Client informed on ')+day(c[0].d)+' ('+c[0].how+')'+waiting)+'</small>';
+}
+function askFor(id){
+ var items=list().map(function(x){return Object.assign({},x);}),it=items.filter(function(x){return x.id===id;})[0];
+ if(!it||it.s!=='tested')return;
+ if(!confirm(tr('Demander au client de valider « '+it.t+' » ?\n\nIl reçoit un e-mail et la voit dans son espace client, où il la valide avec son nom.',
+   'Ask the client to approve “'+it.t+'”?\n\nThey get an email and see it in their client area, where they approve it with their name.')))return;
+ it.askAt=new Date().toISOString();
+ save(items).catch(function(){});
+}
+// A message sent from this page that mentions a feature (« • Nom : … », as in the summary) counts as « client informed ».
+document.addEventListener('dzoft:message-sent',function(e){
+ var body=String(e&&e.detail&&e.detail.body||'');if(!body||!saved())return;
+ var changed=false,items=list().map(function(x){
+  var y=Object.assign({},x);
+  if(y.s!=='planned'&&(body.indexOf('• '+y.t+' :')>=0||body.indexOf('• '+y.t+':')>=0)){y.told={s:y.s,d:today()};changed=true;}
+  return y;});
+ if(changed)save(items).catch(function(){});
+});
 
 function render(){
  mount();
@@ -77,7 +111,9 @@ function render(){
    var at=ORDER.indexOf(x.s);
    return '<li class="fp-row" data-fp="'+esc(x.id)+'"><div class="fp-main"><b data-no-translate>'+esc(x.t)+'</b>'+
     '<span class="fp-bar" aria-hidden="true">'+ORDER.map(function(s,i){return '<i class="'+(i<=at?'on':'')+(s==='validated'&&at===4?' fp-ok':'')+'"></i>';}).join('')+'</span>'+
-    '<small>'+esc(label(x.s))+(x.d?' · '+esc(day(x.d)):'')+'</small></div>'+
+    '<small>'+esc(label(x.s))+(x.d?' · '+esc(day(x.d)):'')+'</small>'+clientLine(x)+
+    (x.s==='tested'?'<button type="button" class="btn sm line fp-ask" data-fp-ask="'+esc(x.id)+'"'+(saving?' disabled':'')+'>'+
+      (x.askAt?tr('Redemander la validation au client','Ask the client again'):tr('Demander la validation au client','Ask the client to approve'))+'</button>':'')+'</div>'+
     '<div class="fp-tools"><label class="fp-sr" for="fp-s-'+esc(x.id)+'">'+tr('Statut de ','Status of ')+esc(x.t)+'</label>'+
     '<select id="fp-s-'+esc(x.id)+'" data-fp-status="'+esc(x.id)+'"'+(saving?' disabled':'')+'>'+
      STATUS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===x.s?' selected':'')+'>'+esc(tr(s[1],s[2]))+'</option>';}).join('')+'</select>'+
@@ -106,6 +142,7 @@ box.addEventListener('submit',function(e){
  save(items).then(function(){var i=document.getElementById('fp-new');if(i)i.focus();}).catch(function(){});
 });
 box.addEventListener('click',function(e){
+ var a=e.target.closest('[data-fp-ask]');if(a){askFor(a.dataset.fpAsk);return;}
  var b=e.target.closest('[data-fp-rename]');
  if(b){var items=list().map(function(x){return Object.assign({},x);}),it=items.filter(function(x){return x.id===b.dataset.fpRename;})[0];if(!it)return;
   var t=clean(prompt(tr('Nouveau nom de la fonction :','New name of the feature:'),it.t));if(!t||t===it.t)return;it.t=t;save(items).catch(function(){});return;}
