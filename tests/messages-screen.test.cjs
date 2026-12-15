@@ -15,7 +15,7 @@ test('nothing the old screen did is lost',()=>{
  assert.match(admin,/\$\('mc-msgs'\)\.onclick = function\(\)\{ \$\('m-client'\)\.hidden = true; openThread\(editing\); \};/,'the client card still opens its conversation');
 });
 test('a reply being typed is never rebuilt, and is kept per conversation',()=>{
- assert.match(admin,/if \(threadFor === id && \$\('mt-list'\)\) return;/);
+ assert.match(admin,/if \(threadFor === id && \$\('mt-list'\)\) \{ paintThreadHead\(\); return; \}/);
  assert.match(admin,/msgDrafts\[id\] = this\.value/);
  assert.match(admin,/if \(sendingReply\) return;/,'no double send');
 });
@@ -30,4 +30,17 @@ test('client text is shown as written: never rewritten by the translator',()=>{
  assert.match(admin,/<span data-no-translate>' \+ esc\(m\.body\) \+ '<\/span>/);
  assert.match(lang,/closest\('script,style,svg,textarea,\[data-no-translate\]'\)/,'the translator leaves every text box alone');
  for(const k of ['Sélectionnez une conversation','Rechercher un client ou un message','Ouvrir le projet'])assert.ok(lang.includes("'"+k+"':"),k);
+});
+
+test('review fixes: header painted on its own, open conversation read on return, unread counts refreshed elsewhere',()=>{
+  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','admin/index.html'),'utf8');
+  // A conversation opened by its address before the clients are loaded gets its name and project link later, reply untouched.
+  assert.match(html,/if \(threadFor === id && \$\('mt-list'\)\) \{ paintThreadHead\(\); return; \}/);
+  assert.match(html,/function paintThreadHead\(\)\{[\s\S]*?if \(known === threadKnown && head\.firstChild\) return;/);
+  // Same messages but unread ones in the open conversation: they are read when the owner comes back.
+  assert.match(html,/if \(sign\(rows\) === sign\(data\.messages\)\) \{[\s\S]*?m\.client_id === threadFor && m\.author === 'client' && !m\.read_at; \}\)\) loadThread\(\);/);
+  // Dashboard and cards follow the unread counts, never while the owner types outside Messages.
+  assert.match(html,/unreadStale = true; refreshUnreadViews\(\);/);
+  assert.match(html,/function refreshUnreadViews\(leaving\)\{[\s\S]*?renderLeads\(\); renderClients\(\); renderQuotes\(\); renderDash\(\);/);
+  assert.match(html,/if\(typeof refreshUnreadViews==='function'\)refreshUnreadViews\(true\);/,'caught up at the next change of page');
 });

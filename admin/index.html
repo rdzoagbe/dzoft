@@ -1095,6 +1095,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   // never choose an arbitrary client's finances as if they were global.
   function showView(v){
     if(VIEWS.indexOf(v)<0)v='dash';
+    if(typeof refreshUnreadViews==='function')refreshUnreadViews(true); // unread counts that changed while the owner was typing
     // Vue globale and Aujourd'hui may share data, but must never be selected
     // simultaneously or appear to be identical destinations.
     var isGlobal=location.hash==='#/vue-globale'||location.hash==='#vue-globale';
@@ -1966,14 +1967,10 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       box.innerHTML = '<div class="msgs-none"><h3>Sélectionnez une conversation</h3><p>Le fil s’affiche ici, avec la zone de réponse.</p></div>';
       return;
     }
-    if (threadFor === id && $('mt-list')) return; // the frame stays: a reply being typed is never rebuilt
-    var c = client(id) || { id: id }, project = data.quotes.filter(function(x){ return x.client_id === id && x.accepted_at; })[0];
-    talking = c; threadFor = id; threadCount = -1;
+    if (threadFor === id && $('mt-list')) { paintThreadHead(); return; } // the frame stays: a reply being typed is never rebuilt
+    talking = client(id) || { id: id }; threadFor = id; threadCount = -1; threadKnown = '';
     box.innerHTML =
-      '<div class="msgs-head"><a class="msgs-back" href="#/messages">← Messages</a>' +
-      '<div class="msgs-who"><span class="v4-avatar" aria-hidden="true">' + esc((c.nom || 'C').trim().slice(0, 1).toUpperCase()) + '</span><span style="min-width:0"><strong data-no-translate>' + esc(c.nom || 'Client') + '</strong>' +
-      '<small>' + (c.user_id ? 'Compte client actif : il voit vos réponses dans son espace.' : 'Il voit vos réponses dans son espace (lien privé ou compte).') + '</small></span></div>' +
-      (project ? '<a class="btn ghost" href="suivi.html?q=' + esc(project.id) + '">Ouvrir le projet</a>' : '') + '</div>' +
+      '<div class="msgs-head" id="mt-head"></div>' +
       '<div class="thread" id="mt-list" aria-live="polite"><p style="color:var(--mute)">Chargement…</p></div>' +
       '<div class="msgs-reply"><textarea id="mt-reply" maxlength="2000" data-no-translate placeholder="Votre réponse : le client la voit dans son espace" aria-label="Votre réponse"></textarea>' +
       '<p class="note">Le client reçoit automatiquement un e-mail de notification. Les détails restent dans son espace.</p>' +
@@ -1981,7 +1978,25 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     $('mt-reply').value = msgDrafts[id] || '';
     $('mt-reply').oninput = function(){ msgDrafts[id] = this.value; };
     $('mt-send').onclick = sendReply;
+    paintThreadHead();
     loadThread();
+  }
+  /* Name, account line and « Ouvrir le projet »: painted on their own, so a conversation opened by its address before the
+     clients are loaded gets its real name and its project link as soon as they arrive, without touching the reply. */
+  var threadKnown = '';
+  function paintThreadHead(){
+    var head = $('mt-head'), id = threadFor; if (!head || !id) return;
+    var c = client(id) || { id: id }, project = data.quotes.filter(function(x){ return x.client_id === id && x.accepted_at; })[0];
+    var known = [c.nom || '', c.user_id ? 1 : 0, project ? project.id : ''].join('|');
+    if (known === threadKnown && head.firstChild) return;
+    var named = (talking && talking.nom || '') !== (c.nom || '');
+    talking = c; threadKnown = known;
+    head.innerHTML =
+      '<a class="msgs-back" href="#/messages">← Messages</a>' +
+      '<div class="msgs-who"><span class="v4-avatar" aria-hidden="true">' + esc((c.nom || 'C').trim().slice(0, 1).toUpperCase()) + '</span><span style="min-width:0"><strong data-no-translate>' + esc(c.nom || 'Client') + '</strong>' +
+      '<small>' + (c.user_id ? 'Compte client actif : il voit vos réponses dans son espace.' : 'Il voit vos réponses dans son espace (lien privé ou compte).') + '</small></span></div>' +
+      (project ? '<a class="btn ghost" href="suivi.html?q=' + esc(project.id) + '">Ouvrir le projet</a>' : '');
+    if (named && threadCount >= 0) loadThread(); // the bubbles carry the client's name too
   }
   function loadThread(){
     var id = threadFor; if (!id) return Promise.resolve();
@@ -2024,13 +2039,27 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       refreshingMessages = false;
       if (!Array.isArray(rows)) return;
       var sign = function(list){ return list.map(function(m){ return m.id + (m.read_at ? 'r' : 'u'); }).join(','); };
-      if (sign(rows) === sign(data.messages)) return;
+      if (sign(rows) === sign(data.messages)) {
+        // Same messages, but the open conversation may still hold unread ones (opened while the page was hidden): read them now.
+        if (threadFor && msgRoute() === threadFor && rows.some(function(m){ return m.client_id === threadFor && m.author === 'client' && !m.read_at; })) loadThread();
+        return;
+      }
       var arrived = rows.length > data.messages.length;
       data.messages = rows; data.unread = rows.filter(function(m){ return m.author === 'client' && !m.read_at; });
       renderInbox();
       if (arrived && threadFor) loadThread();
-      if ($('v-dash') && !$('v-dash').hidden) renderDash();
+      unreadStale = true; refreshUnreadViews();
     }, function(){ refreshingMessages = false; });
+  }
+  /* The dashboard (« À faire », next action) and the client, request and quote cards show unread counts too. They are redrawn
+     when the counts change, unless the owner is typing somewhere: then at the next change of page (showView). */
+  var unreadStale = false;
+  function refreshUnreadViews(leaving){
+    if (!unreadStale || !dashboardDataLoaded) return;
+    var a = document.activeElement;
+    if (!leaving && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.closest && a.closest('#msgs'))) return;
+    unreadStale = false;
+    renderLeads(); renderClients(); renderQuotes(); renderDash();
   }
   setInterval(refreshMessages, 60000);
   document.addEventListener('visibilitychange', refreshMessages);
