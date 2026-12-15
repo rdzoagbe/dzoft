@@ -42,3 +42,18 @@ test('Client area on a computer keeps its side menu and no phone bar',async({pag
  await expect(page.locator('#nav')).toBeVisible();
  await expect(page.locator('#cbar')).toBeHidden();
 });
+
+test('Client home: every action at the top, the project card does not repeat it, invoice « à régler »',async({page,context})=>{
+ await mount(context);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('espace/index.html#/accueil',{waitUntil:'domcontentloaded'});
+ const view=page.locator('#view');
+ await expect(view.locator('.dashboard-focus h2')).toContainText('Maquettes');
+ const next=view.locator('section.card').filter({hasText:'autres choses à faire'});
+ await expect(next).toContainText('Facture à régler : Facture de solde n° F-2026-0903');
+ await expect(next.locator('a',{hasText:'Voir et payer'})).toHaveAttribute('href',/\/paiements$/);
+ const order=await page.evaluate(()=>{const v=document.getElementById('view');const a=[...v.children];return [a.findIndex(x=>/autres choses à faire/.test(x.textContent)),a.findIndex(x=>x.classList.contains('current-project'))];});
+ expect(order[0]).toBeGreaterThan(-1);expect(order[0]).toBeLessThan(order[1]);
+ await expect(view.locator('.current-project .pill').first()).toHaveText('En cours');
+ expect(errors).toEqual([]);
+});

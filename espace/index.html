@@ -957,7 +957,7 @@ footer{max-width:1180px}
       if (!started) todo.push([L('Pour avancer sur « ' + title(q) + ' » : envoyez vos textes, photos et votre logo', 'To move “' + title(q) + '” forward: send your texts, photos and logo'), '#/documents', L('Envoyer', 'Send'), 4]);
     });
     projects().forEach(function(q){ steps(q).filter(function(s){ return s.ask && !s.done; }).forEach(function(s){ todo.push([L('Votre validation est attendue : « ' + s.t + ' » (' + title(q) + ')', 'Your approval is needed: “' + stepT(s) + '” (' + title(q) + ')'), '#/projets/' + q.id, L('Voir et valider', 'Review and approve'), 0]); }); });
-    projects().forEach(function(q){ invoices(q).filter(function(x){ return openInv(q, x) && !x.payment_reported_at; }).forEach(function(x){ todo.push([L('Facture à vérifier : ', 'Invoice to review: ') + invoiceName(x), '#/projets/' + q.id + '/paiements', L('Voir les paiements', 'View payments'), 3]); }); });
+    projects().forEach(function(q){ invoices(q).filter(function(x){ return openInv(q, x) && !x.payment_reported_at; }).forEach(function(x){ todo.push([L('Facture à régler : ', 'Invoice to pay: ') + invoiceName(x) + (x.num ? L(' n° ', ' no. ') + x.num : ''), '#/projets/' + q.id + '/paiements', L('Voir et payer', 'View and pay'), 3]); }); });
     projects().forEach(function(q){ if (liveDone(q) && !q.review) todo.push([L('« ' + title(q) + ' » est en ligne : donnez votre avis en deux minutes', '“' + title(q) + '” is live: give your feedback in two minutes'), '#/projets/' + q.id + '/avis', L('Donner mon avis', 'Give my feedback'), 5]); });
     if (un) todo.push([L(un + ' nouveau' + (un > 1 ? 'x' : '') + ' message' + (un > 1 ? 's' : '') + ' de Roland', un + ' new message' + (un > 1 ? 's' : '') + ' from Roland'), '#/messages', L('Lire', 'Read'), 2]);
     if (!qs.length && (D.requests || []).length) todo.push([L('Votre demande est bien reçue : je prépare votre devis, il apparaîtra dans « Mes devis ».', 'Your request has been received: I’m preparing your quote, and it will appear in “My quotes”.'), '#/demandes', L('Voir ma demande', 'View my request'), 6]);
@@ -1002,8 +1002,12 @@ footer{max-width:1180px}
     if (!qs.length) h += welcome();
     if (qs.length || firstAction) h += '<section class="dashboard-focus"><div><span class="dashboard-eyebrow">' + L('Votre prochaine action', 'Your next action') + '</span><h2>' + (firstAction ? esc(firstAction[0]) : L('Tout est à jour', 'You’re all caught up')) + '</h2><p>' + (firstAction ? L('C’est ce qui fait avancer votre projet en ce moment.', 'This is what moves your project forward right now.') : L('Je vous préviens dès qu’une étape demande votre avis.', 'I’ll let you know as soon as a stage needs your feedback.')) + '</p></div>' +
       '<a class="btn main" href="' + (firstAction ? firstAction[1] : '#/messages') + '">' + '<span>' + (firstAction ? esc(firstAction[2]) : L('Poser une question', 'Ask a question')) + '</span> →</a></section>';
+    // 15 Dec 2026 (client mock-up): everything the client has to do sits at the top, right under the first action.
+    if (todo.length > 1) h += '<section class="card"><h2>' + L('Ensuite', 'Next') + ' · ' + L((todo.length - 1) + ' autre' + (todo.length > 2 ? 's choses' : ' chose') + ' à faire', (todo.length - 1) + ' more thing' + (todo.length > 2 ? 's' : '') + ' to do') + '</h2><ul class="todo">' + todo.slice(1).map(function(t){ return '<li><span>' + esc(t[0]) + '</span><a class="btn line sm" href="' + t[1] + '">' + esc(t[2]) + '</a></li>'; }).join('') + '</ul></section>';
     if (q) {
       var st = state(q), cur = current(q);
+      // The step the client must act on is already the action above: the card says where the project is, without repeating it.
+      if (cur && st[1] === '') st = [L('En cours', 'In progress'), ''];
       h += '<section class="card current-project"><div class="ih"><h2 data-no-translate>' + esc(title(q)) + '</h2><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
         bar(progress(q)) + '<p class="muted">' + completedStages(q) + (cur ? L(' · étape actuelle : ', ' · current stage: ') + raw(stepT(cur)) : '') + '</p>' +
         '<div class="cp-grid"><div><h3>' + L('Dernière avancée', 'Latest update') + '</h3><div class="tracking-slot" data-project-tracking="' + esc(q.id) + '" data-tracking-part="latest"></div></div>' +
@@ -1012,7 +1016,6 @@ footer{max-width:1180px}
     }
     var note = qs.filter(function(x){ return x.note; })[0];
     if (note) h += '<div class="note"><b>' + L('Le mot de Roland · ', 'A note from Roland · ') + raw(title(note)) + '</b>' + raw(note.note) + '</div>';
-    if (todo.length > 1) h += '<section class="card"><h2>' + L('Autres actions à suivre', 'Other things to do') + '</h2><ul class="todo">' + todo.slice(1).map(function(t){ return '<li><span>' + esc(t[0]) + '</span><a class="btn line sm" href="' + t[1] + '">' + esc(t[2]) + '</a></li>'; }).join('') + '</ul></section>';
     var others = projects().filter(function(x){ return x !== q; });
     if (others.length) h += '<section class="card"><h2>' + L('Vos autres projets', 'Your other projects') + '</h2><div class="items">' + others.map(quoteCard).join('') + '</div></section>';
     return h;
