@@ -377,7 +377,15 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   d’avancement, fonction planifiée `sync-project-github` (10 projets au plus par passage) et « Fil du projet » (ligne « GitHub »).
   Plus aucun numéro de projet ni dépôt de client dans le code (seules les anciennes migrations en gardent la trace) : l’adresse du projet
   en cours est saisie dans la base. Tests `tests/project-github-repo.sql`, `tests/public-repo-no-client-names.test.cjs`, e2e « Project GitHub address ».
-  Restent : mises en ligne par projet, puis l’étape 2 (avancement par fonction, résumé relu avant envoi).
+  Étape 2, première partie (15 déc. 2026, choix de Roland : liste reprise du devis signé, champ privé accepté, migration
+  `20261215140000_feature_progress.sql`) : `admin/feature-progress.js`, carte « Avancement par fonction » dans Travaux et demandes
+  (au-dessus du fil) ; `quotes.feature_progress` = `{items:[{id,t,s,d,h}]}`, s = planned | working | built | tested | validated
+  (Prévu → En cours → Construit → Testé → Validé par le client), 40 au plus, vérifié par la base. La liste part des lignes du devis signé
+  et n’est enregistrée qu’à la première modification. Publier du code ne vaut jamais validation : « Validé par le client » est posé par
+  Roland seul, après une validation écrite, avec confirmation. Chaque changement apparaît dans le fil (« Fonction »). « Préparer un résumé
+  pour le client » ouvre Messages avec les fonctions cochées (`message-draft.js`, « Voici où en est votre projet : », « Prévu » jamais
+  annoncé, langue du client) ; rien ne part avant « Envoyer la réponse ». Tests `tests/feature-progress.{test.cjs,sql}`, e2e « Progress by feature ».
+  Restent : mises en ligne par projet, validation d’une fonction par le client dans son espace, « client informé » par fonction.
 
 ## En attente côté Roland
 - Nom de domaine `dzoft.fr` + `dzoft.com` (libres, chez OVHcloud) : plus tard, quand le premier

@@ -19,6 +19,13 @@ reçus et le journal privé. Pas encore : les changements GitHub et les mises en
 - Tout ce qui vient de GitHub reste privé : jamais dans l’espace client, jamais d’e-mail automatique.
 
 ## Étape 2 : avancement par fonction et résumé pour le client
+
+État au 15 décembre 2026 (première partie faite) : carte « Avancement par fonction » (`admin/feature-progress.js`, champ privé
+`quotes.feature_progress`), liste reprise des lignes du devis signé, « Validé par le client » posé par Roland seul après une
+validation écrite (confirmation demandée), chaque changement dans le fil, « Préparer un résumé pour le client » qui coche les
+fonctions dans le brouillon de Messages (rien ne part avant « Envoyer la réponse »). Pas encore : validation d’une fonction par le
+client dans son espace, et « client informé » par fonction.
+
 - Chaque fonction suit : Prévu → En cours → Construit → Testé → Validé par le client.
 - Règle : publier du code ne vaut jamais validation. Seul Roland, ou le client dans son espace, passe à « Validé par le client ».
 - Résumé pour le client : Roland choisit des éléments du fil, relit un brouillon court et sans jargon, puis l’envoie lui-même.

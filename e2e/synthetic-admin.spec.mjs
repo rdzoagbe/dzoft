@@ -115,6 +115,7 @@ const syntheticSb = `
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
+    if(table==='quotes'&&values&&'feature_progress' in values&&Object.keys(values).length===1){window.__fpSaves=(window.__fpSaves||[]).concat([JSON.parse(JSON.stringify(values.feature_progress))]);quote.feature_progress=values.feature_progress;return Promise.resolve({});}
     if(table==='quotes'&&values&&'github_repo' in values&&Object.keys(values).length===1){window.__repoSaves=(window.__repoSaves||[]).concat([values.github_repo]);quote.github_repo=values.github_repo;return Promise.resolve({});}
     if(table==='quotes'&&values&&values.progress_draft){quote.progress_draft=values.progress_draft;return Promise.resolve({});}
     if(table==='settings'&&values&&'google_client_id' in values){window.__gcid=values.google_client_id;return Promise.resolve({});}
@@ -1757,5 +1758,68 @@ test('Project GitHub address: saved on the project only, cleaned up, and its day
  const feed=page.locator('.pa-list');
  await expect(feed).toContainText(/2 modifications/);
  await expect(feed).not.toContainText(/Fix mobile layout|private body|Admin portal tweak/);
+ expect(errors).toEqual([]);
+});
+
+test('Progress by feature: from the signed quote, approval only after confirmation, summary drafted in Messages and nothing sent',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="work"]').click();
+ const card=page.locator('#fp-card');
+ await expect(card).toContainText('Avancement par fonction');
+ // The two lines of the signed quote, not saved yet.
+ await expect(card.locator('.fp-row')).toHaveCount(2);
+ await expect(card).toContainText('Liste reprise des lignes du devis signé');
+ expect(await page.evaluate(()=>window.__fpSaves||[])).toEqual([]);
+ // A status change saves the whole list, privately.
+ await card.locator('select[data-fp-status="f2"]').selectOption('built');
+ await expect.poll(()=>page.evaluate(()=>(window.__fpSaves||[]).length)).toBe(1);
+ let saved=await page.evaluate(()=>window.__fpSaves[0]);
+ expect(saved.items.map(x=>[x.t,x.s])).toEqual([['Application web installable','planned'],['Comptes utilisateurs','built']]);
+ // « Validé par le client » needs a confirmation: refused, nothing changes.
+ page.once('dialog',d=>d.dismiss());
+ await card.locator('select[data-fp-status="f2"]').selectOption('validated');
+ await expect(card.locator('select[data-fp-status="f2"]')).toHaveValue('built');
+ expect(await page.evaluate(()=>window.__fpSaves.length)).toBe(1);
+ page.once('dialog',d=>d.accept());
+ await card.locator('select[data-fp-status="f2"]').selectOption('validated');
+ await expect.poll(()=>page.evaluate(()=>window.__fpSaves.length)).toBe(2);
+ await expect(card).toContainText('1 / 2 validées');
+ // Adding a feature.
+ await card.locator('#fp-new').fill('Paiement en ligne');
+ await card.locator('#fp-new').press('Enter');
+ await expect(card.locator('.fp-row')).toHaveCount(3);
+ // The timeline shows the changes.
+ await expect(page.locator('#pa-feed')).toContainText('Comptes utilisateurs → Validé par le client');
+ // Summary: opens Messages with the features ticked; the draft is written, nothing is sent.
+ await card.locator('[data-fp-summary]').click();
+ await expect(page.locator('#md-box')).toBeVisible();
+ await expect(page.locator('#md-box input[data-md="feat-f2"]')).toBeChecked();
+ await page.locator('#md-box [data-md-prepare]').click();
+ const text=await page.locator('#reply').inputValue();
+ expect(text).toContain('Voici où en est votre projet :');
+ expect(text).toContain('• Comptes utilisateurs : validé par vous, merci.');
+ expect(text).not.toContain('Application web installable'); // « Prévu » is not announced
+ const calls=await page.evaluate(()=>window.__syntheticCalls);
+ expect(calls.filter(c=>/insert:messages|process-notification-outbox|payment-reminder|publish_project|notify|send/.test(c))).toEqual([]);
+ expect(errors).toEqual([]);
+});
+
+test('Progress by feature: with the admin in English, the client summary stays in the client’s language',async({page})=>{
+ await syntheticOwner(page);
+ await page.addInitScript(()=>{try{localStorage.setItem('dzoft-ui-locale','en');}catch(_){}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="work"]').click();
+ const card=page.locator('#fp-card');
+ await expect(card).toContainText('Progress by feature');
+ await card.locator('select[data-fp-status="f1"]').selectOption('tested');
+ await expect.poll(()=>page.evaluate(()=>(window.__fpSaves||[]).length)).toBe(1);
+ await card.locator('[data-fp-summary]').click();
+ await page.locator('#md-box [data-md-prepare]').click();
+ const text=await page.locator('#reply').inputValue();
+ expect(text).toContain('Voici où en est votre projet :');
+ expect(text).toContain('• Application web installable : réalisé et vérifié de notre côté.');
  expect(errors).toEqual([]);
 });
