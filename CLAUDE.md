@@ -408,7 +408,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   statuts) et valide avec son nom (`my_/portal_validate_feature`, même modèle que `client_validate`) : carte « Votre validation est
   attendue », « À faire » de l’accueil, liste « Fonctions validées ». Repasser une fonction en cours retire la demande. « Client informé »
   sous chaque fonction : demande de validation ou message envoyé depuis la fiche qui la nomme (« • Nom : … », `told`, événement
-  `dzoft:message-sent`), sinon « Statut actuel pas encore annoncé au client ». Textes des e-mails dans `process-notification-outbox`.
+  `dzoft:message-sent`), sinon « Statut actuel pas encore annoncé au client ».
+  Même règle depuis l’écran Messages (15 déc. 2026) : `admin/feature-told.js` (`DzoftFeatureTold`, partagé avec la fiche projet) relit les projets
+  du client qui ont une liste enregistrée et marque « informé » les fonctions nommées dans la réponse envoyée (jamais « Prévu »). Textes des e-mails dans `process-notification-outbox`.
   Tests `tests/feature-approval.sql`, `tests/feature-progress.test.cjs`, e2e `client-feature-approval.spec.mjs` et « ask the client to approve ».
   Restent : mises en ligne par projet.
 

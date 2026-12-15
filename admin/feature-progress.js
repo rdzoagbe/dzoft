@@ -86,12 +86,9 @@ function askFor(id){
 }
 // A message sent from this page that mentions a feature (« • Nom : … », as in the summary) counts as « client informed ».
 document.addEventListener('dzoft:message-sent',function(e){
- var body=String(e&&e.detail&&e.detail.body||'');if(!body||!saved())return;
- var changed=false,items=list().map(function(x){
-  var y=Object.assign({},x);
-  if(y.s!=='planned'&&(body.indexOf('• '+y.t+' :')>=0||body.indexOf('• '+y.t+':')>=0)){y.told={s:y.s,d:today()};changed=true;}
-  return y;});
- if(changed)save(items).catch(function(){});
+ var body=String(e&&e.detail&&e.detail.body||'');if(!body||!saved()||!window.DzoftFeatureTold)return;
+ var r=window.DzoftFeatureTold.apply(list(),body,today()); // same rule as the Messages screen (feature-told.js)
+ if(r.changed)save(r.items).catch(function(){});
 });
 
 function render(){
