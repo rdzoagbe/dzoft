@@ -41,9 +41,17 @@ const syntheticSb = `
   fromUrl:()=>null,
   aal:()=> 'aal2',mfaFresh:()=>true,
   mfa:{passkey:{supported:()=>false},challenge:()=>Promise.reject('disabled'),verify:()=>Promise.reject('disabled')},
-  select:async (table)=>{window.__syntheticCalls.push('select:'+table);
+  select:async (table,query)=>{window.__syntheticCalls.push('select:'+table);
    if(table==='quotes')return location.search.includes('twoProjects=1')?[quote,Object.assign({},quote,{id:'d1e2f3a4-0000-4000-8000-000000000002',numero:'D-SYNTHETIC-002'})]:[quote];
-   if(table==='clients')return [client];
+   if(table==='clients')return location.search.includes('messagesFixture=1')?[client,{id:'fictional-client-2',nom:'Second Synthetic Customer',email:'second@example.invalid'}]:[client];
+   // messagesFixture: two conversations, one with an unread client message on two lines; replies and « read » marks are kept in memory.
+   if(table==='messages'&&location.search.includes('messagesFixture=1')){
+     window.__msgs=window.__msgs||[
+       {id:'m1',client_id:'fictional-client',quote_id:qid,author:'client',body:'Synthetic question\\nsecond line',created_at:'2026-12-14T09:00:00Z',read_at:null},
+       {id:'m2',client_id:'fictional-client-2',quote_id:null,author:'moi',body:'Synthetic reply about invoices',created_at:'2026-12-10T10:00:00Z',read_at:null},
+       {id:'m3',client_id:'fictional-client-2',quote_id:null,author:'client',body:'Synthetic older message',created_at:'2026-12-09T10:00:00Z',read_at:'2026-12-09T11:00:00Z'}];
+     const one=/client_id=eq\\.([^&]+)/.exec(String(query||''));
+     return window.__msgs.filter(m=>!one||m.client_id===one[1]).map(m=>Object.assign({},m)).sort((a,b)=>one?a.created_at.localeCompare(b.created_at):b.created_at.localeCompare(a.created_at));}
    if(table==='settings')return [{id:1,google_client_id:window.__gcid||null,payment:{},default_line_price:25,price_blocks:[{label:'Page supplémentaire',price:120,words:['page']}],
     price_tiers:[{key:'retouche',label:'Retouche',rule:'Moins de 30 minutes',price:10},{key:'petite',label:'Petite',rule:'Une demi-journée au plus',price:25}]}];
    if(table==='project_events')return [{id:'synthetic-email-event',event_type:'payment_received',summary:'Synthetic payment notification',quote_id:qid,created_at:now}];
@@ -100,13 +108,16 @@ const syntheticSb = `
   },
   fn:async()=>({}),
   files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),upload:()=>Promise.reject(Error('Read-only fixture'))},
-  insert:()=>Promise.reject(Error('Read-only fixture')),
+  insert:(table,values)=>{window.__syntheticCalls.push('insert:'+table);
+    if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
+    return Promise.reject(Error('Read-only fixture'));},
   update:(table,id,values)=>{window.__syntheticCalls.push('update:'+table);
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
     if(table==='quotes'&&values&&values.progress_draft){quote.progress_draft=values.progress_draft;return Promise.resolve({});}
     if(table==='settings'&&values&&'google_client_id' in values){window.__gcid=values.google_client_id;return Promise.resolve({});}
+    if(table==='messages'&&location.search.includes('messagesFixture=1')){const m=(window.__msgs||[]).find(x=>x.id===id);if(m)Object.assign(m,values);return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));
   },
   remove:()=>Promise.reject(Error('Read-only fixture')),
@@ -1542,4 +1553,35 @@ test('Payment reminder opens: unchanged invoices are not sent back to the server
  for(const k of keys)expect(k).not.toContain('invoices');
  await expect(page.locator('#sync')).toHaveText('enregistré ✓');
  expect(errors).toEqual([]);
+});
+
+test('Messages: list and conversation in the page, no pop-up; a typed reply survives a refresh; one pane at a time on a phone',async({page},testInfo)=>{
+ await syntheticOwner(page);
+ await page.goto('admin/index.html?messagesFixture=1#/messages',{waitUntil:'domcontentloaded'});
+ const cards=page.locator('#inbox .v4-message-card');
+ await expect(cards).toHaveCount(2);
+ await expect(page.locator('#msgs-thread')).toContainText(/Sélectionnez une conversation|Select a conversation/);
+ await cards.first().click();
+ await expect(page).toHaveURL(/#\/messages\/fictional-client$/);
+ await expect(page.locator('#mt-list .bub')).toHaveCount(1);
+ await expect(page.locator('#mt-list .bub span').first()).toHaveText('Synthetic question\nsecond line');
+ await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
+ const phone=testInfo.project.name.includes('mobile');
+ if(phone){await expect(page.locator('.msgs-list')).toBeHidden();await expect(page.locator('.msgs-back')).toBeVisible();}
+ else{await expect(page.locator('.msgs-list')).toBeVisible();await expect(cards.first()).toHaveAttribute('aria-current','true');}
+ // opening the conversation marks its message read: the counter of the menu follows
+ await expect.poll(()=>page.evaluate(()=>window.DzoftMenuCounts.messages)).toBe(0);
+ // a new client message arrives while a reply is being typed
+ await page.fill('#mt-reply','Ma réponse\nsur deux lignes');
+ await page.evaluate(()=>{window.__msgs.push({id:'m9',client_id:'fictional-client',quote_id:null,author:'client',body:'New synthetic message',created_at:new Date().toISOString(),read_at:null});window.dispatchEvent(new Event('focus'));});
+ await expect(page.locator('#mt-list .bub')).toHaveCount(2);
+ await expect(page.locator('#mt-reply')).toHaveValue('Ma réponse\nsur deux lignes');
+ await page.click('#mt-send');
+ await expect(page.locator('#mt-list .bub')).toHaveCount(3);
+ await expect(page.locator('#mt-reply')).toHaveValue('');
+ expect(await page.evaluate(()=>window.__msgs.at(-1))).toMatchObject({author:'moi',body:'Ma réponse\nsur deux lignes',client_id:'fictional-client'});
+ expect(await page.evaluate(()=>window.__syntheticCalls.filter(c=>c==='insert:messages').length)).toBe(1);
+ if(phone){await page.click('.msgs-back');await expect(page.locator('.msgs-list')).toBeVisible();await expect(page.locator('.msgs-thread')).toBeHidden();}
+ else{await page.fill('#msgs-search','invoices');await expect(cards).toHaveCount(1);await expect(cards.first()).toContainText('Second Synthetic Customer');}
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });

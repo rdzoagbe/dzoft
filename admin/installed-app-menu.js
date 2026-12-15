@@ -67,7 +67,7 @@ function translate(){
  panel.setAttribute('aria-label',en()?'DZOFT navigation':'Navigation DZOFT');
 }
 function updateSelected(){
- var current=location.hash.replace(/^#\/?/,'').split(/[?&]/)[0]||'tableau-de-bord';
+ var current=location.hash.replace(/^#\/?/,'').split(/[?&\/]/)[0]||'tableau-de-bord';
  panel.querySelectorAll('[data-app-route]').forEach(function(item){
    if(item.dataset.appRoute===current)item.setAttribute('aria-current','page');
    else item.removeAttribute('aria-current');

@@ -157,6 +157,15 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Le « À faire » du tableau de bord rappelle : nouvelles demandes, relances (`next_at`), devis
   sans réponse (≥ 5 j) ou expirés, brouillons, acomptes, étapes validées par le client,
   factures de suivi dues, avis à publier, messages non lus.
+- Messages (15 déc. 2026, première étape de la revue de l’admin, maquettes validées par Roland) : `#/messages` montre la liste des
+  conversations et, à côté, la conversation ouverte avec la zone de réponse ; sur téléphone, un volet à la fois (« ← Messages »). Plus aucune
+  fenêtre : la conversation a son adresse `#/messages/<id du client>` et toutes les portes y mènent (fiche client, demande, « À faire »).
+  Recherche par client ou par texte, séparateurs par jour, brouillon de réponse gardé par conversation et jamais reconstruit, pas de double
+  envoi. Les non-lus se mettent à jour seuls (`refreshMessages` : chaque minute et au retour sur la page, seuls les messages sont relus,
+  rien d’autre n’est redessiné ; compteur du menu et pastille de l’icône de l’app). Rien de l’ancien écran n’est perdu : même insertion,
+  même e-mail de notification, lecture marquée à l’ouverture. Le traducteur de page ne touche plus aucune zone de saisie (`textarea`) ni
+  le texte des clients (`data-no-translate`). Tests `tests/messages-screen.test.cjs`, e2e « Messages: list and conversation ».
+  Règle de la revue : pour tout ce qui envoie quelque chose à un client, essayer aussi avec l’admin en anglais et de vrais clics.
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
