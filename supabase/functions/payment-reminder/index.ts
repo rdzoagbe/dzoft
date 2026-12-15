@@ -12,6 +12,29 @@ export function phone(value: unknown) {
   p = p.replace(/^00/, "").replace(/^\+/, "");
   return /^[1-9]\d{7,14}$/.test(p) ? p : "";
 }
+// Reminder for the balance invoice (15 Dec 2026, wording chosen by Roland). Every detail comes from the client's own
+// records: name, quote, invoice, amount, the payment line and the corrections period of the accepted quote, and the date
+// of the "live" step when it is ticked. Nothing is promised that the accepted quote and terms do not already say.
+export function correctionsEnd(liveDate: unknown, months: number) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(liveDate || ""));
+  if (!m || !(months > 0)) return null;
+  const y = Number(m[1]), mo = Number(m[2]) - 1 + months, d = Number(m[3]);
+  const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, mo, Math.min(d, last)));
+}
+export function balanceMessage(o: {name: string; quote: string; label: string; number: string; amount: string; partial: boolean; link: string; pay: string; fix: string; live: unknown; english: boolean}) {
+  const months = Number((/(\d+)\s*mois/i.exec(o.fix || "") || [])[1] || 0);
+  const end = correctionsEnd(o.live, months);
+  const day = end ? end.toLocaleDateString(o.english ? "en-GB" : "fr-FR", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}) : "";
+  const onDelivery = /solde à la livraison/i.test(o.pay || "");
+  if (o.english) {
+    const period = months ? `for ${months === 1 ? "one month" : months + " months"} after delivery${day ? ", until " + day : ""}` : "during the corrections period stated on your quote";
+    return `Hello ${o.name},\n\n${o.live ? "Your project is now live. " : ""}As agreed on quote ${o.quote}, which you signed${onDelivery ? " (balance due on delivery)" : ""}, invoice ${o.number} remains to be paid${o.partial ? `, with ${o.amount} still due` : `, for ${o.amount}`}.\n\nYou can view the invoice and the payment instructions here:\n${o.link}\n\nAs soon as the payment is received, I hand over the whole project: login details, source code and transfer of rights, in line with our terms and conditions.\n\nTwo reminders for what comes next:\n– Corrections: ${period}, any defect compared with the quote is fixed free of charge, as stated on your quote.\n– New requests: any consultation or change outside the quote is covered by an additional quote. Once that quote is accepted, it is payable in full on receipt of the invoice, before the work starts.\n\nIf you have already sent the payment, please let me know.\n\nBest wishes,\nRoland — DZOFT`;
+  }
+  const label = /^facture/i.test(o.label || "") ? "la " + o.label.charAt(0).toLowerCase() + o.label.slice(1) : "la facture";
+  const period = months ? `pendant ${months === 1 ? "un mois" : months + " mois"} après la livraison${day ? ", soit jusqu’au " + day : ""}` : "pendant la période de corrections indiquée sur votre devis";
+  return `Bonjour ${o.name},\n\n${o.live ? "Votre projet est maintenant en production. " : ""}Comme prévu sur le devis ${o.quote} que vous avez signé${onDelivery ? " (« solde à la livraison »)" : ""}, il reste à régler ${label} n° ${o.number}${o.partial ? `, sur laquelle il reste ${o.amount} à payer` : `, d’un montant de ${o.amount}`}.\n\nVous pouvez consulter la facture et les informations de paiement ici :\n${o.link}\n\nDès réception du règlement, je vous remets l’ensemble du projet : identifiants, code source et cession des droits, conformément à nos conditions générales.\n\nPour la suite, deux rappels :\n– Corrections : ${period}, tout défaut par rapport au devis est corrigé gratuitement, comme indiqué sur votre devis.\n– Nouvelles demandes : toute consultation ou modification qui sort du devis fait l’objet d’un devis complémentaire. Une fois ce devis accepté, il est à régler en totalité à réception de la facture, avant le début des travaux.\n\nSi vous avez déjà effectué le règlement, merci de me le signaler.\n\nÀ bientôt,\nRoland — DZOFT`;
+}
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({error:"POST requis"},405);
@@ -37,7 +60,7 @@ Deno.serve(async req => {
     if (receiptError) throw receiptError;
     const invoices = (q.invoices || []).map((x:any) => {
       const received = (receipts || []).filter((r:any)=>r.invoice_id===x.id).reduce((n:number,r:any)=>n+Math.round(Number(r.amount)*100),0);
-      return {...x,amt:Math.max(0,Math.round(Number(x.amt)*100)-received)/100};
+      return {...x,amt:Math.max(0,Math.round(Number(x.amt)*100)-received)/100,partial:received>0};
     }).filter((x:any) => eligible(q,x));
     let depositOnly = false;
     if (!(q.invoices || []).length && (!b.invoice_id || b.invoice_id === 'deposit')) {
@@ -53,7 +76,8 @@ Deno.serve(async req => {
     const to = [c.email,c.contact].map(x=>String(x||"").trim()).find(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) || "";
     const link = "https://rdzoagbe.github.io/dzoft/espace/?projet=" + encodeURIComponent(q.id) + (depositOnly ? "" : "&facture=" + encodeURIComponent(inv.id));
     const amount = Number(inv.amt).toLocaleString(english ? "en-GB" : "fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
-    const message = depositOnly ? (english ? `Hello ${c.nom || ""}, thank you for accepting quote ${q.numero}. The deposit of ${amount} is now due so I can start your project. You can find the payment instructions here: ${link}\nIf you have already sent the transfer, please let me know.\nBest wishes, Roland — DZOFT` : `Bonjour ${c.nom || ""}, merci d’avoir accepté le devis ${q.numero}. L’acompte de ${amount} est maintenant à régler pour que je puisse démarrer votre projet. Vous trouverez les informations de paiement ici : ${link}\nSi vous avez déjà effectué le virement, merci de me le signaler.\nÀ bientôt, Roland — DZOFT`) : english ? `Hello ${c.nom || ""}, a friendly reminder about invoice ${inv.num}, with ${amount} remaining, relating to your accepted quote ${q.numero}. You can view the invoice and payment instructions here: ${link}\nIf you have already sent the payment, please let me know.\nBest wishes, Roland — DZOFT` : `Bonjour ${c.nom || ""}, petit rappel concernant ${inv.n || "la facture"} n° ${inv.num}, avec un reste à régler de ${amount}, pour le devis ${q.numero} que vous avez accepté. Vous pouvez consulter la facture et les informations de paiement ici : ${link}\nSi vous avez déjà effectué le règlement, merci de me le signaler.\nÀ bientôt, Roland — DZOFT`;
+    const liveStep = (q.steps || []).find((step:any) => step.k === 'live' && step.done);
+    const message = !depositOnly && inv.basis === 'final' ? balanceMessage({name:String(c.nom || "").trim(),quote:q.numero,label:String(inv.n || ""),number:inv.num,amount,partial:!!inv.partial,link,pay:String(q.accepted_data?.f?.pay || ""),fix:String(q.accepted_data?.f?.fix || ""),live:liveStep ? (liveStep.d || "") : "",english}) : depositOnly ? (english ? `Hello ${c.nom || ""}, thank you for accepting quote ${q.numero}. The deposit of ${amount} is now due so I can start your project. You can find the payment instructions here: ${link}\nIf you have already sent the transfer, please let me know.\nBest wishes, Roland — DZOFT` : `Bonjour ${c.nom || ""}, merci d’avoir accepté le devis ${q.numero}. L’acompte de ${amount} est maintenant à régler pour que je puisse démarrer votre projet. Vous trouverez les informations de paiement ici : ${link}\nSi vous avez déjà effectué le virement, merci de me le signaler.\nÀ bientôt, Roland — DZOFT`) : english ? `Hello ${c.nom || ""}, a friendly reminder about invoice ${inv.num}, with ${amount} remaining, relating to your accepted quote ${q.numero}. You can view the invoice and payment instructions here: ${link}\nIf you have already sent the payment, please let me know.\nBest wishes, Roland — DZOFT` : `Bonjour ${c.nom || ""}, petit rappel concernant ${inv.n || "la facture"} n° ${inv.num}, avec un reste à régler de ${amount}, pour le devis ${q.numero} que vous avez accepté. Vous pouvez consulter la facture et les informations de paiement ici : ${link}\nSi vous avez déjà effectué le règlement, merci de me le signaler.\nÀ bientôt, Roland — DZOFT`;
     const ref = `payment:${q.id}:${inv.id}:${b.action}`;
     if (b.action === "preview") {
       const {data:history,error} = await db.from("notifications").select("kind,created_at,ok,error,recipient").eq("quote_id",q.id).like("ref",`payment:${q.id}:${inv.id}:%`).order("created_at",{ascending:false}).limit(8);

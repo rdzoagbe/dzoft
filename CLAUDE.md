@@ -223,6 +223,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   relance, une seule adresse, envoyée en copie du même e-mail (`cc` Brevo), jamais l’adresse principale une seconde fois ; les deux
   adresses sont notées dans `notifications.recipient` et affichées dans « Dernières relances ». La fiche client ne change pas.
   Tests `tests/payment-reminder.test.cjs`, `tests/reminder-result.test.cjs`.
+  Texte de la relance du solde (15 déc. 2026, rédigé avec Roland) : pour la facture de solde (`basis: 'final'`), la fonction Edge
+  `payment-reminder` propose un message complet (`balanceMessage`, FR/EN) rempli depuis la fiche du client : nom, devis, facture, montant ou
+  reste, « solde à la livraison » si le devis le dit (`f.pay`), remise des identifiants, du code source et des droits au paiement, corrections
+  gratuites selon le devis (`f.fix`, avec la date de fin quand l’étape « Mise en ligne » est cochée et datée), nouvelles demandes sur devis
+  complémentaire réglé avant les travaux. Jamais « maintenance » : le suivi mensuel est une autre prestation. Le texte reste modifiable dans la
+  fenêtre avant l’envoi ; les autres factures gardent le rappel court. Test `tests/payment-reminder.test.cjs`.
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».
