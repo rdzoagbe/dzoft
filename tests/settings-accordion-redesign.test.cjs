@@ -7,13 +7,13 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const html=read('admin/index.html');
 const css=read('admin/settings-redesign.css');
 
-test('redesigned Settings has visible language card and four collapsed groups',()=>{
+test('redesigned Settings has visible language card and five collapsed groups (Notifications added 15 Dec 2026)',()=>{
  const settings=html.split('<section id="v-settings" hidden>')[1].split('</section>')[0];
  assert.match(settings,/class="panel settings-language-panel" id="admin-language-settings"/);
  assert.match(settings,/class="settings-language-intro"/);
  assert.match(settings,/class="lang-switch-app settings-language-switch"/);
  const folds=[...settings.matchAll(/<details class="settings-fold" id="([^"]+)" name="dzoft-settings">/g)].map(m=>m[1]);
- assert.deepEqual(folds,['settings-security','settings-payment','settings-backup','settings-legal']);
+ assert.deepEqual(folds,['settings-security','settings-push','settings-payment','settings-backup','settings-legal']);
  assert.doesNotMatch(settings,/<details class="settings-fold"[^>]*\bopen\b/);
  assert.ok(settings.indexOf('admin-language-settings')<settings.indexOf('settings-security'));
  assert.ok(settings.indexOf('settings-security')<settings.indexOf('settings-payment'));
@@ -54,7 +54,7 @@ test('French and English labels remain translatable, original saved locale still
  assert.match(lang,/storageKey='dzoft-ui-locale'/);
  assert.match(lang,/localStorage\.setItem\(storageKey,locale\)/);
  assert.match(lang,/setLanguage\(saved\)/);
- assert.match(html,/settings-redesign\.css\?v=(?:20261115-(?:1|2)|20261117-blue)/);
+ assert.match(html,/settings-redesign\.css\?v=(?:20261115-(?:1|2)|20261117-blue|20261215-push)/);
  assert.match(html,/dzoft-language\.js\?v=20261115-settings/);
  new vm.Script(lang);
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))

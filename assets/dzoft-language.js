@@ -43,6 +43,8 @@ Object.assign(dzoftEnglish, {
   "Moyens de paiement": "Payment methods",
   "Coordonnées bancaires et liens de règlement": "Bank details and payment links",
   "Sauvegardes et données": "Backups and data",
+  "Sur ce téléphone ou cet ordinateur": "On this phone or computer",
+  "Vérification de cet appareil…": "Checking this device…",
   "Protection et récupération des données": "Data protection and recovery",
   "À vérifier": "Needs verification",
   "À compléter": "Action needed",
