@@ -418,7 +418,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     <section id="v-clients" hidden>
       <div class="bar">
         <h2>Clients</h2>
-        <input type="search" id="c-search" placeholder="Rechercher…">
+        <!-- One search box per page (15 Dec 2026): the box at the top (« Trouver un client… ») fills this hidden one. -->
+        <input type="search" id="c-search" placeholder="Rechercher…" hidden aria-hidden="true" tabindex="-1">
         <button class="btn sm line" id="b-cexport" type="button">Exporter (Excel)</button>
         <button class="btn sm main" id="b-cnew" type="button">+ Nouveau client</button>
       </div>
@@ -428,7 +429,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     <section id="v-quotes" hidden>
       <div class="bar">
         <h2>Devis</h2>
-        <input type="search" id="q-search" placeholder="Rechercher…">
+        <input type="search" id="q-search" placeholder="Rechercher…" hidden aria-hidden="true" tabindex="-1">
         <a class="btn sm line" id="b-qcatalogue" href="#/catalogue" data-fr="Catalogue et tarifs" data-en="Catalogue &amp; prices">Catalogue et tarifs</a>
         <button class="btn sm line" id="b-qexport" type="button">Exporter (Excel)</button>
         <button class="btn sm main" id="b-qnew" type="button">+ Nouveau devis</button>
@@ -645,7 +646,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   var loadErrors = {}, loadReady = false, loadGeneration = 0;
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var eur = function(n){ return (Math.round((+n || 0) * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; };
-  var day = function(d){ return new Date(d).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'}); };
+  var day = function(d){ var x = new Date(d); return d && !isNaN(x.getTime()) ? x.toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '—'; }; // never « Invalid Date »
   function toast(t){ var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 2600); }
   function fail(e){ toast(e && e.message ? 'Erreur : ' + e.message : 'Une erreur est survenue.'); }
 
