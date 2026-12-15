@@ -31,10 +31,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Un seul chemin (18 nov. 2026) : bouton principal « Envoyer ma demande », WhatsApp en second, « ou par e-mail » en simple lien ;
   colonne de droite = rendez-vous, téléphone, WhatsApp, e-mail. Carte de visite (recto/verso), contact .vcf et carte PDF sont sur
   « À propos » (`a-propos.html`, `en/a-propos.html`) ; la fiche de remise reste liée dans le brief et sur Méthode.
-  Accueil (18 nov. 2026) : réalisations = Ahenora en avant (produit réalisé), puis StackLens, puis Le Fournil (démonstration, signalée).
+  Accueil : réalisations = Ahenora en avant, puis StackLens et UPZONE (15 déc. 2026, demande de Roland : UPZONE remplace la carte de la
+  démonstration Le Fournil, qui reste dans les réalisations et dans l’image du haut de l’accueil).
   Réalisations (13 déc. 2026, demande de Roland, après la sortie publique sur les deux stores) : UPZONE en tête de `realisations.html`,
   page `projet-upzone.html` (+ `en/`), images `assets/realisations/upzone*.{webp,jpg}` (captures de présentation, données inventées).
-  Le nom du produit n’apparaît que sur ces pages (clause de référence des CGV signées, sauf refus écrit du client) ; jamais le nom du
+  Le nom du produit n’apparaît que sur ces pages et sur l’accueil (`index.html`, `en/index.html`, depuis le 15 déc. 2026) (clause de référence des CGV signées, sauf refus écrit du client) ; jamais le nom du
   client, ni un chiffre du devis, ni le nom ailleurs dans le dépôt : `tests/public-repo-no-client-names.test.cjs`, `tests/upzone-showcase.test.cjs`.
   Accueil (21 nov. 2026, demande de Roland) : bloc « Une nouvelle idée en cours de route ? » sous les prix (3 étapes : le devis dit tout,
   le prix d’abord par écrit, rien sans votre « oui » écrit — 100 € / devis complémentaire, oral sans effet), lien CGV article 3 ;

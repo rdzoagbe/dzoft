@@ -18,3 +18,15 @@ test('UPZONE has a card, a page in both languages and sitemap entries',()=>{
  const sm=read('sitemap.xml');
  assert.ok(sm.includes('/dzoft/projet-upzone.html')&&sm.includes('/dzoft/en/projet-upzone.html'));
 });
+
+// Home page (15 Dec 2026, Roland's request): UPZONE replaces the bakery demo, next to Ahenora and StackLens.
+test('home page shows UPZONE instead of the demo, in both languages',()=>{
+ for(const [f,pre] of [['index.html',''],['en/index.html','../']]){
+  const t=read(f);
+  assert.ok(t.includes('href="projet-upzone.html"')&&t.includes(pre+'assets/realisations/upzone.webp'),f);
+  assert.doesNotMatch(t,/class="work-tile[^"]*"[^>]*href="projet-bakery\.html"/,f);
+  assert.match(t,/Ahenora, StackLens (et|and) UPZONE/);
+  const at=t.indexOf('href="projet-upzone.html"'),tile=t.slice(at,t.indexOf('</a>',at));
+  assert.doesNotMatch(tile,/€|simul/i);
+ }
+});
