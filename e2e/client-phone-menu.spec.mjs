@@ -57,3 +57,12 @@ test('Client home: every action at the top, the project card does not repeat it,
  await expect(view.locator('.current-project .pill').first()).toHaveText('En cours');
  expect(errors).toEqual([]);
 });
+
+test('Client project page: the approval title reads as one line; the header does not repeat it',async({page,context})=>{
+ await mount(context);
+ await page.goto('espace/index.html#/projets/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',{waitUntil:'domcontentloaded'});
+ const title=page.locator('.card.accept.valid h2');
+ await expect(title).toHaveText('Votre validation est attendue : Maquettes');
+ expect(await title.evaluate(h=>h.children.length)).toBe(1);
+ await expect(page.locator('.phead .pill').first()).toHaveText('En cours');
+});

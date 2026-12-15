@@ -877,7 +877,7 @@ footer{max-width:1180px}
     if (!q.accepted_at) return '';
     var pdf = L('PDF', 'PDF (in French)'), f = (q.data && q.data.f) || {};
     var inv = invoiceList(q).replace(/<h3 class="subh">[^<]*<\/h3>/, '');
-    return '<section class="card official-docs" data-official-docs="' + esc(q.id) + '"><h2>' + L('Documents officiels · ', 'Official documents · ') + raw(title(q)) + '</h2>' +
+    return '<section class="card official-docs" data-official-docs="' + esc(q.id) + '"><h2><span>' + L('Documents officiels · ', 'Official documents · ') + raw(title(q)) + '</span></h2>' +
       '<h3 class="subh">' + L('Contrat', 'Contract') + '</h3><ul class="invl"><li><div><b>' + L('Devis signé', 'Signed quote') + '</b> <span class="muted" data-no-translate>' + L('n° ', 'no. ') + esc(f.num || q.numero || '') + '</span><small class="muted"> · ' + L('signé le ', 'signed on ') + day(q.accepted_at) + '</small></div>' +
       '<button class="btn line sm" type="button" data-doc-pdf="quote" data-q="' + esc(q.id) + '">' + pdf + '</button></li>' +
       '<li><div><b>' + L('Conditions générales de vente acceptées', 'Accepted terms of sale') + '</b>' + (q.accepted_terms ? ' <span class="muted">' + L('version ', 'version ') + esc(String(q.accepted_terms).replace(/^v/, '')) + '</span>' : '') + '</div><a class="btn line sm" href="' + quoteTermsUrl(q) + '" target="_blank" rel="noopener">' + L('Voir', 'View') + ' ↗</a></li></ul>' +
@@ -1140,7 +1140,7 @@ footer{max-width:1180px}
   }
   function validationCards(q){
     return steps(q).filter(function(s){ return s.ask && !s.done; }).map(function(s){
-      return '<section class="card accept valid" data-step="' + esc(s.k) + '"><h2>' + L('Votre validation est attendue : ', 'Your approval is needed: ') + raw(stepT(s)) + '</h2>' +
+      return '<section class="card accept valid" data-step="' + esc(s.k) + '"><h2><span>' + L('Votre validation est attendue : ', 'Your approval is needed: ') + raw(stepT(s)) + '</span></h2>' +
         (s.note ? '<p class="note2">' + raw(s.note) + '</p>' : '') +
         '<p>' + L('Vérifiez cette étape' + (okDocs(q).length ? ' (voir l’onglet Documents)' : '') + '. Si tout vous convient, validez-la : je passe à la suite. Sinon, dites-moi ce qu’il faut changer.', 'Please check this stage' + (okDocs(q).length ? ' (see the Documents tab)' : '') + '. If everything suits you, approve it and I’ll move on. If not, tell me what to change.') + '</p>' +
         '<div class="row"><button class="btn main" type="button" data-v="ok">' + L('Je valide « ', 'I approve “') + raw(stepT(s)) + L(' »', '”') + '</button><a class="btn line" href="#/messages">' + L('Demander des changements', 'Ask for changes') + '</a></div>' +
@@ -1150,6 +1150,8 @@ footer{max-width:1180px}
   function projectDetail(q, sub){
     if (!q || !q.accepted_at) return back('projets', L('Mes projets', 'My projects')) + empty(L('Ce projet n’est pas disponible.', 'This project is not available.'));
     var st = state(q), p = progress(q), tab = projectTab(q, sub), env = envOf(q), docs = okDocs(q), cur = current(q);
+    // The step to approve has its own box right below: the header says where the project is, without repeating it (15 Dec 2026).
+    if (cur && cur.ask && st[1] === '') st = [L('En cours', 'In progress'), ''];
     var h = back('projets', L('Mes projets', 'My projects'));
     h += '<div class="phead"><h1 data-no-translate>' + esc(title(q)) + '</h1><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span><span class="num"><a href="#/devis/' + q.id + '">' + L('Devis ', 'Quote ') + esc(q.numero) + '</a></span><a class="btn line sm phead-msg" href="#/messages">' + L('Écrire à Roland', 'Message Roland') + '</a></div>';
     h += '<nav class="ptabs" aria-label="' + L('Sections du projet', 'Project sections') + '">' + TABS.map(function(t){
@@ -1196,8 +1198,8 @@ footer{max-width:1180px}
     var signed = quotes().filter(function(q){ return q.accepted_at; }), qs = quotes().filter(function(q){ return okDocs(q).length; });
     var h = head('Documents', L('Votre contrat, vos factures et vos reçus de paiement, puis les fichiers du projet.', 'Your contract, invoices and payment receipts, then the project files.'));
     h += signed.length ? signed.map(officialDocs).join('') : empty(L('Votre contrat et vos factures apparaîtront ici dès la signature du devis.', 'Your contract and invoices will appear here once the quote is signed.'));
-    quotes().filter(function(q){ return !q.accepted_at && invoices(q).length; }).forEach(function(q){ h += '<section class="card"><h2>' + L('Factures · ', 'Invoices · ') + raw(title(q)) + '</h2>' + invoiceList(q).replace(/<h3 class="subh">[^<]*<\/h3>/, '') + '</section>'; });
-    h += qs.map(function(q){ return '<section class="card"><h2>' + L('Fichiers du projet · ', 'Project files · ') + raw(title(q)) + '</h2>' + docsList(okDocs(q)) + '</section>'; }).join('');
+    quotes().filter(function(q){ return !q.accepted_at && invoices(q).length; }).forEach(function(q){ h += '<section class="card"><h2><span>' + L('Factures · ', 'Invoices · ') + raw(title(q)) + '</span></h2>' + invoiceList(q).replace(/<h3 class="subh">[^<]*<\/h3>/, '') + '</section>'; });
+    h += qs.map(function(q){ return '<section class="card"><h2><span>' + L('Fichiers du projet · ', 'Project files · ') + raw(title(q)) + '</span></h2>' + docsList(okDocs(q)) + '</section>'; }).join('');
     h += '<section class="card" id="myfiles"><h2>' + L('Fichiers que vous m’avez envoyés', 'Files you sent me') + '</h2>' + (token ?
       '<p class="muted">' + L('Pour m’envoyer vos fichiers (logo, photos, textes), connectez-vous à votre compte. En attendant, écrivez-moi depuis Messages.', 'To send me your files (logo, photos, texts), sign in to your account. Meanwhile, message me from Messages.') + '</p>' :
       '<p class="muted">' + L('Logo, photos, textes, anciens documents : envoyez-les ici, je les reçois directement. 20 Mo maximum par fichier (images, PDF, Word, Excel, ZIP).', 'Logo, photos, texts, old documents: upload them here and I receive them directly. 20 MB maximum per file (images, PDF, Word, Excel, ZIP).') + '</p>' +
