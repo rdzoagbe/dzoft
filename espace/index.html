@@ -1261,7 +1261,8 @@ footer{max-width:1180px}
   WIRE.messages = function(){
     var t = $('thread'); t.scrollTop = t.scrollHeight; markSeen();
     try { var draft = sessionStorage.getItem('rd-msg-draft'); if (draft) { sessionStorage.removeItem('rd-msg-draft'); $('m-body').value = draft; $('m-body').focus(); } } catch(e){}
-    var link = $('nav').querySelector('a[href="#/messages"] i'); if (link) link.remove();
+    // Messages read: remove the unread badge from both menus (side menu on a computer, bottom bar on a phone).
+    ['nav', 'cbar'].forEach(function(id){ var box = $(id), badge = box && box.querySelector('a[href="#/messages"] i'); if (badge) badge.remove(); });
     $('m-cancel').onclick = function(){
       if ($('m-send').disabled) return; // Do not discard a message being submitted.
       $('m-body').value = '';

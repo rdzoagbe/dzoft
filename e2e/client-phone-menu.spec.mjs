@@ -27,6 +27,11 @@ test('Client area on a phone: four entries and « Plus », which opens every oth
  await expect(panel).toBeHidden();
  await expect(more).toHaveClass(/here/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ // Reading Messages removes the unread badge from the phone bar at once.
+ await expect(bar.locator('a[href="#/messages"] i')).toHaveText('1');
+ await bar.locator('a[href="#/messages"]').click();
+ await expect(page).toHaveURL(/#\/messages$/);
+ await expect(page.locator('#cbar a[href="#/messages"] i')).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 
