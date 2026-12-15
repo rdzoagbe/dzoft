@@ -115,3 +115,23 @@ body.dzoft-client .tracking-balance-unavailable{margin:10px 0;padding:12px;backg
  body.dzoft-client .tracking-balance-summary{padding:15px}
  body.dzoft-client .tracking-balance-breakdown{font-size:12px}
 }
+
+/* 15 Dec 2026 — phone bar: four entries + « Plus » (client mock-up approved by Roland). The computer keeps the side menu. */
+.cbar{display:none}
+@media(max-width:950px){
+ body.dzoft-client .side{display:none}
+ body.dzoft-client .cbar{display:flex;position:fixed;left:9px;right:9px;bottom:9px;z-index:15;gap:2px;padding:6px;border-radius:18px;background:#1b1b29;box-shadow:0 10px 32px rgba(18,17,38,.25)}
+ body.dzoft-client .cbar>a,body.dzoft-client .cbar-more{position:relative;flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;border:0;border-radius:12px;background:none;color:#dcdae9;font:inherit;font-size:11.5px;font-weight:650;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+ body.dzoft-client .cbar svg{width:21px;height:21px;flex:0 0 auto}
+ body.dzoft-client .cbar>a span,body.dzoft-client .cbar-more span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ body.dzoft-client .cbar>a[aria-current],body.dzoft-client .cbar-more.here{background:#5137f0;color:#fff}
+ body.dzoft-client .cbar-more[aria-expanded=true]{background:#34334b;color:#fff}
+ body.dzoft-client .cbar i{position:absolute;top:3px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#22D3EE;color:#05213d;font-style:normal;font-size:11px;font-weight:800;line-height:18px}
+ body.dzoft-client .cbar-panel{position:absolute;right:6px;bottom:calc(100% + 8px);min-width:220px;display:grid;gap:3px;padding:8px;border-radius:14px;background:#1b1b29;box-shadow:0 10px 32px rgba(18,17,38,.3)}
+ body.dzoft-client .cbar-panel[hidden]{display:none}
+ body.dzoft-client .cbar-panel a{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 12px;border-radius:10px;color:#dcdae9;font-size:14.5px;font-weight:650;text-decoration:none}
+ body.dzoft-client .cbar-panel a[aria-current]{background:#5137f0;color:#fff}
+ body.dzoft-client .cbar-panel a i{position:static;margin-left:auto}
+ body.dzoft-client .cbar :focus-visible{outline:3px solid #a096ff;outline-offset:2px}
+}
+@media print{.cbar{display:none!important}}

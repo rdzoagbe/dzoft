@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 
 async function mount(page){
  await page.goto('index.html',{waitUntil:'domcontentloaded'});
- await page.addStyleTag({url:'espace/simplified-client.css?v=20261120-balance2'});
+ await page.addStyleTag({url:'espace/simplified-client.css?v=20261215-phonebar'});
  await page.addScriptTag({url:'assets/project-tracking.js?v=20261120-balance2'});
  await page.evaluate(()=>{
    document.body.classList.add('dzoft-client');

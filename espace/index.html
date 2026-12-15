@@ -354,7 +354,7 @@ footer{max-width:1180px}
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261120-balance2"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261120-balance2">
+<link rel="stylesheet" href="simplified-client.css?v=20261215-phonebar">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261121-archive"></script>
 <script>
@@ -609,6 +609,7 @@ footer{max-width:1180px}
       NAV.filter(function(n){return primaryNav.indexOf(n[0])>=0;}).map(navigationLink).join('')+
       '<details class="client-more"'+(primaryNav.indexOf(page)<0?' open':'')+'><summary>'+L('＋ Plus d’options','＋ More options')+'</summary><div>'+
       NAV.filter(function(n){return primaryNav.indexOf(n[0])<0;}).map(navigationLink).join('')+'</div></details>';
+    phoneBar(page, pend, navigationLink);
     var v = $('view');
     v.innerHTML = (VIEWS[page] || VIEWS.accueil)(id, sub);
     (WIRE[page] || function(){})(id, sub);
@@ -623,6 +624,43 @@ footer{max-width:1180px}
     document.title = navLabel(NAV.filter(function(n){ return n[0] === page; })[0] || NAV[0]) + L(' · Espace client DZOFT', ' · DZOFT client area');
     var cur = $('nav').querySelector('[aria-current]'); if (cur && cur.scrollIntoView && window.innerWidth < 900) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
     window.scrollTo(0, 0);
+  }
+  /* Phone bar (15 Dec 2026, client mock-up approved by Roland): four entries that fit on one line —
+     Accueil, Mes projets, Messages, Mon compte — and « Plus », which opens every other page. Same pages and addresses
+     as the menu of a computer; only the presentation changes. The computer keeps its side menu. */
+  var PHONE_NAV = ['accueil','projets','messages','compte'];
+  function phoneBar(page, pend, link){
+    var bar = $('cbar');
+    if (!bar) {
+      bar = document.createElement('nav'); bar.id = 'cbar'; bar.className = 'cbar';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', function(e){
+        var more = e.target.closest('.cbar-more');
+        if (more) { setMore(more.getAttribute('aria-expanded') !== 'true'); return; }
+        if (e.target.closest('a')) setMore(false);
+      });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && bar.classList.contains('open')) { setMore(false); var m = bar.querySelector('.cbar-more'); if (m) m.focus(); } });
+      document.addEventListener('click', function(e){ if (!bar.contains(e.target)) setMore(false); });
+    }
+    function setMore(open){
+      bar.classList.toggle('open', open);
+      var m = bar.querySelector('.cbar-more'); if (m) m.setAttribute('aria-expanded', String(open));
+      var panel = $('cbar-panel'); if (panel) panel.hidden = !open;
+    }
+    var others = NAV.filter(function(n){ return PHONE_NAV.indexOf(n[0]) < 0; });
+    var inOthers = others.some(function(n){ return n[0] === page; });
+    bar.setAttribute('aria-label', L('Raccourcis', 'Shortcuts'));
+    // Short labels so the four entries fit on one line on the narrowest phones; the full name stays for screen readers.
+    var SHORT = { projets: ['Projets', 'Projects'], compte: ['Compte', 'Account'] };
+    bar.innerHTML = '<div class="cbar-panel" id="cbar-panel" hidden>' + others.map(link).join('') + '</div>' +
+      NAV.filter(function(n){ return PHONE_NAV.indexOf(n[0]) >= 0; }).map(function(n){
+        var html = link(n), s = SHORT[n[0]];
+        return s ? html.replace('<a ', '<a aria-label="' + esc(navLabel(n)) + '" ').replace('<span>' + navLabel(n) + '</span>', '<span>' + L(s[0], s[1]) + '</span>') : html;
+      }).join('') +
+      '<button type="button" class="cbar-more' + (inOthers ? ' here' : '') + '" aria-expanded="false" aria-controls="cbar-panel">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>' +
+      '<span>' + L('Plus', 'More') + '</span>' + (pend ? '<i>' + pend + '</i>' : '') + '</button>';
+    bar.classList.remove('open');
   }
   window.addEventListener('hashchange', route);
   // Figures loaded by a project card also bring its credit notes: redraw once if they change what is to pay.
