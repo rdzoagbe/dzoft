@@ -233,6 +233,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   a un champ « Date de livraison (mise en ligne) », rempli par l’étape « Mise en ligne » du projet quand elle est cochée et datée ; sinon Roland
   la saisit, le message est recalculé (`delivered` envoyé à la fonction, jamais enregistré sur le projet). La fin = livraison + durée du devis :
   le contrat compte à partir de la livraison, pas de la date de la facture (souvent émise avant).
+  Envoi jamais bloqué (15 déc. 2026, Roland ne pouvait plus envoyer) : changer la date ne reconstruit plus la fenêtre (seul le message est
+  mis à jour) et « Envoyer » attend la mise à jour en cours au lieu d’ignorer le clic (`pendingPreview`). Ne pas remettre de drapeau qui
+  désactive le bouton.
   Retours à la ligne (15 déc. 2026, la relance arrivait en un seul bloc) : le traducteur de page (`dzoft-language.js`) réécrit les nœuds de
   texte et en écrase les retours à la ligne, y compris dans une zone de saisie pré-remplie ; la zone du message porte `data-no-translate`.
   À faire lors de la revue : exclure toutes les zones de saisie dans le traducteur lui-même. Test `tests/reminder-result.test.cjs`.
