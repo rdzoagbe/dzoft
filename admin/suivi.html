@@ -264,7 +264,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261215-one-menu">
-<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-features">
+<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-tracked">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue">
 <link rel="stylesheet" href="invoice-workflow.css?v=20261117-blue">
@@ -550,6 +550,34 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       });
     }, function(e){ $('loading').textContent = 'Connexion expirée : reconnectez-vous depuis l’espace privé.'; });
   }
+  /* Payment reminders of an invoice (15 Dec 2026): from notifications.ref « payment:<quote>:<invoice>:<email|whatsapp> », newest first.
+     Shown under each unpaid invoice; « À faire » proposes a new one after 7 days (dashboard). */
+  function remindersOf(x){
+    if (!x || !x.id) return [];
+    var pre = 'payment:' + QID + ':' + x.id + ':';
+    return (sent || []).filter(function(n){ return (n.kind === 'payment_email' || n.kind === 'payment_whatsapp') && String(n.ref || '').indexOf(pre) === 0; });
+  }
+  function reminderLine(x){
+    if (!x || x.paid || !Q || !Q.accepted_at) return '';
+    var all = remindersOf(x), last = all[0], when, how, next;
+    if (!last) return '<p class="invoice-record-reminder">' + esc(il('Aucune relance de paiement envoyée.','No payment reminder sent yet.')) + '</p>';
+    when = new Date(last.created_at);
+    how = last.kind === 'payment_email' ? il('par e-mail','by email') : il('WhatsApp préparé','WhatsApp prepared');
+    next = new Date(when.getTime() + 7 * 864e5);
+    var loc = document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR';
+    return '<p class="invoice-record-reminder">' + esc(il('Dernière relance : ','Last reminder: ') + how + il(' le ',' on ') +
+      when.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + il(' à ',' at ') + when.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) +
+      (all.length > 1 ? ' · ' + all.length + il(' relances au total',' reminders in all') : '') +
+      (next > new Date() ? il(' · prochaine relance proposée le ',' · next reminder suggested on ') + next.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) : '')) + '</p>';
+  }
+  // After a reminder is sent from this page, reread the history (kept in « sent ») and redraw the invoices and the timeline.
+  document.addEventListener('dzoft:reminder-sent', function(){
+    if (!QID) return;
+    sb.select('notifications', 'select=kind,ref,created_at&ok=eq.true&quote_id=eq.' + encodeURIComponent(QID) + '&order=created_at.desc').then(function(r){
+      sent = r || []; if (window.DzoftProjectData) window.DzoftProjectData.sent = sent;
+      renderInv(); document.dispatchEvent(new CustomEvent('dzoft:project-data'));
+    }).catch(function(){});
+  });
   function fresh(){ return window.RDSTEPS.map(function(s){ return { k: s.k, t: s.t, s: s.s, done: false, d: '', note: '' }; }); }
   // A client with an account signs in; others get their secret link.
   function url(){ return C ? (C.user_id ? sb.PORTAL : sb.PORTAL + '#' + C.portal_token) : ''; }
@@ -606,7 +634,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     DzoftTracking.admin(Q, sb, load);
     // Client card, money tiles, scope and official documents (project-summary.js), refreshed after every load.
     // The module may load after this first render: it reads the last data from window.DzoftProjectData.
-    window.DzoftProjectData = { Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK };
+    window.DzoftProjectData = { Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK, sent: sent };
     document.dispatchEvent(new CustomEvent('dzoft:project-data')); // « Fil du projet » (project-activity.js) redraws
     if (window.DzoftProjectSummary) window.DzoftProjectSummary.update(window.DzoftProjectData);
     // Arriving from the project page with « Créer la facture complémentaire »: start that invoice once.
@@ -1011,6 +1039,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         '<span class="invoice-document-status">' + esc(pdfStatus) + '</span>'+
         (official ? '<p class="invoice-record-delivery">' + esc(invoiceDeliverySummary(x)) + '</p>' : '')+
         creditLines(x)+
+        reminderLine(x)+
         '<div class="invoice-record-actions">' +
           (x.file ? '<button class="btn sm line" type="button" data-a="pdf-get">'+il('Télécharger le PDF','Download PDF')+'</button>' : '')+
           (!x.file && official ? '<button class="btn sm main" type="button" data-a="pdf-archive">'+il('Archiver le PDF','Archive PDF')+'</button>' : '')+
@@ -1766,7 +1795,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   load();
 })();
 </script>
-<script src="../assets/payment-reminder.js?v=20261215-send-always-2"></script>
+<script src="../assets/payment-reminder.js?v=20261215-tracked"></script>
 <script>
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });
@@ -1780,7 +1809,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="work-items.js?v=20261215-repo" defer></script>
 <script src="project-follow.js?v=20261215-money2" defer></script>
 <script src="feature-progress.js?v=20261215-features" defer></script>
-<script src="project-activity.js?v=20261215-features" defer></script>
+<script src="project-activity.js?v=20261215-tracked" defer></script>
 <script src="message-draft.js?v=20261215-features" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>
 <script src="editor-navigation.js?v=20261215-one-menu"></script>

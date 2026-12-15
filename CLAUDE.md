@@ -293,6 +293,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Corrigé à la racine (15 déc. 2026) : un texte que le traducteur ne connaît pas est rendu exactement tel quel (retours à la ligne et
   espaces gardés) ; seul un texte du dictionnaire est remplacé ; zones de saisie (`textarea`, `[contenteditable]`) jamais touchées.
   Tests `tests/reminder-result.test.cjs`, `tests/dynamic-language-reactivity.test.cjs`, e2e « Page translator keeps line breaks ».
+  Suivi des relances (15 déc. 2026, demande de Roland, 7 jours choisis par lui) : sous chaque facture impayée, « Dernière relance : par e-mail
+  le … » (ou WhatsApp préparé), nombre de relances et « prochaine relance proposée le … » ; chaque relance dans le « Fil du projet » ; le
+  « À faire » du tableau de bord ne propose de relancer qu’après 7 jours sans relance (« jamais relancée » / « dernière relance il y a n jours »,
+  `REMIND_AFTER_DAYS`). Source : `notifications` (kind payment_email / payment_whatsapp, ref `payment:<devis>:<facture>:<canal>`), lecture seule ;
+  la fenêtre de relance prévient la page (`dzoft:reminder-sent`). Tests `tests/payment-reminder-tracking.test.cjs`, e2e « Payment reminders are tracked ».
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».

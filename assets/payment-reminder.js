@@ -116,6 +116,8 @@
             }catch(e){if(popup&&!popup.closed)popup.close();outcomes.push({kind:'error',title:t('WhatsApp : préparation non confirmée','WhatsApp: preparation not confirmed'),message:failure(e)});}}
           } finally {
             busy=false;draw(true);dialog.querySelector('[data-close]').disabled=false;
+            // The project page and the dashboard reread the reminder history (« Dernière relance », « À faire », « Fil du projet »).
+            try{document.dispatchEvent(new CustomEvent('dzoft:reminder-sent',{detail:{quote:quoteId}}));}catch(_){}
             dialog.querySelector('[data-close]').textContent=t('Terminer','Done');
           }
           // Keep the result visible until dismissed; never retry a successful channel automatically.

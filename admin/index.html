@@ -888,7 +888,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var clientBox=$('clients');if(clientBox)clientBox.innerHTML='<div class="v4-empty" role="status">Chargement des clients…</div>';
     // Independent reads: a timeout in Messages or another ancillary service
     // must never hide Clients, issued invoices, or accepted quotations.
-    var names=['leads','clients','quotes','messages','reviews','project_events','email_outbox','brevo_delivery_monitor','change_requests','credit_notes','backup_status'];
+    var names=['leads','clients','quotes','messages','reviews','project_events','email_outbox','brevo_delivery_monitor','change_requests','credit_notes','backup_status','payment_reminders'];
     var reads=[
       sb.select('leads', 'select=*&order=created_at.desc'),
       sb.select('clients', 'select=*&order=created_at.desc'),
@@ -914,7 +914,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       // Credit notes: a cancelled invoice leaves « À faire ». Optional read: a failure only keeps the old list.
       sb.rpc('owner_list_credit_notes',{},true).catch(function(){return [];}),
       // Backup reminder (optional read).
-      sb.rpc('owner_backup_status',{},true).catch(function(){return null;})
+      sb.rpc('owner_backup_status',{},true).catch(function(){return null;}),
+      // Payment reminders already sent (15 Dec 2026): an invoice chased less than 7 days ago leaves « À faire ». Optional read.
+      sb.select('notifications','select=quote_id,kind,ref,created_at&ok=eq.true&kind=in.(payment_email,payment_whatsapp)&order=created_at.desc&limit=500').catch(function(){return [];})
     ];
     return Promise.allSettled(reads).then(function(results){
       if(generation!==loadGeneration)return;
@@ -940,6 +942,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       data.deliveryMonitor=r[7]||null;
       data.changes=Array.isArray(r[8])?r[8]:[];
       data.backup=r[10]||null;
+      data.reminders=Array.isArray(r[11])?r[11]:[];
       data.credited={};(Array.isArray(r[9])?r[9]:[]).forEach(function(c){if(c.invoice_id)data.credited[c.invoice_id]=(data.credited[c.invoice_id]||0)+Math.round((Number(c.amount)||0)*100);});
       ['leads','clients','quotes','messages'].forEach(function(name,i){
         if(!Array.isArray(r[i])&&!loadErrors[name])loadErrors[name]=new Error('Réponse serveur inattendue');
@@ -1219,9 +1222,17 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var soon = new Date(); soon.setDate(soon.getDate() + 5);
     cares.filter(function(q){ return q.care.next && new Date(q.care.next + 'T00:00:00') <= soon; }).forEach(function(q){ todo.push(['Facturer le suivi mensuel de ' + ((client(q.client_id) || {}).nom || '—') + ' · ' + eur(q.care.price) + ' (échéance le ' + new Date(q.care.next + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ')', 'follow:' + q.id, 'Facturer']); });
     var credited = function(x){ return x.id && data.credited ? (data.credited[x.id] || 0) / 100 : 0; };
+    // Last payment reminder of an invoice (e-mail sent or WhatsApp prepared), from notifications.ref « payment:<quote>:<invoice>:<channel> ».
+    var REMIND_AFTER_DAYS = 7;
+    var lastReminder = function(qid, iid){ if (!iid) return null; var pre = 'payment:' + qid + ':' + iid + ':';
+      return (data.reminders || []).filter(function(n){ return String(n.ref || '').indexOf(pre) === 0; })[0] || null; };
     ps.forEach(function(q){ (q.invoices || []).filter(function(x){ return !x.paid && (x.n || x.num) && !(credited(x) > 0 && credited(x) >= (Number(x.amt) || 0) - 0.005); }).forEach(function(x){
       if (x.payment_reported_at) { todo.push(['Paiement déclaré envoyé · ' + (x.num || x.n) + ' · ' + ((client(q.client_id) || {}).nom || 'Client'), 'follow:' + q.id, 'Confirmer la réception']); return; }
-      todo.push(['Paiement à vérifier · ' + (x.n || x.num) + ' · ' + ((client(q.client_id) || {}).nom || 'Client') + (x.amt ? ' · ' + eur(Math.round(((Number(x.amt) || 0) - credited(x)) * 100) / 100) : ''), 'remind:' + q.id + ':' + (x.id || ''), 'Relancer']);
+      // Payment reminders (15 Dec 2026, Roland's rule: 7 days): chased less than 7 days ago = waiting on the client, not listed.
+      var last = lastReminder(q.id, x.id), ago = last ? Math.floor((Date.now() - new Date(last.created_at)) / 864e5) : null;
+      if (ago !== null && ago < REMIND_AFTER_DAYS) return;
+      var said = ago === null ? 'jamais relancée' : 'dernière relance il y a ' + ago + ' jour' + (ago > 1 ? 's' : '');
+      todo.push(['Paiement à vérifier · ' + (x.n || x.num) + ' · ' + ((client(q.client_id) || {}).nom || 'Client') + (x.amt ? ' · ' + eur(Math.round(((Number(x.amt) || 0) - credited(x)) * 100) / 100) : '') + ' · ' + said, 'remind:' + q.id + ':' + (x.id || ''), 'Relancer']);
     }); });
     // Extra work (changes after signature): what the client is waiting for, and what is yours to do.
     (data.changes || []).forEach(function(c){
@@ -2157,7 +2168,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }, true);
 })();
 </script>
-<script src="../assets/payment-reminder.js?v=20261215-send-always-2"></script>
+<script src="../assets/payment-reminder.js?v=20261215-tracked"></script>
 <script>
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });

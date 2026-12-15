@@ -14,7 +14,7 @@ test('read-only: no write, no call to the server, nothing stored',()=>{
   assert.doesNotMatch(feed,/\b(?:sb|RDsb)\.|\.rpc\(|\.insert\(|\.update\(|\.remove\(|fetch\(|localStorage|sessionStorage/);
 });
 test('sources: events, messages, payments received, private journal — from data the page already loaded',()=>{
-  assert.match(suivi,/window\.DzoftProjectData = \{ Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK \};/);
+  assert.match(suivi,/window\.DzoftProjectData = \{ Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK(?:, sent: sent)? \};/);
   assert.match(suivi,/document\.dispatchEvent\(new CustomEvent\('dzoft:project-data'\)\)/);
   for(const s of ['d.events','d.outbox','d.msgs','trk.receipts','q.journal'])assert.ok(feed.includes(s),s);
   // « Client informé » only for an e-mail really sent to the client, never the owner's copy.
