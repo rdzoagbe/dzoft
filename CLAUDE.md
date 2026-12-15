@@ -198,6 +198,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   d’un nom (validation attendue, documents officiels, factures, fichiers du projet) est enveloppé dans un seul `<span>` pour se lire d’une
   traite. L’en-tête du projet affiche « En cours » quand l’étape en cours attend la validation du client (elle a sa carte juste dessous).
   Test `tests/client-titles-one-piece.test.cjs`, e2e « Client project page ».
+- Espace client, numéros entiers (15 déc. 2026, étape 6) : dans les listes de factures et le contrat, « n° F-2026-0903 » ne se coupe
+  jamais (classe `.nb`, `white-space:nowrap`, « n° » compris). Onglets Paiements et Documents relus : rien d’autre à changer.
+  Test `tests/client-numbers-whole.test.cjs`, e2e « invoice numbers stay on one line ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
