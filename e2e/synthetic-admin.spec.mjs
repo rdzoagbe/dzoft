@@ -1373,6 +1373,49 @@ test('Project timeline: one private list, newest first, with filters; nothing is
  expect(writes).toEqual([]);expect(errors).toEqual([]);
 });
 
+test('Project timeline: real event names, payments matched by receipt, this project’s messages, e-mail notes, journal refresh',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#pa-feed')).toBeVisible();
+ const r=await page.evaluate(()=>{
+  const d=window.DzoftProjectData,qid=d.Q.id,save=Object.assign({},d);
+  Object.assign(d,{
+   events:[
+    {id:'e1',event_key:'receipt:r1',event_type:'payment_received',summary:'Paiement reçu (événement)',created_at:'2026-12-10T09:00:00Z'},
+    {id:'e2',event_key:'k2',event_type:'client_step_validated',summary:'Étape validée par le client',created_at:'2026-12-09T09:00:00Z'},
+    {id:'e3',event_key:'k3',event_type:'change_signed',summary:'Supplément signé',created_at:'2026-12-08T09:00:00Z'},
+    {id:'e4',event_key:'k4',event_type:'owner_message',summary:'Message',message_id:'m1',created_at:'2026-12-07T09:00:00Z'}],
+   outbox:[{event_id:'e4',recipient_role:'client',status:'sent'},{event_id:'e1',recipient_role:'owner',status:'sent'}],
+   msgs:[{id:'m1',author:'moi',body:'Réponse de ce projet',quote_id:qid,created_at:'2026-12-07T09:00:00Z'},
+         {id:'m2',author:'client',body:'Message d’un autre projet',quote_id:'other-project',created_at:'2026-12-06T09:00:00Z'},
+         {id:'m3',author:'client',body:'Message sans projet',quote_id:null,created_at:'2026-12-05T09:00:00Z'}],
+   TRK:{receipts:[{id:'r1',amount:100,received_on:'2026-12-01',method:'transfer'},{id:'r2',amount:50,received_on:'2026-12-10',method:'cash'}]}
+  });
+  const items=window.DzoftProjectActivity.items();
+  const out={
+   texts:items.map(x=>x.text),
+   client:items.filter(x=>x.kind==='client').map(x=>x.text),
+   replyNote:(items.find(x=>x.text==='Réponse de ce projet')||{}).note,
+   paymentNote:(items.find(x=>x.text==='Paiement reçu (événement)')||{}).note
+  };
+  // Journal edited on the page: the timeline follows without reloading.
+  d.Q.journal=(d.Q.journal||[]).concat([{d:'2026-12-11',k:'décision',t:'Nouvelle note du journal'}]);
+  document.dispatchEvent(new CustomEvent('dzoft:project-data'));
+  out.journalShown=document.getElementById('pa-feed').textContent.includes('Nouvelle note du journal');
+  Object.assign(d,save);
+  return out;
+ });
+ expect(r.client).toEqual(expect.arrayContaining(['Étape validée par le client','Supplément signé']));
+ expect(r.texts.filter(t=>/100,00/.test(t))).toHaveLength(0);           // receipt r1 is announced by its event
+ expect(r.texts.some(t=>/50,00/.test(t))).toBe(true);                    // receipt r2 has no event: listed
+ expect(r.texts).toContain('Réponse de ce projet');
+ expect(r.texts).toContain('Message sans projet');
+ expect(r.texts).not.toContain('Message d’un autre projet');
+ expect(r.replyNote).toBe('Client informé par e-mail');
+ expect(r.paymentNote).toBe('');                                         // owner copy only: the client was not e-mailed
+ expect(r.journalShown).toBe(true);
+});
+
 test('Same phone header and bottom bar on the project page and the quote editor as on the dashboard',async({page},testInfo)=>{
  test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
  await syntheticOwner(page);

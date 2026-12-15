@@ -534,7 +534,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         Q.client_id ? sb.select('messages', 'select=*&client_id=eq.' + Q.client_id + '&order=created_at.asc') : Promise.resolve([]),
         sb.select('notifications', 'select=kind,ref,created_at&ok=eq.true&quote_id=eq.' + encodeURIComponent(QID) + '&order=created_at.desc').catch(function(){ return []; }),
         sb.select('reviews', 'select=*&quote_id=eq.' + encodeURIComponent(QID)).catch(function(){ return []; }),
-        sb.select('project_events', 'select=id,event_type,summary,created_at,message_id,invoice_id,file_name&quote_id=eq.' + encodeURIComponent(QID) + '&order=created_at.desc&limit=40').catch(function(){ return []; }),
+        sb.select('project_events', 'select=id,event_key,event_type,summary,created_at,message_id,invoice_id,file_name&quote_id=eq.' + encodeURIComponent(QID) + '&order=created_at.desc&limit=40').catch(function(){ return []; }),
         sb.rpc('project_tracking', { p_quote: QID }, true).catch(function(){ return null; }),
         sb.select('email_outbox', 'select=id,event_id,recipient_role,recipient,status,attempts,created_at,sent_at,last_error,invoice_id,attach_invoice_pdf,delivery_status,delivery_event_at,delivered_at,opened_at,bounced_at&quote_id=eq.' + encodeURIComponent(QID) + '&order=created_at.desc&limit=80').catch(function(){ return []; })
       ]).then(function(x){
@@ -850,6 +850,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   function jrDay(v){ return v ? new Date(v + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Sans date'; }
   function renderJournal(){
     Q.journal = Array.isArray(Q.journal) ? Q.journal : [];
+    document.dispatchEvent(new CustomEvent('dzoft:project-data')); // the « Fil du projet » shows the journal too
     var label = {}, n = { all: Q.journal.length }; JR_TYPES.forEach(function(t){ label[t[0]] = t[1]; n[t[0]] = 0; });
     Q.journal.forEach(function(x){ if (n[x.k] != null) n[x.k]++; });
     $('jr-edit').textContent = jrEdit ? 'Terminer' : 'Modifier'; $('jr-edit').hidden = !Q.journal.length;
@@ -1752,7 +1753,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="github-journal.js?v=20261114-github-auto" defer></script>
 <script src="work-items.js?v=20261214-follow2" defer></script>
 <script src="project-follow.js?v=20261215-money2" defer></script>
-<script src="project-activity.js?v=20261215-feed" defer></script>
+<script src="project-activity.js?v=20261215-feed2" defer></script>
 <script src="message-draft.js?v=20261214-draft2" defer></script>
 <script src="weekly-review.js?v=20261117-neutral" defer></script>
 <script src="editor-navigation.js?v=20261215-one-menu"></script>

@@ -27,3 +27,12 @@ test('text typed by people is never rewritten by the page translator',()=>{
   assert.match(feed,/'<span'\+\(x\.raw\?' data-no-translate':''\)\+'>'/);
   assert.match(feed,/<b data-no-translate>'\+esc\(x\.who\)/);
 });
+
+test('review fixes (15 Dec 2026): real event names, receipt identity, this project only, journal refresh',()=>{
+  for(const n of ['client_step_validated:\'client\'','change_signed:\'client\'','step_validation_requested:\'work\'','payment_reopened:\'money\''])assert.ok(feed.includes(n),n);
+  assert.match(feed,/withEvent\[ev\.event_key\.slice\(8\)\]=true/);
+  assert.match(feed,/if\(m\.quote_id&&q\.id&&m\.quote_id!==q\.id\)return;/);
+  assert.match(feed,/messageMailed\[ev\.message_id\]=true/);
+  assert.match(suivi,/select=id,event_key,event_type,summary,created_at,message_id/);
+  assert.match(suivi,/function renderJournal\(\)\{\n    Q\.journal = [^\n]+\n    document\.dispatchEvent\(new CustomEvent\('dzoft:project-data'\)\)/);
+});

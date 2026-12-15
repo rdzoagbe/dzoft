@@ -27,9 +27,10 @@ var KIND={
  quote:['Devis','Quote','money','grey'],
  journal:['Journal privé','Private journal','private','grey']
 };
-var EVENT_KIND={quote_published:'quote',quote_accepted:'client',quote_declined:'client',step_validated:'client',client_file_uploaded:'client',
- review_submitted:'client',payment_received:'money',payment_reported:'client',invoice_shared:'money',invoice_issued:'money',credit_note_issued:'money',
- change_proposed:'money',change_requested:'client',change_approved:'client',change_declined:'client',progress_digest:'work',milestone:'work',step_done:'work'};
+// The event names the server really writes (project_events.event_type check in supabase/schema.sql).
+var EVENT_KIND={quote_published:'quote',quote_accepted:'client',step_validation_requested:'work',step_progress:'work',
+ client_step_validated:'client',invoice_shared:'money',client_file_uploaded:'client',review_submitted:'client',payment_reported:'client',
+ progress_digest:'work',payment_received:'money',payment_reopened:'money',change_proposed:'money',change_signed:'client'};
 var METHODS={transfer:['virement','bank transfer'],card:['carte','card'],cash:['espèces','cash'],other:['autre','other']};
 var JOURNAL={fait:['Fait','Done'],demande:['Demande du client','Client request'],'décision':['Décision','Decision'],attente:['En attente','Waiting']};
 var FILTERS=[['all','Tout','All'],['client','Client','Client'],['money','Argent','Money'],['work','Travail','Work'],['private','Journal privé','Private journal']];
@@ -50,24 +51,28 @@ function items(){
  var events=Array.isArray(d.events)?d.events:[],outbox=Array.isArray(d.outbox)?d.outbox:[],msgs=Array.isArray(d.msgs)?d.msgs:[];
  var trk=d.TRK||{},receipts=Array.isArray(trk.receipts)?trk.receipts:[];
  var name=(d.C&&d.C.nom)||tr('Client','Client');
- var paidDays={};
+ var mailed=function(ev){return outbox.some(function(j){return j.event_id===ev.id&&j.recipient_role!=='owner'&&j.status==='sent';});};
+ var withEvent={},messageMailed={};
  events.forEach(function(ev){
-  // Messages come from the messages table (complete history), not from their events.
-  if(ev.event_type==='client_message'||ev.event_type==='owner_message')return;
+  // Messages come from the messages table (complete history); their events only say whether the client was e-mailed.
+  if(ev.event_type==='client_message'||ev.event_type==='owner_message'){if(ev.message_id&&mailed(ev))messageMailed[ev.message_id]=true;return;}
   var t=stamp(ev.created_at);if(!t)return;
-  if(ev.event_type==='payment_received')paidDays[dayKey(t)]=true;
-  var mail=outbox.filter(function(j){return j.event_id===ev.id&&j.recipient_role!=='owner'&&j.status==='sent';})[0];
+  // A payment event is keyed « receipt:<id> »: the receipt it announces is not listed a second time.
+  if(/^receipt:/.test(ev.event_key||''))withEvent[ev.event_key.slice(8)]=true;
   out.push({t:t,kind:EVENT_KIND[ev.event_type]||'work',text:ev.summary||ev.event_type,
-   note:mail?tr('Client informé par e-mail','Client e-mailed'):''});
+   note:mailed(ev)?tr('Client informé par e-mail','Client e-mailed'):''});
  });
  msgs.forEach(function(m){
+  // Messages are loaded for the whole client: keep this project's and those not tied to any project.
+  if(m.quote_id&&q.id&&m.quote_id!==q.id)return;
   var t=stamp(m.created_at);if(!t)return;
   var body=String(m.body||'').replace(/\s+/g,' ').trim();
-  out.push({t:t,kind:'message',raw:true,who:m.author==='client'?name:tr('Vous','You'),text:body.length>160?body.slice(0,157)+'…':body});
+  out.push({t:t,kind:'message',raw:true,who:m.author==='client'?name:tr('Vous','You'),text:body.length>160?body.slice(0,157)+'…':body,
+   note:messageMailed[m.id]?tr('Client informé par e-mail','Client e-mailed'):''});
  });
- // Payments confirmed before payment events existed.
+ // Payments with no event of their own (recorded before payment events existed).
  receipts.forEach(function(r){
-  var t=stamp(r.received_on);if(!t||paidDays[dayKey(t)])return;
+  var t=stamp(r.received_on);if(!t||(r.id&&withEvent[r.id]))return;
   out.push({t:t,dateOnly:true,kind:'money',text:tr('Paiement reçu : ','Payment received: ')+money(r.amount)+(r.method?' · '+(METHODS[r.method]?tr(METHODS[r.method][0],METHODS[r.method][1]):r.method):'')});
  });
  (Array.isArray(q.journal)?q.journal:[]).forEach(function(j){
