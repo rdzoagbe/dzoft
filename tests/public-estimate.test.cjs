@@ -76,7 +76,7 @@ test('the page says it is not a quote, in French and in English',()=>{
   for(const page of ['devis.html','en/quote.html']){
     const html=read(page);
     assert.match(html,/<div class="full estimate" id="estimate"><div data-estimate-body><\/div><\/div>/);
-    assert.match(html,/assets\/dzoft-estimate\.js\?v=4/);
+    assert.match(html,/assets\/dzoft-estimate\.js\?v=5/);
     assert.ok(html.includes("add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line())"));
   }
   assert.ok(read('admin/index.html').includes("['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p']"));
