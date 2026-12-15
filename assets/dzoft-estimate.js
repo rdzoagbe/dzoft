@@ -19,13 +19,13 @@
   content:['content','Aide pour les textes et les photos','Help with texts and photos',50,150],
   pages:['pages','Six pages ou plus','Six pages or more',100,250],
   edit:['edit','Modifier vous-même les textes et les photos','Edit texts and photos yourself',100,250],
-  pay:['pay','Commande ou paiement en ligne','Online orders or payments',150,400],
-  accounts:['accounts','Comptes utilisateurs (inscription, connexion)','User accounts (sign-up, sign-in)',150,300],
+  pay:['pay','Commande ou paiement en ligne','Online orders or payments',300,800],
+  accounts:['accounts','Comptes utilisateurs (inscription, connexion)','User accounts (sign-up, sign-in)',400,900],
   notif:['notif','Notifications','Notifications',100,200],
   offline:['offline','Fonctionnement sans connexion','Works without a connection',100,250],
   device:['device','Appareil photo ou position','Camera or location',100,200],
-  admin:['admin','Espace d’administration pour vous','An admin area for you',150,400],
-  inapp:['inapp','Paiements ou abonnements dans l’application','In-app payments or subscriptions',200,500]
+  admin:['admin','Espace d’administration pour vous','An admin area for you',400,1000],
+  inapp:['inapp','Paiements ou abonnements dans l’application','In-app payments or subscriptions',800,2000]
  };
  function opt(key,low,high){var o=O[key];return {id:o[0],fr:o[1],en:o[2],low:low==null?o[3]:low,high:high==null?o[4]:high};}
  /* Keys are the values of the « Type de projet » list (sent in French from both pages). */
