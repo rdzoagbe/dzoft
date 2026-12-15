@@ -8,8 +8,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 ## L'entreprise
 - **DZOFT** est le nom commercial de **Roland Dzoagbe, entrepreneur individuel** (micro-entreprise),
   93140 Bondy. SIREN 104 838 727, SIRET 104 838 727 00014. TVA non applicable, art. 293 B du CGI.
-- Contact public : roland.dzoagbe@hotmail.com · 07 82 88 46 46 (WhatsApp). Choix de Roland (9 nov. 2026) :
-  la même adresse partout (site, mentions, PDF). C’est aussi l’identifiant admin : le second facteur est indispensable.
+- Contact public : dzoft.pro@outlook.com · 07 82 88 46 46 (WhatsApp), la même adresse partout (site, mentions, PDF) depuis le
+  13 déc. 2026 ; les CGV archivées 2026-10 et 2026-11 gardent l’ancienne. roland.dzoagbe@hotmail.com reste l’identifiant admin
+  (second facteur indispensable), la boîte des boutons « Mon e-mail » et, tant que Roland n’a pas changé `SENDER_EMAIL` et
+  l’expéditeur Brevo dans ses comptes, l’expéditeur des e-mails automatiques.
 - Offres (prix relevés le 13 déc. 2026, choix de Roland) : page de présentation dès 300 €, site vitrine dès 600 €, PWA dès 1 000 €,
   application mobile dès 2 000 €, suivi mensuel dès 25 €/mois pour un site et dès 50 €/mois pour une application.
 - Paiement des nouveaux devis (13 déc. 2026, choix de Roland) : moins de 500 €, tout est réglé avant le démarrage ; à partir de 500 €,
@@ -227,8 +229,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Factures non renvoyées (14 déc. 2026, la relance affichait « An invoice with recorded receipts cannot be removed or changed ») : le
   serveur garde les montants « 350.00 », le navigateur renverrait « 350 », et la garde `guard_receipt_invoices` compare le texte. La fiche
   ne renvoie donc plus les factures quand elles n’ont pas changé (`invoicesLoaded` dans `save()`), ce qui débloque la relance et les
-  enregistrements d’étapes. Reste à faire côté base, avec l’accord de Roland : comparer les montants en nombres dans la garde, sinon une
-  vraie modification de facture (archiver un PDF) sur un projet déjà payé sera encore refusée. Test `tests/unchanged-invoices-not-resaved.test.cjs`.
+  enregistrements d’étapes. Côté base (14 déc. 2026, accord de Roland, migration `20261214210000_…`) : la garde compare désormais les montants
+  en nombres (350 = 350.00) ; retirer la facture, changer son numéro, son montant ou son état « réglée » à la main reste refusé. Test `tests/unchanged-invoices-not-resaved.test.cjs`.
   Avoirs (18 nov. 2026, migration `20261118120000_credit_notes.sql`) : une facture émise ne se modifie ni ne se supprime ;
   « Annuler ou réduire (avoir) » sur chaque facture émise par DZOFT (reste à payer > 0) émet un avoir `issue_credit_note`
   (série A-AAAA-NNNN, cite numéro et date de la facture, motif obligatoire, total ou partiel, jamais plus que le reste impayé,
