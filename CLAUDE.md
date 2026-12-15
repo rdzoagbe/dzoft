@@ -229,6 +229,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   gratuites selon le devis (`f.fix`, avec la date de fin quand l’étape « Mise en ligne » est cochée et datée), nouvelles demandes sur devis
   complémentaire réglé avant les travaux. Jamais « maintenance » : le suivi mensuel est une autre prestation. Le texte reste modifiable dans la
   fenêtre avant l’envoi ; les autres factures gardent le rappel court. Test `tests/payment-reminder.test.cjs`.
+  Retours à la ligne (15 déc. 2026, la relance arrivait en un seul bloc) : le traducteur de page (`dzoft-language.js`) réécrit les nœuds de
+  texte et en écrase les retours à la ligne, y compris dans une zone de saisie pré-remplie ; la zone du message porte `data-no-translate`.
+  À faire lors de la revue : exclure toutes les zones de saisie dans le traducteur lui-même. Test `tests/reminder-result.test.cjs`.
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».
