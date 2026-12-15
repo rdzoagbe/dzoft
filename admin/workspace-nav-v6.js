@@ -73,7 +73,7 @@ if(typeof nav.addEventListener==='function'){
  document.addEventListener('keydown',function(e){if(e.key==='Escape')setMore(false);});
 }
 function active(){
- var current=location.hash.replace(/^#\/?/,'')||'tableau-de-bord';
+ var current=location.hash.replace(/^#\/?/,'').split('/')[0]||'tableau-de-bord'; // #/messages/<client> is still Messages
  var selected=ALIAS[current]||current;
  Object.keys(entries).forEach(function(key){
    var a=entries[key];if(key===selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

@@ -188,6 +188,32 @@ td select{width:auto;padding:4px 6px;font-size:13px}
 .bub.me{align-self:flex-end;background:#dbe8ff;border-bottom-right-radius:4px}
 .bub.him{align-self:flex-start;background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.new{box-shadow:0 0 0 2px var(--cyan)}
+/* Messages (15 Dec 2026): the list and the open conversation side by side; on a phone, one at a time. Never a pop-up. */
+.msgs{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.msgs-search{width:100%;box-sizing:border-box;margin:0 0 12px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.msgs-thread{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:sticky;top:12px;display:flex;flex-direction:column;min-height:420px;max-height:calc(100vh - 120px)}
+.msgs-thread .thread{flex:1;max-height:none;min-height:140px;margin:12px 0;padding:3px}
+.msgs-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.msgs-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.msgs-who strong{display:block;font-family:Sora,system-ui,sans-serif;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msgs-who small{display:block;color:var(--mute);font-size:12.5px}
+.msgs-back{display:none;font-weight:700;color:var(--link,#3448D6);text-decoration:none;padding:10px 10px 10px 0}
+.msgs-day{align-self:center;font-size:12px;color:var(--mute);background:var(--soft);border-radius:999px;padding:2px 10px;margin:4px 0}
+.msgs-none{margin:auto;text-align:center;color:var(--mute);padding:40px 10px}
+.msgs-none h3{color:var(--ink,#141A33);font-size:17px;margin:0 0 4px}
+.msgs-reply textarea{width:100%;box-sizing:border-box;min-height:84px}
+.msgs-reply .note{font-size:13px;color:var(--mute);margin:8px 0}
+.msgs-reply .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box-shadow:0 0 0 2px rgba(67,97,238,.18)}
+@media(max-width:900px){
+  .msgs{grid-template-columns:minmax(0,1fr)}
+  .msgs[data-open="true"] .msgs-list{display:none}
+  .msgs[data-open="false"] .msgs-thread{display:none}
+  .msgs-back{display:block;flex:0 0 100%;padding:4px 0}
+  .msgs-who{flex:1 1 200px}
+  .msgs-who strong{white-space:normal}
+  .msgs-thread{position:static;max-height:none;min-height:0;padding:14px}
+}
 .chip.msg{background:#e3f9fd;color:#0b6577;border-color:#a5e9f5;font-weight:700}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
 @media (max-width:700px){
@@ -415,8 +441,14 @@ td select{width:auto;padding:4px 6px;font-size:13px}
     </section>
 
     <section id="v-inbox" hidden>
-      <div class="bar"><h2>Messages</h2><span style="color:var(--mute);font-size:13.5px">Toutes les conversations avec vos clients</span></div>
-      <div id="inbox"></div>
+      <div class="msgs" id="msgs" data-open="false">
+        <div class="msgs-list">
+          <div class="bar"><h2>Messages</h2><span style="color:var(--mute);font-size:13.5px">Toutes les conversations avec vos clients</span></div>
+          <input type="search" id="msgs-search" class="msgs-search" placeholder="Rechercher un client ou un message" aria-label="Rechercher un client ou un message" autocomplete="off">
+          <div id="inbox"></div>
+        </div>
+        <div class="msgs-thread" id="msgs-thread"></div>
+      </div>
     </section>
 
     <section id="v-settings" hidden>
@@ -588,17 +620,6 @@ td select{width:auto;padding:4px 6px;font-size:13px}
 </div>
 
 <!-- messages with one client, with or without a quote -->
-<div class="modal" id="m-thread" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mt-title">
-    <h3 id="mt-title">Messages</h3>
-    <p style="font-size:13.5px;color:var(--mute)" id="mt-sub"></p>
-    <div class="thread" id="mt-list"></div>
-    <textarea id="mt-reply" maxlength="2000" placeholder="Votre réponse : le client la voit dans son espace"></textarea>
-    <p style="font-size:13px;color:var(--mute);margin-top:8px">Le client reçoit automatiquement un e-mail de notification. Les détails restent dans son espace.</p>
-    <div class="acts"><button class="btn main" id="mt-send" type="button">Envoyer</button><span class="sp"></span><button class="btn ghost" id="mt-close" type="button">Fermer</button></div>
-  </div>
-</div>
-
 <!-- paste a request received elsewhere (WhatsApp, e-mail) -->
 <div class="modal" id="m-paste-request" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
@@ -1100,6 +1121,7 @@ td select{width:auto;padding:4px 6px;font-size:13px}
       node.setAttribute('aria-pressed',String(grouped&&node.dataset.dossier===activeGroup));
     });
     if(v==='finance')renderFinance();
+    if(v==='inbox')renderInbox();
     if(v==='catalogue')loadRichPanels();
   }
   function fromHash(){
@@ -1109,6 +1131,7 @@ td select{width:auto;padding:4px 6px;font-size:13px}
     // Dashboard is always the global owner workspace; project selection is explicit.
     // Never redirect the whole app into the last accepted client project.
     if(OLD_ROUTES[h]){location.replace('#/'+OLD_ROUTES[h]);return;}
+    if(h.indexOf('messages/')===0)h='messages'; // an open conversation is still the Messages page
     Object.keys(SLUG).forEach(function(k){ if (SLUG[k] === h) v = k; });
     showView(v);
   }
@@ -1304,20 +1327,37 @@ td select{width:auto;padding:4px 6px;font-size:13px}
   }
 
   /* ---------------- inbox ---------------- */
-  function renderInbox(){
-    badge('n-msg',data.unread.length);
-    var last={},order=[];data.messages.forEach(function(m){if(!last[m.client_id]){last[m.client_id]=m;order.push(m.client_id);}});
-    if(!order.length){$('inbox').innerHTML='<div class="v4-empty"><h3>Aucune conversation</h3><p>Les messages de vos clients apparaîtront ici.</p></div>';return;}
-    $('inbox').innerHTML='<div class="v4-card-list v4-messages">'+order.map(function(id){
-      var m=last[id],c=client(id)||{},nu=data.unread.filter(function(x){return x.client_id===id;}).length;
-      return '<button type="button" class="v4-list-card v4-message-card" data-go="thread:'+esc(id)+'">'+
-       '<span class="v4-avatar" aria-hidden="true">'+esc((c.nom||'C').trim().slice(0,1).toUpperCase())+'</span>'+
-       '<span class="v4-card-core"><span class="v4-card-row"><strong>'+esc(c.nom||'Client')+'</strong>'+
-       (nu?'<span class="v4-unread">'+nu+' non lu'+(nu>1?'s':'')+'</span>':'')+'</span>'+
-       '<span class="v4-card-sub">'+(m.author==='moi'?'Vous : ':'')+esc(m.body||'')+'</span></span>'+
-       '<span class="v4-card-side"><small>'+new Date(m.created_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small><span aria-hidden="true">›</span></span></button>';
-    }).join('')+'</div>';
+  // The conversation open on the right (or full screen on a phone) is in the address: #/messages/<client id>.
+  function msgRoute(){ var m = location.hash.match(/^#\/?messages\/([0-9a-zA-Z-]{6,})/); return m ? m[1] : ''; }
+  var msgFilter = '';
+  function appBadge(n){
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n).catch(function(){}); else navigator.clearAppBadge().catch(function(){}); } } catch(_) {}
   }
+  function renderInbox(){
+    badge('n-msg',data.unread.length); appBadge(data.unread.length);
+    var last={},order=[],sel=msgRoute();data.messages.forEach(function(m){if(!last[m.client_id]){last[m.client_id]=m;order.push(m.client_id);}});
+    if(sel&&!last[sel])order.unshift(sel); // opened from a client card: no message yet
+    var box=$('msgs');if(box)box.dataset.open=sel?'true':'false';
+    var f=msgFilter.trim().toLowerCase();
+    var shown=!f?order:order.filter(function(id){
+      var c=client(id)||{};
+      if(((c.nom||'')+' '+(c.entreprise||'')).toLowerCase().indexOf(f)>=0)return true;
+      return data.messages.some(function(m){return m.client_id===id&&String(m.body||'').toLowerCase().indexOf(f)>=0;});
+    });
+    if(!order.length)$('inbox').innerHTML='<div class="v4-empty"><h3>Aucune conversation</h3><p>Les messages de vos clients apparaîtront ici.</p></div>';
+    else if(!shown.length)$('inbox').innerHTML='<div class="v4-empty"><h3>Aucun résultat</h3><p>Aucune conversation ne correspond à cette recherche.</p></div>';
+    else $('inbox').innerHTML='<div class="v4-card-list v4-messages">'+shown.map(function(id){
+      var m=last[id],c=client(id)||{},nu=data.unread.filter(function(x){return x.client_id===id;}).length;
+      return '<button type="button" class="v4-list-card v4-message-card'+(id===sel?' is-current':'')+'"'+(id===sel?' aria-current="true"':'')+' data-go="thread:'+esc(id)+'">'+
+       '<span class="v4-avatar" aria-hidden="true">'+esc((c.nom||'C').trim().slice(0,1).toUpperCase())+'</span>'+
+       '<span class="v4-card-core"><span class="v4-card-row"><strong data-no-translate>'+esc(c.nom||'Client')+'</strong>'+
+       (nu?'<span class="v4-unread">'+nu+' non lu'+(nu>1?'s':'')+'</span>':'')+'</span>'+
+       '<span class="v4-card-sub">'+(m?(m.author==='moi'?'Vous : ':'')+'<span data-no-translate>'+esc(m.body||'')+'</span>':'Aucun message pour l’instant.')+'</span></span>'+
+       '<span class="v4-card-side">'+(m?'<small>'+new Date(m.created_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small>':'')+'<span aria-hidden="true">›</span></span></button>';
+    }).join('')+'</div>';
+    renderThread(sel);
+  }
+  if($('msgs-search'))$('msgs-search').oninput=function(){msgFilter=this.value;renderInbox();};
 
   /* ---------------- settings ---------------- */
   var PAY = ['holder', 'bank', 'iban', 'bic', 'link', 'note'];
@@ -1905,35 +1945,96 @@ td select{width:auto;padding:4px 6px;font-size:13px}
   };
 
   /* ---------------- messages with a client ---------------- */
-  var talking = null;
+  // 15 Dec 2026 (Roland): a conversation is read and answered in the Messages page itself, never in a pop-up.
+  // Every door (a client card, a request, « À faire ») leads to the same place: #/messages/<client id>.
+  var talking = null, threadFor = '', threadCount = -1, msgDrafts = {};
   function openThread(c){
-    talking = c; $('mt-title').textContent = 'Messages · ' + (c.nom || 'client'); $('mt-reply').value = '';
-    $('mt-sub').textContent = c.user_id ? 'Compte client actif : il voit vos réponses dans son espace.' : 'Il voit vos réponses dans son espace (lien privé ou compte).';
-    $('mt-list').innerHTML = '<p style="color:var(--mute)">Chargement…</p>'; $('m-thread').hidden = false;
+    if (!c || !c.id) return;
+    var target = '#/messages/' + c.id;
+    if (location.hash === target) renderInbox(); else location.hash = target;
+  }
+  function dayLabel(iso){
+    var d = new Date(iso), today = new Date(), y = new Date(Date.now() - 864e5), en = document.documentElement.lang === 'en';
+    if (d.toDateString() === today.toDateString()) return en ? 'Today' : 'Aujourd’hui';
+    if (d.toDateString() === y.toDateString()) return en ? 'Yesterday' : 'Hier';
+    return d.toLocaleDateString(en ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  }
+  function renderThread(id){
+    var box = $('msgs-thread'); if (!box) return;
+    if (!id) {
+      talking = null; threadFor = '';
+      box.innerHTML = '<div class="msgs-none"><h3>Sélectionnez une conversation</h3><p>Le fil s’affiche ici, avec la zone de réponse.</p></div>';
+      return;
+    }
+    if (threadFor === id && $('mt-list')) return; // the frame stays: a reply being typed is never rebuilt
+    var c = client(id) || { id: id }, project = data.quotes.filter(function(x){ return x.client_id === id && x.accepted_at; })[0];
+    talking = c; threadFor = id; threadCount = -1;
+    box.innerHTML =
+      '<div class="msgs-head"><a class="msgs-back" href="#/messages">← Messages</a>' +
+      '<div class="msgs-who"><span class="v4-avatar" aria-hidden="true">' + esc((c.nom || 'C').trim().slice(0, 1).toUpperCase()) + '</span><span style="min-width:0"><strong data-no-translate>' + esc(c.nom || 'Client') + '</strong>' +
+      '<small>' + (c.user_id ? 'Compte client actif : il voit vos réponses dans son espace.' : 'Il voit vos réponses dans son espace (lien privé ou compte).') + '</small></span></div>' +
+      (project ? '<a class="btn ghost" href="suivi.html?q=' + esc(project.id) + '">Ouvrir le projet</a>' : '') + '</div>' +
+      '<div class="thread" id="mt-list" aria-live="polite"><p style="color:var(--mute)">Chargement…</p></div>' +
+      '<div class="msgs-reply"><textarea id="mt-reply" maxlength="2000" data-no-translate placeholder="Votre réponse : le client la voit dans son espace" aria-label="Votre réponse"></textarea>' +
+      '<p class="note">Le client reçoit automatiquement un e-mail de notification. Les détails restent dans son espace.</p>' +
+      '<div class="row"><button class="btn main" id="mt-send" type="button">Envoyer</button></div></div>';
+    $('mt-reply').value = msgDrafts[id] || '';
+    $('mt-reply').oninput = function(){ msgDrafts[id] = this.value; };
+    $('mt-send').onclick = sendReply;
     loadThread();
   }
   function loadThread(){
-    return sb.select('messages', 'select=*&client_id=eq.' + talking.id + '&order=created_at.asc').then(function(ms){
+    var id = threadFor; if (!id) return Promise.resolve();
+    return sb.select('messages', 'select=*&client_id=eq.' + id + '&order=created_at.asc').then(function(ms){
+      if (threadFor !== id || !$('mt-list')) return; // another conversation was opened meanwhile
       ms = ms || [];
+      var day = '';
       $('mt-list').innerHTML = ms.length ? ms.map(function(m){
-        var mine = m.author === 'moi';
-        return '<div class="bub ' + (mine ? 'me' : 'him') + (!mine && !m.read_at ? ' new' : '') + '">' + esc(m.body) + '<small>' + (mine ? 'Vous' : esc(talking.nom || 'Client')) + ' · ' + new Date(m.created_at).toLocaleString('fr-FR') + '</small></div>';
+        var mine = m.author === 'moi', label = dayLabel(m.created_at), head = label !== day ? '<div class="msgs-day">' + esc(label) + '</div>' : '';
+        day = label;
+        return head + '<div class="bub ' + (mine ? 'me' : 'him') + (!mine && !m.read_at ? ' new' : '') + '"><span data-no-translate>' + esc(m.body) + '</span><small>' + (mine ? 'Vous' : '<span data-no-translate>' + esc(talking.nom || 'Client') + '</span>') + ' · ' + new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</small></div>';
       }).join('') : '<p style="color:var(--mute)">Aucun message pour l’instant.</p>';
-      $('mt-list').scrollTop = $('mt-list').scrollHeight;
+      if (ms.length !== threadCount) $('mt-list').scrollTop = $('mt-list').scrollHeight;
+      threadCount = ms.length;
       var unread = ms.filter(function(m){ return m.author === 'client' && !m.read_at; }), now = new Date().toISOString();
-      if (unread.length) Promise.all(unread.map(function(m){ return sb.update('messages', m.id, { read_at: now }); })).then(loadAll, function(){});
+      if (unread.length && !document.hidden) Promise.all(unread.map(function(m){ return sb.update('messages', m.id, { read_at: now }); })).then(refreshMessages, function(){});
     }, fail);
   }
-  $('mt-close').onclick = function(){ $('m-thread').hidden = true; };
-  $('mt-send').onclick = function(){
-    var t = $('mt-reply').value.trim(); if (!t) { $('mt-reply').focus(); return; }
+  var sendingReply = false;
+  function sendReply(){
+    var id = threadFor, box = $('mt-reply'), t = box.value.trim(); if (!t) { box.focus(); return; }
+    if (sendingReply) return;
     // attach the reply to the client's latest visible quote, if any
-    var q = data.quotes.filter(function(x){ return x.client_id === talking.id && x.shared; })[0];
-    sb.insert('messages', { client_id: talking.id, quote_id: q ? q.id : null, author: 'moi', body: t }).then(function(){
-      $('mt-reply').value = ''; toast('Réponse envoyée.'); loadThread();
-      sb.fn('process-notification-outbox', {}).then(function(){ toast('Réponse envoyée et notification e-mail traitée.'); loadAll(); }, function(){ toast('Réponse envoyée. L’e-mail est en file et sera relancé automatiquement.'); });
-    }, fail);
-  };
+    var q = data.quotes.filter(function(x){ return x.client_id === id && x.shared; })[0];
+    sendingReply = true; $('mt-send').disabled = true;
+    sb.insert('messages', { client_id: id, quote_id: q ? q.id : null, author: 'moi', body: t }).then(function(){
+      sendingReply = false; delete msgDrafts[id];
+      if (threadFor === id && $('mt-reply')) { $('mt-reply').value = ''; $('mt-send').disabled = false; }
+      toast('Réponse envoyée.'); loadThread(); refreshMessages();
+      sb.fn('process-notification-outbox', {}).then(function(){ toast('Réponse envoyée et notification e-mail traitée.'); }, function(){ toast('Réponse envoyée. L’e-mail est en file et sera relancé automatiquement.'); });
+    }, function(e){ sendingReply = false; if ($('mt-send')) $('mt-send').disabled = false; fail(e); });
+  }
+  /* Unread messages stay up to date by themselves (15 Dec 2026): every minute while the page is visible, and each time the
+     owner comes back to it. Only the messages are re-read; nothing else on the page is redrawn, no form is touched. */
+  var refreshingMessages = false;
+  function refreshMessages(){
+    if (refreshingMessages || document.hidden || !dashboardDataLoaded) return;
+    refreshingMessages = true;
+    sb.select('messages', 'select=id,client_id,quote_id,author,body,created_at,read_at&order=created_at.desc').then(function(rows){
+      refreshingMessages = false;
+      if (!Array.isArray(rows)) return;
+      var sign = function(list){ return list.map(function(m){ return m.id + (m.read_at ? 'r' : 'u'); }).join(','); };
+      if (sign(rows) === sign(data.messages)) return;
+      var arrived = rows.length > data.messages.length;
+      data.messages = rows; data.unread = rows.filter(function(m){ return m.author === 'client' && !m.read_at; });
+      renderInbox();
+      if (arrived && threadFor) loadThread();
+      if ($('v-dash') && !$('v-dash').hidden) renderDash();
+    }, function(){ refreshingMessages = false; });
+  }
+  setInterval(refreshMessages, 60000);
+  document.addEventListener('visibilitychange', refreshMessages);
+  window.addEventListener('focus', refreshMessages);
 
   /* ---------------- paste a request ---------------- */
   // The window has its own id: « m-paste » is the « Paste copied code » button of the sign-in code step (21 Nov 2026).

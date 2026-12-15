@@ -49,7 +49,7 @@ var titles={
  'corbeille':['Corbeille','Trash']
 };
 function refresh(){
- var route=location.hash.slice(1).replace(/^\//,'').split(/[?&]/)[0]||'tableau-de-bord';
+ var route=location.hash.slice(1).replace(/^\//,'').split(/[?&\/]/)[0]||'tableau-de-bord';
  var label=titles[route]||titles['tableau-de-bord'];
  var title=document.getElementById('dzoft-header-section');
  if(title)title.textContent=label[document.documentElement.lang==='en'?1:0];
