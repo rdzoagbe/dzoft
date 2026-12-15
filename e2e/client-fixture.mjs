@@ -7,7 +7,7 @@ export const D={
  quotes:[{id:Q,numero:'D-2026-900',status:'accepté',total:1500,accepted_at:'2026-11-01T10:00:00Z',accepted_name:'Camille Martin',accepted_method:'code',accepted_terms:'2026-10',
   data:{f:{valid:'2026-11-30',pay:'50 % à la commande, solde à la livraison',fix:'Gratuites pendant 1 mois après la livraison'},lines:[{h:1,l:'Application mobile'},{l:'Écran de réservation',q:1,p:900},{l:'Comptes utilisateurs',q:1,p:600}]},
   steps:[{t:'Devis accepté',done:true,d:'2026-11-01'},{t:'Acompte reçu',done:true,d:'2026-11-04'},{t:'Maquettes',done:false,ask:true,s:'Merci de regarder et valider'},{t:'Réalisation',done:false},{t:'Mise en ligne',done:false},{t:'Remise des accès et solde',done:false}],
-  invoices:[{id:'i1',num:'F-2026-0901',amt:'450.00',date:'2026-11-04',paid:true,basis:'deposit'},{id:'i3',num:'F-2026-0903',amt:'700.00',date:'2026-12-10',paid:false,basis:'final'}],
+  invoices:[{id:'i1',n:'Facture d’acompte',num:'F-2026-0901',amt:'450.00',issuedOn:'2026-11-04',paid:true,basis:'deposit'},{id:'i3',n:'Facture de solde',num:'F-2026-0903',amt:'700.00',issuedOn:'2026-12-10',paid:false,basis:'final'}],
   docs:[{n:'charte-graphique.pdf',u:'#'}],env:{},care:{on:false},note:''}],
  messages:[{id:'m1',author:'moi',body:'Bonjour, les maquettes sont prêtes : vous pouvez les regarder dans votre espace.',at:'2026-12-12T10:02:00Z',read_at:null},{id:'m2',author:'client',body:'Parfait, merci.',at:'2026-12-12T10:05:00Z',read_at:null}],
  requests:[],payment:{},exec:null};

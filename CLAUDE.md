@@ -190,6 +190,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   complet pour les lecteurs d’écran), et « Plus », qui ouvre les autres pages (Mes demandes, Mes devis, Environnement, Documents ; pastille
   des devis en attente). Mêmes pages et mêmes adresses qu’avant ; sur ordinateur, le menu latéral ne change pas. Échap ferme « Plus ».
   Données fictives des tests : `e2e/client-fixture.mjs`. Tests `tests/simplified-workspace.test.cjs`, e2e `client-phone-menu.spec.mjs`.
+- Espace client, accueil (15 déc. 2026, étape 6, maquette client validée) : toutes les actions en haut (« Votre prochaine action », puis
+  « Ensuite · n autres choses à faire »), puis la carte du projet, qui affiche « En cours » au lieu de répéter l’étape à valider ; une facture
+  ouverte se lit « Facture à régler : <nom> n° <numéro> » avec « Voir et payer » (avant : « Facture à vérifier »). Le bloc du solde et sa
+  phrase (« n’est pas forcément exigible aujourd’hui ») ne changent pas. Test `tests/client-home-first-things.test.cjs`, e2e « Client home ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
