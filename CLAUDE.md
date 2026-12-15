@@ -176,6 +176,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   attendent (« 2 choses à faire. », « Rien d’urgent : tout est à jour. », FR/EN ; la Vue globale garde sa phrase) ; puis « À faire » et
   « Projets en cours », puis les deux raccourcis, puis les chiffres. Mêmes blocs qu’avant, rien n’est retiré ; l’ordre de lecture est celui
   de l’écran (plus de réordonnancement CSS). Test `tests/dashboard-first-things-first.test.cjs`.
+- Onglet Paiements, un sujet à la fois (15 déc. 2026, étape 4 de la revue de l’admin) : trois pastilles en haut de l’onglet,
+  « Factures et paiements » (ouverte d’office), « Suppléments » (avec le nombre de propositions) et « Suivi mensuel » ; chacune montre
+  son bloc et cache les deux autres. Ce sont les mêmes blocs qu’avant (`#c-inv`, `#c-changes`, `#c-care`) : une pastille ne fait que
+  montrer ou cacher, rien n’est déplacé, reconstruit ni enregistré. Tout ce qui vise un bloc le montre d’abord (« Enregistrer un
+  paiement », « Ajouter un supplément », une ligne des suivis, `#billing/c-changes`, `#billing/pay` ; `DzoftProjectWorkspace.money()`).
+  Tests `tests/payments-tab-sections.test.cjs`, e2e « Payments tab: three chips ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui

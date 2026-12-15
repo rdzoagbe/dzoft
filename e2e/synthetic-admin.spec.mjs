@@ -445,7 +445,9 @@ test('Focused project navigation keeps overview, work, money, documents and mess
  await page.locator('[data-project-tab="billing"]').click();
  await expect(page.locator('#c-inv')).toBeVisible();
  await expect(page.locator('#iv-amount')).toBeEnabled();
- await expect(page.locator('#c-changes')).toBeVisible();
+ await expect(page.locator('#c-changes')).toBeHidden(); // behind its chip (15 Dec 2026)
+ await page.locator('[data-money-part="extras"]').click();
+ await expect(page.locator('#c-changes')).toBeVisible();await expect(page.locator('#c-inv')).toBeHidden();
  await page.locator('[data-project-tab="documents"]').click();
  await expect(page.locator('#ps-docs')).toContainText('Devis signé');
  await expect(page.locator('#c-docs')).toBeVisible();
@@ -1247,7 +1249,7 @@ test('An unsent draft extra can be edited in place: add a line and a 30 % discou
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const card=page.locator('#dzoft-owner-changes [data-change-card="33333333-3333-4333-8333-333333333333"]');
  await expect(card).toContainText('400,00');
  const edit=card.locator('details.dzoft-change-edit');
@@ -1309,6 +1311,43 @@ test('Project page menu on a phone: closed = unreachable, open = focus inside, E
  expect(await aside.evaluate(a=>a.inert)).toBe(true);
  await expect(page.locator('.dzoft-editor-overlay')).toBeHidden();
  expect(errors).toEqual([]);
+});
+
+test('Payments tab: three chips show one block at a time; buttons that aim at a block show it first',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
+ const q='c8a50cee-3856-4539-98a3-f5df201dbff0';
+ await page.goto('admin/suivi.html?q='+q+'&summaryFixture=1&invoiceFixture=1#billing',{waitUntil:'domcontentloaded'});
+ const chips=page.locator('.money-parts [data-money-part]'),inv=page.locator('#c-inv'),extras=page.locator('#c-changes'),care=page.locator('#c-care');
+ await expect(chips).toHaveCount(3);
+ await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
+ await expect(inv).toBeVisible();await expect(extras).toBeHidden();await expect(care).toBeHidden();
+ // The reminder button of the unpaid invoice is still one tap away, in the first block.
+ await expect(page.locator('#c-inv button',{hasText:'Relancer le paiement'}).first()).toBeVisible();
+ await chips.nth(1).click();
+ await expect(extras).toBeVisible();await expect(inv).toBeHidden();await expect(care).toBeHidden();
+ await expect(chips.nth(1)).toHaveAttribute('aria-pressed','true');
+ await chips.nth(2).click();
+ await expect(care).toBeVisible();await expect(inv).toBeHidden();await expect(extras).toBeHidden();
+ // « Enregistrer un paiement » brings the invoices block back; « Ajouter un supplément » the extras block.
+ await page.locator('#project-panel-billing [data-workspace-action="payment"]').click();
+ await expect(inv).toBeVisible();await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
+ await page.locator('#project-panel-billing [data-workspace-action="extra"]').click();
+ await expect(extras).toBeVisible();await expect(chips.nth(1)).toHaveAttribute('aria-pressed','true');
+ // The chosen block survives a redraw of the project (suivi.html sets each block's availability on every render).
+ await chips.nth(1).click();
+ await page.evaluate(()=>{const b=document.getElementById('c-inv');b.hidden=false;document.getElementById('c-changes').hidden=false;});
+ await expect(inv).toBeHidden();await expect(extras).toBeVisible();
+ // An overview button opens Payments on the block it talks about, whatever chip was chosen before.
+ await page.locator('[data-project-tab="overview"]').click();
+ const relance=page.locator('#project-panel-overview [data-ps-go="billing"][data-ps-part="invoices"]').first();
+ await relance.click();
+ await expect(inv).toBeVisible();await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
+ // The tab is much shorter than before, and switching chips wrote nothing.
+ await chips.nth(0).click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ expect(writes).toEqual([]);expect(errors).toEqual([]);
 });
 
 test('Same phone header and bottom bar on the project page and the quote editor as on the dashboard',async({page},testInfo)=>{
@@ -1383,7 +1422,7 @@ test('Editing a draft keeps an older discount saved in euros exact until its per
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('dialog',d=>d.accept());
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1&euroDiscount=1#billing',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1&euroDiscount=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const edit=page.locator('#dzoft-owner-changes details.dzoft-change-edit');
  await edit.locator('summary').click();
  const form=edit.locator('form[data-edit]');
@@ -1426,7 +1465,7 @@ test('Cancel buttons close what they opened, without saving (withdraw, paste a r
  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
  page.on('dialog',d=>d.dismiss());
  // 1. Withdraw / reject a proposal: behind its own toggle; Cancel empties the reason and closes it.
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&draftFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const box=page.locator('#dzoft-owner-changes details.dzoft-change-reject-box').first();
  await expect(box).not.toHaveAttribute('open','');
  await expect(box.locator('input[name=reason]')).toBeHidden();
@@ -1465,7 +1504,7 @@ test('Cancel buttons close what they opened, without saving (withdraw, paste a r
 test('Withdrawn proposals are archived: kept under a closed « Archives » section, live ones stay on top',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&archiveFixture=1#billing',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&archiveFixture=1#billing/c-changes',{waitUntil:'domcontentloaded'});
  const root=page.locator('#dzoft-owner-changes');
  const live=root.locator('[data-change-card="44444444-4444-4444-8444-444444444444"]');
  await expect(live).toBeVisible();

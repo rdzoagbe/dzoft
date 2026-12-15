@@ -105,9 +105,9 @@ function reveal(node){
 function openItem(id){
  var r=rows().filter(function(x){return x.id===id;})[0];if(!r)return;
  var W=window.DzoftProjectWorkspace;
- if(r.go.type==='change'){if(W)W.open('billing');setTimeout(function(){reveal(document.getElementById('c-changes'));},150);return;}
+ if(r.go.type==='change'){if(W)W.open('billing');if(W&&W.money)W.money('extras');setTimeout(function(){reveal(document.getElementById('c-changes'));},150);return;}
  if(r.go.type==='task'){reveal(document.getElementById('jr-tasks-slot'));return;}
- if(r.go.key==='deposit'){if(W)W.open('billing');return;}
+ if(r.go.key==='deposit'){if(W)W.open('billing');if(W&&W.money)W.money('invoices');return;}
  var inputs=document.querySelectorAll('#steps .st input.t'),hit=null;
  [].forEach.call(inputs,function(i){if(!hit&&i.value===r.go.title)hit=i;});
  reveal(hit?hit.closest('.st'):document.getElementById('c-steps'));

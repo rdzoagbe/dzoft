@@ -51,13 +51,13 @@ function nextAction(){
   // The client says it is paid: no reminder is offered for that invoice (same rule as the Payments tab and the server);
   // the thing to do is to check the bank account and record the payment.
   if(x.payment_reported_at)return {title:tr('Paiement annoncé par le client, à vérifier','Payment reported by the client, to verify'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' : vérifiez votre compte, puis enregistrez le paiement.',': check your account, then record the payment.'),go:'billing',button:tr('Vérifier le paiement','Verify the payment')};
-  return {title:tr('Paiement attendu','Payment expected'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' à régler',' to pay'),go:'billing',button:tr('Préparer une relance','Prepare a reminder')};}
+  return {title:tr('Paiement attendu','Payment expected'),sub:(x.num?x.num+' · ':'')+money(left)+tr(' à régler',' to pay'),go:'billing',part:'invoices',button:tr('Préparer une relance','Prepare a reminder')};}
  var sent=ch.filter(function(r){return r.status==='proposed'&&r.sent_at;})[0];
- if(sent)return {title:tr('Supplément en attente de signature','Extra waiting for signature'),sub:tr('Chez le client depuis le ','With the client since ')+day(sent.sent_at),go:'billing',button:tr('Voir le supplément','See the extra')};
+ if(sent)return {title:tr('Supplément en attente de signature','Extra waiting for signature'),sub:tr('Chez le client depuis le ','With the client since ')+day(sent.sent_at),go:'billing',part:'extras',button:tr('Voir le supplément','See the extra')};
  var draft=ch.filter(function(r){return r.status==='proposed'&&!r.sent_at;})[0];
- if(draft)return {title:tr('Supplément à relire et à envoyer','Extra to review and send'),sub:tr('Brouillon : le client ne le voit pas encore.','Draft: the client cannot see it yet.'),go:'billing',button:tr('Ouvrir le brouillon','Open the draft')};
+ if(draft)return {title:tr('Supplément à relire et à envoyer','Extra to review and send'),sub:tr('Brouillon : le client ne le voit pas encore.','Draft: the client cannot see it yet.'),go:'billing',part:'extras',button:tr('Ouvrir le brouillon','Open the draft')};
  var asked=ch.filter(function(r){return r.status==='requested';})[0];
- if(asked)return {title:tr('Demande du client à chiffrer','Client request to price'),sub:asked.title||'',go:'billing',button:tr('Voir la demande','See the request'),raw:false};
+ if(asked)return {title:tr('Demande du client à chiffrer','Client request to price'),sub:asked.title||'',go:'billing',part:'extras',button:tr('Voir la demande','See the request'),raw:false};
  var st=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&!x.done&&String(x.t||'').trim();})[0];
  // The deposit step is handled in Paiements (its controls are moved there), every other step in Travaux et demandes.
  if(st&&st.k==='deposit')return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'billing',button:tr('Voir les paiements','See payments'),raw:true};
@@ -92,7 +92,7 @@ function renderSummary(){
   var act=nextAction(),st=stepRows(),agreed=num(q.accepted_total)===null||extras===null?null:Math.round((num(q.accepted_total)+extras)*100)/100;
   // Simpler overview (14 Dec 2026, owner's mock-up): what to do next, then work, payments and the latest updates.
   h+='<div class="ps-next"><div><span class="ps-over">'+tr('Prochaine action','Next action')+'</span><strong'+(act.raw?' data-no-translate':'')+'>'+esc(act.title)+'</strong>'+(act.sub?'<small>'+esc(act.sub)+'</small>':'')+'</div>'+
-   (act.go?'<button type="button" class="btn line" data-ps-go="'+act.go+'">'+esc(act.button)+'</button>':'')+'</div>';
+   (act.go?'<button type="button" class="btn line" data-ps-go="'+act.go+'"'+(act.part?' data-ps-part="'+act.part+'"':'')+'>'+esc(act.button)+'</button>':'')+'</div>';
   h+='<div class="ps-grid"><section class="ps-card"><header><h3>'+tr('Travaux et demandes','Work and requests')+'</h3><button type="button" class="btn sm line" data-ps-go="work">'+tr('Tout voir','See all')+'</button></header>'+
    (st.rows.length?st.rows.map(function(r){return '<div class="ps-line"><span data-no-translate>'+esc(r.t)+'</span><em class="ps-pill '+r.tone+'">'+esc(r.label)+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Aucune étape pour le moment.','No step yet.')+'</p>')+
    (st.total?'<footer><small>'+st.done+tr(' étapes terminées sur ',' steps completed out of ')+st.total+'</small><div class="ps-meter"><span style="width:'+Math.round(st.done*100/st.total)+'%"></span></div></footer>':'')+'</section>'+
@@ -101,7 +101,7 @@ function renderSummary(){
    (proposed?row(tr('Suppléments proposés, non signés','Extras proposed, not signed'),'+ '+money(proposed),'muted',''):'')+
    row(tr('Reçu et confirmé','Received and confirmed'),t?money(num(t.received)):'—','green','')+
    row(tr('Reste à recevoir','Still to receive'),money(due()),'orange','')+
-   '<footer><button type="button" class="btn sm line" data-ps-go="billing">'+tr('Voir les paiements','See payments')+'</button></footer></section>'+
+   '<footer><button type="button" class="btn sm line" data-ps-go="billing" data-ps-part="invoices">'+tr('Voir les paiements','See payments')+'</button></footer></section>'+
    '<section class="ps-card"><header><h3>'+tr('Dernières mises à jour','Latest updates')+'</h3></header>'+
    (function(){var u=latest();return u.length?u.map(function(x){return '<div class="ps-line"><span data-no-translate>'+esc(x.t)+'</span><em class="ps-pill '+(x.shared?'blue':'grey')+'">'+(x.shared?tr('Partagé','Shared'):tr('Privé','Private'))+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Rien pour le moment.','Nothing yet.')+'</p>';})()+
    '</section></div></div>'+
@@ -165,6 +165,8 @@ document.addEventListener('click',function(e){
 document.addEventListener('click',function(e){
  var g=e.target.closest&&e.target.closest('[data-ps-go]');if(!g)return;
  var tab=document.getElementById('project-tab-'+g.dataset.psGo);if(tab){tab.click();tab.scrollIntoView({block:'nearest'});}
+ // In Paiements, show the block the button is about (invoices or extra work), whatever chip was chosen before.
+ var W=window.DzoftProjectWorkspace;if(g.dataset.psPart&&W&&W.money)W.money(g.dataset.psPart);
 });
 function render(){renderSummary();renderDocuments();document.dispatchEvent(new CustomEvent('dzoft:project-summary'));}
 /* The extra-work widget (Argent) redraws itself after creating, repricing or withdrawing a proposal. Mark the summary
