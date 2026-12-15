@@ -182,6 +182,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   montrer ou cacher, rien n’est déplacé, reconstruit ni enregistré. Tout ce qui vise un bloc le montre d’abord (« Enregistrer un
   paiement », « Ajouter un supplément », une ligne des suivis, `#billing/c-changes`, `#billing/pay` ; `DzoftProjectWorkspace.money()`).
   Tests `tests/payments-tab-sections.test.cjs`, e2e « Payments tab: three chips ».
+- Clients et Devis, une seule recherche (15 déc. 2026, étape 5 de la revue de l’admin) : la case du haut (« Trouver un client, un devis,
+  un projet… ») est la seule visible ; elle remplit les cases de Clients et Devis (`#c-search`, `#q-search`), gardées dans la page mais cachées.
+  Une date manquante s’affiche « — », jamais « Invalid Date ». Test `tests/one-search-box.test.cjs`.
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
