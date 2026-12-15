@@ -19,3 +19,6 @@ async function scenario(email,wa,fail,cc){
  r=await scenario(false,true);assert.match(r.box.innerHTML,/WhatsApp: finish sending/);assert.doesNotMatch(r.box.innerHTML,/Email submitted/);
  console.log('PASS: email success, failure, mixed channel results, WhatsApp-only status, optional copy address (sent, shown, invalid or duplicate refused before any call), and enabled Done button; no live sends.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+// 15 Dec 2026: the page translator rewrites text nodes and collapses their line breaks. The message box holds the text that
+// is sent to the client, so it must be left alone (the reminder arrived as one block of text).
+require('node:assert/strict').match(source,/<textarea data-message data-no-translate /,'the client message box is never rewritten by the translator');
