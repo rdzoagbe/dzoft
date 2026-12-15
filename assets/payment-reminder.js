@@ -27,15 +27,15 @@
     dialog.querySelector('[data-close]').onclick = function(){if(!busy) dialog.close();};
     dialog.addEventListener('cancel',function(e){if(busy)e.preventDefault();});
     dialog.addEventListener('close',function(){dialog.remove();});
-    var box=dialog.querySelector('[data-content]'); var messageLanguage=null; var delivered=''; var previewing=false; // first preview: the client's saved language
+    var box=dialog.querySelector('[data-content]'); var messageLanguage=null; var delivered=''; var pendingPreview=null; var previewTurn=0; // only the latest preview may touch the window // first preview: the client's saved language
     var call=function(action,extra){return window.RDsb.fn('payment-reminder',Object.assign({action:action,quote_id:quoteId,invoice_id:invoiceId},messageLanguage?{lang:messageLanguage}:{},delivered?{delivered:delivered}:{},extra||{}));};
     async function load(){
       // A new preview rebuilds the window: keep what the owner already chose (channels, copy address, number, PDF), and
       // never let a reminder leave with the text of the previous preview.
       var q=function(sel){return box.querySelector(sel);}, kept=q('[data-send]')?{email:q('[data-email]').checked,cc:q('[data-cc]').value,wa:q('[data-wa]').checked,phone:q('[data-phone]').value,pdf:q('[data-pdf]').checked}:null;
-      previewing=true; if(q('[data-send]'))q('[data-send]').disabled=true;
+      var turn=++previewTurn;
       try {
-        var p=await call('preview'); invoiceId=p.invoice_id; if(!messageLanguage)messageLanguage=p.lang==='en'?'en':'fr';
+        var p=await call('preview'); if(turn!==previewTurn)return true; invoiceId=p.invoice_id; if(!messageLanguage)messageLanguage=p.lang==='en'?'en':'fr';
         box.innerHTML='<p><b>'+escape(p.client)+'</b> · '+escape(p.amount)+'</p><label>'+(p.deposit_only?t('Acompte prévu au devis accepté','Deposit from the accepted quote'):t('Facture','Invoice'))+'<select data-invoice style="width:100%">'+p.invoices.map(function(i){return '<option value="'+escape(i.id)+'"'+(i.id===invoiceId?' selected':'')+'>'+escape(i.label)+'</option>';}).join('')+'</select></label>'+
           '<p><label><input type="checkbox" data-email '+(p.email?'checked':'disabled')+'> E-mail · '+escape(p.email||t('Adresse manquante dans la fiche client','Add an email to the client record'))+'</label></p>'+
           '<label>'+t('Copie à (facultatif, une adresse)','Copy to (optional, one address)')+'<input data-cc type="email" autocomplete="off" placeholder="nom@exemple.fr" style="width:100%;box-sizing:border-box"></label>'+
@@ -46,11 +46,32 @@
           '<p><label><input type="checkbox" data-pdf '+(p.has_pdf?'checked':'disabled')+'> '+t('Joindre le PDF à l’e-mail (si disponible, 7 Mo max.)','Attach invoice PDF to email (if available, max. 7 MB)')+'</label></p>'+
           '<button type="button" class="btn main" data-send>'+t('Envoyer la relance','Send reminder')+'</button><p data-result role="status" style="white-space:pre-wrap"></p><h3>'+t('Dernières relances','Recent reminders')+'</h3><div>'+ (p.history.length?p.history.map(function(h){return '<p style="font-size:13px">'+escape(new Date(h.created_at).toLocaleString())+' · '+(h.kind==='payment_whatsapp'?'WhatsApp': 'E-mail')+(h.recipient?' · '+escape(h.recipient):'')+' · '+escape(h.kind==='payment_whatsapp'&&h.ok?t('Préparé, envoi à confirmer dans WhatsApp','Prepared; confirm sending in WhatsApp'):h.ok?t('Accepté par le service e-mail (réception non confirmée)','Accepted by email service (delivery not confirmed)'):errorText(h.error))+'</p>';}).join(''):t('Aucune relance.','No reminders yet.'))+'</div>';
         if(kept){if(!q('[data-email]').disabled)q('[data-email]').checked=kept.email;q('[data-cc]').value=kept.cc;q('[data-wa]').checked=kept.wa;q('[data-phone]').value=kept.phone;if(!q('[data-pdf]').disabled)q('[data-pdf]').checked=kept.pdf;}
-        box.querySelector('[data-message-language]').onchange=function(e){messageLanguage=e.target.value;load();};
-        box.querySelector('[data-invoice]').onchange=function(e){invoiceId=e.target.value;load();};
-        if(box.querySelector('[data-delivered]'))box.querySelector('[data-delivered]').onchange=function(e){delivered=e.target.value;load();};
+        box.querySelector('[data-message-language]').onchange=function(e){messageLanguage=e.target.value;reload();};
+        box.querySelector('[data-invoice]').onchange=function(e){invoiceId=e.target.value;reload();};
+        if(box.querySelector('[data-delivered]'))box.querySelector('[data-delivered]').onchange=function(e){
+          var field=e.target, value=field.value;
+          if(value&&!/^(19|20)\d\d-/.test(value))return; // a year still being typed
+          delivered=value;
+          var turn=++previewTurn;
+          var mine=pendingPreview=call('preview').then(function(n){
+            if(turn!==previewTurn)return true; // a newer preview (date, language, invoice) took over
+            box.querySelector('[data-message]').value=n.message;
+            if(!value&&n.delivery)field.value=n.delivery;
+            return true;
+          },function(err){if(turn!==previewTurn)return true;var st=box.querySelector('[data-result]');if(st)st.textContent=errorText(err.message);return false;}).then(function(ok){if(pendingPreview===mine)pendingPreview=null;return ok;});
+        };
         box.querySelector('[data-send]').onclick=async function(){
-          if(busy||previewing)return;
+          if(busy)return;
+          // A preview still on its way (delivery date, language): wait for it, so the text sent is the text shown.
+          if(pendingPreview){
+            box.querySelector('[data-result]').textContent=t('Mise à jour du message…','Updating the message…');
+            var fresh=true; try{fresh=await pendingPreview;}catch(_){fresh=false;}
+            // Nothing leaves if the window was closed meanwhile, or if the message could not be brought up to date.
+            if(!dialog.isConnected||!box.querySelector('[data-message]'))return;
+            if(fresh===false){box.querySelector('[data-result]').textContent=t('Le message n’a pas pu être mis à jour : rien n’a été envoyé. Vérifiez le texte, puis réessayez.','The message could not be updated: nothing was sent. Check the text, then try again.');return;}
+            box.querySelector('[data-result]').textContent='';
+            if(busy)return;
+          }
           var email=box.querySelector('[data-email]').checked, wa=box.querySelector('[data-wa]').checked;
           var status=box.querySelector('[data-result]');
           if(!email&&!wa){status.textContent=t('Choisissez au moins un canal.','Select at least one channel.');return;}
@@ -100,9 +121,10 @@
           // Keep the result visible until dismissed; never retry a successful channel automatically.
 
         };
-        previewing=false;
-      } catch(e){previewing=false;box.textContent=errorText(e.message);var link=document.createElement('a');link.href='suivi.html?q='+encodeURIComponent(quoteId);link.textContent=t('Ouvrir la fiche projet et les factures','Open project and invoices');box.appendChild(document.createElement('br'));box.appendChild(link);}
+        return true;
+      } catch(e){if(turn!==previewTurn)return true;box.textContent=errorText(e.message);var link=document.createElement('a');link.href='suivi.html?q='+encodeURIComponent(quoteId);link.textContent=t('Ouvrir la fiche projet et les factures','Open project and invoices');box.appendChild(document.createElement('br'));box.appendChild(link);return false;}
     }
+    function reload(){var mine=pendingPreview=load().then(function(ok){if(pendingPreview===mine)pendingPreview=null;return ok;});return mine;}
     await load();
   }};
 })();
