@@ -201,6 +201,14 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 - Espace client, numéros entiers (15 déc. 2026, étape 6) : dans les listes de factures et le contrat, « n° F-2026-0903 » ne se coupe
   jamais (classe `.nb`, `white-space:nowrap`, « n° » compris). Onglets Paiements et Documents relus : rien d’autre à changer.
   Test `tests/client-numbers-whole.test.cjs`, e2e « invoice numbers stay on one line ».
+- Notifications du propriétaire (15 déc. 2026, demande de Roland ; écran verrouillé = ce qui s’est passé + prénom du client, son choix) :
+  Paramètres › Notifications (`admin/owner-push.js`) active ou coupe les notifications de CET appareil (« Envoyer un test ») ; `admin/sw.js`
+  les affiche et ouvre la bonne page. Envoyées quand un client écrit, signe un devis ou un supplément, valide une étape, annonce un paiement,
+  refuse un supplément, envoie un fichier ou un avis, et pour chaque nouvelle demande de devis ; jamais le texte d’un message ni un montant.
+  Migration `20261215160000_owner_push.sql` (tables privées, déclencheurs, file avec nouvel essai toutes les 10 min `dzoft_owner_push_retry`,
+  secret Vault `dzoft_owner_push_token`) ; fonction Edge `owner-push` (Verify JWT coupé : propriétaire + second facteur, ou base avec le
+  secret) qui crée une seule fois la paire de clés et la garde dans le schéma privé (jamais dans Git). Sur iPhone : app installée seulement
+  (iOS 16.4+). Tests `tests/owner-push.{test.cjs,sql}`, e2e « Notifications in Paramètres ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
