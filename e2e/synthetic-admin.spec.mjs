@@ -1350,6 +1350,29 @@ test('Payments tab: three chips show one block at a time; buttons that aim at a 
  expect(writes).toEqual([]);expect(errors).toEqual([]);
 });
 
+test('Project timeline: one private list, newest first, with filters; nothing is written',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.method()!=='GET'&&/supabase/.test(r.url()))writes.push(r.url());});
+ await page.goto('admin/suivi.html?q=c8a50cee-3856-4539-98a3-f5df201dbff0&summaryFixture=1&invoiceFixture=1#work',{waitUntil:'domcontentloaded'});
+ const feed=page.locator('#pa-feed');
+ await expect(feed).toBeVisible();
+ await expect(feed.locator('h3')).toHaveText('Fil du projet');
+ await expect(feed).toContainText('Paiement reçu : 350,00 € · virement');
+ await expect(feed).toContainText('Client informé par e-mail');
+ const before=await feed.locator('.pa-item').count();expect(before).toBeGreaterThan(1);
+ // Newest first.
+ const days=await feed.locator('.pa-day').allTextContents();expect(days.length).toBeGreaterThan(1);
+ await feed.locator('[data-pa-filter="private"]').click();
+ await expect(feed.locator('[data-pa-filter="private"]')).toHaveAttribute('aria-pressed','true');
+ await expect(feed.locator('.pa-item')).toHaveCount(1);
+ await expect(feed.locator('.pa-tag').first()).toContainText('Journal');
+ await feed.locator('[data-pa-filter="all"]').click();
+ await expect(feed.locator('.pa-item')).toHaveCount(before);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ expect(writes).toEqual([]);expect(errors).toEqual([]);
+});
+
 test('Same phone header and bottom bar on the project page and the quote editor as on the dashboard',async({page},testInfo)=>{
  test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
  await syntheticOwner(page);

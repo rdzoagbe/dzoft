@@ -264,7 +264,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261215-one-menu">
-<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-money2">
+<link rel="stylesheet" href="project-workspace-tabs.css?v=20261215-feed">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue">
 <link rel="stylesheet" href="invoice-workflow.css?v=20261117-blue">
@@ -600,7 +600,8 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     DzoftTracking.admin(Q, sb, load);
     // Client card, money tiles, scope and official documents (project-summary.js), refreshed after every load.
     // The module may load after this first render: it reads the last data from window.DzoftProjectData.
-    window.DzoftProjectData = { Q: Q, C: C, sb: sb, QID: QID };
+    window.DzoftProjectData = { Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK };
+    document.dispatchEvent(new CustomEvent('dzoft:project-data')); // « Fil du projet » (project-activity.js) redraws
     if (window.DzoftProjectSummary) window.DzoftProjectSummary.update(window.DzoftProjectData);
     // Arriving from the project page with « Créer la facture complémentaire »: start that invoice once.
     var wanted = new URLSearchParams(location.search).get('issue_change');
@@ -1751,6 +1752,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="github-journal.js?v=20261114-github-auto" defer></script>
 <script src="work-items.js?v=20261214-follow2" defer></script>
 <script src="project-follow.js?v=20261215-money2" defer></script>
+<script src="project-activity.js?v=20261215-feed" defer></script>
 <script src="message-draft.js?v=20261214-draft2" defer></script>
 <script src="weekly-review.js?v=20261117-neutral" defer></script>
 <script src="editor-navigation.js?v=20261215-one-menu"></script>

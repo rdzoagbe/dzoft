@@ -365,8 +365,13 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 - Toujours regarder le rendu (ordinateur et téléphone 390 px) avant de pousser.
 
 ## Prévu
-- Fil d’activité de la fiche projet (événements, journal, changements GitHub, mises en ligne, avancement par fonction,
-  résumé relu avant envoi au client) : plan dans `docs/activity-feed-plan.md`, à commencer après le test pilote du 14 novembre 2026.
+- Fil d’activité de la fiche projet : plan dans `docs/activity-feed-plan.md`. Étape 1, première partie, faite le 15 déc. 2026 (demande de
+  Roland) : `admin/project-activity.js`, carte « Fil du projet » sous « Suivis du projet » (Travaux et demandes), du plus récent au plus ancien,
+  séparateurs par jour, filtres Tout · Client · Argent · Travail · Journal privé, 20 éléments puis « Afficher les plus anciens ». Sources déjà
+  chargées par la fiche (`DzoftProjectData` : `events` + « Client informé par e-mail » si un e-mail au client est parti, `msgs`, paiements de
+  `TRK.receipts` sans événement, `Q.journal` marqué « Journal · … »). Lecture seule, propriétaire seul, jamais dans l’espace client.
+  Tests `tests/project-activity-feed.test.cjs`, e2e « Project timeline ». Restent : changements GitHub et mises en ligne par projet
+  (adresse du dépôt sur la fiche, fonction planifiée), puis l’étape 2 (avancement par fonction, résumé relu avant envoi).
 
 ## En attente côté Roland
 - Nom de domaine `dzoft.fr` + `dzoft.com` (libres, chez OVHcloud) : plus tard, quand le premier

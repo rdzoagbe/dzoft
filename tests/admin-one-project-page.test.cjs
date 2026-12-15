@@ -71,7 +71,7 @@ test('the summary and the documents are read-only and use server figures',()=>{
  assert.match(tabs,/if\(id!=='billing'&&window\.DzoftProjectSummary&&window\.DzoftProjectSummary\.refreshIfStale\)window\.DzoftProjectSummary\.refreshIfStale\(\);/);
  // Opening the payment form unfolds the sections around it.
  assert.match(read('assets/project-tracking.js'),/for\(var up=target\.parentElement;up;up=up\.parentElement\)if\(up\.tagName==='DETAILS'\)up\.open=true;/);
- assert.match(suivi,/window\.DzoftProjectData = \{ Q: Q, C: C, sb: sb, QID: QID \};/);
+ assert.match(suivi,/window\.DzoftProjectData = \{ Q: Q, C: C, sb: sb, QID: QID, events: events, msgs: msgs, outbox: outbox, TRK: TRK \};/);
  assert.match(summary,/if\(window\.DzoftProjectData\)update\(window\.DzoftProjectData\);/);
  assert.match(suivi,/project-summary\.js\?v=/);
  assert.match(suivi,/dzoft-documents\.js\?v=/);
