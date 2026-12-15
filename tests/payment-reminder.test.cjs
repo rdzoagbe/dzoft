@@ -20,8 +20,22 @@ async function call(action,extra={}){const r=await handler(new Request('https://
  const copy=await call('email',{cc:'second@example.org'});assert.equal(copy.status,200);assert.equal(sent,2);assert.deepEqual(lastBody.to.map(x=>x.email),['test@example.com']);assert.deepEqual(lastBody.cc.map(x=>x.email),['second@example.org']);assert.equal(records[0].recipient,'test@example.com, copie : second@example.org');
  records=[];const wa=await call('whatsapp',{cc:'second@example.org'});assert.equal(wa.status,200);assert.match(wa.body.url,/^https:\/\/wa.me\/33612345678\?text=/);assert.equal(wa.body.status,'prepared');assert.equal(sent,2);assert.equal(records[0].recipient,'33612345678');
  records=[];assert.equal((await call('whatsapp',{phone:'invalid'})).status,400);
+ // Balance invoice: Roland's wording of 15 Dec 2026, filled from the client's own records.
+ records=[];quote.invoices=[{id:'i',num:'F-9',n:'Facture de solde',amt:700,basis:'final'}];quote.accepted_data={f:{pay:'Virement bancaire ; solde à la livraison',fix:'Gratuites pendant 1 mois après la livraison'}};quote.steps=[{k:'live',done:true,d:'2026-12-11'}];
+ const bal=(await call('preview')).body.message;
+ for(const part of ['Bonjour Test,','Votre projet est maintenant en production.','devis D-1 que vous avez signé (« solde à la livraison »)','la facture de solde n° F-9, d’un montant de 700,00 €','identifiants, code source et cession des droits','pendant un mois après la livraison, soit jusqu’au 11 janvier 2027','devis complémentaire','avant le début des travaux','https://rdzoagbe.github.io/dzoft/espace/?projet=q&facture=i'])assert.ok(bal.includes(part),part);
+ assert.doesNotMatch(bal,/maintenance|undefined|null|NaN/);
+ quote.steps=[{k:'live',done:false,d:''}];const notLive=(await call('preview')).body.message;assert.doesNotMatch(notLive,/en production|jusqu’au/);assert.match(notLive,/pendant un mois après la livraison, tout défaut/);
+ quote.accepted_data={f:{pay:'Virement',fix:''}};const bare=(await call('preview')).body.message;assert.doesNotMatch(bare,/solde à la livraison/);assert.match(bare,/pendant la période de corrections indiquée sur votre devis/);
+ quote.accepted_data={f:{pay:'solde à la livraison',fix:'Gratuites pendant 3 mois'}};quote.steps=[{k:'live',done:true,d:'2026-11-30'}];receipts=[{invoice_id:'i',amount:200}];
+ const part2=(await call('preview')).body.message;assert.match(part2,/sur laquelle il reste 500,00 € à payer/);assert.match(part2,/pendant 3 mois après la livraison, soit jusqu’au 28 février 2027/);
+ const balEn=(await call('preview',{lang:'en'})).body.message;assert.match(balEn,/Hello Test,/);assert.match(balEn,/with 500\.00 € still due/);assert.match(balEn,/for 3 months after delivery, until 28 February 2027/);assert.doesNotMatch(balEn,/undefined|null|NaN/);receipts=[];
+ const sentBal=await call('email');assert.equal(sentBal.status,200);assert.ok(lastBody.textContent.includes('Dès réception du règlement'));assert.ok(lastBody.htmlContent.includes('white-space:pre-wrap'));
+ const custom=(records=[],await call('email',{message:'Texte modifié par Roland'}));assert.equal(custom.status,200);assert.ok(lastBody.textContent.startsWith('Texte modifié par Roland'));
+ // An ordinary invoice keeps the short reminder.
+ quote.invoices=[{id:'i',num:'F-8',n:'Facture d’acompte',amt:450}];assert.match((await call('preview')).body.message,/petit rappel concernant Facture d’acompte n° F-8/);
  records=[];quote.invoices=[];quote.accepted_total=1500;quote.accepted_data={f:{deppct:'30'}};quote.steps=[{k:'deposit',done:false}];
  const deposit=await call('preview',{invoice_id:'deposit',lang:'en'});assert.equal(deposit.status,200);assert.match(deposit.body.message,/450.00/);assert.match(deposit.body.message,/start your project/);assert.equal(deposit.body.deposit_only,true);assert.doesNotMatch(deposit.body.link,/facture=/);
  quote.steps[0].done=true;assert.equal((await call('preview',{invoice_id:'deposit'})).status,409);
- console.log('PASS: owner authorization, accepted/unpaid invoice guards, preview without sending, email dispatch and audit, duplicate prevention, optional copy address (validated, logged, never the main address twice), WhatsApp preparation and phone validation. All services mocked; no real messages sent.');
+ console.log('PASS: owner authorization, accepted/unpaid invoice guards, preview without sending, email dispatch and audit, duplicate prevention, optional copy address (validated, logged, never the main address twice), WhatsApp preparation and phone validation, balance-invoice wording built from the client’s records (FR/EN, with and without a delivery date, partial payment), still editable before sending. All services mocked; no real messages sent.');
 })().catch(e=>{console.error(e);process.exitCode=1});
