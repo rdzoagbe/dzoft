@@ -79,6 +79,44 @@ var changes=document.getElementById('c-changes');
 if(changes)billing.appendChild(changes);
 var care=document.getElementById('c-care');
 if(care)billing.appendChild(care.closest('.workspace-fold')||care);
+/* Payments, one subject at a time (15 Dec 2026, step 4 of the admin review): the tab was six phone screens long.
+   Three chips show one block each — invoices and payments (default), extra work, monthly care. The blocks themselves are
+   untouched (same elements, same forms, same server rules): a chip only shows or hides them. Any link or button that
+   aims at a block (« Ajouter un supplément », a follow-up line, #billing/c-changes…) shows that block first. */
+var moneyParts=[
+ {name:'invoices',fr:'Factures et paiements',en:'Invoices and payments',node:document.getElementById('c-inv')},
+ {name:'extras',fr:'Suppléments',en:'Extra work',node:changes},
+ {name:'care',fr:'Suivi mensuel',en:'Monthly care',node:care&&(care.closest('.workspace-fold')||care)}
+].filter(function(part){return part.node;});
+var moneyNav=document.createElement('div'),moneyNow='invoices';
+moneyNav.className='pf-filters money-parts';moneyNav.setAttribute('role','group');
+moneyNav.innerHTML=moneyParts.map(function(part){
+ return '<button type="button" data-money-part="'+part.name+'" aria-pressed="false"><b data-fr="'+part.fr+'" data-en="'+part.en+'">'+part.fr+'</b>'+(part.name==='extras'?' <span data-money-count hidden></span>':'')+'</button>';
+}).join('');
+if(moneyParts.length>1&&moneyParts[0].node.parentNode===billing)billing.insertBefore(moneyNav,moneyParts[0].node);
+function showMoney(id){
+ if(!moneyParts.some(function(part){return part.name===id;}))id='invoices';
+ moneyNow=id;
+ moneyParts.forEach(function(part){
+  part.node.hidden=moneyParts.length>1&&part.name!==id;
+  var chip=moneyNav.querySelector('[data-money-part="'+part.name+'"]');if(chip)chip.setAttribute('aria-pressed',String(part.name===id));
+ });
+ // The monthly-care block is a folded line elsewhere; chosen here, it opens.
+ var shown=moneyParts.filter(function(part){return part.name===id;})[0];
+ if(shown&&id==='care'&&shown.node.tagName==='DETAILS')shown.node.open=true;
+}
+function moneyFor(element){
+ var part=moneyParts.filter(function(x){return element&&x.node.contains(element);})[0];
+ if(part&&part.name!==moneyNow)showMoney(part.name);
+}
+function moneyCount(){
+ var badge=moneyNav.querySelector('[data-money-count]');if(!badge)return;
+ var n=0;try{n=window.DzoftProjectSummary&&window.DzoftProjectSummary.changes?window.DzoftProjectSummary.changes().length:0;}catch(_){n=0;}
+ badge.hidden=!n;badge.textContent=n?String(n):'';
+}
+moneyNav.addEventListener('click',function(event){var chip=event.target.closest('[data-money-part]');if(chip)showMoney(chip.dataset.moneyPart);});
+showMoney('invoices');
+document.addEventListener('dzoft:project-summary',moneyCount);
 // Documents: official PDFs first, then shared documents and the client's files (opened, not folded).
 var official=document.createElement('section');official.className='card ps-official';
 official.innerHTML='<h2 data-fr="Documents officiels" data-en="Official documents"></h2><div id="ps-docs" class="ps-docs" aria-live="polite"></div>';
@@ -136,6 +174,7 @@ function focusPane(id,target){
  if(target){
   var element=document.getElementById(target);
   if(element&&pane.contains(element)){
+   if(id==='billing')moneyFor(element);
    for(var node=element;node&&node!==pane;node=node.parentElement)
     if(node.tagName==='DETAILS')node.open=true;
    element.scrollIntoView({behavior:'smooth',block:'start'});
@@ -189,6 +228,7 @@ main.addEventListener('click',function(event){
  if(dest==='extra'){newExtra();return;}
  // Same addresses as the dashboard quick buttons, so the payment and publish forms open themselves.
  var deep={payment:'billing/pay',progress:'work/publish',message:'messages/c-msg'}[dest]||'messages/c-msg';
+ if(dest==='payment')showMoney('invoices'); // the payment form lives in the invoices block
  history.replaceState(history.state,'',location.pathname+location.search+'#'+deep);
  window.dispatchEvent(new HashChangeEvent('hashchange'));
  if(dest==='message')setTimeout(function(){var field=document.getElementById('reply');if(field)field.focus({preventScroll:true});},350);
@@ -202,12 +242,17 @@ function newExtra(){
   if(++tries<40)setTimeout(open,150);
  })();
 }
-window.DzoftProjectWorkspace={open:function(id){return select(id,{scroll:true});},newExtra:newExtra};
+window.DzoftProjectWorkspace={open:function(id){return select(id,{scroll:true});},newExtra:newExtra,
+ // Shows the Payments block that holds this element (or the named block) before anything scrolls to it.
+ money:function(what){if(typeof what==='string')showMoney(what);else moneyFor(what);return moneyNow;}};
 
 function translate(){
  nav.setAttribute('aria-label',tr('Rubriques du projet','Project sections'));
  buttons.forEach(translateNode);
+ moneyNav.setAttribute('aria-label',tr('Rubriques des paiements','Payment sections'));
+ moneyNav.querySelectorAll('[data-fr][data-en]').forEach(translateNode);
  if(window.DzoftProjectSummary)window.DzoftProjectSummary.render();
+ moneyCount();
  main.querySelectorAll('.project-panel-heading [data-fr][data-en],.ps-official>h2[data-fr],.project-focus-panel .project-more-tools>summary[data-fr],.project-focus-panel .workspace-fold>summary[data-fr]').forEach(translateNode);
 }
 document.addEventListener('dzoft:locale-change',translate);

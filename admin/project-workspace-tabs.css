@@ -170,3 +170,13 @@
 .md-item:has(input:checked){border-color:#4361EE;background:#eef1ff}
 .md-actions{display:flex;flex-wrap:wrap;gap:8px}
 .md-note{margin:8px 0 0;color:#647089;font-size:12.5px}
+
+/* Payments tab: one subject at a time (15 Dec 2026). Same chip style as the follow-up filters. */
+.money-parts{padding:0 0 14px;gap:8px}
+.money-parts button{min-height:44px;padding:9px 14px;font-size:14px;border-radius:10px}
+.money-parts button b{font-weight:650}
+.money-parts button span{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:#e9edff;color:#3448D6;font-size:12px;font-weight:700}
+.money-parts button[aria-pressed=true]{background:#3448D6;border-color:#3448D6;color:#fff}
+.money-parts button[aria-pressed=true] span{background:#fff}
+.money-parts button:focus-visible{outline:3px solid #9aacff;outline-offset:2px}
+@media print{.money-parts{display:none}}
