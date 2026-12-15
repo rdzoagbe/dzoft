@@ -223,3 +223,5 @@ body .money-off{display:none!important}
 .fp-actions small{font-size:12.5px;color:#647089}
 @media(max-width:600px){.fp-row{flex-direction:column;align-items:stretch}.fp-tools select{flex:1;max-width:none}}
 @media print{.fp-card{display:none}}
+/* Payment reminders under each unpaid invoice (15 Dec 2026) */
+.invoice-record-reminder{margin:6px 0 0;font-size:13px;color:#4b5570}

@@ -83,6 +83,15 @@ function items(){
   var k=JOURNAL[j.k]||JOURNAL.fait;
   out.push({t:t,dateOnly:true,kind:'journal',raw:true,label:tr('Journal · '+k[0],'Journal · '+k[1]),text:String(j.t)});
  });
+ // Payment reminders (15 Dec 2026): e-mail sent or WhatsApp prepared, from notifications.ref « payment:<quote>:<invoice>:<channel> ».
+ var invs=Array.isArray(q.invoices)?q.invoices:[];
+ (Array.isArray(d.sent)?d.sent:[]).forEach(function(n){
+  if(!n||(n.kind!=='payment_email'&&n.kind!=='payment_whatsapp'))return;
+  var parts=String(n.ref||'').split(':');if(parts[0]!=='payment'||parts[1]!==q.id)return;
+  var t=stamp(n.created_at);if(!t)return;
+  var inv=invs.filter(function(x){return x&&x.id===parts[2];})[0],num=inv?(inv.num||inv.n||''):'';
+  out.push({t:t,kind:'money',label:tr('Relance','Reminder'),text:(n.kind==='payment_email'?tr('Relance de paiement envoyée par e-mail','Payment reminder sent by email'):tr('Relance de paiement préparée dans WhatsApp','Payment reminder prepared in WhatsApp'))+(num?' · '+num:'')});
+ });
  // Feature status changes (feature-progress.js, private): one line per change.
  var FP=window.DzoftFeatureProgress,fp=q.feature_progress&&Array.isArray(q.feature_progress.items)?q.feature_progress.items:[];
  fp.forEach(function(f){(Array.isArray(f&&f.h)?f.h:[]).forEach(function(c){

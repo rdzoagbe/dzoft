@@ -54,6 +54,9 @@ const syntheticSb = `
      return window.__msgs.filter(m=>!one||m.client_id===one[1]).map(m=>Object.assign({},m)).sort((a,b)=>one?a.created_at.localeCompare(b.created_at):b.created_at.localeCompare(a.created_at));}
    if(table==='settings')return [{id:1,google_client_id:window.__gcid||null,payment:{},default_line_price:25,price_blocks:[{label:'Page supplémentaire',price:120,words:['page']}],
     price_tiers:[{key:'retouche',label:'Retouche',rule:'Moins de 30 minutes',price:10},{key:'petite',label:'Petite',rule:'Une demi-journée au plus',price:25}]}];
+   // remindedDays=N: one e-mail reminder for the unpaid final invoice, N days ago.
+   if(table==='notifications'&&/remindedDays=\\d+/.test(location.search)){const n=+/remindedDays=(\\d+)/.exec(location.search)[1];
+     return [{quote_id:qid,kind:'payment_email',ref:'payment:'+qid+':unpaid-final:email',created_at:new Date(Date.now()-n*864e5).toISOString(),ok:true}];}
    if(table==='project_events')return [{id:'synthetic-email-event',event_type:'payment_received',summary:'Synthetic payment notification',quote_id:qid,created_at:now}];
    if(table==='email_outbox')return [
     {id:'synthetic-client-email',event_id:'synthetic-email-event',recipient_role:'client',status:'sent',delivery_status:'delivered',sent_at:now,created_at:now},
@@ -1886,5 +1889,31 @@ test('Notifications in Paramètres: turn on asks permission first, registers thi
  await expect(box).toContainText('Désactivées sur cet appareil.');
  expect(await page.evaluate(()=>window.__fnCalls.filter(c=>c.name==='owner-push').map(c=>c.body.action))).toEqual(['key','subscribe','test','unsubscribe']);
  expect(await page.content()).not.toMatch(/private_key|privateKey/);
+ expect(errors).toEqual([]);
+});
+
+test('Payment reminders are tracked: last reminder under the invoice, in the timeline, and « À faire » waits 7 days',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211';
+ // Never chased: listed with « jamais relancée ».
+ await page.goto('admin/index.html?invoiceFixture=1',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('body')).toContainText('F-2026-0003');
+ await expect(page.locator('body')).toContainText('jamais relancée');
+ // Chased 2 days ago: waiting on the client, not in « À faire ».
+ await page.goto('admin/index.html?invoiceFixture=1&remindedDays=2',{waitUntil:'domcontentloaded'});
+ await page.waitForTimeout(600);
+ await expect(page.locator('body')).not.toContainText(/Paiement à vérifier · [^·]*· Synthetic/);
+ // Chased 9 days ago: back in « À faire ».
+ await page.goto('admin/index.html?invoiceFixture=1&remindedDays=9',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('body')).toContainText('dernière relance il y a 9 jours');
+ // Project page: the line under the invoice and the timeline.
+ await page.goto('admin/suivi.html?q='+q+'&invoiceFixture=1&remindedDays=2#billing',{waitUntil:'domcontentloaded'});
+ const inv=page.locator('.invoice-record',{hasText:'F-2026-0003'});
+ await expect(inv.locator('.invoice-record-reminder')).toContainText('Dernière relance : par e-mail le');
+ await expect(inv.locator('.invoice-record-reminder')).toContainText('prochaine relance proposée le');
+ await expect(page.locator('.invoice-record',{hasText:'F-2026-0001'}).locator('.invoice-record-reminder')).toHaveCount(0); // paid
+ await page.locator('[data-project-tab="work"]').click();
+ await expect(page.locator('#pa-feed')).toContainText('Relance de paiement envoyée par e-mail · F-2026-0003');
  expect(errors).toEqual([]);
 });
