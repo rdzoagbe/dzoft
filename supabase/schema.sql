@@ -2,7 +2,8 @@
 -- DZOFT · copie de référence du schéma Supabase (projet rzghbvmszbjlqkdjzpxc)
 -- Régénérée le 2026-11-17 directement depuis la base réelle (catalogue Postgres),
 -- mise à jour le 2026-11-18 (avoirs / credit notes, migration 20261118120000_credit_notes.sql)
--- et le 2026-12-15 (adresse GitHub du projet, migration 20261215120000_project_github_repo.sql) :
+-- et le 2026-12-15 (adresse GitHub du projet, migration 20261215120000_project_github_repo.sql ;
+-- avancement par fonction, migration 20261215140000_feature_progress.sql) :
 -- tables, contraintes, index, RLS et politiques, déclencheurs, droits, fonctions.
 --
 -- Ce fichier documente l'état de la base. Ce n'est PAS un script d'installation à
@@ -306,7 +307,8 @@ create table public.quotes (
   journal jsonb not null default '[]'::jsonb,
   progress_draft jsonb,
   progress_auto_draft jsonb,
-  github_repo text
+  github_repo text,
+  feature_progress jsonb
 );
 alter table public.quotes enable row level security;
 
@@ -468,6 +470,7 @@ alter table public.project_work_items add constraint project_work_items_status_c
 alter table public.project_work_items add constraint project_work_items_title_check CHECK (((length(btrim(title)) >= 3) AND (length(btrim(title)) <= 160)));
 alter table public.project_work_items add constraint project_work_items_unique_source UNIQUE (quote_id, source_date, source_group);
 alter table public.quotes add constraint quotes_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
+alter table public.quotes add constraint quotes_feature_progress_shape CHECK (((feature_progress IS NULL) OR ((jsonb_typeof(feature_progress) = 'object'::text) AND (COALESCE(jsonb_typeof((feature_progress -> 'items'::text)), ''::text) = 'array'::text) AND (jsonb_array_length((feature_progress -> 'items'::text)) <= 40) AND (octet_length((feature_progress)::text) <= 60000) AND (NOT jsonb_path_exists(feature_progress, '$."items"[*]?(@.type() != "object" || !(@."t".type() == "string") || !(@."s" == "planned" || @."s" == "working" || @."s" == "built" || @."s" == "tested" || @."s" == "validated"))'::jsonpath)))));
 alter table public.quotes add constraint quotes_github_repo_format CHECK (((github_repo IS NULL) OR (github_repo ~ '^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$'::text)));
 alter table public.quotes add constraint quotes_ext_link_check CHECK (((ext_link = ''::text) OR (ext_link ~* '^https://'::text)));
 alter table public.quotes add constraint quotes_lead_id_fkey FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE SET NULL;

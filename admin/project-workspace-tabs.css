@@ -199,3 +199,27 @@ body .money-off{display:none!important}
 .pa-more{margin:0 18px 16px}
 @media(max-width:600px){.pa-item{grid-template-columns:minmax(0,1fr) auto}.pa-tag{grid-column:1/-1;justify-self:start}}
 @media print{.pa-feed{display:none}}
+/* « Avancement par fonction » (feature-progress.js, 15 Dec 2026) */
+.fp-card{margin-top:16px}
+.fp-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 6px}
+.fp-card>header h3{margin:0}
+.fp-count{margin:2px 0 0;font-size:13px;font-weight:700;color:#3448D6;white-space:nowrap}
+.fp-hint{margin:0;padding:4px 18px 10px;font-size:13px;color:#647089}
+.fp-list{list-style:none;margin:0;padding:0 18px}
+.fp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eef1f6}
+.fp-main{min-width:0;display:grid;gap:5px}
+.fp-main b{font-size:14.5px;overflow-wrap:anywhere}
+.fp-main small{font-size:12.5px;color:#647089}
+.fp-bar{display:flex;gap:4px}
+.fp-bar i{width:26px;height:6px;border-radius:3px;background:#e1e6f2}
+.fp-bar i.on{background:#4361EE}
+.fp-bar i.fp-ok{background:#1f9d5c}
+.fp-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.fp-tools select{font:inherit;font-size:13.5px;min-height:36px;border:1px solid #cfd6e6;border-radius:8px;padding:4px 8px;background:#fff;max-width:190px}
+.fp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fp-add{display:flex;gap:8px;padding:12px 18px;border-top:1px solid #eef1f6}
+.fp-add input{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #cfd6e6;border-radius:8px;padding:8px 10px;min-height:38px}
+.fp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 18px 16px}
+.fp-actions small{font-size:12.5px;color:#647089}
+@media(max-width:600px){.fp-row{flex-direction:column;align-items:stretch}.fp-tools select{flex:1;max-width:none}}
+@media print{.fp-card{display:none}}

@@ -26,6 +26,7 @@ var KIND={
  work:['Travail','Work','work','blue'],
  quote:['Devis','Quote','money','grey'],
  github:['GitHub','GitHub','work','grey'],
+ feature:['Fonction','Feature','work','blue'],
  journal:['Journal privé','Private journal','private','grey']
 };
 // The event names the server really writes (project_events.event_type check in supabase/schema.sql).
@@ -41,7 +42,8 @@ var box=document.createElement('section');
 box.id='pa-feed';box.className='ps-card pa-feed';box.setAttribute('aria-labelledby','pa-title');
 function mount(){
  if(box.isConnected)return;
- var follow=document.getElementById('pf-follow');
+ // Below « Avancement par fonction » when it is there, else below « Suivis du projet ».
+ var follow=document.getElementById('fp-card')||document.getElementById('pf-follow');
  if(follow)follow.insertAdjacentElement('afterend',box);
  else{var heading=pane.querySelector('.project-panel-heading');if(heading)heading.insertAdjacentElement('afterend',box);else pane.prepend(box);}
 }
@@ -81,6 +83,12 @@ function items(){
   var k=JOURNAL[j.k]||JOURNAL.fait;
   out.push({t:t,dateOnly:true,kind:'journal',raw:true,label:tr('Journal · '+k[0],'Journal · '+k[1]),text:String(j.t)});
  });
+ // Feature status changes (feature-progress.js, private): one line per change.
+ var FP=window.DzoftFeatureProgress,fp=q.feature_progress&&Array.isArray(q.feature_progress.items)?q.feature_progress.items:[];
+ fp.forEach(function(f){(Array.isArray(f&&f.h)?f.h:[]).forEach(function(c){
+  var t=stamp(c&&c.d);if(!t)return;
+  out.push({t:t,dateOnly:true,kind:'feature',raw:true,text:String(f.t||'')+' → '+(FP?FP.label(c.s):c.s)});
+ });});
  // GitHub days (read by admin/github-journal.js from the address saved on the project): counts and fixed categories only,
  // never a commit text.
  var gh=window.DzoftGithubJournal;

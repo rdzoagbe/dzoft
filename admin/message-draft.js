@@ -18,6 +18,11 @@ var picked={};
 function data(){return window.DzoftProjectData||{};}
 function clientEnglish(){var c=data().C;return !!(c&&c.lang==='en');}
 function money(v,english){return new Intl.NumberFormat(english?'en-GB':'fr-FR',{style:'currency',currency:'EUR'}).format(Number(v)||0);}
+// What each status means for the client, in plain words (« Prévu » is not announced).
+var FEATURE={working:['en cours de réalisation.','in progress.'],
+ built:['réalisé, en cours de vérification de notre côté.','built, being checked on our side.'],
+ tested:['réalisé et vérifié de notre côté. Dites-nous si cela vous convient.','built and checked on our side. Let us know if it suits you.'],
+ validated:['validé par vous, merci.','approved by you, thank you.']};
 /* What can be mentioned, from the project's own records. Each item carries its sentence in French and in English. */
 function items(){
  var d=data(),q=d.Q,out=[];if(!q||!q.accepted_at)return out;
@@ -41,6 +46,14 @@ function items(){
    fr:'Le supplément '+(r.proposal_number||'')+price+' attend votre signature dans votre espace client. Rien n’est commencé sans votre accord.',
    en:'The extra '+(r.proposal_number||'')+priceEn+' is waiting for your signature in your client space. Nothing starts without your agreement.'});
  });
+ // Progress by feature (feature-progress.js): plain words, never « approved » unless the owner recorded the client's written approval.
+ var fp=q.feature_progress&&Array.isArray(q.feature_progress.items)?q.feature_progress.items:[];
+ fp.forEach(function(f){
+  if(!f||!String(f.t||'').trim()||!FEATURE[f.s])return;
+  var w=FEATURE[f.s];
+  out.push({id:'feat-'+f.id,feature:true,label:tr('Fonction : ','Feature: ')+f.t+' · '+(window.DzoftFeatureProgress?window.DzoftFeatureProgress.label(f.s):f.s),
+   fr:'• '+f.t+' : '+w[0],en:'• '+f.t+': '+w[1]});
+ });
  (Array.isArray(q.docs)?q.docs:[]).slice(0,6).forEach(function(doc,i){
   // Same rule as the client space (okDocs): a document without an https:// link is not shown to the client, so never announce it.
   if(!doc||!String(doc.n||'').trim()||!/^https:\/\//i.test(String(doc.u||'').trim()))return;
@@ -53,7 +66,11 @@ function items(){
 function compose(list){
  var c=data().C||{},name=String(c.nom||'').trim().split(/\s+/)[0]||'',english=clientEnglish();
  var lines=[(english?'Hello':'Bonjour')+(name?' '+name:'')+',',''];
- list.forEach(function(x){lines.push(english?x.en:x.fr);lines.push('');});
+ // The features go together, under one sentence, before the other information.
+ var feats=list.filter(function(x){return x.feature;}),others=list.filter(function(x){return !x.feature;});
+ if(feats.length){lines.push(english?'Here is where your project stands:':'Voici où en est votre projet :');
+  feats.forEach(function(x){lines.push(english?x.en:x.fr);});lines.push('');}
+ others.forEach(function(x){lines.push(english?x.en:x.fr);lines.push('');});
  lines.push(english?'Kind regards,':'Bien cordialement,','Roland · DZOFT');
  return lines.join('\n').slice(0,2000);
 }
@@ -82,9 +99,9 @@ box.addEventListener('click',function(e){
  if(reply.value.trim()&&!confirm(tr('Remplacer le texte déjà écrit par ce brouillon ?','Replace the text already written with this draft?')))return;
  reply.value=compose(chosen);reply.focus();
 });
-['dzoft:project-summary','dzoft:locale-change'].forEach(function(name){document.addEventListener(name,render);});
+['dzoft:project-summary','dzoft:locale-change','dzoft:project-data'].forEach(function(name){document.addEventListener(name,render);});
 window.DzoftMessageDraft={render:render,items:items,compose:compose,
- /* Other places (a « prepare a reminder » button) can pre-tick a kind of item: 'inv', 'step', 'chg' or 'doc'. */
+ /* Other places (a « prepare a reminder » button) can pre-tick a kind of item: 'inv', 'step', 'chg', 'doc' or 'feat'. */
  pick:function(kind){picked={};items().forEach(function(x){if(x.id.indexOf(kind+'-')===0)picked[x.id]=true;});render();}};
 render();
 })();
