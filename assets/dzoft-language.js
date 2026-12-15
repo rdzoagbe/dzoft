@@ -183,7 +183,12 @@ function dzoftDynamicEnglish(text){
   // new translation sources instead of being reverted to obsolete UI copy.
   const renderedText=new WeakMap(), renderedAttrs=new WeakMap();
   let locale='fr', observer, busy=false;
-  const translate=value=>{const raw=String(value||''), lead=(raw.match(/^\s*/)||[''])[0], tail=(raw.match(/\s*$/)||[''])[0], core=raw.trim().replace(/\s+/g,' ');return lead+(locale==='en'?(dzoftEnglish[core]||dzoftDynamicEnglish(core)):(dzoftFrenchMap[core]||core))+tail;};
+  // Text with no translation is returned exactly as it was: its line breaks and spaces are never squashed (15 Dec 2026,
+  // a payment reminder had lost its line breaks). Only a text the dictionary knows is replaced.
+  const translate=value=>{const raw=String(value||''), lead=(raw.match(/^\s*/)||[''])[0], tail=(raw.match(/\s*$/)||[''])[0], core=raw.trim().replace(/\s+/g,' ');
+    let out=locale==='en'?dzoftEnglish[core]:dzoftFrenchMap[core];
+    if(out==null&&locale==='en'){const d=dzoftDynamicEnglish(core);if(d!==core)out=d;}
+    return out==null?raw:lead+out+tail;};
   function process(root){
     if(!root||busy)return;
     busy=true;
@@ -195,7 +200,7 @@ function dzoftDynamicEnglish(text){
         while(w.nextNode())nodes.push(w.currentNode);
       }
       for(const n of nodes){
-        if(n.parentElement?.closest('script,style,svg,textarea,[data-no-translate]'))continue;
+        if(n.parentElement?.closest('script,style,svg,textarea,[contenteditable],[data-no-translate]'))continue; // never what people type
         const current=n.nodeValue;
         if(!originalText.has(n)||current!==renderedText.get(n))originalText.set(n,current);
         const output=translate(originalText.get(n));

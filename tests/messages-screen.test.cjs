@@ -28,7 +28,7 @@ test('unread messages refresh by themselves without redrawing the rest of the pa
 });
 test('client text is shown as written: never rewritten by the translator',()=>{
  assert.match(admin,/<span data-no-translate>' \+ esc\(m\.body\) \+ '<\/span>/);
- assert.match(lang,/closest\('script,style,svg,textarea,\[data-no-translate\]'\)/,'the translator leaves every text box alone');
+ assert.match(lang,/closest\('script,style,svg,textarea,(?:\[contenteditable\],)?\[data-no-translate\]'\)/,'the translator leaves every text box alone');
  for(const k of ['Sélectionnez une conversation','Rechercher un client ou un message','Ouvrir le projet'])assert.ok(lang.includes("'"+k+"':"),k);
 });
 

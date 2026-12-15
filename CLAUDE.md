@@ -282,7 +282,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   désactive le bouton.
   Retours à la ligne (15 déc. 2026, la relance arrivait en un seul bloc) : le traducteur de page (`dzoft-language.js`) réécrit les nœuds de
   texte et en écrase les retours à la ligne, y compris dans une zone de saisie pré-remplie ; la zone du message porte `data-no-translate`.
-  À faire lors de la revue : exclure toutes les zones de saisie dans le traducteur lui-même. Test `tests/reminder-result.test.cjs`.
+  Corrigé à la racine (15 déc. 2026) : un texte que le traducteur ne connaît pas est rendu exactement tel quel (retours à la ligne et
+  espaces gardés) ; seul un texte du dictionnaire est remplacé ; zones de saisie (`textarea`, `[contenteditable]`) jamais touchées.
+  Tests `tests/reminder-result.test.cjs`, `tests/dynamic-language-reactivity.test.cjs`, e2e « Page translator keeps line breaks ».
   Raccourci (14 déc. 2026, Roland ne trouvait pas le bouton, deux écrans plus bas) : en haut de l’onglet, sous les encaissements, « Relancer le
   paiement (e-mail ou WhatsApp) » avec le numéro et le reste dû ; il appuie sur le bouton de la facture (mêmes contrôles), affiché seulement
   tant qu’une facture impayée propose une relance. E2e « reminder shortcut ».
