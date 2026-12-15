@@ -229,6 +229,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   gratuites selon le devis (`f.fix`, avec la date de fin quand l’étape « Mise en ligne » est cochée et datée), nouvelles demandes sur devis
   complémentaire réglé avant les travaux. Jamais « maintenance » : le suivi mensuel est une autre prestation. Le texte reste modifiable dans la
   fenêtre avant l’envoi ; les autres factures gardent le rappel court. Test `tests/payment-reminder.test.cjs`.
+  Date de livraison (15 déc. 2026, demande de Roland : la date de fin des corrections doit toujours figurer) : la fenêtre de relance du solde
+  a un champ « Date de livraison (mise en ligne) », rempli par l’étape « Mise en ligne » du projet quand elle est cochée et datée ; sinon Roland
+  la saisit, le message est recalculé (`delivered` envoyé à la fonction, jamais enregistré sur le projet). La fin = livraison + durée du devis :
+  le contrat compte à partir de la livraison, pas de la date de la facture (souvent émise avant).
   Retours à la ligne (15 déc. 2026, la relance arrivait en un seul bloc) : le traducteur de page (`dzoft-language.js`) réécrit les nœuds de
   texte et en écrase les retours à la ligne, y compris dans une zone de saisie pré-remplie ; la zone du message porte `data-no-translate`.
   À faire lors de la revue : exclure toutes les zones de saisie dans le traducteur lui-même. Test `tests/reminder-result.test.cjs`.
