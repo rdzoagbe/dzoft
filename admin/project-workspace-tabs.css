@@ -179,4 +179,5 @@
 .money-parts button[aria-pressed=true]{background:#3448D6;border-color:#3448D6;color:#fff}
 .money-parts button[aria-pressed=true] span{background:#fff}
 .money-parts button:focus-visible{outline:3px solid #9aacff;outline-offset:2px}
+body .money-off{display:none!important}
 @media print{.money-parts{display:none}}

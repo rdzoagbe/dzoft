@@ -14,7 +14,8 @@ test('three chips: invoices and payments first, then extra work, then monthly ca
 test('a chip only shows or hides the existing blocks: nothing is moved, rebuilt or saved',()=>{
   const a=tabs.indexOf('function showMoney'),b=tabs.indexOf('function moneyFor');
   const body=tabs.slice(a,b);
-  assert.match(body,/part\.node\.hidden=moneyParts\.length>1&&part\.name!==id;/);
+  assert.match(body,/part\.node\.classList\.toggle\('money-off',moneyParts\.length>1&&part\.name!==id\);/);
+  assert.doesNotMatch(body,/\.hidden=/,'never the availability flag that suivi.html sets on each render');
   assert.doesNotMatch(body,/innerHTML|appendChild|remove\(|RDsb|fetch\(|rpc\(/);
 });
 
@@ -29,5 +30,13 @@ test('the extra-work chip counts the open proposals; chips are touch-sized and n
   assert.match(tabs,/document\.addEventListener\('dzoft:project-summary',moneyCount\);/);
   assert.match(css,/\.money-parts button\{min-height:44px/);
   assert.match(css,/@media print\{\.money-parts\{display:none\}\}/);
-  assert.match(html,/project-workspace-tabs\.js\?v=20261215-money/);
+  assert.match(html,/project-workspace-tabs\.js\?v=20261215-money2/);
+});
+
+test('overview and follow-up buttons name the block they open',()=>{
+  const summary=read('admin/project-summary.js');
+  for(const b of ['Préparer une relance','Voir le supplément','Ouvrir le brouillon','Voir la demande'])assert.match(summary,new RegExp("part:'(invoices|extras)',button:tr\\('"+b));
+  assert.match(summary,/if\(g\.dataset\.psPart&&W&&W\.money\)W\.money\(g\.dataset\.psPart\);/);
+  assert.match(follow,/if\(r\.go\.key==='deposit'\)\{if\(W\)W\.open\('billing'\);if\(W&&W\.money\)W\.money\('invoices'\);/);
+  assert.match(css,/body \.money-off\{display:none!important\}/);
 });

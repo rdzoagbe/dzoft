@@ -98,7 +98,8 @@ function showMoney(id){
  if(!moneyParts.some(function(part){return part.name===id;}))id='invoices';
  moneyNow=id;
  moneyParts.forEach(function(part){
-  part.node.hidden=moneyParts.length>1&&part.name!==id;
+  // A class, not `hidden`: suivi.html sets `hidden` itself (block available or not) on every render, and must keep that say.
+  part.node.classList.toggle('money-off',moneyParts.length>1&&part.name!==id);
   var chip=moneyNav.querySelector('[data-money-part="'+part.name+'"]');if(chip)chip.setAttribute('aria-pressed',String(part.name===id));
  });
  // The monthly-care block is a folded line elsewhere; chosen here, it opens.

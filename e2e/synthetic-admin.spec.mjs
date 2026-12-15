@@ -1335,6 +1335,15 @@ test('Payments tab: three chips show one block at a time; buttons that aim at a 
  await expect(inv).toBeVisible();await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
  await page.locator('#project-panel-billing [data-workspace-action="extra"]').click();
  await expect(extras).toBeVisible();await expect(chips.nth(1)).toHaveAttribute('aria-pressed','true');
+ // The chosen block survives a redraw of the project (suivi.html sets each block's availability on every render).
+ await chips.nth(1).click();
+ await page.evaluate(()=>{const b=document.getElementById('c-inv');b.hidden=false;document.getElementById('c-changes').hidden=false;});
+ await expect(inv).toBeHidden();await expect(extras).toBeVisible();
+ // An overview button opens Payments on the block it talks about, whatever chip was chosen before.
+ await page.locator('[data-project-tab="overview"]').click();
+ const relance=page.locator('#project-panel-overview [data-ps-go="billing"][data-ps-part="invoices"]').first();
+ await relance.click();
+ await expect(inv).toBeVisible();await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
  // The tab is much shorter than before, and switching chips wrote nothing.
  await chips.nth(0).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
