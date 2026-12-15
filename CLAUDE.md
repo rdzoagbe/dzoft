@@ -194,6 +194,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   « Ensuite · n autres choses à faire »), puis la carte du projet, qui affiche « En cours » au lieu de répéter l’étape à valider ; une facture
   ouverte se lit « Facture à régler : <nom> n° <numéro> » avec « Voir et payer » (avant : « Facture à vérifier »). Le bloc du solde et sa
   phrase (« n’est pas forcément exigible aujourd’hui ») ne changent pas. Test `tests/client-home-first-things.test.cjs`, e2e « Client home ».
+- Espace client, fiche projet (15 déc. 2026, étape 6) : les titres de cartes sont en ligne (`.card>h2` en flex) ; un titre fait d’un texte et
+  d’un nom (validation attendue, documents officiels, factures, fichiers du projet) est enveloppé dans un seul `<span>` pour se lire d’une
+  traite. L’en-tête du projet affiche « En cours » quand l’étape en cours attend la validation du client (elle a sa carte juste dessous).
+  Test `tests/client-titles-one-piece.test.cjs`, e2e « Client project page ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
