@@ -248,7 +248,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
 <script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215" defer></script>
 <link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
-<link rel="stylesheet" href="settings-redesign.css?v=20261117-blue">
+<link rel="stylesheet" href="settings-redesign.css?v=20261215-push">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261215-first">
@@ -502,6 +502,15 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           </div>
         </details>
 
+        <details class="settings-fold" id="settings-push" name="dzoft-settings">
+        <summary id="settings-push-heading">
+          <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <span class="settings-fold-label"><strong>Notifications</strong><small>Sur ce téléphone ou cet ordinateur</small></span>
+          <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </summary>
+          <div class="settings-fold-body" id="owner-push"><p style="color:var(--mute)">Vérification de cet appareil…</p></div>
+        </details>
+
         <details class="settings-fold" id="settings-payment" name="dzoft-settings">
         <summary id="settings-payment-heading">
           <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h5"/></svg></span>
@@ -637,6 +646,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 
 <script src="sb.js?v=20261118-mfa7d"></script>
 <script src="backup.js?v=20261118-drive2"></script>
+<script src="owner-push.js?v=20261215-push"></script>
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <script>

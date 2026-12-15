@@ -106,7 +106,10 @@ const syntheticSb = `
    if(name==='brevo_delivery_monitor')return {webhook_configured:false,poll_enabled:true,received_events:1};
    return {};
   },
-  fn:async()=>({}),
+  fn:async(name,body)=>{window.__fnCalls=(window.__fnCalls||[]).concat([{name,body:JSON.parse(JSON.stringify(body||{}))}]);
+    if(name==='owner-push'&&body&&body.action==='key')return {public_key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
+    if(name==='owner-push'&&body&&body.action==='test')return {ok:true,devices:1};
+    return {};},
   files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),upload:()=>Promise.reject(Error('Read-only fixture'))},
   insert:(table,values)=>{window.__syntheticCalls.push('insert:'+table);
     if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
@@ -1847,5 +1850,41 @@ test('Page translator keeps line breaks of any text it does not translate, in Fr
  expect(r.box).toBe('Bonjour Camille,\n\nLa facture   F-2026-0003 reste à régler.\nBien cordialement,');
  expect(r.known).toBe('Record verified payment'); // the dictionary still works
  expect(r.edit).toBe('Enregistrer un encaissement vérifié'); // typed text is never rewritten
+ expect(errors).toEqual([]);
+});
+
+test('Notifications in Paramètres: turn on asks permission first, registers this device, test and turn off, nothing secret in the page',async({page})=>{
+ await syntheticOwner(page);
+ await page.addInitScript(()=>{
+  // Stand-in for the browser push service (not reachable in the test browser).
+  let sub=null;
+  const fake={endpoint:'https://push.example.invalid/device-1',toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'BPfakeKeyForTestsOnly1234567890abcdefghijklmnopqrstu',auth:'fakeAuth123456'}};},unsubscribe:async()=>{sub=null;return true;}};
+  const pm={getSubscription:async()=>sub,subscribe:async(o)=>{window.__subscribeOptions={userVisibleOnly:o.userVisibleOnly,keyLength:o.applicationServerKey.length};sub=fake;return fake;}};
+  window.PushManager=window.PushManager||function(){};
+  Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{register:async()=>({}),getRegistration:async()=>({pushManager:pm}),ready:Promise.resolve({pushManager:pm})}});
+  window.__permissionAsked=0;
+  window.Notification=function(){};window.Notification.permission='default';
+  window.Notification.requestPermission=async()=>{window.__permissionAsked++;window.Notification.permission='granted';return 'granted';};
+ });
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});
+ await page.locator('#settings-push>summary').click();
+ const box=page.locator('#owner-push');
+ await expect(box).toContainText('Désactivées sur cet appareil.');
+ await expect(box).toContainText('jamais le texte d’un message ni un montant');
+ await box.locator('[data-push-on]').click();
+ await expect(box).toContainText('Activées sur cet appareil');
+ expect(await page.evaluate(()=>window.__permissionAsked)).toBe(1);
+ expect(await page.evaluate(()=>window.__subscribeOptions)).toEqual({userVisibleOnly:true,keyLength:65});
+ const calls=await page.evaluate(()=>(window.__fnCalls||[]).filter(c=>c.name==='owner-push').map(c=>c.body.action));
+ expect(calls).toEqual(['key','subscribe']);
+ const sent=await page.evaluate(()=>window.__fnCalls.find(c=>c.body.action==='subscribe').body);
+ expect(sent.subscription.endpoint).toBe('https://push.example.invalid/device-1');
+ await box.locator('[data-push-test]').click();
+ await expect(box).toContainText('Test envoyé');
+ await box.locator('[data-push-off]').click();
+ await expect(box).toContainText('Désactivées sur cet appareil.');
+ expect(await page.evaluate(()=>window.__fnCalls.filter(c=>c.name==='owner-push').map(c=>c.body.action))).toEqual(['key','subscribe','test','unsubscribe']);
+ expect(await page.content()).not.toMatch(/private_key|privateKey/);
  expect(errors).toEqual([]);
 });
