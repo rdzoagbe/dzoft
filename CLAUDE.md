@@ -216,6 +216,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   invitation) lisent `clientPhone()` = téléphone de la fiche, sinon un « contact » qui n’est qu’un numéro ; un numéro tapé est gardé sur la fiche
   si elle n’en a pas (`rememberPhone`, fonction Edge `payment-reminder`), jamais écrasé. Nouveau devis : ligne contact = e-mail · téléphone.
   Tests `tests/client-phone.{test.cjs,sql}`, e2e « Client phone ».
+  « Prévenir aussi par WhatsApp » (16 déc. 2026, choix de Roland : un geste, l’e-mail part seul, WhatsApp prêt) : après « Publier et notifier »
+  ou un paiement enregistré avec e-mail au client, `admin/client-whatsapp.js` (événement `dzoft:client-notified` de `project-tracking.js`)
+  propose le même message court dans la langue du client, avec le lien vers sa fiche projet (`espace/?projet=…` avec compte, sinon son lien
+  privé, avec confirmation) et le numéro de la fiche ; il ouvre seulement WhatsApp, Roland appuie sur Envoyer. Rien d’enregistré, sauf un
+  numéro tapé quand la fiche n’en a pas. SMS automatique (payant, Brevo) : pas fait, à décider. Tests `tests/client-whatsapp.test.cjs`, e2e « Prévenir aussi ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
