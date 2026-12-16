@@ -734,7 +734,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   function parseRequest(txt){
     var r = {}, rest = [], map = {
       'prénom':'prenom', 'prenom':'prenom', 'activité':'activite', 'activite':'activite', 'projet':'projet', 'budget':'budget',
-      'éléments à prévoir':'elements', 'elements':'elements', 'pour me répondre':'contact', 'contact':'contact', 'email':'contact', 'message':'message'
+      'éléments à prévoir':'elements', 'elements':'elements', 'pour me répondre':'contact', 'contact':'contact', 'email':'contact', 'téléphone':'phone', 'telephone':'phone', 'phone':'phone', 'how to reach me':'contact', 'message':'message'
     };
     txt = txt.normalize('NFC').replace(/[\u00a0\u202f]/g, ' ');
     txt.split(/\r?\n/).forEach(function(line){
@@ -752,7 +752,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var r = parseRequest($('importtext').value);
     if (r.prenom) setField('cname', r.prenom);
     if (r.activite) setField('corg', r.activite);
-    if (r.contact) setField('ccontact', r.contact);
+    if (r.contact || r.phone) setField('ccontact', [r.contact, r.phone].filter(Boolean).filter(function(x, i, l){ return l.indexOf(x) === i; }).join(' · '));
     var idea = [r.message, r.budget ? 'Budget indiqué : ' + r.budget : ''].filter(Boolean).join('\n\n');
     if (idea) setField('desc', idea);
     var proj = (r.projet || '').toLowerCase(), idx = -1;

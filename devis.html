@@ -708,6 +708,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
           <h2 class="full wiz-title" tabindex="-1">Où puis-je vous répondre ?</h2>
           <div><label for="prenom">Votre prénom</label><input id="prenom" name="prenom" autocomplete="given-name" required></div>
           <div><label for="contact">Votre e-mail ou téléphone, pour vous répondre</label><p class="fhelp">Obligatoire uniquement pour l’envoi direct ; facultatif avec WhatsApp ou e-mail.</p><input id="contact" name="contact" autocomplete="email" placeholder="Ex. : nom@exemple.fr ou 06 12 34 56 78"></div>
+          <div><label for="phone">Votre téléphone (facultatif)</label><p class="fhelp">Pour vous écrire sur WhatsApp si vous le souhaitez.</p><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="Ex. : 06 12 34 56 78"></div>
           <p class="full wiz-recap" id="wiz-recap" hidden></p>
           <p class="full privacy" id="pay-note"><b>Paiement.</b> Pour un projet de moins de 500 €, le prix est réglé en totalité avant le démarrage ; à partir de 500 €, 50 % avant le démarrage et le solde à la livraison. Le devis est gratuit et ne vous engage pas tant que vous ne l’avez pas accepté.</p>
           <p class="in full" id="acc-in" hidden>Connecté avec <b id="acc-who"></b> : votre demande sera ajoutée à votre espace. <a href="espace/">Ouvrir mon espace</a></p>
@@ -813,6 +814,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     var items = picked();
     if (items) L.push('Comptes et frais à prévoir : ' + items);
     if ((d.get('contact') || '').trim()) L.push('Pour me répondre : ' + d.get('contact').trim());
+    if ((d.get('phone') || '').trim()) L.push('Téléphone : ' + d.get('phone').trim());
     var details = brief(d);
     if (details) { L.push(''); L.push(details); }
     return L.join('\n');
@@ -851,9 +853,11 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       message: brief(d), source: source,
       email: accEmail().toLowerCase().slice(0, 200)
     };
+    var tel = (d.get('phone') || '').trim();
+    if (/^\+?[0-9][0-9 ().-]{5,38}$/.test(tel)) row.phone = tel;
     if (me) row.user_id = me.id;
     if (d.get('_gotcha')) return Promise.resolve(false);
-    var sig = JSON.stringify([row.prenom, row.projet, row.contact, row.elements, row.message, row.email]);
+    var sig = JSON.stringify([row.prenom, row.projet, row.contact, row.phone || '', row.elements, row.message, row.email]);
     if (sig === lastLead) return lastLeadPromise || Promise.resolve(true);
     lastLead = sig;
     lastLeadPromise = window.RDsb.submitLead(row, !!me).then(function(){ return true; }, function(){ if (lastLead === sig) lastLead = ''; return false; });
@@ -881,7 +885,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     var data = {
       _subject: 'Demande de devis - ' + (d.get('prenom') || '').trim(),
       prenom: (d.get('prenom') || '').trim(), activite: (d.get('activite') || '').trim(),
-      projet: projet(d), budget: d.get('budget'), contact: contact, espace_client: me ? me.email : 'non',
+      projet: projet(d), budget: d.get('budget'), contact: contact, telephone: (d.get('phone') || '').trim(), espace_client: me ? me.email : 'non',
       elements: picked() || 'Aucun',
       objectif: d.get('objectif') ? label('objectif') : '', pages: d.get('projet') === 'Site vitrine' && d.get('pages') ? label('pages') : '',
       zone: (d.get('zone') || '').trim(), actions: selectedChoices('actions'), assets: selectedChoices('assets'), site_existant: (d.get('site_existant') || '').trim(),

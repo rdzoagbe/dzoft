@@ -210,6 +210,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   secret Vault `dzoft_owner_push_token`) ; fonction Edge `owner-push` (Verify JWT coupé : propriétaire + second facteur, ou base avec le
   secret) qui crée une seule fois la paire de clés et la garde dans le schéma privé (jamais dans Git). Sur iPhone : app installée seulement
   (iOS 16.4+). Tests `tests/owner-push.{test.cjs,sql}`, e2e « Notifications in Paramètres ».
+- Coordonnées saisies une fois (16 déc. 2026, demande de Roland) : téléphone à part sur la fiche client (`clients.phone`, « Téléphone (WhatsApp) »)
+  et dans la demande de devis (`leads.phone`, champ facultatif de `devis.html` / `en/quote.html`, envoyé seulement si c’est un numéro ; format
+  vérifié par la base), migration `20261216090000_client_phone.sql`. Toutes les fenêtres WhatsApp de la fiche projet (facture, relance, supplément,
+  invitation) lisent `clientPhone()` = téléphone de la fiche, sinon un « contact » qui n’est qu’un numéro ; un numéro tapé est gardé sur la fiche
+  si elle n’en a pas (`rememberPhone`, fonction Edge `payment-reminder`), jamais écrasé. Nouveau devis : ligne contact = e-mail · téléphone.
+  Tests `tests/client-phone.{test.cjs,sql}`, e2e « Client phone ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui

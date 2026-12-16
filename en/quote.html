@@ -707,6 +707,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
           <h2 class="full wiz-title" tabindex="-1">Where can I reply to you?</h2>
           <div><label for="prenom">Your first name</label><input id="prenom" name="prenom" autocomplete="given-name" required></div>
           <div><label for="contact">Your email or phone, so I can reply</label><p class="fhelp">Needed only for direct form submission; optional for WhatsApp or email.</p><input id="contact" name="contact" autocomplete="email" placeholder="e.g. name@example.com or +44 7700 900123"></div>
+          <div><label for="phone">Your phone (optional)</label><p class="fhelp">So I can message you on WhatsApp if you wish.</p><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +44 7700 900123"></div>
           <p class="full wiz-recap" id="wiz-recap" hidden></p>
           <p class="full privacy" id="pay-note"><b>Payment.</b> For a project under €500, the price is paid in full before work starts; from €500, 50% before the start and the balance on delivery. The quote is free and does not commit you until you accept it.</p>
           <p class="in full" id="acc-in" hidden>Signed in as <b id="acc-who"></b>: your request will be added to your client area. <a href="../espace/">Open my client area</a></p>
@@ -816,6 +817,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     var items = picked();
     if (items) L.push('Accounts and costs to discuss: ' + items);
     if ((d.get('contact') || '').trim()) L.push('How to reach me: ' + d.get('contact').trim());
+    if ((d.get('phone') || '').trim()) L.push('Phone: ' + d.get('phone').trim());
     var details = brief(d);
     if (details) { L.push(''); L.push(details); }
     return L.join('\n');
@@ -854,9 +856,11 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       message: brief(d), source: source,
       email: accEmail().toLowerCase().slice(0, 200)
     };
+    var tel = (d.get('phone') || '').trim();
+    if (/^\+?[0-9][0-9 ().-]{5,38}$/.test(tel)) row.phone = tel;
     if (me) row.user_id = me.id;
     if (d.get('_gotcha')) return Promise.resolve(false);
-    var sig = JSON.stringify([row.prenom, row.projet, row.contact, row.elements, row.message, row.email]);
+    var sig = JSON.stringify([row.prenom, row.projet, row.contact, row.phone || '', row.elements, row.message, row.email]);
     if (sig === lastLead) return lastLeadPromise || Promise.resolve(true);
     lastLead = sig;
     lastLeadPromise = window.RDsb.submitLead(row, !!me).then(function(){ return true; }, function(){ if (lastLead === sig) lastLead = ''; return false; });
@@ -884,7 +888,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     var data = {
       _subject: 'Demande de devis (site en anglais) - ' + (d.get('prenom') || '').trim(), langue: 'anglais',
       prenom: (d.get('prenom') || '').trim(), activite: (d.get('activite') || '').trim(),
-      projet: projet(d), budget: d.get('budget'), contact: contact, espace_client: me ? me.email : 'non',
+      projet: projet(d), budget: d.get('budget'), contact: contact, telephone: (d.get('phone') || '').trim(), espace_client: me ? me.email : 'non',
       elements: picked() || 'Aucun',
       objectif: d.get('objectif') ? label('objectif') : '', pages: d.get('projet') === 'Site vitrine' && d.get('pages') ? label('pages') : '',
       zone: (d.get('zone') || '').trim(), actions: selectedChoices('actions'), assets: selectedChoices('assets'), site_existant: (d.get('site_existant') || '').trim(),

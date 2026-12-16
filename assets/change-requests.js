@@ -588,6 +588,7 @@ function bindOwner(root,options){
     var body=q('[data-share-body]').value.trim();if(!body)return;
     if(secretMode&&!global.confirm('Ce message contient un lien privé donnant accès au dossier. Avez-vous vérifié que ce numéro est bien celui du client ?'))return;
     var w=global.open('https://wa.me/'+digits+'?text='+encodeURIComponent(body),'_blank');
+    if(typeof opt.onPhone==='function')opt.onPhone(q('[data-share-phone]').value); // kept on the client record if it has none
     if(w)w.opener=null;else q('[data-share-status]').textContent='Autorisez les fenêtres contextuelles pour ouvrir WhatsApp.';
   };
   if(!proposal.sent_at){

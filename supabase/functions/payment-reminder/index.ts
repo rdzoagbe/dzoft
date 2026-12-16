@@ -52,7 +52,7 @@ Deno.serve(async req => {
     if (!["preview","email","whatsapp"].includes(b.action)) return reply({error:"Action inconnue"},400);
     const {data:q,error:qe} = await db.from("quotes").select("id,numero,client_id,shared,accepted_at,deleted_at,invoices,steps,accepted_total,accepted_data").eq("id",b.quote_id).maybeSingle();
     if (qe || !q || !q.shared || !q.accepted_at || q.deleted_at) return reply({error:"Le devis doit être accepté et visible dans l’espace client."},409);
-    const {data:c,error:ce} = await db.from("clients").select("id,nom,email,contact,user_id,lang").eq("id",q.client_id).maybeSingle();
+    const {data:c,error:ce} = await db.from("clients").select("id,nom,email,contact,phone,user_id,lang").eq("id",q.client_id).maybeSingle();
     if (ce || !c) return reply({error:"Client introuvable"},404);
     // Message language: as chosen in the reminder window, otherwise the language saved by the client.
     const english = b.lang === "en" || b.lang === "fr" ? b.lang === "en" : c.lang === "en";
@@ -86,13 +86,13 @@ Deno.serve(async req => {
     if (b.action === "preview") {
       const {data:history,error} = await db.from("notifications").select("kind,created_at,ok,error,recipient").eq("quote_id",q.id).like("ref",`payment:${q.id}:${inv.id}:%`).order("created_at",{ascending:false}).limit(8);
       if(error) throw error;
-      return reply({lang:english?"en":"fr",deposit_only:depositOnly,invoice_id:inv.id,client:c.nom,email:to,phone:phone(c.contact),amount,number:inv.num,message,link,balance:!depositOnly && inv.basis === 'final',delivery,delivery_recorded:!!recorded,has_pdf:!!inv.file,invoices:invoices.map((x:any)=>({id:x.id,label:`${x.num} · ${x.n || "Facture"} · ${x.amt} €`})),history});
+      return reply({lang:english?"en":"fr",deposit_only:depositOnly,invoice_id:inv.id,client:c.nom,email:to,phone:phone(c.phone) || phone(c.contact),amount,number:inv.num,message,link,balance:!depositOnly && inv.basis === 'final',delivery,delivery_recorded:!!recorded,has_pdf:!!inv.file,invoices:invoices.map((x:any)=>({id:x.id,label:`${x.num} · ${x.n || "Facture"} · ${x.amt} €`})),history});
     }
     // Optional second address, typed by the owner in the reminder window (e-mail only): one copy, never the main address again.
     const cc = b.action === "email" ? String(b.cc || "").trim() : "";
     if (cc && (cc.length > 254 || !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(cc))) return reply({error:"Adresse en copie invalide."},400);
     if (cc && cc.toLowerCase() === to.toLowerCase()) return reply({error:"L’adresse en copie est déjà le destinataire principal."},400);
-    const recipient = b.action === "email" ? (to && cc ? `${to}, copie : ${cc}` : to) : phone(b.phone || c.contact);
+    const recipient = b.action === "email" ? (to && cc ? `${to}, copie : ${cc}` : to) : phone(b.phone || c.phone || c.contact);
     if (!recipient) return reply({error:b.action === "email" ? "Ajoutez l’adresse e-mail à la fiche client." : "Saisissez un numéro WhatsApp valide avec indicatif international."},400);
     const text = String(b.message || message).trim();
     if (!text || text.length > 3000) return reply({error:"Message requis, 3 000 caractères maximum."},400);
@@ -111,6 +111,9 @@ Deno.serve(async req => {
       if(b.action === "whatsapp") {
         const {error} = await db.from("notifications").update({ok:true,error:"Message préparé : envoi à confirmer dans WhatsApp"}).eq("id",id);
         if(error) throw error;
+        // A number typed in the window is kept on the client record when it has none (16 Dec 2026): typed once.
+        const typed = String(b.phone || "").trim();
+        if (!String(c.phone || "").trim() && phone(typed) && typed.length <= 40) await db.from("clients").update({phone:typed}).eq("id",c.id);
         return reply({ok:true,url:"https://wa.me/"+recipient+"?text="+encodeURIComponent(text),status:"prepared"});
       }
       const key=Deno.env.get("BREVO_API_KEY"); if(!key) throw new Error("Service e-mail non configuré");
