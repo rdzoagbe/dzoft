@@ -30,7 +30,7 @@ test('every WhatsApp box of the project page reads the client phone and remember
   assert.match(f,/select\("id,nom,email,contact,phone,user_id,lang"\)/);
   assert.match(f,/phone:phone\(c\.phone\) \|\| phone\(c\.contact\)/);
   assert.match(f,/phone\(b\.phone \|\| c\.phone \|\| c\.contact\)/);
-  assert.match(f,/if \(!String\(c\.phone \|\| ""\)\.trim\(\) && phone\(typed\)/);
+  assert.match(f,/if \(!String\(c\.phone \|\| ""\)\.trim\(\) && phone\(typedPhone\)/);
 });
 test('the quote request form asks for an optional phone, in French and English, sent only when it is a number',()=>{
   for(const [f,label,line] of [['devis.html','Votre téléphone (facultatif)','Téléphone : '],['en/quote.html','Your phone (optional)','Phone: ']]){

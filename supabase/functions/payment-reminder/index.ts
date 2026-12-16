@@ -112,8 +112,8 @@ Deno.serve(async req => {
         const {error} = await db.from("notifications").update({ok:true,error:"Message préparé : envoi à confirmer dans WhatsApp"}).eq("id",id);
         if(error) throw error;
         // A number typed in the window is kept on the client record when it has none (16 Dec 2026): typed once.
-        const typed = String(b.phone || "").trim();
-        if (!String(c.phone || "").trim() && phone(typed) && typed.length <= 40) await db.from("clients").update({phone:typed}).eq("id",c.id);
+        const typedPhone = String(b.phone || "").trim();
+        if (!String(c.phone || "").trim() && phone(typedPhone) && typedPhone.length <= 40) await db.from("clients").update({phone:typedPhone}).eq("id",c.id);
         return reply({ok:true,url:"https://wa.me/"+recipient+"?text="+encodeURIComponent(text),status:"prepared"});
       }
       const key=Deno.env.get("BREVO_API_KEY"); if(!key) throw new Error("Service e-mail non configuré");
