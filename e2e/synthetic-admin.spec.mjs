@@ -632,6 +632,39 @@ test('Unpaid official invoice routes to verified receipt editor without recordin
 });
 
 
+test('After a recorded payment e-mail, « Prévenir aussi par WhatsApp » is written and only opens WhatsApp',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('dialog',d=>d.accept());
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1&phoneFixture=1',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{window.__opened=[];window.open=(u)=>{window.__opened.push(String(u));return {opener:null,closed:false,close(){}};};});
+ await page.locator('[data-project-tab="billing"]').click();
+ const final=page.locator('#invs .invr').filter({hasText:'F-2026-0003'});
+ await final.locator('details.invoice-record-more>summary').click();
+ await final.locator('[data-a="record-payment"]').click();
+ const form=page.locator('#tracking-admin details.tracking-editor:not(.tracking-report-editor)>form');
+ await expect(form).toBeVisible();
+ const notify=form.locator('input[name="notify"]');
+ await form.locator('select[name="method"]').selectOption({index:1});
+ if(!(await notify.isChecked()))await notify.check();
+ await form.locator('button[type=submit]').click();
+ await expect.poll(()=>page.evaluate(()=>window.__syntheticCalls.filter(v=>v==='rpc:record_project_payment').length)).toBe(1);
+ const bar=page.locator('#client-wa-bar');
+ await expect(bar).toBeVisible();
+ await expect(bar.locator('[data-wa-phone]')).toHaveValue('+33 6 98 76 54 32');
+ await expect(bar.locator('[data-wa-text]')).toHaveValue(/j’ai bien reçu votre paiement de 700,00\s€ pour le projet D-SYNTHETIC-001/);
+ await expect(bar.locator('[data-wa-text]')).toHaveValue(/espace\/(\?projet=|#)/);
+ // Opening WhatsApp sends nothing and saves nothing: the client record already has its phone.
+ const before=await page.evaluate(()=>window.__syntheticCalls.length);
+ await bar.locator('[data-wa-go]').click();
+ await expect.poll(()=>page.evaluate(()=>window.__opened.filter(u=>u.startsWith('https://wa.me/')).length)).toBe(1);
+ expect(await page.evaluate(()=>window.__opened.find(u=>u.startsWith('https://wa.me/')))).toMatch(/^https:\/\/wa\.me\/33698765432\?text=/);
+ expect(await page.evaluate(n=>window.__syntheticCalls.slice(n),before)).toEqual([]);
+ await bar.locator('[data-wa-later]').click();
+ await expect(bar).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+
 test('Settings language reacts to updated text and accessible labels, but never client-authored content',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));

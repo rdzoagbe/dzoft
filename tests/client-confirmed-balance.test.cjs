@@ -75,7 +75,7 @@ test('both client home and project overview use live tracking RPC, not invoice t
  assert.match(snippet,/Loading verified project balance/);
  assert.match(snippet,/paymentShortcut\(q\)/);
  assert.equal((portal.match(/\+\s*paymentSummary\(q\)/g)||[]).length,2);
- assert.match(portal,/project-tracking\.js\?v=(?:20261215-repo|20261120-balance2)/);
+ assert.match(portal,/project-tracking\.js\?v=(?:20261216-wa|20261215-repo|20261120-balance2)/);
 });
 
 test('payments tab distinguishes remaining project debt from due-now collection',()=>{

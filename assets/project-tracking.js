@@ -222,13 +222,15 @@
       var shouldNotify=form.elements.notify.checked;
       sb.rpc('confirm_project_payment_status',{p_quote:q.id,p_id:id,p_received_on:date.value,p_notify:shouldNotify},true).then(function(){
         status(msg,shouldNotify?t('Paiement reçu et enregistré. Notification mise en file.','Payment confirmed. Notification queued.'):t('Paiement reçu et enregistré, sans e-mail.','Payment confirmed, no email.'));
-        if(shouldNotify)notify(sb);setTimeout(reload,850);
+        if(shouldNotify){notify(sb);told('payment');}setTimeout(reload,850);
       }).catch(function(err){b.disabled=false;status(msg,friendly(err),true);});
     };
   });
  }
  function updates(d){var seen={};var recent=d.updates.filter(function(u){if(seen[u.category])return false;seen[u.category]=true;return true;});return '<div class="tracking-updates">'+(recent.length?recent.map(function(u){return '<article><div><b>'+esc(label(categories,u.category))+'</b><span class="tracking-status">'+esc(label(statuses,u.status))+'</span></div><p>'+esc(u.summary)+'</p><small>'+day(u.created_at)+'</small></article>';}).join(''):'<p class="tracking-help">'+t('Les prochains résumés publiés apparaîtront ici.','Published progress summaries will appear here.')+'</p>')+'</div>'+(d.updates.length>recent.length?'<details><summary>'+t('Historique des publications','Publication history')+'</summary>'+d.updates.map(function(u){return '<p><b>'+esc(label(categories,u.category))+'</b> · '+esc(label(statuses,u.status))+' · '+day(u.created_at)+'<br>'+esc(u.summary)+'</p>';}).join('')+'</details>':'');}
  function field(text,html,cls){return '<label'+(cls?' class="'+cls+'"':'')+'>'+text+html+'</label>';}
+ // After an e-mail to the client, the project page offers the same news on WhatsApp (admin/client-whatsapp.js, 16 Dec 2026).
+ function told(kind,amount){try{document.dispatchEvent(new CustomEvent('dzoft:client-notified',{detail:{kind:kind,amount:amount}}));}catch(e){}}
  function status(box,text,error){box.textContent=text;box.className='tracking-message'+(error?' error':'');}
  function friendly(err){var m=String(err&&err.message||'');
   if(/Payment method unchanged/.test(m))return t('Le mode de paiement est déjà celui sélectionné.','That is already the recorded payment method.');
@@ -435,7 +437,7 @@
     if(!confirm(review))return;
     b.disabled=true;status(msg,t('Enregistrement…','Saving…'));
     sb.rpc(unbilled?'record_project_payment_unbilled':'record_project_payment',payload,true).then(function(){
-     key=crypto.randomUUID();newKey=crypto.randomUUID();status(msg,payload.p_notify?t('Paiement enregistré. E-mails mis en file d’envoi.','Payment recorded. Emails queued.'):t('Paiement enregistré, sans e-mail.','Payment recorded, no email sent.'));if(payload.p_notify)notify(sb);setTimeout(reload,1200);
+     key=crypto.randomUUID();newKey=crypto.randomUUID();status(msg,payload.p_notify?t('Paiement enregistré. E-mails mis en file d’envoi.','Payment recorded. Emails queued.'):t('Paiement enregistré, sans e-mail.','Payment recorded, no email sent.'));if(payload.p_notify){notify(sb);told('payment',payload.p_amount);}setTimeout(reload,1200);
     }).catch(function(err){b.disabled=false;status(msg,friendly(err),true);});};
    wireDraftCancelButtons(box);
    pub.innerHTML='<h2>'+t('Visibilité de l’avancement','Progress visibility')+'</h2>'+
@@ -558,7 +560,7 @@
        activeAutoHash=null;rows.innerHTML='';addRow();rows.dataset.edited='false';pk=crypto.randomUUID();b.disabled=false;
        check.checked=false;
        status(msg,t('Publié dans l’espace client. Un e-mail de notification est mis en file.','Published to the client portal. An email notification has been queued.'));
-       notify(sb);setTimeout(reload,1200);
+       notify(sb);told('update');setTimeout(reload,1200);
      }).catch(function(err){
        b.disabled=false;status(msg,t('Publication non confirmée. ','Publication not confirmed. ')+(err.message||''),true);
      });

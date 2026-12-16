@@ -229,3 +229,12 @@ body .money-off{display:none!important}
 .fp-todo{color:#8a5a12}
 .fp-ok-text{color:#1f7a4d}
 .fp-ask{justify-self:start;margin-top:4px}
+/* « Prévenir aussi par WhatsApp » (16 Dec 2026): shown after an e-mail to the client; opens WhatsApp only. */
+.client-wa-bar{position:fixed;right:20px;bottom:20px;z-index:60;width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border:1px solid #d8deef;border-radius:16px;box-shadow:0 18px 50px rgba(11,16,32,.18);padding:16px 18px;font-size:14px;color:#172238}
+.client-wa-bar p{margin:0 0 10px;line-height:1.5}
+.client-wa-field{display:block;font-size:13px;font-weight:650;margin:0 0 10px}
+.client-wa-field input,.client-wa-field textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #b8c2d6;border-radius:10px;font:inherit;color:#172238;background:#fff}
+.client-wa-actions{display:flex;flex-wrap:wrap;gap:10px}
+.client-wa-actions .btn{min-height:44px}
+.client-wa-note{font-size:12px;color:#4b576c;margin:0}
+@media(max-width:950px){.client-wa-bar{left:16px;right:16px;bottom:84px;width:auto;max-height:calc(100vh - 120px);overflow:auto}}
