@@ -611,6 +611,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <div><label for="mc-nom">Nom et prénom</label><input id="mc-nom"></div>
       <div><label for="mc-ent">Entreprise ou activité</label><input id="mc-ent"></div>
       <div><label for="mc-contact">E-mail ou téléphone</label><input id="mc-contact"></div>
+      <div><label for="mc-phone">Téléphone (WhatsApp)</label><input id="mc-phone" type="tel" autocomplete="off" placeholder="+33 6 12 34 56 78"></div>
       <div><label for="mc-adr">Adresse</label><input id="mc-adr"></div>
       <div><label for="mc-email">E-mail de l’espace client</label><input id="mc-email" type="email" placeholder="Pour relier son compte à cette fiche"></div>
       <div><label>Espace client</label><p id="mc-acc" style="font-size:14px;padding-top:9px;color:var(--mute)"></p></div>
@@ -1729,7 +1730,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     });
     if (!rows.length) { box.innerHTML = f === 'retention' ? '<div class="empty">Aucune demande arrivée à l’échéance de révision.</div>' : '<div class="empty">Aucune demande pour le moment. Les demandes envoyées depuis votre site arrivent ici automatiquement.</div>'; return; }
     box.innerHTML = rows.map(function(l){
-      var chips = [l.activite, l.projet, l.budget && l.budget !== 'Je ne sais pas' && 'Budget : ' + l.budget, l.contact, l.email && l.email !== l.contact && l.email,
+      var chips = [l.activite, l.projet, l.budget && l.budget !== 'Je ne sais pas' && 'Budget : ' + l.budget, l.contact, l.email && l.email !== l.contact && l.email, l.phone && l.phone !== l.contact && l.phone,
         l.elements && 'À prévoir : ' + l.elements, 'via ' + l.source, (l.user_id || (client(l.client_id) || {}).user_id) ? 'espace client actif' : '']
         .filter(Boolean).map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('');
       if (l.last_prospect_contact_at) chips += '<span class="chip">Dernier contact reçu · ' + esc(day(l.last_prospect_contact_at)) + '</span>';
@@ -1804,11 +1805,13 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }
   function iso(d){ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   function dateTimestamp(value){ return value ? new Date(value + 'T12:00:00').toISOString() : null; }
+  /* The phone of a request: its own field, else a « contact » that is only a number (16 Dec 2026). */
+  function leadPhone(l){ var p = String(l.phone || '').trim(); if (p) return p; var c = String(l.contact || '').trim(); return /^\+?[0-9][0-9 ().-]{7,38}$/.test(c) ? c : null; }
   function blankQuote(c, extra){
     var d = new Date(), v = new Date(); v.setDate(v.getDate() + 30);
     c = c || {};
     var f = { num: nextNumber(), date: iso(d), valid: iso(v), cname: c.nom || '', corg: c.entreprise || '', caddr: c.adresse || '',
-              ccontact: c.contact || '', desc: '', deppct: '50', depauto: true, pay: 'Virement bancaire ; 50 % avant le démarrage, solde à la livraison',
+              ccontact: [c.email || ((c.contact || '').indexOf('@') > 0 ? c.contact : ''), c.phone || ((c.contact || '').indexOf('@') < 0 ? c.contact : '')].map(function(x){ return String(x || '').trim(); }).filter(Boolean).filter(function(x, i, a){ return a.indexOf(x) === i; }).join(' · ') || c.contact || '', desc: '', deppct: '50', depauto: true, pay: 'Virement bancaire ; 50 % avant le démarrage, solde à la livraison',
               fix: 'Gratuites pendant 1 mois après la livraison', novat: true };
     return Object.assign({ f: f, lines: [], acc: [] }, extra || {});
   }
@@ -1834,7 +1837,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var mine = l.user_id && data.clients.filter(function(c){ return c.user_id === l.user_id; })[0];
     var mk = l.client_id ? Promise.resolve(client(l.client_id)) : mine ?
       sb.update('leads', l.id, { client_id: mine.id }).then(function(){ return mine; }) :
-      sb.insert('clients', { nom: l.prenom, entreprise: l.activite || '', contact: l.contact || l.email || '', email: l.email || '', user_id: l.user_id || null, notes: l.message || '' })
+      sb.insert('clients', { nom: l.prenom, entreprise: l.activite || '', contact: l.contact || l.email || '', email: l.email || '', phone: leadPhone(l), user_id: l.user_id || null, notes: l.message || '' })
         .then(function(c){ return sb.update('leads', l.id, { client_id: c.id }).then(function(){ return c; }); });
     mk.then(function(c){
       var q = blankQuote(c, { lead: { projet: l.projet, budget: l.budget, elements: l.elements } });
@@ -1889,7 +1892,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
        '<button type="button" class="btn sm main" data-retry-owner="clients">Réessayer</button></div>';
       return;
     }
-    var rows=data.clients.filter(function(c){return !term||(c.nom+' '+c.entreprise+' '+c.contact).toLowerCase().includes(term);});
+    var rows=data.clients.filter(function(c){return !term||(c.nom+' '+c.entreprise+' '+c.contact+' '+(c.phone||'')).toLowerCase().includes(term);});
     if(!rows.length){box.innerHTML='<div class="v4-empty"><h3>Aucun client trouvé</h3><p>Ajoutez un client ou modifiez votre recherche.</p></div>';return;}
     box.innerHTML='<div class="v4-card-list v4-clients">'+rows.map(function(c){
       var n=data.quotes.filter(function(q){return q.client_id===c.id;}).length;
@@ -1930,7 +1933,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     editing = c;
     $('mc-title').textContent = c ? (c.nom || 'Client') : 'Nouveau client';
     c = c || {};
-    $('mc-nom').value = c.nom || ''; $('mc-ent').value = c.entreprise || ''; $('mc-contact').value = c.contact || '';
+    $('mc-nom').value = c.nom || ''; $('mc-ent').value = c.entreprise || ''; $('mc-contact').value = c.contact || ''; $('mc-phone').value = c.phone || '';
     $('mc-adr').value = c.adresse || ''; $('mc-notes').value = c.notes || ''; $('mc-email').value = c.email || '';
     $('mc-acc').textContent = c.user_id ? 'Compte actif : il se connecte avec son e-mail.' : 'Pas de compte. S’il en crée un avec l’e-mail ci-contre, il sera relié à cette fiche.';
     c = editing;
@@ -1940,7 +1943,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     $('mc-quotes').innerHTML = qs.map(function(q){ return '<li><a href="' + (q.accepted_at?'suivi.html?q=':'devis.html?q=') + encodeURIComponent(q.id) + '">' + esc(q.numero) + '</a><span>' + eur(q.total) + ' · <span class="st ' + esc(q.status) + '">' + esc(q.status) + '</span> · <a href="' + 'suivi.html?q=' + q.id + '">suivi</a>' + (q.accepted_at ? ' · <button type="button" class="btn sm line" data-go="remind:' + q.id + '">Relancer le paiement</button>' : '') + '</span></li>'; }).join('');
     $('m-client').hidden = false; $('mc-nom').focus();
   }
-  function clientRow(){ return { nom: $('mc-nom').value.trim(), entreprise: $('mc-ent').value.trim(), contact: $('mc-contact').value.trim(), adresse: $('mc-adr').value.trim(), email: $('mc-email').value.trim().toLowerCase(), notes: $('mc-notes').value }; }
+  function clientRow(){ return { nom: $('mc-nom').value.trim(), entreprise: $('mc-ent').value.trim(), contact: $('mc-contact').value.trim(), phone: $('mc-phone').value.trim(), adresse: $('mc-adr').value.trim(), email: $('mc-email').value.trim().toLowerCase(), notes: $('mc-notes').value }; }
   $('mc-close').onclick = function(){ $('m-client').hidden = true; };
   $('mc-msgs').onclick = function(){ $('m-client').hidden = true; openThread(editing); };
   $('mc-portal').onclick = function(){
@@ -1961,7 +1964,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var c = Object.assign({}, editing, clientRow()), qs = data.quotes.filter(function(q){ return q.client_id === editing.id; });
     var ls = data.leads.filter(function(l){ return l.client_id === editing.id; });
     $('print').innerHTML = '<h1>Fiche client · ' + esc(c.nom) + '</h1><p style="color:#5d6f83">Roland Dzoagbe · éditée le ' + day(new Date()) + '</p>' +
-      '<h2>Coordonnées</h2><p><b>' + esc(c.nom) + '</b><br>' + esc(c.entreprise) + '<br>' + esc(c.adresse) + '<br>' + esc(c.contact) + '</p>' +
+      '<h2>Coordonnées</h2><p><b>' + esc(c.nom) + '</b><br>' + esc(c.entreprise) + '<br>' + esc(c.adresse) + '<br>' + esc(c.contact) + (c.phone ? '<br>' + esc(c.phone) : '') + '</p>' +
       (c.notes ? '<h2>Notes</h2><p style="white-space:pre-wrap">' + esc(c.notes) + '</p>' : '') +
       (ls.length ? '<h2>Demandes</h2>' + ls.map(function(l){ return '<p><b>' + day(l.created_at) + '</b> · ' + esc(l.projet) + (l.budget ? ' · budget ' + esc(l.budget) : '') + '<br><span style="white-space:pre-wrap">' + esc(l.message) + '</span></p>'; }).join('') : '') +
       '<h2>Devis</h2>' + (qs.length ? '<table><tr><th>N°</th><th>Date</th><th>Statut</th><th>Total</th></tr>' + qs.map(function(q){ return '<tr><td>' + esc(q.numero) + '</td><td>' + day(q.created_at) + '</td><td>' + esc(q.status) + '</td><td>' + eur(q.total) + '</td></tr>'; }).join('') + '</table>' : '<p>Aucun devis.</p>');
@@ -2125,8 +2128,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     a.download = name + '-' + iso(new Date()) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
   $('b-cexport').onclick = function(){
-    csv('clients', ['Nom', 'Entreprise', 'Contact', 'Adresse', 'Notes', 'Créé le'],
-      data.clients.map(function(c){ return [c.nom, c.entreprise, c.contact, c.adresse, c.notes, day(c.created_at)]; }));
+    csv('clients', ['Nom', 'Entreprise', 'Contact', 'Téléphone', 'Adresse', 'Notes', 'Créé le'],
+      data.clients.map(function(c){ return [c.nom, c.entreprise, c.contact, c.phone || '', c.adresse, c.notes, day(c.created_at)]; }));
   };
   $('b-qexport').onclick = function(){
     csv('devis', ['N°', 'Client', 'Entreprise', 'Date', 'Statut', 'Total (€)'],
@@ -2195,7 +2198,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first"></script>
 <script src="unified-app-shell.js?v=20261117-nav7"></script>
-<script src="../assets/change-requests.js?v=20261121-archive"></script>
+<script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261117-onepage"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

@@ -28,6 +28,8 @@ const syntheticSb = `
   }
   const client={id:'fictional-client',nom:'Synthetic Test Customer',email:'demo@example.invalid',
   entreprise:'Example Ltd',contact:'demo@example.invalid',user_id:null,portal_token:'synthetic'};
+  // phoneFixture: the client record has its own phone (16 Dec 2026); its « contact » stays an e-mail.
+  if(location.search.includes('phoneFixture=1'))client.phone='+33 6 98 76 54 32';
  const work=[{
   id:'synthetic-work-1',title:'GitHub · Venue QR codes (To verify)',status:'review',category:'venue',
   source_date:now.slice(0,10),source_group:'qr',created_at:now,published_at:null
@@ -120,6 +122,7 @@ const syntheticSb = `
     if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));},
   update:(table,id,values)=>{window.__syntheticCalls.push('update:'+table);
+    if(table==='clients'&&values&&'phone' in values){window.__phoneSaves=(window.__phoneSaves||[]).concat([values.phone]);client.phone=values.phone;}
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
@@ -1093,6 +1096,21 @@ test('One project page: summary, five tabs, signed extras only, official documen
  expect(errors).toEqual([]);
 });
 
+test('Client phone: the invoice window fills in the number of the client record and saves nothing more',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1&phoneFixture=1',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{window.__opened=[];window.open=(u)=>{window.__opened.push(String(u));return {opener:null,closed:false,close(){}};};});
+ await page.locator('[data-project-tab="billing"]').click();
+ await page.locator('#invs .invr').filter({hasText:'F-2026-0003'}).locator('[data-a="invoice-send"]').click();
+ const d=page.locator('#invoice-send');
+ await expect(d.locator('[data-phone]')).toHaveValue('+33698765432');
+ await d.locator('[data-wa-open]').click();
+ await expect.poll(()=>page.evaluate(()=>window.__opened.length)).toBe(1);
+ expect(await page.evaluate(()=>window.__opened[0])).toMatch(/^https:\/\/wa\.me\/33698765432\?text=/);
+ // The record already has a phone: it is never overwritten.
+ expect(await page.evaluate(()=>window.__phoneSaves||[])).toEqual([]);
+});
+
 test('Invoice send window prepares editable Outlook and WhatsApp drafts without sending',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -1124,6 +1142,8 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
  expect(opened).toHaveLength(2);
  expect(opened[0]).toMatch(/^https:\/\/outlook\.live\.com\/mail\/0\/deeplink\/compose\?to=demo%40example\.com/);
  expect(opened[1]).toMatch(/^https:\/\/wa\.me\/33612345678\?text=/);
+ // The number typed once is kept on the client record, which had none.
+ await expect.poll(()=>page.evaluate(()=>window.__phoneSaves||[])).toEqual(['06 12 34 56 78']);
  expect(decodeURIComponent(opened[1].split('text=')[1])).toContain('F-2026-0003');
  const calls=await page.evaluate(n=>window.__syntheticCalls.slice(n),before);
  expect(JSON.stringify(calls)).not.toMatch(/emailAt|process-notification-outbox|invoice_shared/);

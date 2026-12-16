@@ -485,7 +485,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261121-archive"></script>
+<script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -630,7 +630,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     };
     $('note').value = Q.client_note || '';
     renderSteps(); renderJournal(); renderDocs(); renderEnv(); renderInv(); renderCare(); renderReview(); renderThread(); renderFiles(); renderActivity();
-    if (Q.accepted_at && window.DzoftChanges) window.DzoftChanges.owner($('dzoft-owner-changes'),{sb:sb,quoteId:QID,en:document.documentElement.lang==='en',invoices:liveInvoices(),clientEmail:(C&&C.email)||((C&&C.contact||'').includes('@')?C.contact:''),clientPhone:(C&&C.contact)||'',clientUserId:(C&&C.user_id)||null,clientPortalToken:(C&&!C.user_id&&C.portal_token)||null,clientName:(C&&C.nom)||'',quoteNumber:Q.numero,onInvoice:function(record,btn){ issueAccepted('supplement',record,btn); }});
+    if (Q.accepted_at && window.DzoftChanges) window.DzoftChanges.owner($('dzoft-owner-changes'),{sb:sb,quoteId:QID,en:document.documentElement.lang==='en',invoices:liveInvoices(),clientEmail:(C&&C.email)||((C&&C.contact||'').includes('@')?C.contact:''),clientPhone:clientPhone(),onPhone:rememberPhone,clientUserId:(C&&C.user_id)||null,clientPortalToken:(C&&!C.user_id&&C.portal_token)||null,clientName:(C&&C.nom)||'',quoteNumber:Q.numero,onInvoice:function(record,btn){ issueAccepted('supplement',record,btn); }});
     DzoftTracking.admin(Q, sb, load);
     // Client card, money tiles, scope and official documents (project-summary.js), refreshed after every load.
     // The module may load after this first render: it reads the last data from window.DzoftProjectData.
@@ -764,10 +764,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   $('b-wa').onclick = function(){
     if (Q.accepted_at) return window.DzoftReminder.open(QID);
     if (!guard()) return;
-    var c = (C.contact || '').replace(/[^\d+]/g, '');
-    if (c.indexOf('0') === 0 && c.length === 10) c = '33' + c.slice(1);
-    c = c.replace(/^\+/, '');
-    window.open('https://wa.me/' + (c.length >= 10 && (C.contact || '').indexOf('@') < 0 ? c : '') + '?text=' + encodeURIComponent(invite()), '_blank', 'noopener');
+    window.open('https://wa.me/' + waNumber(clientPhone()) + '?text=' + encodeURIComponent(invite()), '_blank', 'noopener');
   };
   $('b-mail').onclick = function(){
     if (!guard()) return;
@@ -1252,6 +1249,14 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       ? 'Hello' + (name ? ' ' + name : '') + ',\n\nHere is your invoice ' + x.num + ' for ' + amount + ', for quote ' + Q.numero + '. You can view it, download it and find the payment details in your client area:\n' + invoiceLink(x) + '\n\nThank you,\nRoland — DZOFT'
       : 'Bonjour' + (name ? ' ' + name : '') + ',\n\nVoici votre facture n° ' + x.num + ' d’un montant de ' + amount + ', pour le devis ' + Q.numero + '. Vous pouvez la consulter, la télécharger et trouver les informations de paiement dans votre espace client :\n' + invoiceLink(x) + '\n\nMerci, à bientôt,\nRoland — DZOFT';
   }
+  /* Client details typed once (16 Dec 2026): the phone field of the client record first, then a « contact » that is a number. */
+  function clientPhone(){ return (C && (C.phone || '').trim()) || (C && (C.contact || '').indexOf('@') < 0 ? (C.contact || '').trim() : ''); }
+  // A number typed in a WhatsApp box is kept on the client record when the record has none, so it is typed only once.
+  function rememberPhone(v){
+    v = String(v || '').trim();
+    if (!C || (C.phone || '').trim() || !waNumber(v)) return;
+    sb.update('clients', C.id, { phone: v }).then(function(){ C.phone = v; }, function(){});
+  }
   function waNumber(v){
     var p = String(v || '').replace(/[\s().-]/g, '');
     if (/^0[67]\d{8}$/.test(p)) p = '33' + p.slice(1);
@@ -1341,7 +1346,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   /* Review-first: opening Outlook and WhatsApp never queues invoice email. */
   function sendInvoiceDialog(x, fresh){
     if(document.getElementById('invoice-send'))return;
-    var recipient=mailTo(), phone=waNumber(C&&C.contact), lang=C&&C.lang==='en'?'en':'fr';
+    var recipient=mailTo(), phone=waNumber(clientPhone()), lang=C&&C.lang==='en'?'en':'fr';
     var d=document.createElement('dialog');d.id='invoice-send';d.className='invoice-send';
     d.innerHTML=
       '<h2>'+il('Préparer l’envoi de la facture ','Prepare sending invoice ')+esc(x.num)+'</h2>'+
@@ -1383,6 +1388,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       if(!number||!message){q('[data-out]').textContent=il('Vérifiez le numéro et le message WhatsApp.','Check WhatsApp number and message.');return;}
       var w=window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank');
       if(w)w.opener=null;
+      rememberPhone(q('[data-phone]').value);
       q('[data-out]').textContent=il('WhatsApp prêt : relisez puis appuyez sur Envoyer. DZOFT ne peut pas confirmer un envoi manuel.','WhatsApp ready: review then press Send. DZOFT cannot confirm manual delivery.');
     };
     d.showModal();
