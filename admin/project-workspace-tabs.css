@@ -238,3 +238,12 @@ body .money-off{display:none!important}
 .client-wa-actions .btn{min-height:44px}
 .client-wa-note{font-size:12px;color:#4b576c;margin:0}
 @media(max-width:950px){.client-wa-bar{left:16px;right:16px;bottom:84px;width:auto;max-height:calc(100vh - 120px);overflow:auto}}
+/* Livrables (17 Dec 2026) */
+#c-deliverables .dv-admin{list-style:none;margin:0 0 12px;padding:0}
+#c-deliverables .dv-admin li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid #e6e9f2}
+#c-deliverables .dv-state{font-size:12px;border-radius:20px;padding:3px 9px}
+#c-deliverables .dv-state.ok{background:#e3f6ec;color:#176046}
+#c-deliverables .dv-state.lock{background:#fff5dc;color:#8a631e}
+#c-deliverables .dv-tools{margin-left:auto}
+#c-deliverables .dv-new label{display:block;font-size:13px;font-weight:650;margin:10px 0}
+#c-deliverables .dv-new input,#c-deliverables .dv-new select{display:block;width:100%;box-sizing:border-box;margin-top:6px}

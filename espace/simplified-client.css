@@ -139,3 +139,11 @@ body.dzoft-client .tracking-balance-unavailable{margin:10px 0;padding:12px;backg
 .feat-done{list-style:none;padding:0;margin:0}
 .feat-done li{padding:8px 0;border-top:1px solid #eef1f6}
 .feat-done li:first-child{border-top:0}
+/* Deliverables (17 Dec 2026): preview video, download once paid. */
+.deliverables .dv-item{padding:14px 0;border-top:1px solid #e6e9f2}
+.deliverables .dv-item:first-of-type{border-top:0;padding-top:4px}
+.deliverables h3{margin:0 0 10px;font-size:16px}
+.deliverables .dv-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#0B1020;border-radius:12px}
+.deliverables .dv-note{font-size:13px;margin:8px 0 0}
+.deliverables .dv-actions{margin-top:10px}
+.deliverables .dv-out{font-size:13px;color:#ae2727;margin:6px 0 0}

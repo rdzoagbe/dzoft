@@ -117,7 +117,9 @@ const syntheticSb = `
     if(name==='owner-push'&&body&&body.action==='key')return {public_key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
     if(name==='owner-push'&&body&&body.action==='test')return {ok:true,devices:1};
     return {};},
-  files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),upload:()=>Promise.reject(Error('Read-only fixture'))},
+  files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),
+   // deliverableFixture: uploads are kept in memory (path, type, size) instead of being refused.
+   upload:(path,file)=>location.search.includes('deliverableFixture=1')?((window.__uploads=window.__uploads||[]).push([path,file.type,file.size]),Promise.resolve('')):Promise.reject(Error('Read-only fixture'))},
   insert:(table,values)=>{window.__syntheticCalls.push('insert:'+table);
     if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));},
@@ -128,6 +130,7 @@ const syntheticSb = `
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
     if(table==='quotes'&&values&&'feature_progress' in values&&Object.keys(values).length===1){window.__fpSaves=(window.__fpSaves||[]).concat([JSON.parse(JSON.stringify(values.feature_progress))]);quote.feature_progress=values.feature_progress;return Promise.resolve({});}
     if(table==='quotes'&&values&&'github_repo' in values&&Object.keys(values).length===1){window.__repoSaves=(window.__repoSaves||[]).concat([values.github_repo]);quote.github_repo=values.github_repo;return Promise.resolve({});}
+    if(table==='quotes'&&values&&'deliverables' in values&&Object.keys(values).length===1){window.__dvSaves=(window.__dvSaves||[]).concat([JSON.parse(JSON.stringify(values.deliverables))]);quote.deliverables=values.deliverables;return Promise.resolve({});}
     if(table==='quotes'&&values&&values.progress_draft){quote.progress_draft=values.progress_draft;return Promise.resolve({});}
     if(table==='settings'&&values&&'google_client_id' in values){window.__gcid=values.google_client_id;return Promise.resolve({});}
     if(table==='messages'&&location.search.includes('messagesFixture=1')){const m=(window.__msgs||[]).find(x=>x.id===id);if(m)Object.assign(m,values);return Promise.resolve({});}
@@ -1148,6 +1151,38 @@ test('Client phone: the invoice window fills in the number of the client record 
  expect(await page.evaluate(()=>window.__opened[0])).toMatch(/^https:\/\/wa\.me\/33698765432\?text=/);
  // The record already has a phone: it is never overwritten.
  expect(await page.evaluate(()=>window.__phoneSaves||[])).toEqual([]);
+});
+
+test('Livrables: a video preview and final file are stored privately, the download waits for the chosen invoice',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1&deliverableFixture=1',{waitUntil:'domcontentloaded'});
+ await page.locator('[data-project-tab="documents"]').click();
+ const card=page.locator('#c-deliverables');
+ await expect(card).toBeVisible();
+ await expect(card).toContainText('Aucun livrable');
+ await card.locator('.dv-new>summary').click();
+ const mp4={name:'video.mp4',mimeType:'video/mp4',buffer:Buffer.from('fake mp4')};
+ await card.locator('[data-dv-title]').fill('Vidéo de présentation');
+ await card.locator('[data-dv-inv]').selectOption('unpaid-final');
+ await card.locator('[data-dv-preview-file]').setInputFiles(mp4);
+ await card.locator('[data-dv-final-file]').setInputFiles(mp4);
+ await card.locator('[data-dv-save]').click();
+ await expect.poll(()=>page.evaluate(()=>(window.__dvSaves||[]).length)).toBe(1);
+ const saved=await page.evaluate(()=>window.__dvSaves[0][0]);
+ expect(saved).toMatchObject({t:'Vidéo de présentation',inv:'unpaid-final'});
+ expect(saved.preview).toMatch(/^u\/livrables\/0f1e2d3c-4b5a-4697-8877-665544332211\/[0-9a-f-]{8}-apercu\.mp4$/);
+ expect(saved.final).toMatch(/-final\.mp4$/);
+ expect(await page.evaluate(()=>window.__uploads.map(u=>u[1]))).toEqual(['video/mp4','video/mp4']);
+ await expect(card.locator('.dv-admin li')).toContainText('après la facture n° F-2026-0003');
+ await expect(card.locator('.dv-state')).toHaveText('Téléchargement verrouillé');
+ // A file that is not an MP4 is refused before anything is sent.
+ await card.locator('[data-dv-preview-file]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('x')});
+ await card.locator('[data-dv-final-file]').setInputFiles([]);
+ await card.locator('[data-dv-save]').click();
+ await expect(card.locator('[data-dv-out]')).toContainText('MP4');
+ expect(await page.evaluate(()=>window.__uploads.length)).toBe(2);
+ expect(errors).toEqual([]);
 });
 
 test('Invoice send window prepares editable Outlook and WhatsApp drafts without sending',async({page},testInfo)=>{
