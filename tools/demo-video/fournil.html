@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vidéo de démonstration · Le Fournil (fictif)</title>
+<!-- Source of the demo video shown on « Vidéo de présentation » (16 Dec 2026). Fictional business, pictures from
+     demos/boulangerie. render(t) draws the frame at t seconds; make-video.cjs captures 25 frames per second. -->
+<style>
+@font-face{font-family:Sora;src:url(../../assets/fonts/sora-latin-700-normal.woff2) format('woff2');font-weight:700}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0B1020;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{position:absolute;inset:0;opacity:0}
+.bg{position:absolute;inset:-40px;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,16,32,.82) 0%,rgba(11,16,32,.45) 55%,rgba(11,16,32,.1) 100%)}
+.cap{position:absolute;left:80px;top:50%;transform:translateY(-50%);max-width:620px;color:#fff}
+.cap small{display:block;font:700 15px/1.2 Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f3c98b;margin-bottom:16px}
+.cap h1{font:700 54px/1.12 Sora,sans-serif;margin:0;letter-spacing:-.02em}
+.cap p{font-size:24px;line-height:1.45;margin:18px 0 0;color:#e8ecf5}
+.phone{position:absolute;right:150px;top:70px;width:262px;height:568px;border-radius:38px;background:#111;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:28px;display:block}
+.end{background:linear-gradient(135deg,#0B1020,#16204A)}
+.end .cap{left:0;right:0;max-width:none;text-align:center}
+.mark{position:absolute;right:22px;top:18px;font:700 13px/1 Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(11,16,32,.55);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 12px;z-index:5}
+.logo{display:inline-flex;align-items:center;gap:12px;margin-top:34px;font:700 26px/1 Sora,sans-serif;color:#fff}
+.logo img{width:40px;height:40px}
+</style></head><body>
+<div class="mark">Démonstration · entreprise fictive</div>
+<section class="s" id="s1"><div class="bg" style="background-image:url(../../demos/boulangerie/img/hero.webp)"></div><div class="shade"></div>
+ <div class="cap"><small>Boulangerie de quartier</small><h1>Le Fournil des Coquelicots</h1><p>Du pain au levain, pétri et cuit ici chaque matin.</p></div></section>
+<section class="s" id="s2"><div class="bg" style="background-image:url(../../demos/boulangerie/img/pains.webp)"></div><div class="shade"></div>
+ <div class="cap"><small>Le pain du quotidien</small><h1>Fait comme autrefois</h1><p>Baguettes de tradition, pains de campagne et viennoiseries pur beurre.</p></div></section>
+<section class="s" id="s3" style="background:linear-gradient(135deg,#f6efe4,#ebe3d5)">
+ <div class="cap" style="color:#2b2118"><small style="color:#a8541e">Votre site</small><h1>Pensé d’abord pour le téléphone</h1><p style="color:#4a3b2e">Horaires, accès et commande en deux gestes.</p></div>
+ <div class="phone"><img src="../../assets/realisations/bakery-mobile.png" alt=""></div></section>
+<section class="s" id="s4"><div class="bg" style="background-image:url(../../demos/boulangerie/img/vitrine.webp)"></div><div class="shade"></div>
+ <div class="cap"><small>Réservation</small><h1>Réservez la veille</h1><p>On vous le met de côté. Ouvert six jours sur sept.</p></div></section>
+<section class="s end" id="s5"><div class="cap"><small style="color:#22D3EE">Vidéo de présentation</small><h1>Votre activité, en une minute</h1>
+ <p>Exemple réalisé pour une entreprise fictive.</p><div class="logo"><img src="../../assets/dzoft-mark.svg" alt="">DZOFT</div></div></section>
+<script>
+var S=[['s1',0,4.2],['s2',4.0,8.2],['s3',8.0,12.6],['s4',12.4,16.6],['s5',16.4,20]],FADE=.45;
+function ease(x){x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
+window.DURATION=20;
+window.render=function(t){
+ S.forEach(function(s){
+  var el=document.getElementById(s[0]),a=s[1],b=s[2],o=Math.min(ease((t-a)/FADE),ease((b-t)/FADE));
+  if(s[0]==='s1')o=Math.min(1,ease((b-t)/FADE));if(s[0]==='s5')o=ease((t-a)/FADE);
+  el.style.opacity=t<a||t>b?0:o;
+  var k=Math.max(0,Math.min(1,(t-a)/(b-a))),bg=el.querySelector('.bg');
+  if(bg)bg.style.transform='scale('+(1.04+.06*k)+') translateX('+(-12*k)+'px)';
+  var cap=el.querySelector('.cap');if(cap&&s[0]!=='s5')cap.style.transform='translateY(calc(-50% + '+(14*(1-ease((t-a)/.9)))+'px))';
+  var ph=el.querySelector('.phone');if(ph)ph.style.transform='translateY('+(60*(1-ease((t-a)/1.1)))+'px)';
+ });
+};
+render(location.hash==='#end'?19:0);
+</script></body></html>
