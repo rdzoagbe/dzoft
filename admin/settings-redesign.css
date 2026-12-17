@@ -36,6 +36,7 @@
 #app #v-settings .settings-fold-label strong{font-size:14px;font-weight:800;color:#282a43;line-height:1.35}
 #app #v-settings .settings-fold-label small{font-size:12px;color:#777d91;line-height:1.4}
 #app #v-settings .settings-fold-status{color:#8a631e;font-size:10px;font-weight:750;white-space:nowrap;background:#fff5dc;border-radius:20px;padding:5px 8px}
+#app #v-settings .settings-fold-status.is-ok{color:#176046;background:#e3f6ec}
 #app #v-settings .settings-fold-arrow{display:flex;align-items:center;justify-content:center;flex:0 0 27px;height:27px;color:#6d6786;transition:transform .15s}
 #app #v-settings .settings-fold-arrow svg{width:19px;height:19px}
 #app #v-settings .settings-fold[open] .settings-fold-arrow{transform:rotate(180deg)}

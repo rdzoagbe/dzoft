@@ -99,7 +99,12 @@ function bind(sb){
     sb.rpc('owner_backup_status',{},true).then(function(s){
       s=s||{};var last=s.last_backup_at;
       status.textContent=last?tr('Dernière sauvegarde : ','Last backup: ')+day(last):tr('Aucune sauvegarde pour l’instant.','No backup yet.');
-      status.className='backup-status '+(!last||(s.last_change_at&&s.last_change_at>last)?'is-due':'is-ok');
+      var due=!last||(s.last_change_at&&s.last_change_at>last)||(Date.now()-new Date(last).getTime())>30*864e5;
+      status.className='backup-status '+(due?'is-due':'is-ok');
+      // The section badge says what the status says (17 Dec 2026: it always read « À vérifier »).
+      var badge=document.querySelector('#settings-backup .settings-fold-status');
+      if(badge){badge.textContent=due?tr('À refaire','To redo'):tr('À jour','Up to date');badge.classList.toggle('is-ok',!due);}
+      window.dispatchEvent(new CustomEvent('dzoft:backup-status',{detail:s}));
     },function(){status.textContent=tr('Date de la dernière sauvegarde indisponible.','Last backup date unavailable.');});
   }
   function showDrive(){
