@@ -58,8 +58,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Liens signés par la fonction Edge `deliverable-link` (Verify JWT coupé : compte client, lien privé sans compte ou propriétaire ; vérifie le projet
   et le paiement), appelée par `sb.fnAny` (session si elle existe, sinon clé publique). `portal_data` ne renvoie jamais un chemin
   (`private.client_deliverables`). Tests `tests/deliverables.{test.cjs,sql}`, e2e `client-deliverables.spec.mjs` et « Livrables ».
-- CGV 2027-01, article 2 complété le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application (FR/EN, date
-  indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
+- CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
+  « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
   de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
