@@ -50,6 +50,14 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   `en/video.html` (modèle de Services), carte « Vidéo de présentation » dans Services (FR/EN), sitemap. Exemple : `assets/videos/demo-fournil.mp4`
   (20 s, muet, entreprise fictive, ~1 Mo) et son affiche, faits depuis `tools/demo-video/fournil.html` par `make-video.cjs` (Playwright + ffmpeg).
   Jamais une vidéo de client sur cette page sans son accord. Voix de synthèse annoncée comme telle. Test `tests/video-page.test.cjs`.
+  Livrables (17 déc. 2026, étape 3 du plan validé par Roland) : carte « Livrables (vidéos) » dans l’onglet Documents de la fiche projet
+  (`admin/deliverables.js`) : titre, facture qui débloque le téléchargement (ou « tout de suite »), aperçu MP4 marqué « APERÇU » et fichier final,
+  50 Mo au plus. Fichiers sous `u/livrables/<projet>/` (aucun client ne peut les lire) ; `quotes.deliverables` (migration
+  `20261217100000_deliverables.sql`, chemins vérifiés par la base ; bucket : MP4 accepté, 50 Mo). Espace client, onglet Documents du projet :
+  « Vos livrables », l’aperçu se regarde tout de suite, « Télécharger » seulement après le règlement de la facture choisie, sinon « Voir et payer ».
+  Liens signés par la fonction Edge `deliverable-link` (Verify JWT coupé : compte client, lien privé sans compte ou propriétaire ; vérifie le projet
+  et le paiement), appelée par `sb.fnAny` (session si elle existe, sinon clé publique). `portal_data` ne renvoie jamais un chemin
+  (`private.client_deliverables`). Tests `tests/deliverables.{test.cjs,sql}`, e2e `client-deliverables.spec.mjs` et « Livrables ».
 - CGV 2027-01, article 2 complété le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application (FR/EN, date
   indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
