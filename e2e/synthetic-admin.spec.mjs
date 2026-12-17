@@ -851,6 +851,12 @@ test('Quick backup: encrypted download, readable with its password only, and a d
  await expect.poll(()=>page.evaluate(()=>window.__backupConfirmed||0)).toBe(1);
  await expect(page.locator('#backup-pass')).toHaveValue('');
  await expect(page.locator('#backup-status')).toContainText('Dernière sauvegarde');
+ // The section badge and the dashboard reminder follow at once, without reloading the page (17 Dec 2026).
+ await expect(page.locator('#settings-backup .settings-fold-status')).toHaveText('À jour');
+ await page.evaluate(()=>{location.hash='#/tableau-de-bord';});
+ await expect(page.locator('#sd-action-list [data-go="backup"]')).toHaveCount(0);
+ await page.evaluate(()=>{location.hash='#/parametres';});
+ await expect(page.locator('#settings-backup')).toBeVisible();
  // Check: right password shows the contents; wrong password does not.
  await page.locator('#backup-verify-box summary').click();
  await page.setInputFiles('#backup-file',file);

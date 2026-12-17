@@ -375,6 +375,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   le domaine change). Jamais de « client secret ». « Télécharger le fichier chiffré » reste possible. E2e « Google Drive backup ».
   Pas de restauration depuis le site (volontaire). La sauvegarde complète Windows (`tools/backup-dzoft-windows.ps1`, PDF et comptes
   de connexion compris) reste à part. Tests `tests/owner-backup.sql`, e2e « Quick backup ».
+  Après une sauvegarde (17 déc. 2026, Roland voyait encore le rappel) : `backup.js` annonce l’état (`dzoft:backup-status`), le tableau de bord
+  redessine « À faire » sans recharger, et la pastille de la rubrique dit « À jour » ou « À refaire » (avant : « À vérifier » en dur).
 - Modèles d'e-mails d'authentification : `docs/emails-supabase.md` (à recoller à la main dans
   Supabase, Authentication → Emails).
 
