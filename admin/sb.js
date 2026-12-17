@@ -388,6 +388,11 @@
     fn: function (name, body) {
       return authenticatedToken().then(function (t) { return req('/functions/v1/' + name, { method: 'POST', token: t, body: body || {} }); });
     },
+    /* Server function reachable with the session when there is one, else with the public key (17 Dec 2026): for
+       functions that check the caller themselves, such as deliverable-link with a client's private link. */
+    fnAny: function (name, body) {
+      return token().catch(function () { return null; }).then(function (t) { return req('/functions/v1/' + name, { method: 'POST', token: t || undefined, body: body || {} }); });
+    },
     /* Private file storage (bucket client-files). */
     files: {
       list: function (prefix) {

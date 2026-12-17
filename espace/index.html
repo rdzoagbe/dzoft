@@ -350,12 +350,12 @@ footer{max-width:1180px}
 <footer>DZOFT · Roland Dzoagbe, entrepreneur individuel · <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> · <a href="../cgv.html">CGV</a> · <a href="../confidentialite.html">Confidentialité</a> · Cet espace est personnel : ne partagez ni son lien ni votre mot de passe.</footer>
 
 <script>window.RD_STORE = 'rd-client-session';</script>
-<script src="../admin/sb.js?v=20261118-mfa7d"></script>
+<script src="../admin/sb.js?v=20261217-fnany"></script>
 <script src="../assets/rd-steps.js"></script>
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261216-wa"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261215-features">
+<link rel="stylesheet" href="simplified-client.css?v=20261217-deliverables">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script>
@@ -615,6 +615,7 @@ footer{max-width:1180px}
     v.innerHTML = (VIEWS[page] || VIEWS.accueil)(id, sub);
     (WIRE[page] || function(){})(id, sub);
     fillOfficialDocs();
+    fillDeliverables();
     if (DzoftTracking.setPortalToken) DzoftTracking.setPortalToken(token);
     DzoftTracking.client(sb);
     if (focusInvoice && focusProject && page === 'projets' && id === focusProject) {
@@ -877,6 +878,41 @@ footer{max-width:1180px}
     var b = e.target.closest('[data-copy]'); if (!b) return;
     var t = b.dataset.copy, label = b.dataset.label || (b.dataset.label = b.textContent), done = function(){ b.textContent = L('Copié ✓', 'Copied ✓'); setTimeout(function(){ b.textContent = label; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function(){ prompt(L('À copier :', 'Copy this:'), t); }); else prompt(L('À copier :', 'Copy this:'), t);
+  });
+  /* Deliverables (17 Dec 2026): a finished file such as a presentation video. The preview plays here at once; the
+     final file downloads once its invoice is paid. Links come from the Edge function deliverable-link, which checks
+     the client and the payment again; the page never holds a storage path. */
+  function deliverablesBlock(q){
+    var list = (q.deliverables || []).filter(function(d){ return d && (d.has_preview || d.has_final); });
+    if (!list.length) return '';
+    return '<section class="card deliverables"><h2>' + L('Vos livrables', 'Your deliverables') + '</h2>' + list.map(function(d){
+      var after = d.unlocked ? (d.has_final ? '<button class="btn main sm" type="button" data-dv-dl data-q="' + esc(q.id) + '" data-id="' + esc(d.id) + '">' + L('Télécharger', 'Download') + '</button>'
+          : '<p class="muted">' + L('Le fichier final arrive bientôt.', 'The final file is coming soon.') + '</p>')
+        : '<p class="muted">' + L('Téléchargement disponible après le règlement de la facture', 'Download available once invoice') + (d.invoice ? ' <span class="nb">' + L('n° ', 'no. ') + esc(d.invoice) + '</span>' : '') + L('.', ' is paid.') +
+          ' <a href="#/projets/' + esc(q.id) + '/paiements">' + L('Voir et payer', 'View and pay') + '</a></p>';
+      return '<div class="dv-item"><h3 data-no-translate>' + raw(d.t) + '</h3>' +
+        (d.has_preview ? '<video class="dv-video" controls playsinline preload="none" data-dv-preview data-q="' + esc(q.id) + '" data-id="' + esc(d.id) + '"></video>' +
+          (d.unlocked ? '' : '<p class="muted dv-note">' + L('Aperçu : la version finale, sans marque, sera téléchargeable après le règlement.', 'Preview: the final version, without the mark, can be downloaded once paid.') + '</p>') : '') +
+        '<div class="dv-actions">' + after + '</div><p class="dv-out" role="status"></p></div>';
+    }).join('') + '</section>';
+  }
+  function deliverableLink(q, id, kind){
+    return sb.fnAny('deliverable-link', { quote_id: q, id: id, kind: kind, token: token || undefined, lang: EN() ? 'en' : 'fr' });
+  }
+  function fillDeliverables(){
+    [].forEach.call(document.querySelectorAll('video[data-dv-preview]'), function(v){
+      deliverableLink(v.dataset.q, v.dataset.id, 'preview').then(function(r){ if (r && r.url) v.src = r.url; }, function(){
+        var out = v.parentNode.querySelector('.dv-out'); if (out) out.textContent = L('Aperçu indisponible pour le moment.', 'Preview unavailable for now.');
+      });
+    });
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-dv-dl]'); if (!b) return;
+    var out = b.closest('.dv-item').querySelector('.dv-out'); b.disabled = true; out.textContent = L('Préparation du téléchargement…', 'Preparing the download…');
+    deliverableLink(b.dataset.q, b.dataset.id, 'final').then(function(r){
+      b.disabled = false; out.textContent = '';
+      if (r && r.url) location.href = r.url;
+    }, function(err){ b.disabled = false; out.textContent = (err && err.message) || L('Téléchargement indisponible, réessayez.', 'Download unavailable, please try again.'); });
   });
   function okDocs(q){ return (q.docs || []).filter(function(d){ return /^https:\/\//i.test(d.u || ''); }); }
   /* Official documents (17 Nov 2026): for a signed project, the contract (signed quote + accepted CGV), the signed
@@ -1216,6 +1252,7 @@ footer{max-width:1180px}
       h += '<section class="card tracking" data-project-tracking="' + esc(q.id) + '" data-tracking-part="payments" data-due="' + esc(JSON.stringify(dueList(q, true))) + '"><h2>' + L('Où en sont les paiements', 'Payment status') + '</h2><div class="tracking-slot"></div></section>';
       h += payBlock(q) + careBlock(q);
     } else {
+      h += deliverablesBlock(q);
       h += officialDocs(q);
       h += '<section class="card"><h2>' + L('Fichiers du projet', 'Project files') + '</h2>' + (docs.length ? docsList(docs) : '<p class="muted">' + L('Les maquettes et documents du projet apparaîtront ici.', 'Designs and project documents will appear here.') + '</p>') +
         '<p style="margin-top:12px"><a class="btn line sm" href="#/documents">' + L('Envoyer mes fichiers (logo, photos, textes)', 'Send my files (logo, photos, texts)') + '</a></p></section>';
