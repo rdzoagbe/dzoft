@@ -123,3 +123,15 @@ body.dzoft-admin .sd-new-choice{display:grid;gap:4px;text-align:left;width:100%;
 body.dzoft-admin .sd-new-choice b{font-family:Sora,system-ui,sans-serif;font-size:15px}
 body.dzoft-admin .sd-new-choice span{font-size:13px;color:#5b6178;line-height:1.45}
 body.dzoft-admin .sd-new-choice:hover,body.dzoft-admin .sd-new-choice:focus-visible{border-color:#4361EE;box-shadow:0 0 0 3px rgba(67,97,238,.15);outline:none}
+/* « Envoyer le formulaire de projet » (17 Dec 2026): same window family as the dashboard's choices. */
+body.dzoft-admin .pf-dialog{width:min(560px,calc(100vw - 32px))}
+body.dzoft-admin .pf-dialog .pf-help{margin:6px 0 12px;color:#5b6178;font-size:14px;line-height:1.5}
+body.dzoft-admin .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+body.dzoft-admin .pf-grid label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#16204a}
+body.dzoft-admin .pf-grid .pf-wide{grid-column:1/-1}
+body.dzoft-admin .pf-grid input,body.dzoft-admin .pf-grid select,body.dzoft-admin .pf-grid textarea{font:inherit;font-weight:400;font-size:15px;min-height:44px;padding:9px 11px;border:1px solid #cad3e1;border-radius:10px;background:#fff;color:#0b1020;width:100%;box-sizing:border-box}
+body.dzoft-admin .pf-grid textarea{min-height:150px;line-height:1.45;resize:vertical}
+body.dzoft-admin .pf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+body.dzoft-admin .pf-actions .btn{min-height:44px}
+body.dzoft-admin .pf-out{margin:10px 0 0;font-size:13px;color:#5b6178}
+@media (max-width:560px){body.dzoft-admin .pf-grid{grid-template-columns:1fr}body.dzoft-admin .pf-actions .btn{flex:1 1 100%}}

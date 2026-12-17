@@ -235,6 +235,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   propose le même message court dans la langue du client, avec le lien vers sa fiche projet (`espace/?projet=…` avec compte, sinon son lien
   privé, avec confirmation) et le numéro de la fiche ; il ouvre seulement WhatsApp, Roland appuie sur Envoyer. Rien d’enregistré, sauf un
   numéro tapé quand la fiche n’en a pas. SMS automatique (payant, Brevo) : pas fait, à décider. Tests `tests/client-whatsapp.test.cjs`, e2e « Prévenir aussi ».
+- « Envoyer le formulaire de projet » (17 déc. 2026, demande de Roland) : bouton du tableau de bord (`admin/project-form-link.js`), fenêtre comme
+  l’envoi de facture : prénom, langue, type de projet facultatif, e-mail et/ou téléphone, message modifiable → « Ouvrir dans WhatsApp », « Préparer
+  l’e-mail » (Hotmail) ou « Copier le lien ». Le lien (`devis.html` ou `en/quote.html`) porte ces détails après le « # » (jamais envoyés au serveur) ;
+  `assets/quote-prefill.js` ne remplit que les champs vides, comme simples valeurs. Rien n’est enregistré : la demande arrive dans « Demandes » quand
+  la personne envoie le formulaire. Tests `tests/project-form-link.test.cjs`, e2e « Envoyer le formulaire de projet ».
 - « Préparer l’e-mail » (`devis.html`) et « Mon e-mail » (`suivi.html`) ouvrent la boîte Hotmail de Roland (Outlook.com, page de rédaction
   pré-remplie), jamais l’application de messagerie par défaut de l’ordinateur (18 nov. 2026). Test `tests/email-buttons-hotmail.test.cjs`, e2e.
 - Boutons Annuler / Retour (18 nov. 2026, choix de Roland : seulement les formulaires qui enregistrent sur un bouton, pas ceux qui
