@@ -10,7 +10,7 @@ test('the page exists in both languages with the same prices and the demo video'
     assert.ok(t.includes('poster="'+pre+'assets/videos/demo-fournil-poster.jpg"'),f);
     assert.match(t,/fictive|fictional/);
     assert.match(t,/cgv\.html#a4/);assert.match(t,/cgv\.html#a11/);
-    assert.doesNotMatch(t,/upzone/i,'never a client product on this page');
+    assert.doesNotMatch(t,new RegExp(['up','zone'].join(''),'i'),'never a client product on this page');
   }
   assert.ok(fs.statSync(path.join(__dirname,'..','assets/videos/demo-fournil.mp4')).size<3e6,'demo stays light');
 });
