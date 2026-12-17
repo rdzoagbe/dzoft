@@ -17,7 +17,7 @@ test('the page exists in both languages with the same prices and the demo video'
 test('Services and the sitemap link to it',()=>{
   assert.match(read('services.html'),/<a href="video\.html">Vidéo de présentation<\/a>[\s\S]*?dès 450 €/);
   assert.match(read('en/services.html'),/<a href="video\.html">Video presentation<\/a>[\s\S]*?from €450/);
-  const sm=read('sitemap.xml');assert.ok(sm.includes('/dzoft/video.html</loc>')&&sm.includes('/dzoft/en/video.html</loc>'));
+  const sm=read('sitemap.xml');assert.ok(sm.includes('dzoft.com/video.html</loc>')&&sm.includes('dzoft.com/en/video.html</loc>'));
 });
 test('the terms cover presentation videos (articles 2 and 11, FR/EN, 17 Dec 2026)',()=>{
   assert.match(read('cgv.html'),/\(code, maquettes, éléments graphiques, vidéos\)/);

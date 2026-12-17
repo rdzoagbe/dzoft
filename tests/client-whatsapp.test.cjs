@@ -8,7 +8,7 @@ test('the message is short, in the client language, with the right link',()=>{
   const account={nom:'Alex Martin',user_id:'u1',lang:'fr'},token={nom:'Sam',portal_token:'11111111-2222-4333-8444-555555555555',lang:'en'};
   const fr=W.message('update',account,q);
   assert.match(fr,/^Bonjour Alex, il y a du nouveau sur votre projet D-1\./);
-  assert.ok(fr.includes('https://rdzoagbe.github.io/dzoft/espace/?projet=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'));
+  assert.ok(fr.includes('https://dzoft.com/espace/?projet=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'));
   const en=W.message('payment',token,q,{amount:350});
   assert.match(en,/^Hello Sam, I have received your payment of €?350\.00\s?€? for project D-1\./);
   assert.ok(en.includes('espace/#11111111-2222-4333-8444-555555555555'));

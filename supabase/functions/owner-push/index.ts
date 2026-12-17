@@ -9,7 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import webpush from "npm:web-push@3.6.7";
 
 const SUBJECT = "mailto:dzoft.pro@outlook.com"; // public contact, asked by the push services
-const BASE = "https://rdzoagbe.github.io/dzoft/admin/";
+const BASE = "https://dzoft.com/admin/";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

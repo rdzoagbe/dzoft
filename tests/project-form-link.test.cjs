@@ -8,8 +8,8 @@ function load(){
 test('project form link: right page, details after #, only valid ones',()=>{
  const f=load();
  assert.strictEqual(f.link({prenom:'Marc Dupont',lang:'fr',type:'pwa',email:'marc@exemple.fr',tel:'+33 6 12 34 56 78'}),
-  'https://rdzoagbe.github.io/dzoft/devis.html#prenom=Marc&type=pwa&email=marc@exemple.fr&tel=%2B33612345678');
- assert.strictEqual(f.link({lang:'en',type:'x',email:'nope',tel:'12'}),'https://rdzoagbe.github.io/dzoft/en/quote.html');
+  'https://dzoft.com/devis.html#prenom=Marc&type=pwa&email=marc@exemple.fr&tel=%2B33612345678');
+ assert.strictEqual(f.link({lang:'en',type:'x',email:'nope',tel:'12'}),'https://dzoft.com/en/quote.html');
  assert.match(f.message({prenom:'Ana',lang:'en'}),/^Hello Ana,\n[\s\S]*en\/quote\.html#prenom=Ana\n[\s\S]*Roland — DZOFT$/);
  assert.match(f.message({lang:'fr'}),/^Bonjour,\nMerci pour votre intérêt ! Pour préparer votre devis/);
  assert.doesNotMatch(f.message({lang:'fr'}),/facture|paiement|prix/i);

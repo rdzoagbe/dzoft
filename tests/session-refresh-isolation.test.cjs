@@ -25,9 +25,9 @@ function harness(options={}){
   removeItem:(k)=>disk.delete(k)
  };
  const location={
-  href:'https://rdzoagbe.github.io/dzoft/espace/',
-  hostname:'rdzoagbe.github.io',origin:'https://rdzoagbe.github.io',
-  pathname:'/dzoft/espace/',search:'',hash:'',
+  href:'https://dzoft.com/espace/',
+  hostname:'dzoft.com',origin:'https://dzoft.com',
+  pathname:'/espace/',search:'',hash:'',
   replace:(url)=>redirects.push(url)
  };
  const win={RD_STORE:key,localStorage,location,URL,history:{replaceState(){}},isSecureContext:true};
@@ -147,7 +147,7 @@ test('owner routing remains server-verified and clients keep client workspace',a
  const owner=harness({store:'rd-client-session',serverUser:{id:'owner-id',app_metadata:{dzoft_owner:true}}});
  assert.equal(await owner.sb.routeOwner(),true);
  assert.equal(owner.redirects.length,1);
- assert.match(owner.redirects[0],/\/dzoft\/admin\/$/);
+ assert.match(owner.redirects[0],/^https:\/\/dzoft\.com\/admin\/$/);
  assert.equal(owner.disk.has('rd-client-session'),false);
  assert.equal(owner.disk.has('rd-admin-session'),true);
 });

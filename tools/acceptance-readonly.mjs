@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test';
 import readline from 'node:readline/promises';
 import process from 'node:process';
 
-const BASE = 'https://rdzoagbe.github.io/dzoft/';
+const BASE = 'https://dzoft.com/';
 const API = 'rzghbvmszbjlqkdjzpxc.supabase.co';
 const READ_RPCS = new Set([
   'is_owner','project_tracking','portal_project_tracking','owner_backup_status',

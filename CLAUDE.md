@@ -21,7 +21,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 
 ## Le site
 - HTML/CSS/JS sans framework ni build, servi par **GitHub Pages** depuis `main` (racine) :
-  https://rdzoagbe.github.io/dzoft/ . On pousse directement sur `main`.
+  https://dzoft.com/ (fichier `CNAME`, depuis le 17 déc. 2026 ; domaine acheté par Roland chez OVH, vérifié dans son compte GitHub ;
+  zone : 4 A + 4 AAAA GitHub Pages sur `@`, `www` CNAME `rdzoagbe.github.io.`, MX/SPF OVH gardés). L’ancienne adresse
+  rdzoagbe.github.io/dzoft/ redirige. Le site est à la racine : jamais de chemin absolu « /dzoft/ ». On pousse directement sur `main`.
 - `index.html` accueil court : héros, 2 réalisations, CTA. Les anciennes ancres `#services`,
   `#methode`, `#faq`, `#devis` redirigent chacune vers sa page (petit script dans le `<head>`).
 - Une page par onglet : `services.html` (forfaits complets), `realisations.html`, `methode.html`,
@@ -376,7 +378,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   WebAuthn, au choix, redemandé tous les 7 jours sur le même navigateur, choix de Roland du 18 nov. 2026 (auparavant 12 h) ; test `tests/owner-mfa-window.test.cjs` : `is_owner()`, `admin/sb.js` `mfaFresh`, `notify-client`).
   Clés d’accès en second facteur : code prêt mais masqué (`PASSKEY_MFA = false` dans `admin/index.html`),
   car Supabase hébergé ne permet pas encore le facteur MFA `webauthn` (nov. 2026 : Multi-Factor = TOTP et SMS
-  seulement). Passer à `true` quand Supabase l’ouvrira ; RP ID `rdzoagbe.github.io`, à refaire si le domaine change.
+  seulement). Passer à `true` quand Supabase l’ouvrira ; RP ID `dzoft.com` depuis le passage au domaine (17 déc. 2026).
 - `supabase/schema.sql` : copie de référence du schéma (tables, index, RLS, fonctions SQL,
   stockage, déclencheurs, droits), régénérée depuis la base réelle le 2026-11-17 ; à régénérer après toute migration.
 - Sauvegardes : le schéma est dans Git, pas les données. Conserver les exports JSON chiffrés
@@ -390,8 +392,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Google Drive (18 nov. 2026, demande de Roland) : « Sauvegarder sur Google Drive » envoie le même fichier chiffré dans le dossier
   « DZOFT – Sauvegardes » de son Drive (Google Identity Services, portée `drive.file` : seulement les fichiers créés par DZOFT) ;
   réglage unique « Relier Google Drive » = ID client OAuth (public, colonne `settings.google_client_id`, migration `20261118180000_…`),
-  à créer dans son compte Google Cloud : guide `docs/google-drive-backup.md` (origine `https://rdzoagbe.github.io`, à compléter si
-  le domaine change). Jamais de « client secret ». « Télécharger le fichier chiffré » reste possible. E2e « Google Drive backup ».
+  à créer dans son compte Google Cloud : guide `docs/google-drive-backup.md` (origine `https://dzoft.com`, plus `https://rdzoagbe.github.io`
+  pour un ID client créé avant le changement de domaine). Jamais de « client secret ». « Télécharger le fichier chiffré » reste possible. E2e « Google Drive backup ».
   Pas de restauration depuis le site (volontaire). La sauvegarde complète Windows (`tools/backup-dzoft-windows.ps1`, PDF et comptes
   de connexion compris) reste à part. Tests `tests/owner-backup.sql`, e2e « Quick backup ».
   Après une sauvegarde (17 déc. 2026, Roland voyait encore le rappel) : `backup.js` annonce l’état (`dzoft:backup-status`), le tableau de bord
@@ -447,9 +449,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Restent : mises en ligne par projet.
 
 ## En attente côté Roland
-- Nom de domaine `dzoft.fr` + `dzoft.com` (libres, chez OVHcloud) : plus tard, quand le premier
-  client aura payé. Ensuite : fichier `CNAME`, DNS, remplacer l'adresse partout, e-mail
-  contact@dzoft.fr, expéditeur Brevo sur le domaine.
+- Domaine dzoft.com (acheté le 17 déc. 2026, seul ; dzoft.fr non pris) : restent côté Roland l’adresse dans Supabase Auth
+  (Site URL + redirections, avant la mise en ligne), « Enforce HTTPS » dans GitHub, l’origine Google Drive, Search Console,
+  la boîte contact@dzoft.com (Zimbra Starter offert) et l’expéditeur Brevo sur le domaine (SPF/DKIM/DMARC dans la zone OVH).
 - Médiateur de la consommation (CM2C) : adhésion, puis compléter l'article 16 de `cgv.html`
   (nom, site et adresse du médiateur, actuellement « à compléter »).
 - Prospection locale : kit + liste de départ (Bondy : boulangeries, coiffeurs, plombiers,

@@ -1460,7 +1460,7 @@ footer{max-width:1180px}
       '<div><span>' + (a.pct >= 100 ? 'À la signature' : 'Acompte') + '</span>' + a.pct + ' %</div>' + (f.pay ? '<div><span>Paiement</span>' + esc(f.pay) + '</div>' : '') +
       (f.fix ? '<div><span>Corrections</span>' + esc(f.fix) + '</div>' : '') + '</div>' +
       (f.notes ? '<p style="margin-top:6px;white-space:pre-wrap;font-size:13px">' + esc(f.notes) + '</p>' : '');
-    h += '<p style="margin-top:10px;font-size:12.5px;color:var(--mute)">Conditions générales de vente : <a href="' + quoteTermsUrl(q) + '" target="_blank" rel="noopener">rdzoagbe.github.io/dzoft/' + (q.accepted_at && OLD_TERMS[q.accepted_terms] || 'cgv.html') + '</a></p>';
+    h += '<p style="margin-top:10px;font-size:12.5px;color:var(--mute)">Conditions générales de vente : <a href="' + quoteTermsUrl(q) + '" target="_blank" rel="noopener">dzoft.com/' + (q.accepted_at && OLD_TERMS[q.accepted_terms] || 'cgv.html') + '</a></p>';
     if (q.accepted_at) h += '<div class="signed">' + (q.accepted_method ? 'Signé électroniquement' : 'Bon pour accord donné en ligne') + ' le ' + time(q.accepted_at) + ' par ' + esc(q.accepted_name) +
       (q.accepted_method ? ' (code reçu ' + (q.accepted_method === 'sms' ? 'par SMS au ' : 'par e-mail à ') + esc(q.accepted_target || '') + ')' : '') +
       (q.accepted_terms ? ', avec acceptation des conditions générales de vente (version ' + esc(q.accepted_terms.replace(/^v/, '')) + ')' + (q.accepted_early_start ? ' et demande de démarrage immédiat' : '') : '') + '.</div>';

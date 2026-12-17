@@ -5,7 +5,7 @@
    here, nothing is recorded except a number typed when the record has none (kept on the record, never overwritten). */
 (function(global){
 'use strict';
-var PORTAL='https://rdzoagbe.github.io/dzoft/espace/';
+var PORTAL='https://dzoft.com/espace/';
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function digits(v){
  var p=String(v||'').replace(/[\s().-]/g,'');

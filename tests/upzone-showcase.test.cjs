@@ -16,7 +16,7 @@ test('UPZONE has a card, a page in both languages and sitemap entries',()=>{
   assert.doesNotMatch(p,/€|simul/i);
  }
  const sm=read('sitemap.xml');
- assert.ok(sm.includes('/dzoft/projet-upzone.html')&&sm.includes('/dzoft/en/projet-upzone.html'));
+ assert.ok(sm.includes('dzoft.com/projet-upzone.html')&&sm.includes('dzoft.com/en/projet-upzone.html'));
 });
 
 // Home page (15 Dec 2026, Roland's request): UPZONE replaces the bakery demo, next to Ahenora and StackLens.

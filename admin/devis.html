@@ -218,7 +218,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <div class="l">SIRET 104 838 727 00014</div>
       <input class="f" data-k="myaddr" data-keep="1" placeholder="Votre adresse professionnelle (obligatoire)">
       <div class="l">07 82 88 46 46 · dzoft.pro@outlook.com</div>
-      <div class="l">rdzoagbe.github.io/dzoft</div>
+      <div class="l">dzoft.com</div>
     </div>
     <div class="party">
       <h3>Client</h3>
@@ -301,7 +301,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     <div class="box" id="client-sign"><b>Le client</b><div class="hint">À compléter : acceptez ce devis dans votre espace client DZOFT, ou datez et signez cette page avec la mention « Bon pour accord ».</div></div>
   </div>
 
-  <div class="foot">DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · Prix nets, en euros.<br>L’acceptation du devis vaut acceptation des conditions générales de vente : <span id="cgv-ref">rdzoagbe.github.io/dzoft/cgv.html</span></div>
+  <div class="foot">DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · Prix nets, en euros.<br>L’acceptation du devis vaut acceptation des conditions générales de vente : <span id="cgv-ref">dzoft.com/cgv.html</span></div>
 </main>
 
 <script src="sb.js?v=20261217-fnany"></script>
@@ -824,11 +824,11 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       $('b-follow').textContent = q.accepted_at ? 'Dossier client' : 'Suivi du devis';
       if (q.accepted_at && q.accepted_terms !== 'v2026-11' && q.accepted_terms !== 'v2026-12' && q.accepted_terms !== 'v2027-01') {
          $('scope-change-quote').hidden = true;
-         if (q.accepted_terms === 'v2026-10') $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-10.html';
+         if (q.accepted_terms === 'v2026-10') $('cgv-ref').textContent = 'dzoft.com/cgv-2026-10.html';
        }
-       if (q.accepted_at && q.accepted_terms === 'v2026-12') $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-12.html';
+       if (q.accepted_at && q.accepted_terms === 'v2026-12') $('cgv-ref').textContent = 'dzoft.com/cgv-2026-12.html';
        if (q.accepted_at && q.accepted_terms === 'v2026-11') {
-         $('cgv-ref').textContent = 'rdzoagbe.github.io/dzoft/cgv-2026-11.html';
+         $('cgv-ref').textContent = 'dzoft.com/cgv-2026-11.html';
        }
        if (q.accepted_at) {
         // the client's box carries the electronic signature, printed with the quote

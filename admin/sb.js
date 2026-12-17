@@ -6,8 +6,8 @@
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6Z2hidm1zemJqbHFrZGp6cHhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMDQ0MTEsImV4cCI6MjEwODU4MDQxMX0.LtN4aeyRY8Xf7s6vmoLU1QfRl_aCXOdtyAGSYdgHkZM';
   // The client space and the request form keep their own session, apart from the private space.
   var STORE = global.RD_STORE || 'rd-admin-session';
-  var ADMIN = 'https://rdzoagbe.github.io/dzoft/admin/';
-  var PORTAL = 'https://rdzoagbe.github.io/dzoft/espace/';
+  var ADMIN = 'https://dzoft.com/admin/';
+  var PORTAL = 'https://dzoft.com/espace/';
 
   // SECURITY: this admin and other GitHub Pages projects share one origin, so keep third-party scripts off it and move the admin to a dedicated origin before considering session storage hardened.
   // A logout or new login invalidates every older, unfinished refresh.

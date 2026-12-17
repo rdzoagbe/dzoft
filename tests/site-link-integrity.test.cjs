@@ -19,8 +19,8 @@ function resolve(page,link){
  let value=link.split('#')[0].split('?')[0];
  if(!value)return null;
  if(value[0]==='/'){
-  if(!value.startsWith('/dzoft/'))return null;
-  value=value.slice('/dzoft/'.length);
+  // The site is served at the root of dzoft.com (CNAME): « /x » is the repository's « x ».
+  value=value.slice(1);
   return value.endsWith('/')||!value?value+'index.html':value;
  }
  const out=path.posix.normalize(path.posix.join(path.posix.dirname(page),value)).replace(/^\.\/?/,'');
