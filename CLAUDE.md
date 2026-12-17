@@ -46,6 +46,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   prix « à partir de » + options cochées ; mention « ce n’est pas un devis » ; barème des demandes en cours de route (CGV article 3).
   Rien n’est enregistré par l’estimation ; une ligne « Estimation vue sur le site » part avec la demande (affichée dans l’admin).
   Prix de départ, suivi mensuel, barème et règle de paiement doivent rester égaux à Services et aux CGV : `tests/public-estimate.test.cjs`.
+- Vidéo de présentation (17 déc. 2026, choix de Roland : dès 450 €, version verticale + 100 €, version anglaise + 100 €) : `video.html` et
+  `en/video.html` (modèle de Services), carte « Vidéo de présentation » dans Services (FR/EN), sitemap. Exemple : `assets/videos/demo-fournil.mp4`
+  (20 s, muet, entreprise fictive, ~1 Mo) et son affiche, faits depuis `tools/demo-video/fournil.html` par `make-video.cjs` (Playwright + ffmpeg).
+  Jamais une vidéo de client sur cette page sans son accord. Voix de synthèse annoncée comme telle. Test `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
   de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
