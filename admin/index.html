@@ -251,7 +251,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261215-first">
+<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261217-form">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261117-blue">
 </head>
@@ -357,7 +357,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <div class="sd-dashboard" id="sd-dashboard">
         <div class="sd-head">
           <div><span class="sd-eyebrow">DZOFT · ADMIN</span><h1 id="sd-title">Tableau de bord</h1><p id="sd-subtitle">Clients, projets, facturation et encaissements au même endroit.</p></div>
-          <div class="sd-head-actions"><button type="button" class="btn line" data-go="dossiers" id="sd-find">Rechercher un dossier</button><button type="button" class="btn main" id="sd-new-quote">+ Nouveau devis</button></div>
+          <div class="sd-head-actions"><button type="button" class="btn line" data-go="dossiers" id="sd-find">Rechercher un dossier</button><button type="button" class="btn line" id="sd-project-form" data-no-translate>Envoyer le formulaire de projet</button><button type="button" class="btn main" id="sd-new-quote">+ Nouveau devis</button></div>
         </div>
         <!-- First things first (15 Dec 2026): what needs doing, then the projects; shortcuts and figures come after. -->
         <div class="sd-content">
@@ -2203,6 +2203,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first"></script>
+<script src="project-form-link.js?v=20261217"></script>
 <script src="unified-app-shell.js?v=20261117-nav7"></script>
 <script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>

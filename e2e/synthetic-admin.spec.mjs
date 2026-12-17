@@ -2070,3 +2070,53 @@ test('Progress by feature: ask the client to approve, and « client informed » 
  await expect(card.locator('[data-fp="f1"]')).toContainText('(message)');
  expect(errors).toEqual([]);
 });
+
+test('« Envoyer le formulaire de projet »: link pre-fills the quote page, WhatsApp or Hotmail, nothing saved',async({page,context},testInfo)=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{window.__opened=[];window.open=function(u){window.__opened.push(String(u));return {opener:1};};});
+ const before=await page.evaluate(()=>(window.__syntheticCalls||[]).length);
+ await page.locator('#sd-project-form').click();
+ const d=page.locator('#pf-dialog');await expect(d).toBeVisible();
+ await d.locator('[data-pf="prenom"]').fill('Marc Dupont');
+ await d.locator('[data-pf="type"]').selectOption('vitrine');
+ await d.locator('[data-pf="email"]').fill('marc@exemple.fr');
+ await d.locator('[data-pf="tel"]').fill('06 12 34 56 78');
+ const text=await d.locator('[data-pf="text"]').inputValue();
+ expect(text).toContain('Bonjour Marc,');
+ expect(text).toContain('https://rdzoagbe.github.io/dzoft/devis.html#prenom=Marc&type=vitrine&email=marc@exemple.fr&tel=0612345678');
+ if(testInfo.project.name.includes('mobile')){
+  const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+  expect(widths.scroll).toBeLessThanOrEqual(widths.viewport+4);
+ }
+ await d.locator('[data-pf-go="wa"]').click();
+ await d.locator('[data-pf-go="mail"]').click();
+ const opened=await page.evaluate(()=>window.__opened);
+ expect(opened[0]).toMatch(/^https:\/\/wa\.me\/33612345678\?text=Bonjour%20Marc/);
+ expect(opened[1]).toMatch(/^https:\/\/outlook\.live\.com\/mail\/0\/deeplink\/compose\?to=marc%40exemple\.fr&subject=Votre%20projet/);
+ // English: the English page, the English message.
+ await d.locator('[data-pf="lang"]').selectOption('en');
+ expect(await d.locator('[data-pf="text"]').inputValue()).toContain('Hello Marc,');
+ expect(await d.locator('[data-pf="text"]').inputValue()).toContain('/dzoft/en/quote.html#prenom=Marc');
+ // A wrong number is refused, nothing opens.
+ await d.locator('[data-pf="tel"]').fill('12');
+ await d.locator('[data-pf-go="wa"]').click();
+ await expect(d.locator('[data-pf-out]')).toContainText('Vérifiez le numéro');
+ expect((await page.evaluate(()=>window.__opened)).length).toBe(2);
+ await d.locator('button[value="cancel"]').click();
+ await expect(d).toBeHidden();
+ expect(await page.evaluate(()=>(window.__syntheticCalls||[]).length)).toBe(before);
+ // The link fills the quote page, and the visitor can still change everything.
+ await page.goto('devis.html#prenom=Marc&type=vitrine&email=marc@exemple.fr&tel=0612345678',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#projet')).toHaveValue('Site vitrine');
+ await expect(page.locator('.kind[data-kind="Site vitrine"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#prenom')).toHaveValue('Marc');
+ await expect(page.locator('#contact')).toHaveValue('marc@exemple.fr');
+ await expect(page.locator('#phone')).toHaveValue('0612345678');
+ await page.goto('en/quote.html#prenom=%3Cb%3EX&type=nope&email=bad',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#projet')).toHaveValue('');
+ await expect(page.locator('#prenom')).toHaveValue('<b>X');
+ await expect(page.locator('#contact')).toHaveValue('');
+ expect(errors).toEqual([]);
+});
