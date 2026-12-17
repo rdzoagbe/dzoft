@@ -50,6 +50,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   `en/video.html` (modèle de Services), carte « Vidéo de présentation » dans Services (FR/EN), sitemap. Exemple : `assets/videos/demo-fournil.mp4`
   (20 s, muet, entreprise fictive, ~1 Mo) et son affiche, faits depuis `tools/demo-video/fournil.html` par `make-video.cjs` (Playwright + ffmpeg).
   Jamais une vidéo de client sur cette page sans son accord. Voix de synthèse annoncée comme telle. Test `tests/video-page.test.cjs`.
+- CGV 2027-01, article 2 complété le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application (FR/EN, date
+  indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
   de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit

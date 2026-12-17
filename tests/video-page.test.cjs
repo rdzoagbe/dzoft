@@ -19,3 +19,8 @@ test('Services and the sitemap link to it',()=>{
   assert.match(read('en/services.html'),/<a href="video\.html">Video presentation<\/a>[\s\S]*?from €450/);
   const sm=read('sitemap.xml');assert.ok(sm.includes('/dzoft/video.html</loc>')&&sm.includes('/dzoft/en/video.html</loc>'));
 });
+test('the terms cover presentation videos (article 2, FR/EN, 17 Dec 2026)',()=>{
+  assert.match(read('cgv.html'),/d’applications mobiles et de vidéos de présentation, mise en ligne, et suivi mensuel\./);
+  assert.match(read('en/cgv.html'),/mobile apps and presentation videos, publishing online, and monthly support\./);
+  assert.match(read('cgv.html'),/article 2 complété le 17 décembre 2026/);
+});
