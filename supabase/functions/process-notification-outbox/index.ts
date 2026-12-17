@@ -3,11 +3,13 @@
 // require the authenticated owner session and the existing MFA check.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
-const PORTAL = "https://rdzoagbe.github.io/dzoft/espace/";
-const ADMIN = "https://rdzoagbe.github.io/dzoft/admin/";
+const PORTAL = "https://dzoft.com/espace/";
+const ADMIN = "https://dzoft.com/admin/";
 const SENDER_FALLBACK = "roland.dzoagbe@hotmail.com";
 const MAX_ATTACHMENT_BYTES = 7 * 1024 * 1024;
 const allowedOrigins = new Set([
+  "https://dzoft.com",
+  "https://www.dzoft.com",
   "https://rdzoagbe.github.io",
   "http://127.0.0.1:8766",
   "http://localhost:8766",

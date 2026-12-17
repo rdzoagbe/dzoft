@@ -588,7 +588,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </summary>
           <div class="settings-fold-body">
-            <p class="settings-body-help">Conditions générales de vente (version actuelle 2027-01) : <a href="../cgv.html" target="_blank" rel="noopener">rdzoagbe.github.io/dzoft/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>, <a href="../cgv-2026-12.html" target="_blank" rel="noopener">2026-12</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
+            <p class="settings-body-help">Conditions générales de vente (version actuelle 2027-01) : <a href="../cgv.html" target="_blank" rel="noopener">dzoft.com/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>, <a href="../cgv-2026-12.html" target="_blank" rel="noopener">2026-12</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
             <p class="settings-legal-warning">À compléter dans les CGV : le médiateur de la consommation (article 16), obligatoire pour vos clients particuliers.</p>
           </div>
         </details>
@@ -1510,7 +1510,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     if (name === 'NotAllowedError')
       return 'The Android passkey prompt was cancelled, unavailable or timed out. Try using the existing passkey to sign in, or open DZOFT in Chrome.';
     if (name === 'SecurityError')
-      return 'Your browser could not verify the DZOFT passkey domain. Open https://rdzoagbe.github.io/dzoft/admin/ in Chrome and retry.';
+      return 'Your browser could not verify the DZOFT passkey domain. Open https://dzoft.com/admin/ in Chrome and retry.';
     if (name === 'NotSupportedError')
       return 'This browser or password manager cannot create another passkey here. Try Chrome, or sign in with your existing passkey.';
     if (code === 'webauthn_challenge_expired' || code === 'webauthn_challenge_not_found')
@@ -1559,7 +1559,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       link.className = 'btn sm line';
       link.textContent = 'Open Supabase Passkeys settings';
       box.appendChild(link);
-      note('If the dashboard offers Passkeys, use relying-party ID rdzoagbe.github.io and origin https://rdzoagbe.github.io. Do not include the /dzoft/ path. Keep your password and authenticator app available.');
+      note('If the dashboard offers Passkeys, use relying-party ID dzoft.com and origin https://dzoft.com. Keep your password and authenticator app available.');
       note('Important: Passkey sign-in replaces the password step only. Your existing 6-digit authenticator check still protects client and payment data.');
       retryButton();
     }

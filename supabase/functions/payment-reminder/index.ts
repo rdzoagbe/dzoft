@@ -74,7 +74,7 @@ Deno.serve(async req => {
     const inv = invoices.find((x:any) => x.id === b.invoice_id) || (!b.invoice_id ? invoices[0] : null);
     if (!inv) return reply({error:"Ajoutez d’abord une facture impayée avec son numéro officiel et son montant dans la fiche projet."},409);
     const to = [c.email,c.contact].map(x=>String(x||"").trim()).find(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) || "";
-    const link = "https://rdzoagbe.github.io/dzoft/espace/?projet=" + encodeURIComponent(q.id) + (depositOnly ? "" : "&facture=" + encodeURIComponent(inv.id));
+    const link = "https://dzoft.com/espace/?projet=" + encodeURIComponent(q.id) + (depositOnly ? "" : "&facture=" + encodeURIComponent(inv.id));
     const amount = Number(inv.amt).toLocaleString(english ? "en-GB" : "fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
     // Delivery date: the dated "live" step of the project; the owner may give it in the reminder window when the step is not dated yet.
     const liveStep = (q.steps || []).find((step:any) => step.k === 'live' && step.done);

@@ -40,7 +40,7 @@ jobs:
           # Scheduled and manual runs verify the real Pages release.
           # Pull requests and main pushes verify the actual checked-out source
           # locally so a PR can fail before production is deployed.
-          DZOFT_E2E_BASE_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://rdzoagbe.github.io/dzoft/' || '' }}
+          DZOFT_E2E_BASE_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://dzoft.com/' || '' }}
         run: npx playwright test
       - name: Upload troubleshooting traces only on failure (synthetic and public pages)
         if: failure()

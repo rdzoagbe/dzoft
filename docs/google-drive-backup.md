@@ -28,7 +28,8 @@ Google renames these menus from time to time; if a name differs slightly, look f
    `https://www.googleapis.com/auth/drive.file` (« See, edit, create, and delete only the specific Google Drive files
    you use with this app ») › **Update** › **Save**.
 7. **Clients** › **Create client** › Application type **Web application** › name `DZOFT admin`:
-   - **Authorized JavaScript origins** › **Add URI** › `https://rdzoagbe.github.io`
+   - **Authorized JavaScript origins** › **Add URI** › `https://dzoft.com` (since the move to dzoft.com; an existing
+     client keeps `https://rdzoagbe.github.io` and gets `https://dzoft.com` added)
    - (no redirect URI needed) › **Create**.
 8. Copy the **Client ID**. It looks like `123456789012-abc123….apps.googleusercontent.com`.
    It is not a secret (Google designs it to be visible in web pages). **Do not copy the « client secret »**: DZOFT

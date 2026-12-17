@@ -48,7 +48,7 @@ The DZOFT Settings UI now:
 - Reuses one status panel on repeated failures instead of stacking identical red alerts.
 - Never removes or overwrites a registered credential, bypasses AAL2/TOTP or exposes raw passkey challenge data in error messages.
 
-To test without deleting anything: **Sign out on the phone → Unlock with this device → choose the existing Google Password Manager credential → authenticate with fingerprint/PIN → complete the six-digit TOTP step if prompted.** If the installed PWA does not offer the credential, open `https://rdzoagbe.github.io/dzoft/admin/` in the latest Android Chrome browser and try the same flow. Keep email/password and authenticator available as recovery.
+To test without deleting anything: **Sign out on the phone → Unlock with this device → choose the existing Google Password Manager credential → authenticate with fingerprint/PIN → complete the six-digit TOTP step if prompted.** If the installed PWA does not offer the credential, open `https://dzoft.com/admin/` in the latest Android Chrome browser and try the same flow. Keep email/password and authenticator available as recovery.
 
 ## When the Supabase feature is disabled
 

@@ -2085,7 +2085,7 @@ test('« Envoyer le formulaire de projet »: link pre-fills the quote page, What
  await d.locator('[data-pf="tel"]').fill('06 12 34 56 78');
  const text=await d.locator('[data-pf="text"]').inputValue();
  expect(text).toContain('Bonjour Marc,');
- expect(text).toContain('https://rdzoagbe.github.io/dzoft/devis.html#prenom=Marc&type=vitrine&email=marc@exemple.fr&tel=0612345678');
+ expect(text).toContain('https://dzoft.com/devis.html#prenom=Marc&type=vitrine&email=marc@exemple.fr&tel=0612345678');
  if(testInfo.project.name.includes('mobile')){
   const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   expect(widths.scroll).toBeLessThanOrEqual(widths.viewport+4);
@@ -2098,7 +2098,7 @@ test('« Envoyer le formulaire de projet »: link pre-fills the quote page, What
  // English: the English page, the English message.
  await d.locator('[data-pf="lang"]').selectOption('en');
  expect(await d.locator('[data-pf="text"]').inputValue()).toContain('Hello Marc,');
- expect(await d.locator('[data-pf="text"]').inputValue()).toContain('/dzoft/en/quote.html#prenom=Marc');
+ expect(await d.locator('[data-pf="text"]').inputValue()).toContain('dzoft.com/en/quote.html#prenom=Marc');
  // A wrong number is refused, nothing opens.
  await d.locator('[data-pf="tel"]').fill('12');
  await d.locator('[data-pf-go="wa"]').click();

@@ -6,7 +6,7 @@
    Nothing is recorded here: the request arrives in « Demandes » only when the person sends the form. */
 (function(global){
 'use strict';
-var SITE='https://rdzoagbe.github.io/dzoft/';
+var SITE='https://dzoft.com/';
 var TYPES=[['','Le client choisira','The client will choose'],['page','Page de présentation','One-page website'],['vitrine','Site vitrine','Showcase website'],
  ['pwa','Application web installable','Installable web app'],['mobile','Application mobile','Mobile app'],['conseil','Je ne sais pas encore','Not sure yet']];
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
