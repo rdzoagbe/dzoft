@@ -251,7 +251,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261217-form">
+<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261218-yl">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261117-blue">
 </head>
@@ -395,6 +395,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           </form>
         </dialog>
         <div class="sd-stats" id="sd-stats" aria-live="polite"><p class="sd-placeholder">Chargement des indicateurs…</p></div>
+        <section class="sd-yourloyalty" id="sd-yourloyalty" aria-label="yourloyalty" data-no-translate hidden></section>
         <details class="sd-email-history"><summary>Historique des e-mails et notifications</summary><div id="email-delivery-health" role="status">Vérification de l'envoi…</div><div id="email-log"></div></details>
         <p class="sd-verification" id="sd-verification">Les encaissements affichés sont uniquement ceux confirmés dans le suivi du projet. Aucune réception n'est validée automatiquement.</p>
       </div>
@@ -2204,6 +2205,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first"></script>
 <script src="project-form-link.js?v=20261217"></script>
+<script src="yourloyalty-panel.js?v=20261218"></script>
 <script src="unified-app-shell.js?v=20261117-nav7"></script>
 <script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>

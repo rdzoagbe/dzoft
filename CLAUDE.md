@@ -253,6 +253,15 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (ou « Ne pas retenir la demande ») et « Fermer sans rien changer » (« Annuler » était compris comme « annuler la proposition ») ;
   la fenêtre « Coller une demande » a son propre id (`m-paste-request`, `m-paste` = bouton du code de connexion) ; le calculateur du devis
   initial ne passe plus sous le menu latéral. Tests `tests/unique-page-ids.test.cjs` (aucun id en double), e2e « Cancel buttons close what they opened ».
+- Panneau yourloyalty du tableau de bord (18 déc. 2026, demande de Roland : se connecter une fois chez DZOFT et tout voir) : yourloyalty est
+  l’autre produit de Roland (cartes de fidélité pour les commerces, https://fidelite.dzoft.com, autre dépôt privé, autre base, autre connexion).
+  `admin/yourloyalty-panel.js` dessine une carte sous les chiffres (`#sd-yourloyalty`) : commerces, abonnés, en essai, clients, passages sur
+  30 jours, puis chaque commerce et les dernières lignes du journal. Lecture seule, totaux seulement : jamais la fiche d’un client d’un commerce.
+  Les actions (suspendre…) restent dans la console yourloyalty (lien). Pas d’entrée de menu en plus. Fonction Edge `yourloyalty-summary`
+  (propriétaire + second facteur, comme `owner-push`), qui appelle `GET /api/dzoft/summary` de yourloyalty avec le secret
+  `YOURLOYALTY_PANEL_SECRET` (secrets de la fonction ; le même que `DZOFT_PANEL_SECRET` dans Vercel côté yourloyalty ; jamais dans Git ni
+  dans la page). La session DZOFT ne quitte jamais DZOFT. Sans secret : « pas encore relié ». Tests `tests/yourloyalty-panel.test.cjs`,
+  e2e « yourloyalty panel ».
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),
   `assets/dzoft-studio-pages.css` (style studio de Services, Méthode, FAQ, Devis et leurs versions `en/`), `assets/dzoft-motion.js` (apparitions au défilement, désactivées
