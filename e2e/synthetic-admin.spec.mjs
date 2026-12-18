@@ -116,14 +116,21 @@ const syntheticSb = `
   fn:async(name,body)=>{window.__fnCalls=(window.__fnCalls||[]).concat([{name,body:JSON.parse(JSON.stringify(body||{}))}]);
     if(name==='owner-push'&&body&&body.action==='key')return {public_key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
     if(name==='owner-push'&&body&&body.action==='test')return {ok:true,devices:1};
-    // yourloyalty panel: invented shops; ?ylFixture=off stands for « not linked yet ».
+    // yourloyalty panel: invented shops, kept in the page so suspend and restore show; ?ylFixture=off = « not linked yet ».
     if(name==='yourloyalty-summary'){
      if(location.search.includes('ylFixture=off'))throw Object.assign(new Error('not_configured'),{status:503});
-     return {generated_at:'2026-12-18T10:00:00Z',totals:{shops:3,subscribed:1,trial:1,suspended:1,clients:42,visits_30d:17},
-      shops:[{name:'Barbier <b>Fictif</b>',city:'Bondy',plan:'salon',created_at:'2026-12-01T09:00:00Z',trial_ends_at:null,subscription_status:'active',subscription_period_end:'2027-01-01T09:00:00Z',subscription_cancel_at_period_end:false,clients:40,visits_30d:17},
-       {name:'Salon Inventé',city:null,plan:'trial',created_at:'2026-12-10T09:00:00Z',trial_ends_at:'2099-12-24T09:00:00Z',subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,clients:1,visits_30d:0},
-       {name:'Coiffure Exemple',city:'Paris',plan:'suspended',created_at:null,trial_ends_at:null,subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,clients:1,visits_30d:0}],
-      events:[{created_at:'2026-12-10T09:00:00Z',action:'shop_created',shop_name:'Salon Inventé'},{created_at:'2026-12-02T09:00:00Z',action:'subscription_started',shop_name:'Barbier <b>Fictif</b>'}]};
+     const Y=window.__yl=window.__yl||{events:[{created_at:'2026-12-10T09:00:00Z',action:'shop_created',shop_name:'Salon Inventé',reason:null}],
+      shops:[{id:'11111111-1111-4111-8111-111111111111',name:'Barbier <b>Fictif</b>',city:'Bondy',plan:'salon',created_at:'2026-12-01T09:00:00Z',trial_ends_at:null,subscription_status:'active',subscription_period_end:'2027-01-01T09:00:00Z',subscription_cancel_at_period_end:false,owner_email:'gerant@exemple.fr',clients:40,clients_offers:12,visits_30d:17,last_visit_at:'2026-12-17T09:00:00Z',offers_month:2},
+       {id:'22222222-2222-4222-8222-222222222222',name:'Salon Inventé',city:null,plan:'trial',created_at:'2026-12-10T09:00:00Z',trial_ends_at:'2099-12-24T09:00:00Z',subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,owner_email:null,clients:1,clients_offers:0,visits_30d:0,last_visit_at:null,offers_month:0},
+       {id:'33333333-3333-4333-8333-333333333333',name:'Coiffure Exemple',city:'Paris',plan:'suspended',created_at:null,trial_ends_at:null,subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,owner_email:null,clients:1,clients_offers:0,visits_30d:0,last_visit_at:null,offers_month:0}]};
+     if(body&&(body.action==='suspend'||body.action==='restore')){
+      const shop=Y.shops.find(x=>x.id===body.shop_id);if(!shop)throw new Error('shop_not_found');
+      if(body.action==='suspend'){shop.before=shop.plan;shop.plan='suspended';Y.events.unshift({created_at:'2026-12-18T10:00:00Z',action:'shop_suspended',shop_name:shop.name,reason:body.reason});}
+      else{shop.plan=shop.before||'trial';Y.events.unshift({created_at:'2026-12-18T10:00:00Z',action:'shop_restored',shop_name:shop.name,reason:null});}
+      return {ok:true,result:'ok'};
+     }
+     const n=p=>Y.shops.filter(x=>p(x.plan)).length;
+     return {generated_at:'2026-12-18T10:00:00Z',totals:{shops:3,subscribed:n(p=>p==='salon'),trial:n(p=>p==='trial'),suspended:n(p=>p==='suspended'),clients:42,visits_30d:17},shops:Y.shops,events:Y.events};
     }
     return {};},
   files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),
@@ -2130,37 +2137,63 @@ test('« Envoyer le formulaire de projet »: link pre-fills the quote page, What
  expect(errors).toEqual([]);
 });
 
-test('yourloyalty panel: figures only, one read call, both languages, plain words when it is not linked',async({page},testInfo)=>{
+test('yourloyalty panel: all of the console here, suspend needs a reason and its own button, both languages',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const p=page.locator('#sd-yourloyalty');await expect(p).toBeVisible();
  await expect(p.locator('.yl-tile')).toHaveCount(5);
  await expect(p.locator('.yl-tile').first()).toContainText('3');
- await expect(p.locator('.yl-shops li')).toHaveCount(3);
+ const rows=p.locator('.yl-shops>li');await expect(rows).toHaveCount(3);
  // A shop's name is text, never markup.
- await expect(p.locator('.yl-shops li').first().locator('b')).toHaveText('Barbier <b>Fictif</b>');
- await expect(p.locator('.yl-shops li').first()).toContainText('Abonné, prochaine échéance le 1 janv. 2027');
- await expect(p.locator('.yl-shops li').nth(1)).toContainText('Essai jusqu’au');
- await expect(p.locator('.yl-shops li').nth(2)).toContainText('Suspendu');
- await expect(p.locator('.yl-shops li').nth(2)).not.toContainText('Invalid Date');
+ await expect(rows.first().locator('b')).toHaveText('Barbier <b>Fictif</b>');
+ await expect(rows.first()).toContainText('Abonné, prochaine échéance le 1 janv. 2027');
+ await expect(rows.first()).toContainText('gerant@exemple.fr');
+ await expect(rows.first()).toContainText('Offres acceptées : 12 · offres ce mois-ci : 2');
+ await expect(rows.first()).toContainText('Dernier passage : 17 déc. 2026');
+ await expect(rows.nth(1)).toContainText('Essai jusqu’au');
+ await expect(rows.nth(2)).toContainText('Suspendu');
+ await expect(rows.nth(2)).not.toContainText('Invalid Date');
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
- await expect(p.locator('a[href="https://fidelite.dzoft.com/admin"]')).toHaveAttribute('rel','noopener noreferrer');
+ // The yourloyalty link opens in the same tab (Roland's request).
+ await expect(p.locator('a[href="https://fidelite.dzoft.com/admin"]')).not.toHaveAttribute('target','_blank');
+ const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
+ expect(await calls('summary')).toBe(1);
+ // Suspend: opening the form sends nothing; closing it sends nothing; a reason is required.
+ await rows.first().locator('[data-yl="suspend"]').click();
+ await expect(p.locator('#yl-reason')).toBeFocused();
+ await p.locator('[data-yl="close"]').click();
+ await expect(p.locator('.yl-form')).toHaveCount(0);
+ expect(await calls('suspend')).toBe(0);
+ await rows.first().locator('[data-yl="suspend"]').click();
+ await p.locator('#yl-reason').fill('Impayé depuis deux mois');
  if(testInfo.project.name.includes('mobile')){
   const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   expect(widths.scroll).toBeLessThanOrEqual(widths.viewport+4);
  }
- // One read when the dashboard opens, one more per « Actualiser »; nothing is written anywhere.
- const calls=()=>page.evaluate(()=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary').length);
- expect(await calls()).toBe(1);
- const writes=await page.evaluate(()=>window.__syntheticCalls.filter(c=>/^(insert|update):/.test(c)).length);
- await p.locator('[data-yl="refresh"]').click();
- await expect.poll(calls).toBe(2);
- expect(await page.evaluate(()=>window.__syntheticCalls.filter(c=>/^(insert|update):/.test(c)).length)).toBe(writes);
+ await p.locator('.yl-form button[type="submit"]').click();
+ await expect(p.locator('.yl-notice')).toHaveText('Commerce suspendu.');
+ await expect(rows.first()).toContainText('Suspendu');
+ await expect(p.locator('.yl-note')).toHaveText('2 commerces suspendus.');
+ expect(await page.evaluate(()=>window.__fnCalls.filter(c=>c.body.action==='suspend').map(c=>c.body))).toEqual([{action:'suspend',shop_id:'11111111-1111-4111-8111-111111111111',reason:'Impayé depuis deux mois'}]);
+ await p.locator('.yl-journal summary').click();
+ await expect(p.locator('.yl-journal li').first()).toContainText('Commerce suspendu (motif : Impayé depuis deux mois) · Barbier <b>Fictif</b>');
+ // Restore: refused at the confirmation = nothing sent; accepted = one request, back to its plan.
+ page.once('dialog',d=>d.dismiss());
+ await rows.first().locator('[data-yl="restore"]').click();
+ expect(await calls('restore')).toBe(0);
+ page.once('dialog',d=>{expect(d.message()).toContain('Barbier <b>Fictif</b>');d.accept();});
+ await rows.first().locator('[data-yl="restore"]').click();
+ await expect(p.locator('.yl-notice')).toHaveText('Commerce rétabli.');
+ await expect(rows.first()).toContainText('Abonné, prochaine échéance');
+ expect(await calls('restore')).toBe(1);
+ // Nothing was written to DZOFT's own data.
+ expect(await page.evaluate(()=>window.__syntheticCalls.filter(c=>/^(insert|update):/.test(c)).length)).toBe(0);
  // English admin.
  await page.evaluate(()=>{document.documentElement.lang='en';document.dispatchEvent(new Event('dzoft:locale-change'));});
  await expect(p.locator('.yl-tile').first()).toContainText('Shops');
- await expect(p.locator('.yl-shops li').first()).toContainText('Subscribed, next payment on 1 Jan 2027');
+ await expect(rows.first()).toContainText('Subscribed, next payment on 1 Jan 2027');
+ await expect(rows.first().locator('[data-yl="suspend"]')).toHaveText('Suspend…');
  // Not linked yet: a plain sentence, no figure.
  await page.goto('admin/?ylFixture=off#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#sd-yourloyalty')).toContainText('n’est pas encore relié à yourloyalty');
