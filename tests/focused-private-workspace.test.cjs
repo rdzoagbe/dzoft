@@ -48,7 +48,7 @@ test('new owner dashboard provides real client, quote, finance and case finder r
  const html=read('admin/index.html');
  const css=read('admin/dashboard-v3.css');
  assert.match(html,/dashboard-v3\.js\?v=(?:20261215-first|20261117-dash2|20261117-blue|20261117-onepage|20261118-newchoice|20261118-backup)/);
- assert.match(html,/dashboard-v3\.css\?v=(?:20261217-form|20261215-first|20261117-dash2|20261117-blue|20261118-newchoice|20261118-onebutton)/);
+ assert.match(html,/dashboard-v3\.css\?v=(?:20261218-yl|20261217-form|20261215-first|20261117-dash2|20261117-blue|20261118-newchoice|20261118-onebutton)/);
  assert.match(html,/case-finder\.js/);
  assert.match(html,/id="sd-dashboard"/);
  assert.match(html,/id="sd-project-list"/);
