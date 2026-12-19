@@ -122,6 +122,22 @@ body.dzoft-admin #app #v-loyalty .yl-form-note{font-size:11.5px;color:#666b83;ma
 body.dzoft-admin #app #v-loyalty .yl-form-error{font-size:12px;color:#b3261e;margin:0;font-weight:750}
 body.dzoft-admin #app #v-loyalty .yl-form-actions{display:flex!important;gap:8px;flex-wrap:wrap}
 body.dzoft-admin #app #v-loyalty .yl-form-actions .btn{min-height:42px;font-size:12px}
+body.dzoft-admin #app #v-loyalty .yl-open{color:#22273f;text-decoration:underline;text-decoration-color:#aab7f5;text-underline-offset:3px}
+body.dzoft-admin #app #v-loyalty .yl-open:hover{color:#3448d6}
+body.dzoft-admin #app #v-loyalty .yl-head .yl-plan{margin-right:6px}
+body.dzoft-admin #app #v-loyalty .yl-form-box{border:1px solid #e2e5f2;border-radius:15px;background:#fff;padding:16px;margin-bottom:14px}
+body.dzoft-admin #app #v-loyalty .yl-form select{min-height:42px;border:1px solid #cfd4ea;border-radius:10px;padding:8px 11px;font:inherit;font-size:14px;max-width:220px;background:#fff}
+body.dzoft-admin #app #v-loyalty .yl-facts{margin:0;display:grid;gap:9px}
+body.dzoft-admin #app #v-loyalty .yl-facts>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;font-size:12.5px}
+body.dzoft-admin #app #v-loyalty .yl-facts dt{color:#666b83}
+body.dzoft-admin #app #v-loyalty .yl-facts dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+body.dzoft-admin #app #v-loyalty .yl-total{font-size:12.5px;color:#666b83;margin:0 0 12px}
+body.dzoft-admin #app #v-loyalty .yl-total strong{font-family:Sora,system-ui,sans-serif;font-size:19px;font-weight:800;color:#22273f;letter-spacing:-.03em}
+body.dzoft-admin #app #v-loyalty .yl-pill{display:inline-block!important;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#eef0f7;color:#4a5068}
+body.dzoft-admin #app #v-loyalty .yl-pill.yl-pay-paid{background:#ddf6ed;color:#0f6b43}
+body.dzoft-admin #app #v-loyalty .yl-pill.yl-pay-failed{background:#fde7e5;color:#a3231c}
+body.dzoft-admin #app #v-loyalty .yl-pill.yl-pay-refunded{background:#fff0df;color:#9a4b12}
+body.dzoft-admin #app #v-loyalty :is(.yl-open,.yl-form select):focus-visible{outline:3px solid #9bacfa;outline-offset:2px}
 body.dzoft-admin #app #v-loyalty .yl-privacy{font-size:11.5px;color:#666b83;margin:12px 0 0}
 body.dzoft-admin #app #v-loyalty .yl-journal{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px}
 body.dzoft-admin #app #v-loyalty .yl-journal span{color:#666b83}

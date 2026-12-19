@@ -261,7 +261,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   gérant, clients qui acceptent les offres, dernier passage, offres du mois, et « Suspendre… » (motif obligatoire, 3 à 200 caractères, gardé
   dans le journal de yourloyalty ; « Fermer sans rien changer » n’envoie rien) / « Rétablir » (confirmation). Le lien « Ouvrir yourloyalty »
   s’ouvre dans le même onglet. Fonction Edge `yourloyalty-summary` (propriétaire + second facteur, comme `owner-push` ; actions `summary`,
-  `suspend`, `restore`), qui appelle `/api/dzoft/summary` et `/api/dzoft/suspend` de yourloyalty avec le secret `YOURLOYALTY_PANEL_SECRET`
+  `suspend`, `restore`, puis `shop` et `extend_trial`), qui appelle `/api/dzoft/summary` et `/api/dzoft/suspend` de yourloyalty avec le secret `YOURLOYALTY_PANEL_SECRET`
   (secrets de la fonction ; le même que `DZOFT_PANEL_SECRET` dans Vercel côté yourloyalty ; jamais dans Git ni dans la page ; qui le détient
   peut suspendre un commerce). La session DZOFT ne quitte jamais DZOFT. Sans secret : « pas encore relié ».
   Console yourloyalty en page entière (19 déc. 2026, Roland : « Build admin console ») : la carte du tableau de bord est maintenant courte
@@ -273,7 +273,18 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   tableau des commerces avec filtre et recherche (faits dans la page, aucun appel de plus), « Suspendre… » / « Rétablir », journal,
   « Copier le lien d’inscription » (Roland partage le lien, le commerçant crée son espace lui-même). Suspendre et rétablir ne sont plus
   que sur cette page.
-  Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty: a short card… ».
+  Page d’un commerce (19 déc. 2026, choix de Roland : fiche, paiements, essai, alertes) : le nom d’un commerce ouvre `#/yourloyalty/<id>`
+  (même vue `loyalty`). Fiche (ville, adresse, horaires, carte), activité, abonnement et prix par mois, « Paiements reçus » (ce que Stripe
+  a enregistré pour ce commerce, 24 au plus, avant les frais de Stripe ; « n’ont pas pu être lus » si yourloyalty envoie `null`, jamais de
+  montant deviné), journal du commerce, « Voir la page publique » (même onglet), « Prolonger l’essai… » (7 à 90 jours au choix, seulement
+  pour un commerce en essai ; gardé dans le journal de yourloyalty ; « Fermer sans rien changer » n’envoie rien). Actions `shop` et
+  `extend_trial` de `yourloyalty-summary` (→ `/api/dzoft/shop`, `/api/dzoft/trial`). Offrir des mois à un commerce déjà abonné n’existe
+  pas : cela change ce que Stripe prélève, règle d’argent à décider par Roland.
+  Alertes sur le téléphone : yourloyalty prévient la fonction Edge `yourloyalty-alert` (sans jeton de session, mais le même secret partagé
+  est exigé) quand un commerce s’inscrit, s’abonne, a un paiement échoué ou voit son abonnement se terminer ; elle appelle
+  `public.yourloyalty_alert` (rôle service seulement), qui met une notification propriétaire en file (`owner_push_enqueue`) : ce qui s’est
+  passé et le nom du commerce, jamais un montant.
+  Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty: a short card… » et « yourloyalty: one shop’s page… ».
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),
   `assets/dzoft-studio-pages.css` (style studio de Services, Méthode, FAQ, Devis et leurs versions `en/`), `assets/dzoft-motion.js` (apparitions au défilement, désactivées

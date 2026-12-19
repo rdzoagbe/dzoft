@@ -21,7 +21,8 @@ var tr=function(fr,en){return adminEn()?en:fr;};
 var PLANS={trial:['Essai','Trial'],salon:['Salon','Salon'],enseigne:['Enseigne','Enseigne'],suspended:['Suspendu','Suspended']};
 var ACTIONS={shop_created:['Nouveau commerce inscrit','New shop signed up'],clients_exported:['Export de la liste des clients','Client list exported'],
  shop_suspended:['Commerce suspendu','Shop suspended'],shop_restored:['Commerce rétabli','Shop restored'],
- subscription_started:['Abonnement démarré','Subscription started'],subscription_ended:['Abonnement terminé','Subscription ended']};
+ subscription_started:['Abonnement démarré','Subscription started'],subscription_ended:['Abonnement terminé','Subscription ended'],
+ trial_extended:['Essai prolongé','Trial extended']};
 /* A missing or unreadable date is « — », never « Invalid Date ». */
 function day(v){
  var d=v?new Date(v):null;if(!d||isNaN(d.getTime()))return '—';
@@ -41,7 +42,8 @@ function standing(s,now){
  if(!s.trial_ends_at)return tr('Essai','Trial');
  return new Date(s.trial_ends_at).getTime()<now?tr('Essai terminé le ','Trial ended on ')+day(s.trial_ends_at):tr('Essai jusqu’au ','Trial until ')+day(s.trial_ends_at);
 }
-function action(e){var a=ACTIONS[e.action];return (a?tr(a[0],a[1]):String(e.action||''))+(e.reason?tr(' (motif : ',' (reason: ')+e.reason+')':'');}
+function action(e){var a=ACTIONS[e.action];return (a?tr(a[0],a[1]):String(e.action||''))+(e.reason?tr(' (motif : ',' (reason: ')+e.reason+')':'')
+ +(e.action==='trial_extended'&&e.days?' ('+e.days+tr(e.days>1?' jours':' jour',e.days>1?' days':' day')+')':'');}
 /* The suspend form of one shop, opened in place. « Fermer sans rien changer » sends nothing. */
 function suspendForm(s){
  return '<form class="yl-form" data-yl-form="'+esc(s.id)+'"><label for="yl-reason">'+esc(tr('Motif de la suspension (gardé dans le journal)','Reason for the suspension (kept in the journal)'))+'</label>'
@@ -123,7 +125,7 @@ function rows(shops){
  var list=(shops||[]).filter(function(s){return matches(s,ui.filter,ui.q);});
  if(!list.length)return '<tr class="yl-none"><td colspan="7">'+esc((shops||[]).length?tr('Aucun commerce ne correspond.','No shop matches.'):tr('Aucun commerce inscrit pour le moment.','No shop has signed up yet.'))+'</td></tr>';
  return list.map(function(s){
-  return '<tr>'+cell(tr('Commerce','Shop'),'<b>'+esc(s.name)+'</b><small>'+esc([s.city,day(s.created_at)==='—'?'':tr('inscrit le ','signed up on ')+day(s.created_at)].filter(Boolean).join(' · '))+'</small>')
+  return '<tr>'+cell(tr('Commerce','Shop'),(s.id?'<a class="yl-open" href="#/yourloyalty/'+esc(s.id)+'"><b>'+esc(s.name)+'</b></a>':'<b>'+esc(s.name)+'</b>')+'<small>'+esc([s.city,day(s.created_at)==='—'?'':tr('inscrit le ','signed up on ')+day(s.created_at)].filter(Boolean).join(' · '))+'</small>')
    +cell(tr('Gérant','Owner'),s.owner_email?'<span class="yl-owner">'+esc(s.owner_email)+'</span>':'—')
    +cell(tr('Offre','Plan'),'<span class="yl-plan yl-'+esc(String(s.plan).replace(/[^a-z]/g,''))+'">'+esc(plan(s))+'</span><small>'+esc(standing(s))+'</small>'
     +(typeof s.monthly_cents==='number'?'<small>'+esc(euros(s.monthly_cents)+tr(' par mois',' a month'))+'</small>':''))
@@ -158,6 +160,58 @@ function body(data,now){
  }).join('')+'</ul>';
  return h+'</section>';
 }
+/* One shop's own page (19 Dec 2026): its details, its figures, its subscription, the payments Stripe holds and its journal lines.
+   Never a client of the shop. Opened by the shop's name in the table: #/yourloyalty/<shop id>. */
+var TRIAL_DAYS=[7,14,30,60,90];
+function trialForm(s){
+ return '<form class="yl-form yl-form-box" data-yl-trial="'+esc(s.id)+'"><label for="yl-days">'+esc(tr('Prolonger l’essai gratuit de','Extend the free trial by'))+'</label>'
+  +'<select id="yl-days" name="days">'+TRIAL_DAYS.map(function(d){return '<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+esc(tr(' jours',' days'))+'</option>';}).join('')+'</select>'
+  +'<p class="yl-form-note">'+esc(tr('Les jours s’ajoutent à la fin de l’essai, ou à aujourd’hui s’il est déjà terminé. La ligne est gardée dans le journal.','The days are added to the end of the trial, or to today if it has already ended. The line is kept in the journal.'))+'</p>'
+  +(ui.error?'<p class="yl-form-error" role="alert">'+esc(ui.error)+'</p>':'')
+  +'<div class="yl-form-actions"><button type="submit" class="btn main"'+(ui.sending?' disabled':'')+'>'+esc(tr('Prolonger l’essai','Extend the trial'))+'</button>'
+  +'<button type="button" class="btn line" data-yl="close">'+esc(tr('Fermer sans rien changer','Close without changing anything'))+'</button></div></form>';
+}
+/* A payment keeps its cents: 29,00 €. Dash when the amount is not a number. */
+function money(c){if(typeof c!=='number'||!isFinite(c))return '—';try{return new Intl.NumberFormat(tr('fr-FR','en-GB'),{style:'currency',currency:'EUR'}).format(c/100);}catch(e){return (c/100).toFixed(2)+' €';}}
+var PAY={paid:['Payé','Paid'],failed:['Échoué','Failed'],refunded:['Remboursé','Refunded'],pending:['En attente','Pending']};
+/* What the shop really paid: paid payments minus what was given back. Null when Stripe could not be read. */
+function received(payments){
+ if(!Array.isArray(payments))return null;
+ return payments.reduce(function(sum,p){return p.state==='paid'||p.state==='refunded'?sum+Math.max(0,(p.amount_cents||0)-(p.refunded_cents||0)):sum;},0);
+}
+function payments(s){
+ var h='<section class="yl-block" aria-labelledby="yl-pay-title"><h3 id="yl-pay-title">'+esc(tr('Paiements reçus','Payments received'))+'</h3>';
+ if(!Array.isArray(s.payments))return h+'<p class="yl-empty">'+esc(tr('Les paiements n’ont pas pu être lus chez Stripe pour le moment.','The payments could not be read from Stripe right now.'))+'</p></section>';
+ if(!s.payments.length)return h+'<p class="yl-empty">'+esc(tr('Aucun paiement pour le moment.','No payment yet.'))+'</p></section>';
+ return h+'<p class="yl-total"><strong>'+esc(money(received(s.payments)))+'</strong> '+esc(tr('encaissés sur ces paiements, remboursements déduits','received on these payments, refunds deducted'))+'</p>'
+  +'<div class="yl-table-wrap"><table class="yl-table yl-pay"><thead><tr><th scope="col">'+esc(tr('Date','Date'))+'</th><th scope="col">'+esc(tr('Montant','Amount'))+'</th><th scope="col">'+esc(tr('État','State'))+'</th></tr></thead><tbody>'
+  +s.payments.map(function(p){
+   var w=PAY[p.state]||PAY.pending,part=p.state==='paid'&&p.refunded_cents>0;
+   return '<tr>'+cell(tr('Date','Date'),'<span>'+esc(day(p.created_at))+'</span>')+cell(tr('Montant','Amount'),'<span>'+esc(money(p.amount_cents))+'</span>')
+    +cell(tr('État','State'),'<span class="yl-pill yl-pay-'+esc(p.state)+'">'+esc(tr(w[0],w[1]))+'</span>'+(part?'<small>'+esc(tr('dont ','of which ')+money(p.refunded_cents)+tr(' remboursés',' refunded'))+'</small>':''))+'</tr>';
+  }).join('')+'</tbody></table></div><p class="yl-privacy">'+esc(tr('Montants payés par le commerce, tels que Stripe les a enregistrés, avant les frais de Stripe. Les 24 derniers au plus.','Amounts paid by the shop, as Stripe recorded them, before Stripe’s fees. The latest 24 at most.'))+'</p></section>';
+}
+function facts(title,id,list){
+ return '<section class="yl-block" aria-labelledby="'+id+'"><h3 id="'+id+'">'+esc(title)+'</h3><dl class="yl-facts">'+list.map(function(r){
+  return '<div><dt>'+esc(r[0])+'</dt><dd>'+(r[2]?r[1]:esc(r[1]==null||r[1]===''?'—':r[1]))+'</dd></div>';}).join('')+'</dl></section>';
+}
+function shopPage(s){
+ var events=s.events||[];
+ var card=s.stamp_target?s.stamp_target+tr(' passages',' visits')+(s.reward_text?' → '+s.reward_text:''):'';
+ var h='<div class="yl-two">'
+  +facts(tr('Fiche du commerce','Shop details'),'yl-facts-title',[[tr('Ville','Town'),s.city],[tr('Adresse','Address'),s.address_line],[tr('Horaires','Opening hours'),s.opening_hours],
+   [tr('Inscrit le','Signed up on'),day(s.created_at)],[tr('Gérant','Owner'),s.owner_email],[tr('Carte de fidélité','Loyalty card'),card]])
+  +facts(tr('Activité','Activity'),'yl-activity-title',[[tr('Clients','Clients'),s.clients],[tr('Acceptent les offres','Accept offers'),s.clients_offers],
+   [tr('Passages sur 30 jours','Visits over 30 days'),s.visits_30d],[tr('Dernier passage','Last visit'),day(s.last_visit_at)],[tr('Offres envoyées ce mois-ci','Offers sent this month'),s.offers_month]])
+  +'</div><div class="yl-two">'
+  +facts(tr('Abonnement','Subscription'),'yl-sub-title',[[tr('Offre','Plan'),'<span class="yl-plan yl-'+esc(String(s.plan).replace(/[^a-z]/g,''))+'">'+esc(plan(s))+'</span>',true],
+   [tr('Situation','Standing'),standing(s)],[tr('Prix par mois','Price a month'),typeof s.monthly_cents==='number'?euros(s.monthly_cents):'—']])
+  +payments(s)+'</div>';
+ h+='<section class="yl-block" aria-labelledby="yl-journal-title"><h3 id="yl-journal-title">'+esc(tr('Journal du commerce','The shop’s journal'))+'</h3>';
+ if(!events.length)h+='<p class="yl-empty">'+esc(tr('Aucune ligne pour le moment.','No line yet.'))+'</p>';
+ else h+='<ul class="yl-journal">'+events.map(function(e){return '<li><span>'+esc(day(e.created_at))+'</span> '+esc(action(e))+'</li>';}).join('')+'</ul>';
+ return h+'</section><p class="yl-privacy">'+esc(tr('Les noms et les numéros des clients n’apparaissent jamais ici : ils restent chez chaque commerce.','Clients’ names and numbers never appear here: they stay with each shop.'))+'</p>';
+}
 /* The short card on the dashboard: the figures, how many things to look at, one way in. */
 function summary(data,now){
  var n=attention(data.shops,now).length;
@@ -172,7 +226,10 @@ function problem(code){
 }
 var state={status:'idle',data:null,code:''},busy=false;
 /* The one suspend form that is open (a shop id), whether an action is on its way, what went wrong, and the table's filter and search. */
-var ui={open:'',sending:false,error:'',notice:'',filter:'all',q:''};
+var ui={open:'',sending:false,error:'',notice:'',filter:'all',q:'',trial:false};
+/* The shop whose page is open (its id is in the address), and what was read for it. */
+var one={id:'',status:'idle',data:null,code:''};
+function shopInAddress(){var m=/^#\/?yourloyalty\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(global.location?global.location.hash:'');return m?m[1].toLowerCase():'';}
 function box(){return document.getElementById('sd-yourloyalty');}
 function page(){return document.getElementById('yl-console');}
 function clock(v){var d=v?new Date(v):null;return !d||isNaN(d.getTime())?'':d.toLocaleTimeString(adminEn()?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'});}
@@ -189,7 +246,8 @@ function render(){
    +(state.status==='ready'?summary(state.data):status());
   b.hidden=false;
  }
- if(p){
+ if(p&&shopInAddress())renderShop(p);
+ else if(p){
   var at=state.status==='ready'?clock(state.data.generated_at):'',n=state.status==='ready'?attention(state.data.shops).length:0;
   var line=state.status!=='ready'?'':(n?n+tr(n>1?' choses à regarder.':' chose à regarder.',n>1?' things to look at.':' thing to look at.'):tr('Rien à signaler.','Nothing to report.'))
    +(at?tr(' Dernière mise à jour à ',' Last updated at ')+at+'.':'');
@@ -202,6 +260,39 @@ function render(){
    +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
    +(state.status==='ready'?body(state.data):status());
  }
+}
+function renderShop(p){
+ var s=one.status==='ready'?one.data:null;
+ var h='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Tableau de bord','Dashboard'))+'</a> <span aria-hidden="true">›</span> <a href="#/yourloyalty">yourloyalty</a> <span aria-hidden="true">›</span> '+esc(s?s.name:tr('Commerce','Shop'))+'</p>';
+ if(!s){
+  p.innerHTML=h+'<div class="yl-head"><div><h2 id="yl-title">'+esc(tr('Commerce','Shop'))+'</h2></div></div>'
+   +'<p class="yl-empty" role="status">'+esc(one.status==='error'?(one.code==='shop_not_found'?tr('Ce commerce n’existe pas ou n’existe plus.','This shop does not exist, or no longer exists.'):problem(one.code)):tr('Chargement…','Loading…'))+'</p>';
+  return;
+ }
+ var open=s.slug?'<a class="btn line" href="https://fidelite.dzoft.com/s/'+esc(s.slug)+'" rel="noopener noreferrer">'+esc(tr('Voir la page publique','See the public page'))+'</a>':'';
+ var trial=s.plan==='trial'?'<button type="button" class="btn line" data-yl="trial" aria-expanded="'+(ui.trial===true)+'">'+esc(tr('Prolonger l’essai…','Extend the trial…'))+'</button>':'';
+ p.innerHTML=h+'<div class="yl-head"><div><h2 id="yl-title">'+esc(s.name)+'</h2><p><span class="yl-plan yl-'+esc(String(s.plan).replace(/[^a-z]/g,''))+'">'+esc(plan(s))+'</span> '+esc(standing(s))+'</p></div>'
+  +'<div class="yl-actions">'+mail(s)+open+trial+shopActions(s)+'</div></div>'
+  +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
+  +(ui.open===s.id&&s.plan!=='suspended'?'<div class="yl-form-box">'+suspendForm(s)+'</div>':'')
+  +(ui.trial&&s.plan==='trial'?trialForm(s):'')
+  +shopPage(s);
+}
+/* Reads the shop named in the address. A newer request wins: an answer for another shop is dropped. */
+function loadShop(){
+ var id=shopInAddress();
+ if(!id||!global.RDsb||typeof global.RDsb.fn!=='function')return Promise.resolve();
+ if(one.id!==id)one={id:id,status:'loading',data:null,code:''};
+ render();
+ return Promise.resolve().then(function(){return global.RDsb.fn('yourloyalty-summary',{action:'shop',shop_id:id});}).then(function(d){
+  if(one.id!==id)return;
+  if(d&&d.shop&&d.shop.id)one={id:id,status:'ready',data:d.shop,code:''};
+  else one={id:id,status:'error',data:null,code:(d&&d.error)||'unavailable'};
+ }).catch(function(e){
+  if(one.id!==id)return;
+  var m=/not_configured|secret_refused|second_factor_required|forbidden|shop_not_found/.exec(String((e&&e.message)||''));
+  one={id:id,status:'error',data:null,code:m?m[0]:(e&&e.status===404?'shop_not_found':'unavailable')};
+ }).then(function(){render();});
 }
 function load(){
  if(busy||(!box()&&!page())||!global.RDsb||typeof global.RDsb.fn!=='function')return Promise.resolve();
@@ -219,19 +310,22 @@ function load(){
    then on « Actualiser ». This script comes last: the dashboard may already be there, so a session also starts it. */
 var started=false;
 var lastTry=0;
-function start(){var now=Date.now();if(state.status==='ready'||now-lastTry<60000)return;lastTry=now;started=true;load();}
+function start(){var now=Date.now();if(state.status==='ready'||now-lastTry<60000)return;lastTry=now;started=true;load();loadShop();}
 global.addEventListener('dzoft:data-refreshed',start);
 /* Suspend or restore: one request, never two at once, then the figures are read again. */
 function act(kind,id,reason){
  if(ui.sending||!global.RDsb)return Promise.resolve();
  ui.sending=true;ui.error='';ui.notice='';render();
- return Promise.resolve().then(function(){return global.RDsb.fn('yourloyalty-summary',kind==='suspend'?{action:'suspend',shop_id:id,reason:reason}:{action:'restore',shop_id:id});}).then(function(d){
+ return Promise.resolve().then(function(){return global.RDsb.fn('yourloyalty-summary',kind==='suspend'?{action:'suspend',shop_id:id,reason:reason}:kind==='trial'?{action:'extend_trial',shop_id:id,days:reason}:{action:'restore',shop_id:id});}).then(function(d){
   if(!d||d.ok!==true)throw new Error((d&&d.error)||'unavailable');
-  ui.sending=false;ui.open='';ui.notice=kind==='suspend'?tr('Commerce suspendu.','Shop suspended.'):tr('Commerce rétabli.','Shop restored.');
-  return load();
+  ui.sending=false;ui.open='';ui.trial=false;ui.notice=kind==='suspend'?tr('Commerce suspendu.','Shop suspended.'):kind==='trial'?tr('Essai prolongé de ','Trial extended by ')+reason+tr(' jours.',' days.'):tr('Commerce rétabli.','Shop restored.');
+  return Promise.all([load(),loadShop()]);
  }).catch(function(e){
   var m=/not_configured|secret_refused|second_factor_required|forbidden/.exec(String((e&&e.message)||''));
-  ui.sending=false;ui.error=m?problem(m[0]):tr('L’action n’a pas pu être enregistrée. Rien n’a changé.','The action could not be saved. Nothing changed.');
+  var why=/not_trial|too_far/.exec(String((e&&e.message)||''));
+  ui.sending=false;ui.error=m?problem(m[0]):why&&why[0]==='not_trial'?tr('Ce commerce n’est plus en essai. Rien n’a changé.','This shop is no longer on trial. Nothing changed.')
+   :why?tr('L’essai ne peut pas dépasser deux ans à partir d’aujourd’hui. Rien n’a changé.','The trial cannot go beyond two years from today. Nothing changed.')
+   :tr('L’action n’a pas pu être enregistrée. Rien n’a changé.','The action could not be saved. Nothing changed.');
   if(kind==='restore'){ui.notice=ui.error;ui.error='';}
   render();
  });
@@ -246,13 +340,14 @@ function copyLink(){
 document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-yl]');if(!b||!b.closest('#yl-console'))return;
  var what=b.getAttribute('data-yl'),id=b.getAttribute('data-id')||'';
- if(what==='refresh'){ui.notice='';load();}
- else if(what==='suspend'){ui.open=ui.open===id?'':id;ui.error='';ui.notice='';render();if(ui.open)focusReason();}
- else if(what==='close'){ui.open='';ui.error='';render();}
+ if(what==='refresh'){ui.notice='';load();loadShop();}
+ else if(what==='suspend'){ui.open=ui.open===id?'':id;ui.trial=false;ui.error='';ui.notice='';render();if(ui.open)focusReason();}
+ else if(what==='trial'){ui.trial=!ui.trial;ui.open='';ui.error='';ui.notice='';render();if(ui.trial)try{page().querySelector('#yl-days').focus();}catch(e){}}
+ else if(what==='close'){ui.open='';ui.trial=false;ui.error='';render();}
  else if(what==='copy')copyLink();
  else if(what==='filter'){ui.filter=id||'all';ui.open='';render();try{page().querySelector('.yl-chip[aria-pressed="true"]').focus();}catch(e){}} // the keyboard stays on the chosen filter
  else if(what==='restore'){
-  var name=((state.data&&state.data.shops)||[]).filter(function(s){return s.id===id;}).map(function(s){return s.name;})[0]||'';
+  var name=((state.data&&state.data.shops)||[]).concat(one.data?[one.data]:[]).filter(function(s){return s.id===id;}).map(function(s){return s.name;})[0]||'';
   if(global.confirm(tr('Rétablir le commerce « '+name+' » ? Sa page publique et ses cartes seront de nouveau ouvertes.','Restore the shop "'+name+'"? Its public page and cards will be open again.')))act('restore',id);
  }
 });
@@ -263,11 +358,20 @@ document.addEventListener('submit',function(ev){
  if(reason.length<3||reason.length>200){ui.error=tr('Indiquez le motif de la suspension (3 à 200 caractères).','Give the reason for the suspension (3 to 200 characters).');render();focusReason();return;}
  act('suspend',f.getAttribute('data-yl-form'),reason);
 });
+document.addEventListener('submit',function(ev){
+ var f=ev.target.closest&&ev.target.closest('[data-yl-trial]');if(!f)return;
+ ev.preventDefault();
+ var days=Number(f.elements.days.value);
+ if(TRIAL_DAYS.indexOf(days)===-1)return;
+ act('trial',f.getAttribute('data-yl-trial'),days);
+});
+/* Going from the list to a shop, from a shop to another, or back: forms close, and the shop in the address is read. */
+global.addEventListener('hashchange',function(){ui.open='';ui.trial=false;ui.error='';ui.notice='';if(shopInAddress())loadShop();else{one={id:'',status:'idle',data:null,code:''};render();}});
 document.addEventListener('input',function(ev){
  var t=ev.target;if(!t||t.id!=='yl-search')return;
  ui.q=String(t.value||'');ui.open='';paintRows();
 });
 document.addEventListener('dzoft:locale-change',function(){if(started)render();});
 try{if(global.RDsb&&global.RDsb.session&&global.RDsb.session())start();}catch(e){}
-global.DzoftYourloyalty={load:load,body:body,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
+global.DzoftYourloyalty={load:load,body:body,shopPage:shopPage,received:received,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
 })(window);
