@@ -272,7 +272,7 @@ function renderShop(p){
  var open=s.slug?'<a class="btn line" href="https://fidelite.dzoft.com/s/'+esc(s.slug)+'" rel="noopener noreferrer">'+esc(tr('Voir la page publique','See the public page'))+'</a>':'';
  var trial=s.plan==='trial'?'<button type="button" class="btn line" data-yl="trial" aria-expanded="'+(ui.trial===true)+'">'+esc(tr('Prolonger l’essai…','Extend the trial…'))+'</button>':'';
  p.innerHTML=h+'<div class="yl-head"><div><h2 id="yl-title">'+esc(s.name)+'</h2><p><span class="yl-plan yl-'+esc(String(s.plan).replace(/[^a-z]/g,''))+'">'+esc(plan(s))+'</span> '+esc(standing(s))+'</p></div>'
-  +'<div class="yl-actions">'+mail(s)+open+trial+shopActions(s)+'</div></div>'
+  +'<div class="yl-actions"><button type="button" class="btn line" data-yl="refresh"'+(one.reading?' disabled':'')+'>'+esc(tr('Actualiser','Refresh'))+'</button>'+mail(s)+open+trial+shopActions(s)+'</div></div>'
   +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
   +(ui.open===s.id&&s.plan!=='suspended'?'<div class="yl-form-box">'+suspendForm(s)+'</div>':'')
   +(ui.trial&&s.plan==='trial'?trialForm(s):'')
@@ -283,6 +283,7 @@ function loadShop(){
  var id=shopInAddress();
  if(!id||!global.RDsb||typeof global.RDsb.fn!=='function')return Promise.resolve();
  if(one.id!==id)one={id:id,status:'loading',data:null,code:''};
+ one.reading=true;
  render();
  return Promise.resolve().then(function(){return global.RDsb.fn('yourloyalty-summary',{action:'shop',shop_id:id});}).then(function(d){
   if(one.id!==id)return;

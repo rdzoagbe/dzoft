@@ -2287,6 +2287,13 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  await expect(p.locator('.yl-pay tbody tr')).toHaveCount(2);
  await expect(p.locator('.yl-total')).toContainText(/^29,00\s€ encaissés/);
  await expect(p.locator('.yl-pay tbody tr').nth(1)).toContainText('Échoué');
+ // « Actualiser » reads this shop again (and the list behind it): one more request each, nothing written.
+ expect(await calls('shop')).toBe(1);
+ await expect(p.locator('[data-yl="refresh"]')).toHaveCount(1);
+ await p.locator('[data-yl="refresh"]').click();
+ await expect.poll(()=>calls('shop')).toBe(2);
+ await expect(p.locator('[data-yl="refresh"]')).toBeEnabled();
+ await expect(p.locator('#yl-title')).toHaveText('Barbier <b>Fictif</b>');
  // A subscribed shop has no trial to extend; one suspend button, one link to its public page, same tab.
  await expect(p.locator('[data-yl="trial"]')).toHaveCount(0);
  await expect(p.locator('[data-yl="suspend"]')).toHaveCount(1);
