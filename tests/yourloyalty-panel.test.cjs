@@ -36,11 +36,18 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  const js=read('admin/yourloyalty-panel.js'),html=read('admin/index.html');
  assert.match(html,/<section class="sd-yourloyalty" id="sd-yourloyalty"[^>]*data-no-translate hidden><\/section>/);
  assert.match(html,/<script src="yourloyalty-panel\.js\?v=\w+"><\/script>/);
+ // The console is a page of its own, reached from the dashboard card: the menu keeps its seven entries.
+ assert.match(html,/<section id="v-loyalty" aria-labelledby="yl-title" hidden><div class="yl-console" id="yl-console" data-no-translate><\/div><\/section>/);
+ assert.match(html,/loyalty:'yourloyalty'\}/);
+ assert.match(js,/<a class="btn main" href="#\/yourloyalty">/);
+ const nav=read('admin/workspace-nav-v6.js');
+ assert.match(nav,/yourloyalty:'tableau-de-bord'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,7);
  assert.ok(html.indexOf('id="sd-stats"')<html.indexOf('id="sd-yourloyalty"'),'under the dashboard figures');
  assert.match(js,/RDsb\.fn\('yourloyalty-summary',\{\}\)/);
  assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|\.insert\(|\.update\(|\.rpc\(|Bearer|secret\s*[:=]/i);
  // Only the yourloyalty link leaves the page, in the same tab (Roland's request), without handing over the opener.
- assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/admin']);
+ // and the sign-up link he shares is only copied, never fetched.
+ assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/admin','https://fidelite.dzoft.com/signup']);
  assert.doesNotMatch(js,/target="_blank"/);
 });
 test('everything the console has: owner address, offers, last visit, suspend or restore',()=>{
@@ -48,7 +55,7 @@ test('everything the console has: owner address, offers, last visit, suspend or 
  const h=y.body({totals:{shops:2,subscribed:1,trial:0,suspended:1,clients:3,visits_30d:2},events:[{created_at:'2026-12-01T09:00:00Z',action:'shop_suspended',shop_name:'B',reason:'Impayé'}],
   shops:[shop({id:'11111111-1111-1111-1111-111111111111',name:'A',plan:'salon',owner_email:'gerant@exemple.fr',clients:3,clients_offers:2,offers_month:1,last_visit_at:'2026-12-17T09:00:00Z'}),
    shop({id:'22222222-2222-2222-2222-222222222222',name:'B',plan:'suspended'}),shop({name:'C'})]});
- assert.match(h,/gerant@exemple\.fr/);assert.match(h,/Offres acceptées : 2 · offres ce mois-ci : 1/);assert.match(h,/Dernier passage : 17 déc\. 2026/);
+ assert.match(h,/gerant@exemple\.fr/);assert.match(h,/Offres acceptées : 2 · offres ce mois-ci : 1/);assert.match(h,/data-label="Dernier passage"><span>17 déc\. 2026<\/span>/);
  assert.match(h,/data-yl="suspend" data-id="11111111-1111-1111-1111-111111111111"/);
  assert.match(h,/data-yl="restore" data-id="22222222-2222-2222-2222-222222222222"/);
  assert.strictEqual((h.match(/data-yl="(suspend|restore)"/g)||[]).length,2,'no action on a shop without an id');
@@ -72,4 +79,48 @@ test('the server function checks the owner first and keeps the secret on the ser
  // The secret is read from the function's settings, never written here, and never returned.
  assert.doesNotMatch(f,/YOURLOYALTY_PANEL_SECRET\s*=|json\([^)]*secret[^_]/);
  assert.doesNotMatch(f,/phone|first_name/i);
+});
+
+test('what to look at: failed payment first, then trials, then quiet shops; never a suspended shop',()=>{
+ const y=load(),now=Date.parse('2026-12-19T12:00:00Z');
+ const list=y.attention([
+  shop({name:'Calme',plan:'salon',subscription_status:'active',clients:5,last_visit_at:'2026-12-01T09:00:00Z'}),
+  shop({name:'Bientôt',trial_ends_at:'2026-12-21T09:00:00Z'}),
+  shop({name:'Fini',trial_ends_at:'2026-12-10T09:00:00Z'}),
+  shop({name:'Loin',trial_ends_at:'2026-12-30T09:00:00Z'}),
+  shop({name:'Impayé',plan:'salon',subscription_status:'past_due'}),
+  shop({name:'Fermé',plan:'suspended',subscription_status:'past_due',clients:3,last_visit_at:'2026-11-01T09:00:00Z'}),
+  shop({name:'Sans client',plan:'salon',clients:0,last_visit_at:null}),
+  shop({name:'Actif',plan:'salon',clients:9,last_visit_at:'2026-12-18T09:00:00Z'})],now);
+ assert.deepStrictEqual(Array.from(list,i=>i.fr+' · '+i.shop.name),['Paiement échoué · Impayé','Essai se termine bientôt · Bientôt','Essai terminé · Fini','Aucun passage depuis 18 jours · Calme']);
+ assert.match(y.summary({totals:{},shops:[shop({plan:'salon',subscription_status:'past_due'})]},now),/1 chose à regarder\./);
+ assert.match(y.summary({totals:{},shops:[]},now),/Rien à signaler pour le moment\./);
+ // The owner can be written to only when his address is known.
+ const h=y.body({totals:{},events:[],shops:[shop({name:'A',plan:'salon',subscription_status:'past_due',owner_email:'gerant@exemple.fr'}),shop({name:'B',plan:'salon',subscription_status:'past_due'})]},now);
+ assert.strictEqual((h.match(/href="mailto:gerant@exemple\.fr"/g)||[]).length,1);assert.strictEqual((h.match(/class="btn line yl-mail"/g)||[]).length,1);
+});
+test('monthly revenue is what yourloyalty sent, or a dash: never a guess',()=>{
+ const y=load();
+ assert.strictEqual(y.euros(null),'—');assert.strictEqual(y.euros(undefined),'—');assert.strictEqual(y.euros(-5),'—');assert.strictEqual(y.euros('2900'),'—');
+ assert.match(y.euros(2900),/^29\s€$/);assert.match(y.euros(2417),/^24,17\s€$/);assert.strictEqual(load('en').euros(5317),'€53.17');
+ assert.match(y.body({totals:{shops:1},shops:[],events:[]}),/<strong>—<\/strong><span>Revenu mensuel<\/span><small>Prix des abonnements en cours, pas les encaissements<\/small>/);
+ assert.match(y.body({totals:{monthly_cents:5317},shops:[shop({plan:'salon',monthly_cents:2900})],events:[]}),/<strong>53,17\s€<\/strong>[\s\S]*29\s€ par mois/);
+ // The server function passes an amount on only when it is a whole, positive number of cents.
+ const f=read('supabase/functions/yourloyalty-summary/index.ts');
+ assert.match(f,/const cents = \(v: unknown\) => typeof v === "number" && Number\.isInteger\(v\) && v >= 0 && v <= 100_000_000 \? v : null;/);
+ assert.match(f,/monthly_cents: cents\(t\.monthly_cents\)/);assert.match(f,/monthly_cents: cents\(s\?\.monthly_cents\)/);
+});
+test('new shops per week: eight weeks from Monday, each shop in its own week',()=>{
+ const y=load(),now=new Date(2026,11,19,12).getTime(); // Saturday 19 Dec 2026
+ const w=y.weeks([shop({created_at:new Date(2026,11,14,0,30).toISOString()}),shop({created_at:new Date(2026,11,13,23).toISOString()}),
+  shop({created_at:new Date(2026,9,26,9).toISOString()}),shop({created_at:new Date(2026,9,25,9).toISOString()}),shop({created_at:null})],now);
+ assert.strictEqual(w.length,8);assert.strictEqual(new Date(w[7].start).getDay(),1);
+ assert.deepStrictEqual(Array.from(w,x=>x.n),[1,0,0,0,0,0,1,1]);
+});
+test('filter and search are applied in the page, on name, town and owner address only',()=>{
+ const y=load(),a=shop({name:'Barbier',city:'Bondy',plan:'salon',owner_email:'gerant@exemple.fr'}),b=shop({name:'Salon',city:null,plan:'suspended'});
+ assert.ok(y.matches(a,'all',''));assert.ok(y.matches(a,'subscribed','BOND'));assert.ok(y.matches(a,'all','exemple.fr'));
+ assert.ok(!y.matches(a,'trial',''));assert.ok(!y.matches(a,'suspended',''));assert.ok(y.matches(b,'suspended',' salon '));assert.ok(!y.matches(b,'all','bondy'));
+ const js=read('admin/yourloyalty-panel.js');
+ assert.strictEqual((js.match(/RDsb\.fn\(/g)||[]).length,2,'one read, one action: nothing else calls the server');
 });

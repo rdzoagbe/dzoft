@@ -33,6 +33,7 @@ if(who&&!header.querySelector('.dzoft-header-avatar')){
 var titles={
  'tableau-de-bord':['Tableau de bord','Dashboard'],
  'vue-globale':['Tableau de bord','Dashboard'],
+ 'yourloyalty':['yourloyalty','yourloyalty'],
  'dossiers':['Clients','Clients'],
  'clients':['Clients','Clients'],
  'demandes':['Demandes reçues','Requests'],

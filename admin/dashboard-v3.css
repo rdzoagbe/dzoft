@@ -55,48 +55,92 @@ body.dzoft-admin #app #v-dash .sd-action-chevron{font-size:22px;color:#7983b0}
 body.dzoft-admin #app #v-dash .sd-email-history{border:1px solid #e6e9f5;border-radius:13px;background:#fff;padding:12px 17px;margin-bottom:12px}
 body.dzoft-admin #app #v-dash .sd-email-history summary{cursor:pointer;font-size:12px;color:#6e6e86;font-weight:750}
 body.dzoft-admin #app #v-dash .sd-email-history>div{margin-top:15px;font-size:12px}
-/* yourloyalty panel (18 Dec 2026): Roland's other product, figures only, under the dashboard's own figures. */
+/* yourloyalty (18-19 Dec 2026): Roland's other product. A short card under the dashboard's figures, and its console as a page (#/yourloyalty). */
 body.dzoft-admin #app #v-dash .sd-yourloyalty{border:1px solid #e2e5f2;border-radius:17px;background:#fff;box-shadow:0 6px 23px rgba(20,30,76,.04);padding:18px;margin:0 0 22px;color:#22273f}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty h2{font-family:Sora,system-ui,sans-serif;font-size:17px;font-weight:750;letter-spacing:-.03em;margin:0 0 3px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-head p{font-size:12px;line-height:1.5;color:#666b83;margin:0;max-width:520px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-actions{display:flex;gap:8px;flex-wrap:wrap}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-actions .btn{min-height:40px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-tile{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #eaecf5;border-radius:12px;background:#fbfcff;min-width:0}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-tile strong{font-family:Sora,system-ui,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.04em;line-height:1.15}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-tile span{font-size:11.3px;font-weight:750;color:#666b83;line-height:1.3}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-note{font-size:12px;color:#9a4b12;margin:0 0 12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-empty{font-size:12px;color:#666b83;line-height:1.6;margin:0;padding:6px 0}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;border:1px solid #eaecf5;border-radius:12px;padding:11px 12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops li>div{display:grid;gap:3px;min-width:0}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops b{font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops small{font-size:11px;color:#666b83;line-height:1.4}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-counts{text-align:right}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-counts span{font-size:12.5px;font-weight:750}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-plan{justify-self:start;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#e5eaff;color:#2242d9}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-plan.yl-salon,body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-plan.yl-enseigne{background:#ddf6ed;color:#0f6b43}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-plan.yl-suspended{background:#fff0df;color:#9a4b12}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-owner{overflow-wrap:anywhere}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-act{min-height:38px;font-size:12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form{grid-column:1/-1;display:grid;gap:8px;border-top:1px solid #eaecf5;padding-top:12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form label{font-size:12px;font-weight:750}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form input{min-height:42px;border:1px solid #cfd4ea;border-radius:10px;padding:8px 11px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form-note{font-size:11.5px;color:#666b83;margin:0}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form-error{font-size:12px;color:#b3261e;margin:0;font-weight:750}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form-actions{display:flex;gap:8px;flex-wrap:wrap}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-form-actions .btn{min-height:42px;font-size:12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-notice{font-size:12px;font-weight:750;color:#0f6b43;background:#ddf6ed;border-radius:10px;padding:9px 12px;margin:0 0 12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-journal{margin-top:12px;font-size:12px}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-journal summary{cursor:pointer;color:#666b83;font-weight:750}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-journal ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;color:#22273f}
-body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-journal span{color:#666b83}
+body.dzoft-admin #app #v-loyalty{color:#22273f}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) h2{font-family:Sora,system-ui,sans-serif;font-size:17px;font-weight:750;letter-spacing:-.03em;margin:0 0 3px}
+body.dzoft-admin #app #v-loyalty h2{font-size:clamp(20px,2vw,27px);letter-spacing:-.035em}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-head p{font-size:12px;line-height:1.5;color:#666b83;margin:0;max-width:560px}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-actions{display:flex;gap:8px;flex-wrap:wrap}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-actions .btn{min-height:40px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tile{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #eaecf5;border-radius:12px;background:#fbfcff;min-width:0}
+body.dzoft-admin #app #v-loyalty .yl-tile{background:#fff}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tile strong{font-family:Sora,system-ui,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.04em;line-height:1.15}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tile span{font-size:11.3px;font-weight:750;color:#666b83;line-height:1.3}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tile small{font-size:10.5px;color:#6e7389;line-height:1.35}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-note{font-size:12px;color:#9a4b12;margin:0 0 12px}
+body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-empty{font-size:12px;color:#666b83;line-height:1.6;margin:0;padding:6px 0}
+body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-look{font-size:12.5px;color:#666b83;margin:0}
+body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-look.yl-look-on{color:#9a4b12;font-weight:750}
+body.dzoft-admin #app #v-loyalty .yl-crumb{font-size:12px;color:#666b83;margin:0 0 10px}
+body.dzoft-admin #app #v-loyalty .yl-crumb a{color:#3448d6;font-weight:700}
+body.dzoft-admin #app #v-loyalty .yl-notice{font-size:12px;font-weight:750;color:#0f6b43;background:#ddf6ed;border-radius:10px;padding:9px 12px;margin:0 0 12px;overflow-wrap:anywhere}
+body.dzoft-admin #app #v-loyalty .yl-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+body.dzoft-admin #app #v-loyalty .yl-block{border:1px solid #e2e5f2;border-radius:15px;background:#fff;padding:16px;min-width:0}
+body.dzoft-admin #app #v-loyalty .yl-console>.yl-block{margin-bottom:14px}
+body.dzoft-admin #app #v-loyalty .yl-block h3{font-family:Sora,system-ui,sans-serif;font-size:14px;font-weight:750;letter-spacing:-.02em;margin:0 0 12px}
+body.dzoft-admin #app #v-loyalty .yl-watch{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.dzoft-admin #app #v-loyalty .yl-watch li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #eaecf5;border-left:4px solid #c9cfe6;border-radius:10px;padding:10px 12px}
+body.dzoft-admin #app #v-loyalty .yl-watch li.yl-rank0{border-left-color:#b3261e}
+body.dzoft-admin #app #v-loyalty .yl-watch li.yl-rank1{border-left-color:#c06a12}
+body.dzoft-admin #app #v-loyalty .yl-watch li>div{display:grid;gap:2px;min-width:0}
+body.dzoft-admin #app #v-loyalty .yl-watch b{font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
+body.dzoft-admin #app #v-loyalty .yl-watch small{font-size:11.5px;color:#666b83}
+body.dzoft-admin #app #v-loyalty .yl-mail{min-height:38px;font-size:12px}
+body.dzoft-admin #app #v-loyalty .yl-chart{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:150px}
+body.dzoft-admin #app #v-loyalty .yl-chart li{display:grid;grid-template-rows:auto 1fr auto;gap:4px;height:100%;min-width:0;text-align:center}
+body.dzoft-admin #app #v-loyalty .yl-chart .yl-n{font-size:11.5px;font-weight:750;color:#22273f}
+body.dzoft-admin #app #v-loyalty .yl-chart .yl-bar{align-self:end;width:100%;min-height:3px;border-radius:5px 5px 2px 2px;background:#aab7f5}
+body.dzoft-admin #app #v-loyalty .yl-chart .yl-now .yl-bar{background:#3448d6}
+body.dzoft-admin #app #v-loyalty .yl-chart .yl-week{font-size:10.5px;color:#666b83;white-space:nowrap;overflow:hidden;text-overflow:clip}
+body.dzoft-admin #app #v-loyalty .yl-block-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+body.dzoft-admin #app #v-loyalty .yl-block-head h3{margin:0;margin-right:auto}
+body.dzoft-admin #app #v-loyalty .yl-filters{display:flex;gap:6px;flex-wrap:wrap}
+body.dzoft-admin #app #v-loyalty .yl-chip{min-height:36px;border:1px solid #cfd4ea;border-radius:99px;background:#fff;color:#22273f;font:inherit;font-size:12px;font-weight:750;padding:6px 13px;cursor:pointer}
+body.dzoft-admin #app #v-loyalty .yl-chip[aria-pressed="true"]{background:#16204a;border-color:#16204a;color:#fff}
+body.dzoft-admin #app #v-loyalty .yl-search input{min-height:38px;border:1px solid #cfd4ea;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;width:250px;max-width:100%;box-sizing:border-box}
+body.dzoft-admin #app #v-loyalty :is(.yl-chip,.yl-search input,.yl-crumb a):focus-visible{outline:3px solid #9bacfa;outline-offset:2px}
+body.dzoft-admin #app #v-loyalty .yl-table-wrap{overflow-x:auto}
+body.dzoft-admin #app #v-loyalty .yl-table{width:100%;border-collapse:collapse;font-size:12.5px}
+body.dzoft-admin #app #v-loyalty .yl-table th{text-align:left;font-size:11.3px;font-weight:750;color:#666b83;background:#f7f8fc;padding:9px 10px;white-space:nowrap;border-bottom:1px solid #e5e7f0}
+body.dzoft-admin #app #v-loyalty .yl-table td{padding:11px 10px;border-bottom:1px solid #ebedf6;vertical-align:top}
+body.dzoft-admin #app #v-loyalty .yl-table td>*{display:block}
+body.dzoft-admin #app #v-loyalty .yl-table td small{font-size:11px;color:#666b83;line-height:1.4;margin-top:2px}
+body.dzoft-admin #app #v-loyalty .yl-table b{font-weight:800;overflow-wrap:anywhere}
+body.dzoft-admin #app #v-loyalty .yl-table .yl-owner{overflow-wrap:anywhere}
+body.dzoft-admin #app #v-loyalty .yl-table .yl-none td{color:#666b83;padding:16px 10px}
+body.dzoft-admin #app #v-loyalty .yl-plan{display:inline-block!important;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#e5eaff;color:#2242d9}
+body.dzoft-admin #app #v-loyalty .yl-plan.yl-salon,body.dzoft-admin #app #v-loyalty .yl-plan.yl-enseigne{background:#ddf6ed;color:#0f6b43}
+body.dzoft-admin #app #v-loyalty .yl-plan.yl-suspended{background:#fff0df;color:#9a4b12}
+body.dzoft-admin #app #v-loyalty .yl-act{min-height:38px;font-size:12px;white-space:nowrap}
+body.dzoft-admin #app #v-loyalty .yl-form{display:grid;gap:8px}
+body.dzoft-admin #app #v-loyalty .yl-form label{font-size:12px;font-weight:750}
+body.dzoft-admin #app #v-loyalty .yl-form input{min-height:42px;border:1px solid #cfd4ea;border-radius:10px;padding:8px 11px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+body.dzoft-admin #app #v-loyalty .yl-form-note{font-size:11.5px;color:#666b83;margin:0}
+body.dzoft-admin #app #v-loyalty .yl-form-error{font-size:12px;color:#b3261e;margin:0;font-weight:750}
+body.dzoft-admin #app #v-loyalty .yl-form-actions{display:flex!important;gap:8px;flex-wrap:wrap}
+body.dzoft-admin #app #v-loyalty .yl-form-actions .btn{min-height:42px;font-size:12px}
+body.dzoft-admin #app #v-loyalty .yl-privacy{font-size:11.5px;color:#666b83;margin:12px 0 0}
+body.dzoft-admin #app #v-loyalty .yl-journal{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px}
+body.dzoft-admin #app #v-loyalty .yl-journal span{color:#666b83}
+@media(max-width:1100px){
+ body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:900px){
- body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
- body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-shops li{grid-template-columns:1fr}
- body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-counts{text-align:left}
- body.dzoft-admin #app #v-dash .sd-yourloyalty .yl-actions .btn{flex:1 1 auto;justify-content:center}
+ body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.dzoft-admin #app :is(#v-dash .sd-yourloyalty,#v-loyalty) .yl-actions .btn{flex:1 1 auto;justify-content:center}
+ body.dzoft-admin #app #v-loyalty .yl-two{grid-template-columns:1fr}
+ body.dzoft-admin #app #v-loyalty .yl-search,body.dzoft-admin #app #v-loyalty .yl-search input{width:100%}
+ /* Phone: each shop is a card; the column name comes before its value. */
+ body.dzoft-admin #app #v-loyalty .yl-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ body.dzoft-admin #app #v-loyalty .yl-table,body.dzoft-admin #app #v-loyalty .yl-table tbody,body.dzoft-admin #app #v-loyalty .yl-table tr,body.dzoft-admin #app #v-loyalty .yl-table td{display:block;width:100%;box-sizing:border-box}
+ body.dzoft-admin #app #v-loyalty .yl-table tr{border:1px solid #eaecf5;border-radius:12px;padding:6px 12px;margin-bottom:8px}
+ body.dzoft-admin #app #v-loyalty .yl-table td{border:0;padding:6px 0}
+ body.dzoft-admin #app #v-loyalty .yl-table td[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:750;color:#666b83;margin-bottom:2px}
+ body.dzoft-admin #app #v-loyalty .yl-table td[data-label]:first-child::before{content:none}
+}
 }
 body.dzoft-admin #app #v-dash .sd-verification{font-size:11px;line-height:1.5;color:#88859c;margin:0 0 20px}
 
