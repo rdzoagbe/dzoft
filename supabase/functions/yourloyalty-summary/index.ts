@@ -5,6 +5,7 @@
 // to the browser). The owner's DZOFT session never leaves DZOFT. Per shop: totals and the owner's address, never a client record.
 // 18 Dec 2026, Roland: « that is my admin console, I need all to be there » → the same function also suspends or restores a
 // shop (action « suspend » / « restore »), as the yourloyalty console does; the reason is kept in yourloyalty's journal.
+// 19 Dec 2026: « shop » reads one shop's page (details, its journal, its payments) and « extend_trial » extends a free trial.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const cors = {
@@ -37,6 +38,38 @@ const cents = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v 
 const day = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v.slice(0, 40) : null;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const uuid = (v: unknown) => typeof v === "string" && UUID.test(v) ? v : null;
+const shopFields = (s: any) => ({
+  id: uuid(s?.id), name: text(s?.name, 120) ?? "", city: text(s?.city, 80), plan: text(s?.plan, 20) ?? "",
+  created_at: day(s?.created_at), trial_ends_at: day(s?.trial_ends_at),
+  subscription_status: text(s?.subscription_status, 30), subscription_period_end: day(s?.subscription_period_end),
+  subscription_cancel_at_period_end: s?.subscription_cancel_at_period_end === true,
+  owner_email: text(s?.owner_email, 200), clients: count(s?.clients), clients_offers: count(s?.clients_offers),
+  visits_30d: count(s?.visits_30d), last_visit_at: day(s?.last_visit_at), offers_month: count(s?.offers_month),
+  monthly_cents: cents(s?.monthly_cents),
+});
+const journal = (list: unknown) => (Array.isArray(list) ? list : []).slice(0, 30).map((e: any) => ({
+  created_at: day(e?.created_at), action: text(e?.action, 40) ?? "", shop_name: text(e?.shop_name, 120), reason: text(e?.reason, 200),
+  days: Number.isInteger(e?.days) && e.days >= 1 && e.days <= 365 ? e.days : null,
+}));
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const STATES = ["paid", "failed", "refunded", "pending"];
+// One shop's page (19 Dec 2026): the list's fields, plus its address, hours, card, its own journal and its payments.
+// Payments: date, amounts in cents and a state among four words; null when yourloyalty could not read them.
+export function cleanShop(s: any) {
+  const slug = text(s?.slug, 60);
+  return {
+    ...shopFields(s),
+    slug: slug && SLUG.test(slug) ? slug : null,
+    address_line: text(s?.address_line, 120), opening_hours: text(s?.opening_hours, 300),
+    stamp_target: Number.isInteger(s?.stamp_target) && s.stamp_target >= 2 && s.stamp_target <= 30 ? s.stamp_target : null,
+    reward_text: text(s?.reward_text, 120),
+    payments: Array.isArray(s?.payments) ? s.payments.slice(0, 24).map((p: any) => ({
+      created_at: day(p?.created_at), amount_cents: cents(p?.amount_cents), refunded_cents: cents(p?.refunded_cents) ?? 0,
+      currency: text(p?.currency, 3) ?? "eur", state: STATES.includes(p?.state) ? p.state : "pending",
+    })).filter((p: any) => p.created_at && p.amount_cents !== null) : null,
+    events: journal(s?.events),
+  };
+}
 export function clean(data: any) {
   const t = data?.totals ?? {};
   return {
@@ -45,18 +78,8 @@ export function clean(data: any) {
       shops: count(t.shops), subscribed: count(t.subscribed), trial: count(t.trial), suspended: count(t.suspended),
       clients: count(t.clients), visits_30d: count(t.visits_30d), monthly_cents: cents(t.monthly_cents),
     },
-    shops: (Array.isArray(data?.shops) ? data.shops : []).slice(0, 200).map((s: any) => ({
-      id: uuid(s?.id), name: text(s?.name, 120) ?? "", city: text(s?.city, 80), plan: text(s?.plan, 20) ?? "",
-      created_at: day(s?.created_at), trial_ends_at: day(s?.trial_ends_at),
-      subscription_status: text(s?.subscription_status, 30), subscription_period_end: day(s?.subscription_period_end),
-      subscription_cancel_at_period_end: s?.subscription_cancel_at_period_end === true,
-      owner_email: text(s?.owner_email, 200), clients: count(s?.clients), clients_offers: count(s?.clients_offers),
-      visits_30d: count(s?.visits_30d), last_visit_at: day(s?.last_visit_at), offers_month: count(s?.offers_month),
-      monthly_cents: cents(s?.monthly_cents),
-    })),
-    events: (Array.isArray(data?.events) ? data.events : []).slice(0, 30).map((e: any) => ({
-      created_at: day(e?.created_at), action: text(e?.action, 40) ?? "", shop_name: text(e?.shop_name, 120), reason: text(e?.reason, 200),
-    })),
+    shops: (Array.isArray(data?.shops) ? data.shops : []).slice(0, 200).map(shopFields),
+    events: journal(data?.events),
   };
 }
 
@@ -69,7 +92,7 @@ Deno.serve(async (req) => {
   let b: any;
   try { b = JSON.parse(raw || "{}"); } catch { return json({ error: "bad_request" }, 400); }
   const action = String(b?.action || "summary");
-  if (!["summary", "suspend", "restore"].includes(action)) return json({ error: "bad_request" }, 400);
+  if (!["summary", "suspend", "restore", "shop", "extend_trial"].includes(action)) return json({ error: "bad_request" }, 400);
 
   // Who is calling? The owner only, with a recent second factor.
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -89,6 +112,37 @@ Deno.serve(async (req) => {
   if (!/^https:\/\/[a-z0-9.-]+$/.test(base)) return json({ error: "not_configured" }, 503);
 
   try {
+    if (action === "shop") {
+      // One shop's page. Read-only.
+      if (!uuid(b?.shop_id)) return json({ error: "bad_request" }, 400);
+      const r = await fetch(base + "/api/dzoft/shop?id=" + b.shop_id, {
+        headers: { Authorization: "Bearer " + secret, Accept: "application/json" },
+        signal: AbortSignal.timeout(12000), redirect: "error",
+      });
+      if (r.status === 401) return json({ error: "secret_refused" }, 502);
+      if (r.status === 404) return json({ error: "shop_not_found" }, 404);
+      if (!r.ok) return json({ error: "unavailable" }, 502);
+      return json({ shop: cleanShop(await r.json()) });
+    }
+    if (action === "extend_trial") {
+      // Extend a shop's free trial by a whole number of days (1 to 365); yourloyalty keeps the line in its journal.
+      const days = b?.days;
+      if (!uuid(b?.shop_id) || !Number.isInteger(days) || days < 1 || days > 365) return json({ error: "bad_request" }, 400);
+      const w = await fetch(base + "/api/dzoft/trial", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ shop_id: b.shop_id, days }),
+        signal: AbortSignal.timeout(12000), redirect: "error",
+      });
+      if (w.status === 401) return json({ error: "secret_refused" }, 502);
+      if (w.status === 404) return json({ error: "shop_not_found" }, 404);
+      if (w.status === 400) {
+        const why = await w.json().catch(() => ({}));
+        return json({ error: ["not_trial", "too_far"].includes(why?.error) ? why.error : "bad_request" }, 400);
+      }
+      if (!w.ok) return json({ error: "unavailable" }, 502);
+      return json({ ok: true, result: "ok" });
+    }
     if (action !== "summary") {
       // Suspend or restore one shop. A suspension needs its reason (3 to 200 characters), kept in yourloyalty's journal.
       const reason = String(b?.reason || "").trim();

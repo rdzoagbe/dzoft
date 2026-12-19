@@ -129,6 +129,20 @@ const syntheticSb = `
       else{shop.plan=shop.before||'trial';Y.events.unshift({created_at:'2026-12-18T10:00:00Z',action:'shop_restored',shop_name:shop.name,reason:null});}
       return {ok:true,result:'ok'};
      }
+     // One shop's page: invented details and payments; ?ylPayments=off = Stripe could not be read.
+     if(body&&body.action==='shop'){
+      const shop=Y.shops.find(x=>x.id===body.shop_id);if(!shop)throw Object.assign(new Error('shop_not_found'),{status:404});
+      return {shop:Object.assign({},shop,{slug:'commerce-invente',address_line:'1 rue Inventée, 93140 Bondy',opening_hours:'Mardi au samedi, 9 h – 19 h',stamp_target:10,reward_text:'Une coupe <b>offerte</b>',
+       payments:location.search.includes('ylPayments=off')?null:shop.plan==='salon'?[{created_at:'2026-12-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'paid'},{created_at:'2026-11-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'failed'}]:[],
+       events:Y.events.filter(e=>e.shop_name===shop.name)})};
+     }
+     if(body&&body.action==='extend_trial'){
+      const shop=Y.shops.find(x=>x.id===body.shop_id);if(!shop)throw new Error('shop_not_found');
+      if(shop.plan!=='trial')throw Object.assign(new Error('not_trial'),{status:400});
+      shop.trial_ends_at=new Date(Date.parse(shop.trial_ends_at)+body.days*86400000).toISOString();
+      Y.events.unshift({created_at:'2026-12-19T10:00:00Z',action:'trial_extended',shop_name:shop.name,reason:null,days:body.days});
+      return {ok:true,result:'ok'};
+     }
      const n=p=>Y.shops.filter(x=>p(x.plan)).length;
      return {generated_at:'2026-12-18T10:00:00Z',totals:{shops:3,subscribed:n(p=>p==='salon'),trial:n(p=>p==='trial'),suspended:n(p=>p==='suspended'),clients:42,visits_30d:17,
       monthly_cents:location.search.includes('ylRevenue=off')?null:2900*n(p=>p==='salon')},shops:Y.shops,events:Y.events};
@@ -2250,5 +2264,82 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await page.goto('admin/?ylFixture=off#/yourloyalty',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#yl-console')).toContainText('n’est pas encore relié à yourloyalty');
  await expect(page.locator('#yl-console table')).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+test('yourloyalty: one shop’s page, its payments and a longer trial, both languages',async({page},info)=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const mobile=info.project.name.includes('mobile');
+ const fits=async()=>{const w=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));expect(w.scroll).toBeLessThanOrEqual(w.viewport+4);};
+ const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
+ await page.goto('admin/#/yourloyalty',{waitUntil:'domcontentloaded'});
+ const p=page.locator('#yl-console');
+ // The shop's name opens its page, in the same view; the menu keeps « Tableau de bord » active.
+ await p.locator('#yl-rows a.yl-open').first().click();
+ await expect(page).toHaveURL(/#\/yourloyalty\/11111111-1111-4111-8111-111111111111$/);
+ await expect(page.locator('#v-loyalty')).toBeVisible();
+ await expect(p.locator('#yl-title')).toHaveText('Barbier <b>Fictif</b>');
+ await expect(p.locator('.yl-crumb')).toContainText('Tableau de bord › yourloyalty › Barbier <b>Fictif</b>');
+ await expect(p.locator('.yl-facts').first()).toContainText('1 rue Inventée, 93140 Bondy');
+ await expect(p.locator('.yl-facts').first()).toContainText('10 passages → Une coupe <b>offerte</b>');
+ await expect(p.locator('.yl-facts').nth(2)).toContainText(/Prix par mois\s*29\s€/);
+ // Payments received: what was paid, a failed one counts for nothing.
+ await expect(p.locator('.yl-pay tbody tr')).toHaveCount(2);
+ await expect(p.locator('.yl-total')).toContainText(/^29,00\s€ encaissés/);
+ await expect(p.locator('.yl-pay tbody tr').nth(1)).toContainText('Échoué');
+ // A subscribed shop has no trial to extend; one suspend button, one link to its public page, same tab.
+ await expect(p.locator('[data-yl="trial"]')).toHaveCount(0);
+ await expect(p.locator('[data-yl="suspend"]')).toHaveCount(1);
+ await expect(p.locator('a[href="https://fidelite.dzoft.com/s/commerce-invente"]')).not.toHaveAttribute('target','_blank');
+ expect(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.length-new Set(ids).size;})).toBe(0);
+ await fits();
+ if(mobile)await page.screenshot({path:info.outputPath('yl-shop-mobile.png'),fullPage:true});else await page.screenshot({path:info.outputPath('yl-shop-desktop.png'),fullPage:true});
+ // Suspend from the shop's page, then restore.
+ await p.locator('[data-yl="suspend"]').click();
+ await expect(p.locator('#yl-reason')).toBeFocused();
+ await p.locator('#yl-reason').fill('Impayé depuis deux mois');
+ await p.locator('.yl-form button[type="submit"]').click();
+ await expect(p.locator('.yl-notice')).toHaveText('Commerce suspendu.');
+ await expect(p.locator('.yl-head')).toContainText('Suspendu');
+ await expect(p.locator('.yl-journal li').first()).toContainText('Commerce suspendu (motif : Impayé depuis deux mois)');
+ page.once('dialog',d=>d.accept());
+ await p.locator('[data-yl="restore"]').click();
+ await expect(p.locator('.yl-notice')).toHaveText('Commerce rétabli.');
+ // Back to the list by the breadcrumb, then the shop on trial.
+ await p.locator('.yl-crumb a[href="#/yourloyalty"]').click();
+ await expect(p.locator('#yl-rows tr')).toHaveCount(3);
+ await p.locator('#yl-rows a.yl-open').nth(1).click();
+ await expect(p.locator('#yl-title')).toHaveText('Salon Inventé');
+ await expect(p.locator('.yl-notice')).toHaveCount(0);
+ await expect(p.locator('.yl-block').filter({hasText:'Paiements reçus'})).toContainText('Aucun paiement pour le moment.');
+ // Extend the trial: opening and closing the form sends nothing; 30 days by default; one request.
+ await p.locator('[data-yl="trial"]').click();
+ await expect(p.locator('#yl-days')).toBeFocused();await expect(p.locator('#yl-days')).toHaveValue('30');
+ await p.locator('[data-yl="close"]').click();
+ await expect(p.locator('[data-yl-trial]')).toHaveCount(0);
+ expect(await calls('extend_trial')).toBe(0);
+ await p.locator('[data-yl="trial"]').click();
+ await p.locator('#yl-days').selectOption('14');
+ if(mobile){await fits();await page.screenshot({path:info.outputPath('yl-trial-mobile.png'),fullPage:true});}
+ await p.locator('[data-yl-trial] button[type="submit"]').click();
+ await expect(p.locator('.yl-notice')).toHaveText('Essai prolongé de 14 jours.');
+ await expect(p.locator('.yl-head')).toContainText('Essai jusqu’au 7 janv. 2100');
+ await expect(p.locator('.yl-journal li').first()).toContainText('Essai prolongé (14 jours)');
+ expect(await page.evaluate(()=>window.__fnCalls.filter(c=>c.body.action==='extend_trial').map(c=>c.body))).toEqual([{action:'extend_trial',shop_id:'22222222-2222-4222-8222-222222222222',days:14}]);
+ expect(await page.evaluate(()=>window.__syntheticCalls.filter(c=>/^(insert|update):/.test(c)).length)).toBe(0);
+ // English admin.
+ await page.evaluate(()=>{document.documentElement.lang='en';document.dispatchEvent(new Event('dzoft:locale-change'));});
+ await expect(p.locator('[data-yl="trial"]')).toHaveText('Extend the trial…');
+ await expect(p.locator('.yl-journal li').first()).toContainText('Trial extended (14 days)');
+ await expect(p.locator('.yl-block').filter({hasText:'Payments received'})).toContainText('No payment yet.');
+ // Opened straight at its address, Stripe unreadable: a plain sentence, never an amount.
+ await page.goto('admin/?ylPayments=off#/yourloyalty/11111111-1111-4111-8111-111111111111',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#yl-title')).toHaveText('Barbier <b>Fictif</b>');
+ await expect(page.locator('#v-dash')).toBeHidden();
+ await expect(page.locator('#yl-console')).toContainText('n’ont pas pu être lus chez Stripe');
+ await expect(page.locator('#yl-console .yl-pay')).toHaveCount(0);
+ // A shop that does not exist: a plain sentence.
+ await page.goto('admin/#/yourloyalty/99999999-9999-4999-8999-999999999999',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#yl-console')).toContainText('Ce commerce n’existe pas ou n’existe plus.');
  expect(errors).toEqual([]);
 });

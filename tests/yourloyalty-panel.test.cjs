@@ -47,7 +47,7 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|\.insert\(|\.update\(|\.rpc\(|Bearer|secret\s*[:=]/i);
  // Only the yourloyalty link leaves the page, in the same tab (Roland's request), without handing over the opener.
  // and the sign-up link he shares is only copied, never fetched.
- assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/admin','https://fidelite.dzoft.com/signup']);
+ assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/admin','https://fidelite.dzoft.com/signup','https://fidelite.dzoft.com/s/']);
  assert.doesNotMatch(js,/target="_blank"/);
 });
 test('everything the console has: owner address, offers, last visit, suspend or restore',()=>{
@@ -72,9 +72,12 @@ test('the server function checks the owner first and keeps the secret on the ser
  assert.ok(owner>0&&factor>owner&&secret>factor&&call>secret,'owner, second factor, then the secret, then any call');
  assert.match(f,/7 \* 24 \* 60 \* 60/);
  assert.match(f,/secret\.length < 32\) return json\(\{ error: "not_configured" \}, 503\)/);
- assert.strictEqual((f.match(/redirect: "error"/g)||[]).length,2);
- // Only three actions; a suspension needs a shop and a reason before anything is sent.
- assert.match(f,/\["summary", "suspend", "restore"\]\.includes\(action\)/);
+ assert.strictEqual((f.match(/redirect: "error"/g)||[]).length,(f.match(/await fetch\(/g)||[]).length,'no call follows a redirect');
+ // Five actions; a suspension needs a shop and a reason before anything is sent; a trial is extended by 1 to 365 whole days.
+ assert.match(f,/\["summary", "suspend", "restore", "shop", "extend_trial"\]\.includes\(action\)/);
+ assert.match(f,/Number\.isInteger\(days\)/);
+ // Every address called is yourloyalty's own panel address, built from the fixed base.
+ assert.deepStrictEqual(Array.from(new Set(f.match(/"\/api\/dzoft\/[a-z]+/g))).sort(),['"/api/dzoft/shop','"/api/dzoft/summary','"/api/dzoft/suspend','"/api/dzoft/trial']);
  assert.match(f,/!uuid\(b\?\.shop_id\) \|\| \(action === "suspend" && \(reason\.length < 3 \|\| reason\.length > 200\)\)\) return json\(\{ error: "bad_request" \}, 400\)/);
  // The secret is read from the function's settings, never written here, and never returned.
  assert.doesNotMatch(f,/YOURLOYALTY_PANEL_SECRET\s*=|json\([^)]*secret[^_]/);
@@ -122,5 +125,33 @@ test('filter and search are applied in the page, on name, town and owner address
  assert.ok(y.matches(a,'all',''));assert.ok(y.matches(a,'subscribed','BOND'));assert.ok(y.matches(a,'all','exemple.fr'));
  assert.ok(!y.matches(a,'trial',''));assert.ok(!y.matches(a,'suspended',''));assert.ok(y.matches(b,'suspended',' salon '));assert.ok(!y.matches(b,'all','bondy'));
  const js=read('admin/yourloyalty-panel.js');
- assert.strictEqual((js.match(/RDsb\.fn\(/g)||[]).length,2,'one read, one action: nothing else calls the server');
+ assert.strictEqual((js.match(/RDsb\.fn\(/g)||[]).length,3,'the list, one shop, one action: nothing else calls the server');
+});
+
+test('one shop’s page: details, payments and journal; never markup, never a client',()=>{
+ const y=load();
+ const s=shop({id:'11111111-1111-4111-8111-111111111111',name:'<b>A</b>',slug:'a',plan:'salon',subscription_status:'active',monthly_cents:2900,address_line:'1 rue <i>x</i>',opening_hours:'9 h – 19 h',stamp_target:10,reward_text:'Une coupe',
+  payments:[{created_at:'2026-12-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'paid'},{created_at:'2026-11-01T09:00:00Z',amount_cents:2900,refunded_cents:1000,currency:'eur',state:'paid'},
+   {created_at:'2026-10-01T09:00:00Z',amount_cents:2900,refunded_cents:2900,currency:'eur',state:'refunded'},{created_at:'2026-09-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'failed'}],
+  events:[{created_at:'2026-12-02T09:00:00Z',action:'trial_extended',days:30,reason:null},{created_at:'2026-12-01T09:00:00Z',action:'trial_extended',days:1,reason:null}]});
+ const h=y.shopPage(s);
+ assert.doesNotMatch(h,/<b>A|<i>x/);
+ assert.match(h,/Paiements reçus/);assert.match(h,/10 passages → Une coupe/);assert.match(h,/Essai prolongé \(30 jours\)/);assert.match(h,/Essai prolongé \(1 jour\)/);
+ assert.strictEqual((h.match(/yl-pay-paid/g)||[]).length,2);assert.match(h,/yl-pay-failed">Échoué/);assert.match(h,/yl-pay-refunded">Remboursé/);assert.match(h,/dont 10,00\s€ remboursés/);
+ // Received = paid minus refunds; a failed payment counts for nothing: 29 + 19 + 0.
+ assert.strictEqual(y.received(s.payments),4800);assert.strictEqual(y.received(null),null);
+ assert.match(y.shopPage(shop({payments:null,events:[]})),/n’ont pas pu être lus chez Stripe/);
+ assert.match(y.shopPage(shop({payments:[],events:[]})),/Aucun paiement pour le moment\./);
+ assert.match(load('en').shopPage(s),/Payments received[\s\S]*Trial extended \(30 days\)/);
+ assert.doesNotMatch(read('admin/yourloyalty-panel.js'),/first_name|phone/i);
+});
+test('the alert door: the shared key first, a known kind only, never an amount',()=>{
+ const f=read('supabase/functions/yourloyalty-alert/index.ts'),m=read('supabase/migrations/20261219120000_yourloyalty_alert.sql');
+ const key=f.indexOf('YOURLOYALTY_PANEL_SECRET'),rpc=f.indexOf('.rpc(');
+ assert.ok(key>0&&rpc>key,'the key is checked before anything is queued');
+ assert.match(f,/length < 32/);assert.doesNotMatch(f,/YOURLOYALTY_PANEL_SECRET\s*=[^=]/);
+ assert.match(m,/security definer/);assert.match(m,/revoke all on function public\.yourloyalty_alert\(text, ?text\) from public/i);assert.match(m,/to service_role/);
+ assert.match(m,/private\.owner_push_enqueue/);assert.match(m,/'index\.html#\/yourloyalty'/);
+ assert.doesNotMatch(m.split('$$')[1],/amount|cents|€|\d+,\d\d/i);
+ assert.match(read('supabase/schema.sql'),/function public\.yourloyalty_alert\(p_kind text, p_shop text\)/i);
 });
