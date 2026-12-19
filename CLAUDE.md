@@ -276,7 +276,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Page d’un commerce (19 déc. 2026, choix de Roland : fiche, paiements, essai, alertes) : le nom d’un commerce ouvre `#/yourloyalty/<id>`
   (même vue `loyalty`). Fiche (ville, adresse, horaires, carte), activité, abonnement et prix par mois, « Paiements reçus » (ce que Stripe
   a enregistré pour ce commerce, 24 au plus, avant les frais de Stripe ; « n’ont pas pu être lus » si yourloyalty envoie `null`, jamais de
-  montant deviné), journal du commerce, « Voir la page publique » (même onglet), « Prolonger l’essai… » (7 à 90 jours au choix, seulement
+  montant deviné), journal du commerce, « Actualiser » (relit ce commerce), « Voir la page publique » (même onglet), « Prolonger l’essai… » (7 à 90 jours au choix, seulement
   pour un commerce en essai ; gardé dans le journal de yourloyalty ; « Fermer sans rien changer » n’envoie rien). Actions `shop` et
   `extend_trial` de `yourloyalty-summary` (→ `/api/dzoft/shop`, `/api/dzoft/trial`). Offrir des mois à un commerce déjà abonné n’existe
   pas : cela change ce que Stripe prélève, règle d’argent à décider par Roland.
