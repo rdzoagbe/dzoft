@@ -250,7 +250,7 @@ document.addEventListener('click',function(ev){
  else if(what==='suspend'){ui.open=ui.open===id?'':id;ui.error='';ui.notice='';render();if(ui.open)focusReason();}
  else if(what==='close'){ui.open='';ui.error='';render();}
  else if(what==='copy')copyLink();
- else if(what==='filter'){ui.filter=id||'all';ui.open='';render();}
+ else if(what==='filter'){ui.filter=id||'all';ui.open='';render();try{page().querySelector('.yl-chip[aria-pressed="true"]').focus();}catch(e){}} // the keyboard stays on the chosen filter
  else if(what==='restore'){
   var name=((state.data&&state.data.shops)||[]).filter(function(s){return s.id===id;}).map(function(s){return s.name;})[0]||'';
   if(global.confirm(tr('Rétablir le commerce « '+name+' » ? Sa page publique et ses cartes seront de nouveau ouvertes.','Restore the shop "'+name+'"? Its public page and cards will be open again.')))act('restore',id);

@@ -2186,6 +2186,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await p.locator('[data-yl="filter"][data-id="trial"]').click();
  await expect(rows).toHaveCount(1);await expect(rows.first()).toContainText('Salon Inventé');
  await expect(p.locator('[data-yl="filter"][data-id="trial"]')).toHaveAttribute('aria-pressed','true');
+ await expect(p.locator('[data-yl="filter"][data-id="trial"]')).toBeFocused();
  await p.locator('[data-yl="filter"][data-id="all"]').click();
  await p.locator('#yl-search').pressSequentially('paris');
  await expect(p.locator('#yl-search')).toBeFocused();
