@@ -17,7 +17,7 @@ var routes=[
  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}
 ];
-var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',
+var ALIAS={'vue-globale':'tableau-de-bord',yourloyalty:'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',
  catalogue:'devis',factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',corbeille:'parametres'};
 var home=function(slug){return '#/'+slug;};
 var url=function(item){return home(item.slug);};

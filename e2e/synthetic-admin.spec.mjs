@@ -120,7 +120,7 @@ const syntheticSb = `
     if(name==='yourloyalty-summary'){
      if(location.search.includes('ylFixture=off'))throw Object.assign(new Error('not_configured'),{status:503});
      const Y=window.__yl=window.__yl||{events:[{created_at:'2026-12-10T09:00:00Z',action:'shop_created',shop_name:'Salon Inventé',reason:null}],
-      shops:[{id:'11111111-1111-4111-8111-111111111111',name:'Barbier <b>Fictif</b>',city:'Bondy',plan:'salon',created_at:'2026-12-01T09:00:00Z',trial_ends_at:null,subscription_status:'active',subscription_period_end:'2027-01-01T09:00:00Z',subscription_cancel_at_period_end:false,owner_email:'gerant@exemple.fr',clients:40,clients_offers:12,visits_30d:17,last_visit_at:'2026-12-17T09:00:00Z',offers_month:2},
+      shops:[{id:'11111111-1111-4111-8111-111111111111',name:'Barbier <b>Fictif</b>',city:'Bondy',plan:'salon',created_at:'2026-12-01T09:00:00Z',trial_ends_at:null,subscription_status:'active',subscription_period_end:'2027-01-01T09:00:00Z',subscription_cancel_at_period_end:false,owner_email:'gerant@exemple.fr',clients:40,clients_offers:12,visits_30d:17,last_visit_at:'2026-11-20T09:00:00Z',offers_month:2,monthly_cents:2900},
        {id:'22222222-2222-4222-8222-222222222222',name:'Salon Inventé',city:null,plan:'trial',created_at:'2026-12-10T09:00:00Z',trial_ends_at:'2099-12-24T09:00:00Z',subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,owner_email:null,clients:1,clients_offers:0,visits_30d:0,last_visit_at:null,offers_month:0},
        {id:'33333333-3333-4333-8333-333333333333',name:'Coiffure Exemple',city:'Paris',plan:'suspended',created_at:null,trial_ends_at:null,subscription_status:null,subscription_period_end:null,subscription_cancel_at_period_end:false,owner_email:null,clients:1,clients_offers:0,visits_30d:0,last_visit_at:null,offers_month:0}]};
      if(body&&(body.action==='suspend'||body.action==='restore')){
@@ -130,7 +130,8 @@ const syntheticSb = `
       return {ok:true,result:'ok'};
      }
      const n=p=>Y.shops.filter(x=>p(x.plan)).length;
-     return {generated_at:'2026-12-18T10:00:00Z',totals:{shops:3,subscribed:n(p=>p==='salon'),trial:n(p=>p==='trial'),suspended:n(p=>p==='suspended'),clients:42,visits_30d:17},shops:Y.shops,events:Y.events};
+     return {generated_at:'2026-12-18T10:00:00Z',totals:{shops:3,subscribed:n(p=>p==='salon'),trial:n(p=>p==='trial'),suspended:n(p=>p==='suspended'),clients:42,visits_30d:17,
+      monthly_cents:location.search.includes('ylRevenue=off')?null:2900*n(p=>p==='salon')},shops:Y.shops,events:Y.events};
     }
     return {};},
   files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),
@@ -2137,28 +2138,67 @@ test('« Envoyer le formulaire de projet »: link pre-fills the quote page, What
  expect(errors).toEqual([]);
 });
 
-test('yourloyalty panel: all of the console here, suspend needs a reason and its own button, both languages',async({page},testInfo)=>{
+test('yourloyalty: a short card on the dashboard, the whole console on its own page, both languages',async({page},testInfo)=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const mobile=testInfo.project.name.includes('mobile');
+ const fits=async()=>{const w=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));expect(w.scroll).toBeLessThanOrEqual(w.viewport+4);};
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
- const p=page.locator('#sd-yourloyalty');await expect(p).toBeVisible();
- await expect(p.locator('.yl-tile')).toHaveCount(5);
- await expect(p.locator('.yl-tile').first()).toContainText('3');
- const rows=p.locator('.yl-shops>li');await expect(rows).toHaveCount(3);
+ // The card: six figures, how many things to look at, one way in. No table, no action.
+ const card=page.locator('#sd-yourloyalty');await expect(card).toBeVisible();
+ await expect(card.locator('.yl-tile')).toHaveCount(6);
+ await expect(card.locator('.yl-tile').first()).toContainText('3');
+ await expect(card.locator('.yl-tile').nth(3)).toContainText(/29\s€/);
+ await expect(card.locator('.yl-look')).toHaveText('1 chose à regarder.');
+ await expect(card.locator('[data-yl]')).toHaveCount(0);
+ await expect(page.locator('#v-loyalty')).toBeHidden();
+ await card.locator('a[href="#/yourloyalty"]').click();
+ // The console page: the dashboard is hidden, its menu entry stays the current one, and no eighth entry appears.
+ const p=page.locator('#yl-console');await expect(p).toBeVisible();
+ await expect(page.locator('#v-dash')).toBeHidden();
+ await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(7);
+ await expect(page.locator('#app .side a[data-route="tableau-de-bord"]')).toHaveAttribute('aria-current','page');
+ await expect(p.locator('.yl-tile')).toHaveCount(6);
+ await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
+ // To look at: the invented shop with one client and no visit is not listed (no visit date); the trial far away is not either.
+ await expect(p.locator('.yl-watch li')).toHaveCount(1);
+ await expect(p.locator('.yl-watch li')).toContainText('Aucun passage depuis');
+ await expect(p.locator('.yl-watch a.yl-mail')).toHaveAttribute('href','mailto:gerant@exemple.fr');
+ await expect(p.locator('.yl-chart li')).toHaveCount(8);
+ const rows=p.locator('#yl-rows>tr');await expect(rows).toHaveCount(3);
  // A shop's name is text, never markup.
  await expect(rows.first().locator('b')).toHaveText('Barbier <b>Fictif</b>');
  await expect(rows.first()).toContainText('Abonné, prochaine échéance le 1 janv. 2027');
+ await expect(rows.first()).toContainText(/29\s€ par mois/);
  await expect(rows.first()).toContainText('gerant@exemple.fr');
  await expect(rows.first()).toContainText('Offres acceptées : 12 · offres ce mois-ci : 2');
- await expect(rows.first()).toContainText('Dernier passage : 17 déc. 2026');
+ await expect(rows.first()).toContainText('20 nov. 2026');
  await expect(rows.nth(1)).toContainText('Essai jusqu’au');
  await expect(rows.nth(2)).toContainText('Suspendu');
  await expect(rows.nth(2)).not.toContainText('Invalid Date');
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
+ if(mobile)await fits();
  // The yourloyalty link opens in the same tab (Roland's request).
  await expect(p.locator('a[href="https://fidelite.dzoft.com/admin"]')).not.toHaveAttribute('target','_blank');
  const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
  expect(await calls('summary')).toBe(1);
+ // Filter and search work in the page: nothing more is asked of the server, and the search box keeps the cursor.
+ await p.locator('[data-yl="filter"][data-id="trial"]').click();
+ await expect(rows).toHaveCount(1);await expect(rows.first()).toContainText('Salon Inventé');
+ await expect(p.locator('[data-yl="filter"][data-id="trial"]')).toHaveAttribute('aria-pressed','true');
+ await expect(p.locator('[data-yl="filter"][data-id="trial"]')).toBeFocused();
+ await p.locator('[data-yl="filter"][data-id="all"]').click();
+ await p.locator('#yl-search').pressSequentially('paris');
+ await expect(p.locator('#yl-search')).toBeFocused();
+ await expect(rows).toHaveCount(1);await expect(rows.first()).toContainText('Coiffure Exemple');
+ await p.locator('#yl-search').fill('zzz');
+ await expect(rows.first()).toHaveText('Aucun commerce ne correspond.');
+ await p.locator('#yl-search').fill('');
+ await expect(rows).toHaveCount(3);
+ expect(await calls('summary')).toBe(1);
+ // The sign-up link to share: copied or shown, never opened.
+ await p.locator('[data-yl="copy"]').click();
+ await expect(p.locator('.yl-notice')).toContainText('https://fidelite.dzoft.com/signup');
  // Suspend: opening the form sends nothing; closing it sends nothing; a reason is required.
  await rows.first().locator('[data-yl="suspend"]').click();
  await expect(p.locator('#yl-reason')).toBeFocused();
@@ -2167,16 +2207,15 @@ test('yourloyalty panel: all of the console here, suspend needs a reason and its
  expect(await calls('suspend')).toBe(0);
  await rows.first().locator('[data-yl="suspend"]').click();
  await p.locator('#yl-reason').fill('Impayé depuis deux mois');
- if(testInfo.project.name.includes('mobile')){
-  const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
-  expect(widths.scroll).toBeLessThanOrEqual(widths.viewport+4);
- }
+ if(mobile)await fits();
  await p.locator('.yl-form button[type="submit"]').click();
  await expect(p.locator('.yl-notice')).toHaveText('Commerce suspendu.');
  await expect(rows.first()).toContainText('Suspendu');
  await expect(p.locator('.yl-note')).toHaveText('2 commerces suspendus.');
+ // A suspended shop no longer counts in the revenue, nor in what to look at.
+ await expect(p.locator('.yl-tile').nth(3)).toContainText(/^0\s€/);
+ await expect(p.locator('.yl-watch li')).toHaveCount(0);
  expect(await page.evaluate(()=>window.__fnCalls.filter(c=>c.body.action==='suspend').map(c=>c.body))).toEqual([{action:'suspend',shop_id:'11111111-1111-4111-8111-111111111111',reason:'Impayé depuis deux mois'}]);
- await p.locator('.yl-journal summary').click();
  await expect(p.locator('.yl-journal li').first()).toContainText('Commerce suspendu (motif : Impayé depuis deux mois) · Barbier <b>Fictif</b>');
  // Restore: refused at the confirmation = nothing sent; accepted = one request, back to its plan.
  page.once('dialog',d=>d.dismiss());
@@ -2192,11 +2231,24 @@ test('yourloyalty panel: all of the console here, suspend needs a reason and its
  // English admin.
  await page.evaluate(()=>{document.documentElement.lang='en';document.dispatchEvent(new Event('dzoft:locale-change'));});
  await expect(p.locator('.yl-tile').first()).toContainText('Shops');
+ await expect(p.locator('.yl-tile').nth(3)).toContainText('Monthly revenue');
  await expect(rows.first()).toContainText('Subscribed, next payment on 1 Jan 2027');
  await expect(rows.first().locator('[data-yl="suspend"]')).toHaveText('Suspend…');
- // Not linked yet: a plain sentence, no figure.
+ await expect(p.locator('.yl-watch a.yl-mail')).toHaveText('Write to the owner');
+ await expect(card.locator('a[href="#/yourloyalty"]')).toHaveText('Manage the shops');
+ // The breadcrumb goes back to the dashboard.
+ await p.locator('.yl-crumb a').click();
+ await expect(page.locator('#v-dash')).toBeVisible();await expect(page.locator('#v-loyalty')).toBeHidden();
+ // Opened straight at its address, and reloaded: still the console. Revenue not known = a dash, never a figure.
+ await page.goto('admin/?ylRevenue=off#/yourloyalty',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#yl-console .yl-tile').nth(3)).toContainText('—');
+ await expect(page.locator('#v-dash')).toBeHidden();
+ // Not linked yet: a plain sentence, no figure, on the card and on the page.
  await page.goto('admin/?ylFixture=off#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#sd-yourloyalty')).toContainText('n’est pas encore relié à yourloyalty');
  await expect(page.locator('#sd-yourloyalty .yl-tile')).toHaveCount(0);
+ await page.goto('admin/?ylFixture=off#/yourloyalty',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#yl-console')).toContainText('n’est pas encore relié à yourloyalty');
+ await expect(page.locator('#yl-console table')).toHaveCount(0);
  expect(errors).toEqual([]);
 });

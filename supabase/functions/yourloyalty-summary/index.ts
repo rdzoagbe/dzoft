@@ -32,6 +32,8 @@ function recentSecondFactor(payload: any) {
 // Only what the panel shows is passed on, with the expected types: nothing else yourloyalty might answer reaches the page.
 const text = (v: unknown, max: number) => typeof v === "string" ? v.slice(0, max) : null;
 const count = (v: unknown) => Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0;
+// An amount in cents, or nothing: yourloyalty sends null when it could not read the subscriptions, and the page then shows a dash.
+const cents = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100_000_000 ? v : null;
 const day = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v.slice(0, 40) : null;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const uuid = (v: unknown) => typeof v === "string" && UUID.test(v) ? v : null;
@@ -41,7 +43,7 @@ export function clean(data: any) {
     generated_at: day(data?.generated_at),
     totals: {
       shops: count(t.shops), subscribed: count(t.subscribed), trial: count(t.trial), suspended: count(t.suspended),
-      clients: count(t.clients), visits_30d: count(t.visits_30d),
+      clients: count(t.clients), visits_30d: count(t.visits_30d), monthly_cents: cents(t.monthly_cents),
     },
     shops: (Array.isArray(data?.shops) ? data.shops : []).slice(0, 200).map((s: any) => ({
       id: uuid(s?.id), name: text(s?.name, 120) ?? "", city: text(s?.city, 80), plan: text(s?.plan, 20) ?? "",
@@ -50,6 +52,7 @@ export function clean(data: any) {
       subscription_cancel_at_period_end: s?.subscription_cancel_at_period_end === true,
       owner_email: text(s?.owner_email, 200), clients: count(s?.clients), clients_offers: count(s?.clients_offers),
       visits_30d: count(s?.visits_30d), last_visit_at: day(s?.last_visit_at), offers_month: count(s?.offers_month),
+      monthly_cents: cents(s?.monthly_cents),
     })),
     events: (Array.isArray(data?.events) ? data.events : []).slice(0, 30).map((e: any) => ({
       created_at: day(e?.created_at), action: text(e?.action, 40) ?? "", shop_name: text(e?.shop_name, 120), reason: text(e?.reason, 200),

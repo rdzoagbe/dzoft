@@ -264,7 +264,16 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   `suspend`, `restore`), qui appelle `/api/dzoft/summary` et `/api/dzoft/suspend` de yourloyalty avec le secret `YOURLOYALTY_PANEL_SECRET`
   (secrets de la fonction ; le même que `DZOFT_PANEL_SECRET` dans Vercel côté yourloyalty ; jamais dans Git ni dans la page ; qui le détient
   peut suspendre un commerce). La session DZOFT ne quitte jamais DZOFT. Sans secret : « pas encore relié ».
-  Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty panel ».
+  Console yourloyalty en page entière (19 déc. 2026, Roland : « Build admin console ») : la carte du tableau de bord est maintenant courte
+  (six chiffres, « n choses à regarder », un seul bouton « Gérer les commerces ») et toute la console est la page `#/yourloyalty`
+  (`#v-loyalty` / `#yl-console`, vue `loyalty` du routeur ; pas d’entrée de menu : le menu garde ses 7 entrées et « Tableau de bord » reste
+  l’entrée active). La page : six chiffres dont « Revenu mensuel » (prix des abonnements en cours, pas les encaissements ; champ
+  `monthly_cents` envoyé par yourloyalty, tiret tant qu’il manque : jamais de montant deviné), « À regarder » (paiement échoué, essai terminé
+  ou qui se termine sous 3 jours, aucun passage depuis 14 jours ; « Écrire au gérant » = lien mailto), nouveaux commerces sur 8 semaines,
+  tableau des commerces avec filtre et recherche (faits dans la page, aucun appel de plus), « Suspendre… » / « Rétablir », journal,
+  « Copier le lien d’inscription » (Roland partage le lien, le commerçant crée son espace lui-même). Suspendre et rétablir ne sont plus
+  que sur cette page.
+  Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty: a short card… ».
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),
   `assets/dzoft-studio-pages.css` (style studio de Services, Méthode, FAQ, Devis et leurs versions `en/`), `assets/dzoft-motion.js` (apparitions au défilement, désactivées
