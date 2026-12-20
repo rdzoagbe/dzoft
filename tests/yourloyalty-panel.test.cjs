@@ -130,12 +130,19 @@ test('filter and search are applied in the page, on name, town and owner address
 
 test('one shop’s page: details, payments and journal; never markup, never a client',()=>{
  const y=load();
- const s=shop({id:'11111111-1111-4111-8111-111111111111',name:'<b>A</b>',slug:'a',plan:'salon',subscription_status:'active',monthly_cents:2900,address_line:'1 rue <i>x</i>',opening_hours:'9 h – 19 h',stamp_target:10,reward_text:'Une coupe',
+ const s=shop({id:'11111111-1111-4111-8111-111111111111',name:'<b>A</b>',slug:'a',plan:'salon',subscription_status:'active',monthly_cents:2900,address_line:'1 rue <i>x</i>',postal_code:'93140',city:'Bondy',owner_name:'<u>Sam</u> Exemple',business_type:'barber',siret:'73282932000074',opening_hours:'9 h – 19 h',stamp_target:10,reward_text:'Une coupe',
   payments:[{created_at:'2026-12-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'paid'},{created_at:'2026-11-01T09:00:00Z',amount_cents:2900,refunded_cents:1000,currency:'eur',state:'paid'},
    {created_at:'2026-10-01T09:00:00Z',amount_cents:2900,refunded_cents:2900,currency:'eur',state:'refunded'},{created_at:'2026-09-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'failed'}],
   events:[{created_at:'2026-12-02T09:00:00Z',action:'trial_extended',days:30,reason:null},{created_at:'2026-12-01T09:00:00Z',action:'trial_extended',days:1,reason:null}]});
  const h=y.shopPage(s);
- assert.doesNotMatch(h,/<b>A|<i>x/);
+ assert.doesNotMatch(h,/<b>A|<i>x|<u>Sam/);
+ // What the merchant gave when signing up: their name, the kind of shop in words, the SIRET in groups, the postal code with the town.
+ assert.match(h,/Gérant<\/dt><dd>&lt;u&gt;Sam&lt;\/u&gt; Exemple/);assert.match(h,/Type de commerce<\/dt><dd>Barbier</);assert.match(h,/SIRET<\/dt><dd>732 829 320 00074</);assert.match(h,/Ville<\/dt><dd>93140 Bondy</);
+ assert.match(y.shopPage(shop({business_type:'bank',siret:'12',payments:[],events:[]})),/Type de commerce<\/dt><dd>—<[\s\S]*SIRET<\/dt><dd>—</);
+ assert.match(load('en').shopPage(s),/Kind of shop<\/dt><dd>Barber</);
+ // « Autre » comes with the merchant’s own words, escaped; the words alone, with another kind, are not shown.
+ assert.match(y.shopPage(shop({business_type:'other',business_type_other:'<b>Fleuriste</b>',payments:[],events:[]})),/Type de commerce<\/dt><dd>Autre : &lt;b&gt;Fleuriste&lt;\/b&gt;</);
+ assert.match(y.shopPage(shop({business_type:'barber',business_type_other:'Fleuriste',payments:[],events:[]})),/Type de commerce<\/dt><dd>Barbier</);
  assert.match(h,/Paiements reçus/);assert.match(h,/10 passages → Une coupe/);assert.match(h,/Essai prolongé \(30 jours\)/);assert.match(h,/Essai prolongé \(1 jour\)/);
  assert.strictEqual((h.match(/yl-pay-paid/g)||[]).length,2);assert.match(h,/yl-pay-failed">Échoué/);assert.match(h,/yl-pay-refunded">Remboursé/);assert.match(h,/dont 10,00\s€ remboursés/);
  // Received = paid minus refunds; a failed payment counts for nothing: 29 + 19 + 0.

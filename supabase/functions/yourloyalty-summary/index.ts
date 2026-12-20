@@ -53,6 +53,9 @@ const journal = (list: unknown) => (Array.isArray(list) ? list : []).slice(0, 30
 }));
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STATES = ["paid", "failed", "refunded", "pending"];
+// What the merchant gave when signing up (20 Dec 2026): the kind of shop among a fixed list, a SIRET of 14 digits, a postal code of 5.
+const KINDS = ["barber", "hairdresser", "beauty", "bakery", "restaurant", "cafe", "shop", "other"];
+const digits = (v: unknown, n: number) => typeof v === "string" && new RegExp("^[0-9]{" + n + "}$").test(v) ? v : null;
 // One shop's page (19 Dec 2026): the list's fields, plus its address, hours, card, its own journal and its payments.
 // Payments: date, amounts in cents and a state among four words; null when yourloyalty could not read them.
 export function cleanShop(s: any) {
@@ -60,7 +63,9 @@ export function cleanShop(s: any) {
   return {
     ...shopFields(s),
     slug: slug && SLUG.test(slug) ? slug : null,
-    address_line: text(s?.address_line, 120), opening_hours: text(s?.opening_hours, 300),
+    address_line: text(s?.address_line, 120), postal_code: digits(s?.postal_code, 5), opening_hours: text(s?.opening_hours, 300),
+    owner_name: text(s?.owner_name, 80), business_type: KINDS.includes(s?.business_type) ? s.business_type : null,
+    business_type_other: s?.business_type === "other" ? text(s?.business_type_other, 60) : null, siret: digits(s?.siret, 14),
     stamp_target: Number.isInteger(s?.stamp_target) && s.stamp_target >= 2 && s.stamp_target <= 30 ? s.stamp_target : null,
     reward_text: text(s?.reward_text, 120),
     payments: Array.isArray(s?.payments) ? s.payments.slice(0, 24).map((p: any) => ({

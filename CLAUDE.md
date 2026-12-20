@@ -284,6 +284,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   est exigé) quand un commerce s’inscrit, s’abonne, a un paiement échoué ou voit son abonnement se terminer ; elle appelle
   `public.yourloyalty_alert` (rôle service seulement), qui met une notification propriétaire en file (`owner_push_enqueue`) : ce qui s’est
   passé et le nom du commerce, jamais un montant.
+  Fiche d’un commerce (20 déc. 2026) : elle affiche aussi ce que le gérant a indiqué à l’inscription — son nom, le type de commerce
+  (liste fixe ; avec « Autre », ses propres mots), le SIRET (14 chiffres) et le code postal ; la fonction ne laisse passer que ces formes. Le téléphone du commerce n’est
+  pas affiché.
   Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty: a short card… » et « yourloyalty: one shop’s page… ».
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),

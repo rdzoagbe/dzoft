@@ -195,12 +195,18 @@ function facts(title,id,list){
  return '<section class="yl-block" aria-labelledby="'+id+'"><h3 id="'+id+'">'+esc(title)+'</h3><dl class="yl-facts">'+list.map(function(r){
   return '<div><dt>'+esc(r[0])+'</dt><dd>'+(r[2]?r[1]:esc(r[1]==null||r[1]===''?'—':r[1]))+'</dd></div>';}).join('')+'</dl></section>';
 }
+/* What the merchant gave when signing up: the kind of shop in words, the SIRET in its usual groups. */
+var KINDS={barber:['Barbier','Barber'],hairdresser:['Salon de coiffure','Hairdresser'],beauty:['Institut de beauté','Beauty salon'],bakery:['Boulangerie, pâtisserie','Bakery'],
+ restaurant:['Restaurant','Restaurant'],cafe:['Café, bar','Café, bar'],shop:['Boutique','Shop'],other:['Autre','Other']};
+function kind(s){var k=KINDS[s.business_type];if(!k)return '';var said=s.business_type==='other'&&s.business_type_other;return tr(k[0],k[1])+(said?tr(' : ',': ')+said:'');}
+function siret(v){return /^\d{14}$/.test(v||'')?v.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/,'$1 $2 $3 $4'):'';}
+function place(s){var town=[s.postal_code,s.city].filter(Boolean).join(' ');return town||s.city;}
 function shopPage(s){
  var events=s.events||[];
  var card=s.stamp_target?s.stamp_target+tr(' passages',' visits')+(s.reward_text?' → '+s.reward_text:''):'';
  var h='<div class="yl-two">'
-  +facts(tr('Fiche du commerce','Shop details'),'yl-facts-title',[[tr('Ville','Town'),s.city],[tr('Adresse','Address'),s.address_line],[tr('Horaires','Opening hours'),s.opening_hours],
-   [tr('Inscrit le','Signed up on'),day(s.created_at)],[tr('Gérant','Owner'),s.owner_email],[tr('Carte de fidélité','Loyalty card'),card]])
+  +facts(tr('Fiche du commerce','Shop details'),'yl-facts-title',[[tr('Type de commerce','Kind of shop'),kind(s)],[tr('Adresse','Address'),s.address_line],[tr('Ville','Town'),place(s)],[tr('Horaires','Opening hours'),s.opening_hours],
+   [tr('SIRET','SIRET'),siret(s.siret)],[tr('Inscrit le','Signed up on'),day(s.created_at)],[tr('Gérant','Owner'),s.owner_name],[tr('E-mail du gérant','Owner’s email'),s.owner_email],[tr('Carte de fidélité','Loyalty card'),card]])
   +facts(tr('Activité','Activity'),'yl-activity-title',[[tr('Clients','Clients'),s.clients],[tr('Acceptent les offres','Accept offers'),s.clients_offers],
    [tr('Passages sur 30 jours','Visits over 30 days'),s.visits_30d],[tr('Dernier passage','Last visit'),day(s.last_visit_at)],[tr('Offres envoyées ce mois-ci','Offers sent this month'),s.offers_month]])
   +'</div><div class="yl-two">'
