@@ -132,7 +132,7 @@ const syntheticSb = `
      // One shop's page: invented details and payments; ?ylPayments=off = Stripe could not be read.
      if(body&&body.action==='shop'){
       const shop=Y.shops.find(x=>x.id===body.shop_id);if(!shop)throw Object.assign(new Error('shop_not_found'),{status:404});
-      return {shop:Object.assign({},shop,{slug:'commerce-invente',address_line:'1 rue Inventée, 93140 Bondy',opening_hours:'Mardi au samedi, 9 h – 19 h',stamp_target:10,reward_text:'Une coupe <b>offerte</b>',
+      return {shop:Object.assign({},shop,{slug:'commerce-invente',address_line:'1 rue Inventée, 93140 Bondy',postal_code:'93140',owner_name:'Gérant Inventé',business_type:'barber',siret:'73282932000074',opening_hours:'Mardi au samedi, 9 h – 19 h',stamp_target:10,reward_text:'Une coupe <b>offerte</b>',
        payments:location.search.includes('ylPayments=off')?null:shop.plan==='salon'?[{created_at:'2026-12-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'paid'},{created_at:'2026-11-01T09:00:00Z',amount_cents:2900,refunded_cents:0,currency:'eur',state:'failed'}]:[],
        events:Y.events.filter(e=>e.shop_name===shop.name)})};
      }
@@ -2282,6 +2282,10 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  await expect(p.locator('.yl-crumb')).toContainText('Tableau de bord › yourloyalty › Barbier <b>Fictif</b>');
  await expect(p.locator('.yl-facts').first()).toContainText('1 rue Inventée, 93140 Bondy');
  await expect(p.locator('.yl-facts').first()).toContainText('10 passages → Une coupe <b>offerte</b>');
+ // What the merchant gave when signing up.
+ await expect(p.locator('.yl-facts').first()).toContainText('Gérant Inventé');
+ await expect(p.locator('.yl-facts').first()).toContainText(/Type de commerce\s*Barbier/);
+ await expect(p.locator('.yl-facts').first()).toContainText('732 829 320 00074');
  await expect(p.locator('.yl-facts').nth(2)).toContainText(/Prix par mois\s*29\s€/);
  // Payments received: what was paid, a failed one counts for nothing.
  await expect(p.locator('.yl-pay tbody tr')).toHaveCount(2);
