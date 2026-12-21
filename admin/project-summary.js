@@ -47,6 +47,12 @@ function openInvoices(){
    a client request to price, then the next step. It only points to the right tab: nothing is sent from here. */
 function nextAction(){
  var ch=state.changes||[],inv=state.tracking?openInvoices():[];
+ // A payment recorded without its invoice (21 Dec 2026, Roland saw « Paiement attendu » on a fully paid project): the money
+ // is in, the invoice just does not know it yet. Never offer a reminder then; the thing to do is to attach it.
+ // A payment the client reported stays first: it is still to verify on the bank account.
+ var loose=receipts().filter(function(r){return r&&!r.invoice_id&&Number(r.amount)>0;});
+ if(inv.length&&loose.length&&!inv.some(function(x){return x.payment_reported_at;})){var r0=loose[0];
+  return {title:tr('Paiement à associer à sa facture','Payment to attach to its invoice'),sub:money(Number(r0.amount))+tr(' reçu le ',' received on ')+day(r0.received_on||r0.created_at)+tr(' : associez-le à ',': attach it to ')+(inv[0].num||tr('sa facture','its invoice'))+tr('. Aucune relance à faire.','. No reminder to send.'),go:'billing',part:'invoices',button:tr('Associer le paiement','Attach the payment')};}
  if(inv.length){var x=inv[0],left=Math.round((Number(x.amt)-paidFor(x.id)-creditFor(x.id))*100)/100;
   // The client says it is paid: no reminder is offered for that invoice (same rule as the Payments tab and the server);
   // the thing to do is to check the bank account and record the payment.

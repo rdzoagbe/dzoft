@@ -1140,6 +1140,15 @@ test('One project page: summary, five tabs, signed extras only, official documen
  await expect(summary.locator('.ps-next')).toContainText('Paiement annoncé par le client, à vérifier');
  await expect(summary.locator('.ps-next')).toContainText('Vérifier le paiement');
  await expect(summary.locator('.ps-next')).not.toContainText('relance');
+ // A payment recorded without its invoice (21 Dec 2026): the money is in, so never a reminder; the action is to attach it.
+ const loose=await page.evaluate(async()=>{const D=window.DzoftProjectData;
+  const Q=Object.assign({},D.Q,{invoices:[{id:'bal',num:'F-BAL',amt:300,paid:false}]});
+  const sb={rpc:(name)=>Promise.resolve(name==='project_tracking'?{receipts:[{id:'loose',amount:300,received_on:'2026-12-19',invoice_id:null}],credit_notes:[]}:[])};
+  window.DzoftProjectSummary.update(Object.assign({},D,{Q:Q,sb:sb}));await new Promise(r=>setTimeout(r,50));
+  const n=window.DzoftProjectSummary.next();window.DzoftProjectSummary.update(D);return n;});
+ expect(loose.title).toBe('Paiement à associer à sa facture');
+ expect(loose.sub).toContain('F-BAL');
+ expect(loose.button).toBe('Associer le paiement');
  await expect(summary).toContainText('Application web installable');
  await expect(summary.locator('.ps-wait')).toContainText('Synthetic pending proposal');
  // Documents: contract, the signed extra (not the proposal), the two payment receipts.

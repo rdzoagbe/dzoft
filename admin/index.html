@@ -1237,7 +1237,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var REMIND_AFTER_DAYS = 7;
     var lastReminder = function(qid, iid){ if (!iid) return null; var pre = 'payment:' + qid + ':' + iid + ':';
       return (data.reminders || []).filter(function(n){ return String(n.ref || '').indexOf(pre) === 0; })[0] || null; };
-    ps.forEach(function(q){ (q.invoices || []).filter(function(x){ return !x.paid && (x.n || x.num) && !(credited(x) > 0 && credited(x) >= (Number(x.amt) || 0) - 0.005); }).forEach(function(x){
+    // A payment recorded without its invoice: « Associer une facture » above is the task; never also chase that project's invoices.
+    var looseReceipt = function(q){ var d = dashboardReceiptStates[q.id]; return !!(d && d.receipts && d.receipts.some(function(r){ return !r.invoice_id; })); };
+    ps.forEach(function(q){ if (looseReceipt(q)) return; (q.invoices || []).filter(function(x){ return !x.paid && (x.n || x.num) && !(credited(x) > 0 && credited(x) >= (Number(x.amt) || 0) - 0.005); }).forEach(function(x){
       if (x.payment_reported_at) { todo.push(['Paiement déclaré envoyé · ' + (x.num || x.n) + ' · ' + ((client(q.client_id) || {}).nom || 'Client'), 'follow:' + q.id, 'Confirmer la réception']); return; }
       // Payment reminders (15 Dec 2026, Roland's rule: 7 days): chased less than 7 days ago = waiting on the client, not listed.
       var last = lastReminder(q.id, x.id), ago = last ? Math.floor((Date.now() - new Date(last.created_at)) / 864e5) : null;
