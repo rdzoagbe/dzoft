@@ -12,13 +12,13 @@ const text=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;| | /g,' ').replace(/\
 test('each project type starts at the public « à partir de » price',()=>{
   const services=text(read('services.html'));
   const expected={'Page de présentation':300,'Site vitrine':600,'Application web installable (PWA)':1000,'Application mobile':2000};
-  assert.deepStrictEqual(Object.keys(E.KINDS),Object.keys(expected));
+  assert.deepStrictEqual(Object.keys(E.KINDS),Object.keys(expected).concat('Vidéo de présentation'));
   for(const [kind,from] of Object.entries(expected)){
     assert.strictEqual(E.KINDS[kind].from,from);
     assert.ok(services.includes('à partir de '+String(from).replace(/\B(?=(\d{3})+$)/,' ')+' €'),kind+' price is on services.html');
   }
   // monthly care: 25 € for a site, 50 € for an app, as on Services
-  assert.deepStrictEqual(Object.values(E.KINDS).map(k=>k.care),[25,25,50,50]);
+  assert.deepStrictEqual(Object.values(E.KINDS).map(k=>k.care),[25,25,50,50,0]);
   assert.ok(services.includes('dès 25 € / mois pour un site dès 50 € / mois pour une application'));
   assert.ok(text(read('index.html')).includes('Suivi mensuel dès 25 € par mois pour un site, dès 50 € pour une application.'));
 });
@@ -76,7 +76,7 @@ test('the page says it is not a quote, in French and in English',()=>{
   for(const page of ['devis.html','en/quote.html']){
     const html=read(page);
     assert.match(html,/<div class="full estimate" id="estimate"><div data-estimate-body><\/div><\/div>/);
-    assert.match(html,/assets\/dzoft-estimate\.js\?v=5/);
+    assert.match(html,/assets\/dzoft-estimate\.js\?v=6/);
     assert.ok(html.includes("add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line())"));
   }
   assert.ok(read('admin/index.html').includes("['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p']"));
@@ -104,11 +104,49 @@ test('the quote page is three short steps and the long brief stays closed',()=>{
     const html=read(page);
     assert.strictEqual((html.match(/data-wiz-step="/g)||[]).filter(Boolean).length>=3,true);
     for(const n of [1,2,3])assert.match(html,new RegExp('<div class="full wiz-step" data-wiz-step="'+n+'"'+(n>1?' hidden':'')+'>'));
-    assert.strictEqual((html.match(/class="kind" data-kind="/g)||[]).length,5);
+    assert.strictEqual((html.match(/class="kind" data-kind="/g)||[]).length,6);
     assert.doesNotMatch(html,/quoteMore\.open = true/,'the optional brief never opens by itself');
     assert.match(html,/<details class="full quote-more" id="quote-more">/);
     assert.match(html,/id="pay-note"/);
     // the fields the admin relies on are all still there
     for(const id of ['prenom','projet','contact','message','essentiels','comptes-utilisateurs','mise-en-ligne','decideur','budget'])assert.match(html,new RegExp('id="'+id+'"'),page+' keeps #'+id);
   }
+});
+
+test('video: Roland\'s prices (21 Dec 2026), equal on the estimator, the video page and Services',()=>{
+  const K='Vidéo de présentation',k=E.KINDS[K];
+  assert.strictEqual(k.from,450);
+  const low=(ids,picks)=>E.compute(K,ids,picks).low;
+  assert.strictEqual(low([],{}),450);
+  assert.strictEqual(low([],{len:'60'}),750);
+  assert.strictEqual(low([],{len:'90'}),1000);
+  assert.strictEqual(low([],{style:'edit'}),300);
+  assert.strictEqual(low([],{style:'edit',len:'90'}),300,'editing has one starting price whatever the length');
+  assert.strictEqual(low(['vertical','english','voice','subs'],{}),450+100+100+150+50);
+  // always « à partir de », never a ceiling; filming, 3D and long videos show no figure
+  assert.strictEqual(text(E.range(E.compute(K,['voice'],{len:'60'}),false)),'À partir de 900 €');
+  for(const picks of [{style:'real'},{style:'3d'},{len:'more'}]){
+    assert.strictEqual(text(E.range(E.compute(K,[],picks),false)),'Sur devis');
+    assert.strictEqual(text(E.range(E.compute(K,['voice'],picks),true)),'Priced on request');
+  }
+  // an unknown choice falls back to the starting price
+  assert.strictEqual(low([],{style:'constructor',len:'__proto__'}),450);
+  // payment: a « from » price under 500 € states both cases of article 4
+  assert.match(E.payNote(E.compute(K,[],{}),false),/en dessous de 500 € ; à partir de 500 €, 50 %/);
+  assert.match(E.payNote(E.compute(K,[],{len:'60'}),false),/^Paiement : 50 % avant le démarrage/);
+  assert.match(E.payNote(E.compute(K,[],{style:'3d'}),false),/en dessous de 500 €/);
+  assert.strictEqual(text(E.summary(K,['subs'],false,{len:'60',goal:'ad'})),'À partir de 800 € (vidéo : Animation de textes, de photos et d’écrans, Jusqu’à 60 secondes, Publicité pour les réseaux sociaux ; options : Sous-titres)');
+  const fr=text(read('video.html')),en=text(read('en/video.html'));
+  for(const t of ['jusqu’à 30 secondes dès 450 €','jusqu’à 60 secondes dès 750 €','jusqu’à 90 secondes dès 1 000 €','Montage de vos propres images dès 300 €','+ 150 €','Sous-titres + 50 €','sur devis'])assert.ok(fr.includes(t),'video.html: '+t);
+  for(const t of ['up to 30 seconds from €450','up to 60 seconds from €750','up to 90 seconds from €1,000','Editing of your own footage from €300','+ €150','Subtitles + €50','on request'])assert.ok(en.includes(t),'en/video.html: '+t);
+  assert.ok(fr.includes('Deux allers-retours')&&en.includes('Two rounds of changes'));
+  assert.ok(read('assets/dzoft-estimate.js').includes('deux séries de corrections'));
+  assert.match(text(read('services.html')),/Vidéo de présentation[\s\S]*?dès 450 €/);
+  // the link from the video page opens the quote page on the video type
+  assert.ok(read('video.html').includes('href="./devis.html#type=video"')&&read('en/video.html').includes('href="./quote.html#type=video"'));
+  assert.ok(read('assets/quote-prefill.js').includes("video: 'Vidéo de présentation'"));
+  // quote editor: the preset is the 30-second base price
+  const m=read('admin/devis.html').match(/\{l:'Vidéo de présentation'[\s\S]*?\]\]\}/);
+  assert.ok(m);
+  assert.strictEqual([...m[0].matchAll(/', (\d+)\]/g)].reduce((a,x)=>a+Number(x[1]),0),450);
 });

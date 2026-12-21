@@ -372,7 +372,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .kind:hover{border-color:#9fb3c8}
 .kind:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .kind[aria-pressed=true]{border-color:var(--blue2);background:#eef3ff;box-shadow:0 0 0 3px rgba(67,97,238,.14)}
-.kind:last-child{grid-column:1/-1;min-height:0}
 .wiz-select{display:none}
 .wiz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
 #devis-form .wiz-recap{margin:0;padding:12px 14px;border-radius:12px;background:#0B1020;color:#fff;font-size:14px;line-height:1.45}
@@ -383,6 +382,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .est-empty{font-size:14px;color:var(--ink2);margin:10px 0 0}
 .est-from,.est-changes ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .est-from li,.est-changes li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.brief-group.est-group{margin-bottom:20px}.brief-group.est-group legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
 .est-plus{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--blue2)}
 .est-result{margin-top:14px;padding:16px;border-radius:12px;background:#0B1020;color:#fff}
 .est-result span{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#9fdcec}
@@ -467,12 +467,12 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
         </ol>
         <div class="full wiz-step" data-wiz-step="1">
           <h2 class="full wiz-title" tabindex="-1">Quel est votre projet ?</h2>
-          <div class="full kind-grid" role="group" aria-label="Type de projet"><button type="button" class="kind" data-kind="Page de présentation" aria-pressed="false"><b>Page de présentation</b><span>Une page claire pour présenter votre activité.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Site vitrine" aria-pressed="false"><b>Site vitrine</b><span>Trois à cinq pages, formulaire de contact, bases pour Google.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application web installable (PWA)" aria-pressed="false"><b>Application web installable</b><span>S’installe depuis le navigateur, sans passer par les stores.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application mobile" aria-pressed="false"><b>Application mobile</b><span>iPhone et Android, publiée sur les stores à votre nom.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Je ne sais pas encore" aria-pressed="false"><b>Je ne sais pas encore</b><span>Décrivez votre idée, je vous conseille la bonne formule.</span><small data-kind-price></small></button></div>
+          <div class="full kind-grid" role="group" aria-label="Type de projet"><button type="button" class="kind" data-kind="Page de présentation" aria-pressed="false"><b>Page de présentation</b><span>Une page claire pour présenter votre activité.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Site vitrine" aria-pressed="false"><b>Site vitrine</b><span>Trois à cinq pages, formulaire de contact, bases pour Google.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application web installable (PWA)" aria-pressed="false"><b>Application web installable</b><span>S’installe depuis le navigateur, sans passer par les stores.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application mobile" aria-pressed="false"><b>Application mobile</b><span>iPhone et Android, publiée sur les stores à votre nom.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Vidéo de présentation" aria-pressed="false"><b>Vidéo de présentation</b><span>Une vidéo courte pour présenter ou promouvoir votre activité.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Je ne sais pas encore" aria-pressed="false"><b>Je ne sais pas encore</b><span>Décrivez votre idée, je vous conseille la bonne formule.</span><small data-kind-price></small></button></div>
           <div class="full wiz-select"><label for="projet">Type de projet</label>
           <select id="projet" name="projet" required>
             <option value="">Choisir…</option>
             <option>Page de présentation</option><option>Site vitrine</option>
-            <option>Application web installable (PWA)</option><option>Application mobile</option>
+            <option>Application web installable (PWA)</option><option>Application mobile</option><option>Vidéo de présentation</option>
             <option>Je ne sais pas encore</option>
           </select></div>
           <p class="full fstatus err" id="wiz-error" role="alert" hidden>Choisissez un type de projet pour continuer.</p>
@@ -753,7 +753,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
 <script src="admin/sb.js?v=20261109-passkey"></script>
 <script src="assets/rd-reviews.js"></script>
 <script src="assets/rd-booking.js"></script>
-<script src="assets/dzoft-estimate.js?v=5"></script>
+<script src="assets/dzoft-estimate.js?v=6"></script>
 <script>
 (function(){
   document.getElementById('y').textContent = new Date().getFullYear();
@@ -1007,6 +1007,6 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
   a.addEventListener('click', function(){ if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash; });
 });
 </script>
-<script src="assets/quote-prefill.js?v=1"></script>
+<script src="assets/quote-prefill.js?v=2"></script>
 </body>
 </html>

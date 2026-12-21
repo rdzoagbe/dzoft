@@ -52,6 +52,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   `en/video.html` (modèle de Services), carte « Vidéo de présentation » dans Services (FR/EN), sitemap. Exemple : `assets/videos/demo-fournil.mp4`
   (20 s, muet, entreprise fictive, ~1 Mo) et son affiche, faits depuis `tools/demo-video/fournil.html` par `make-video.cjs` (Playwright + ffmpeg).
   Jamais une vidéo de client sur cette page sans son accord. Voix de synthèse annoncée comme telle. Test `tests/video-page.test.cjs`.
+  Estimation vidéo (21 déc. 2026, prix choisis par Roland) : sixième type de projet « Vidéo de présentation » sur `devis.html` / `en/quote.html`
+  (`VIDEO_GROUPS` dans `assets/dzoft-estimate.js`) : objectif, style (animée dès 450 €, montage des images du client dès 300 €, personnes filmées et 3D
+  « sur devis »), durée (30 s compris, 60 s + 300 €, 90 s + 550 €, au-delà sur devis ; la durée ne compte que pour l’animée), options (verticale + 100 €,
+  anglaise + 100 €, voix off + 150 €, sous-titres + 50 €). Toujours « À partir de », jamais de plafond ; script validé, deux séries de corrections et
+  musique libre de droits compris. La voix off n’est plus comprise d’office (elle l’était avant). `video.html` : mêmes prix, bouton « Estimer ma vidéo »
+  (`devis.html#type=video`). Éditeur de devis : « + Vidéo de présentation » (base 450 €, `PRESETS[6]`). Test dans `tests/public-estimate.test.cjs`.
   Livrables (17 déc. 2026, étape 3 du plan validé par Roland) : carte « Livrables (vidéos) » dans l’onglet Documents de la fiche projet
   (`admin/deliverables.js`) : titre, facture qui débloque le téléchargement (ou « tout de suite »), aperçu MP4 marqué « APERÇU » et fichier final,
   50 Mo au plus. Fichiers sous `u/livrables/<projet>/` (aucun client ne peut les lire) ; `quotes.deliverables` (migration

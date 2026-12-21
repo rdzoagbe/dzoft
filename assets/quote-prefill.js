@@ -4,7 +4,7 @@
    sent before « Envoyer ma demande ». Unknown keys or values are ignored. Same file for devis.html and en/quote.html. */
 (function(){
   'use strict';
-  var KINDS = { page: 'Page de présentation', vitrine: 'Site vitrine', pwa: 'Application web installable (PWA)', mobile: 'Application mobile', conseil: 'Je ne sais pas encore' };
+  var KINDS = { page: 'Page de présentation', vitrine: 'Site vitrine', pwa: 'Application web installable (PWA)', mobile: 'Application mobile', video: 'Vidéo de présentation', conseil: 'Je ne sais pas encore' };
   var raw = String(location.hash || '').slice(1);
   if (raw.indexOf('=') < 0) return;
   var p;
