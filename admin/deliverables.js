@@ -2,10 +2,12 @@
    A finished file for the client, e.g. a presentation video: a preview (with a visible « APERÇU » mark, made by Roland)
    that the client watches at once, and the final file, downloadable in the client area only once the chosen invoice is
    paid (checked again by the Edge function deliverable-link). Files go under u/livrables/<project>/ in the private
-   bucket, which no client can read; quotes.deliverables holds the list. MP4 only, 50 MB at most per file. */
+   bucket, which no client can read; quotes.deliverables holds the list. 50 MB at most per file.
+   Flyers too (21 Dec 2026, Roland's request): MP4 for a video; PDF, PNG or JPEG for a flyer (preview as an image marked
+   « APERÇU », final file in PDF). The database refuses any other extension. */
 (function(){
 'use strict';
-var MAX=52428800,box=document.createElement('section');
+var MAX=52428800,TYPES={'video/mp4':'mp4','application/pdf':'pdf','image/png':'png','image/jpeg':'jpg'},box=document.createElement('section');
 box.id='c-deliverables';box.className='card';box.setAttribute('data-no-translate','');
 var en=function(){return document.documentElement.lang==='en';},tr=function(fr,e){return en()?e:fr;};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -26,8 +28,8 @@ function render(){
  var d=data();if(!d.Q||!d.Q.accepted_at){box.hidden=true;return;}
  if(!mount())return;box.hidden=false;
  var items=list(),invs=invoices();
- box.innerHTML='<h2>'+esc(tr('Livrables (vidéos)','Deliverables (videos)'))+'</h2>'+
-  '<p class="muted" style="margin-bottom:10px">'+esc(tr('Le client regarde l’aperçu tout de suite dans son espace ; le fichier final se télécharge seulement après le règlement de la facture choisie. MP4, 50 Mo au plus par fichier.','The client watches the preview at once in their area; the final file downloads only once the chosen invoice is paid. MP4, 50 MB at most per file.'))+'</p>'+
+ box.innerHTML='<h2>'+esc(tr('Livrables (vidéos, flyers)','Deliverables (videos, flyers)'))+'</h2>'+
+  '<p class="muted" style="margin-bottom:10px">'+esc(tr('Le client voit l’aperçu tout de suite dans son espace ; le fichier final se télécharge seulement après le règlement de la facture choisie. Vidéo : MP4. Flyer : aperçu en image (PNG ou JPG) marqué « APERÇU », fichier final en PDF. 50 Mo au plus par fichier.','The client sees the preview at once in their area; the final file downloads only once the chosen invoice is paid. Video: MP4. Flyer: preview as an image (PNG or JPG) marked « APERÇU », final file as a PDF. 50 MB at most per file.'))+'</p>'+
   (items.length?'<ul class="dv-admin">'+items.map(function(x){
    var inv=invs.filter(function(i){return i.id===x.inv;})[0],open=!x.inv||settled(inv);
    return '<li data-dv="'+esc(x.id)+'"><b>'+esc(x.t)+'</b><span class="muted"> · '+esc(tr('aperçu ','preview '))+(x.preview?'✓':'—')+' · '+esc(tr('final ','final '))+(x.final?'✓':'—')+' · '+
@@ -42,22 +44,28 @@ function render(){
   '<label>'+esc(tr('Téléchargement du final','Final file download'))+'<select data-dv-inv>'+
    invs.map(function(i){return '<option value="'+esc(i.id)+'">'+esc(tr('Après le règlement de la facture n° ','Once invoice ')+i.num+(en()?' is paid':'')+' · '+i.amt+' €')+'</option>';}).join('')+
    '<option value="">'+esc(tr('Tout de suite, sans condition','At once, no condition'))+'</option></select></label>'+
-  '<label>'+esc(tr('Aperçu (MP4, avec la marque « APERÇU »)','Preview (MP4, with the « APERÇU » mark)'))+'<input type="file" accept="video/mp4" data-dv-preview-file></label>'+
-  '<label>'+esc(tr('Fichier final (MP4, facultatif pour l’instant)','Final file (MP4, optional for now)'))+'<input type="file" accept="video/mp4" data-dv-final-file></label>'+
+  '<label>'+esc(tr('Aperçu, avec la marque « APERÇU » (MP4, PNG, JPG ou PDF)','Preview, with the « APERÇU » mark (MP4, PNG, JPG or PDF)'))+'<input type="file" accept="video/mp4,image/png,image/jpeg,application/pdf,.mp4,.png,.jpg,.jpeg,.pdf" data-dv-preview-file></label>'+
+  '<label>'+esc(tr('Fichier final (MP4, PDF, PNG ou JPG ; facultatif pour l’instant)','Final file (MP4, PDF, PNG or JPG; optional for now)'))+'<input type="file" accept="video/mp4,application/pdf,image/png,image/jpeg,.mp4,.pdf,.png,.jpg,.jpeg" data-dv-final-file></label>'+
   '<p><button class="btn main" type="button" data-dv-save>'+esc(tr('Enregistrer le livrable','Save deliverable'))+'</button></p><p class="muted" data-dv-out role="status"></p></details>';
 }
 function save(items){var d=data();return d.sb.update('quotes',d.QID,{deliverables:items}).then(function(){d.Q.deliverables=items;render();});}
+// The file's type, from the browser or else from its name (some computers send no type for .mp4 files).
+function kind(f){
+ if(TYPES[f.type])return f.type;
+ var m=/\.(mp4|pdf|png|jpe?g)$/i.exec(f.name||'');if(!m)return '';
+ return {mp4:'video/mp4',pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'}[m[1].toLowerCase()];
+}
 function checkFile(f){
  if(!f)return '';
- if(f.type!=='video/mp4'&&!/\.mp4$/i.test(f.name))return tr('Choisissez un fichier MP4.','Choose an MP4 file.');
+ if(!kind(f))return tr('Choisissez un fichier MP4, PDF, PNG ou JPG.','Choose an MP4, PDF, PNG or JPG file.');
  if(f.size>MAX)return tr('Fichier de plus de 50 Mo : réduisez-le avant de l’envoyer.','File over 50 MB: make it smaller first.');
  return '';
 }
 function upload(path,f){
- // The storage only accepts the MP4 type; some computers send no type for .mp4 files.
- var file=f.type==='video/mp4'?f:new File([f],f.name,{type:'video/mp4'});
+ var type=kind(f),file=f.type===type?f:new File([f],f.name,{type:type});
  return data().sb.files.upload(path,file);
 }
+function ext(f){return TYPES[kind(f)];}
 box.addEventListener('click',function(e){
  var d=data(),li=e.target.closest('[data-dv]'),item=li&&list().filter(function(x){return x.id===li.dataset.dv;})[0];
  var openBtn=e.target.closest('[data-dv-open]');
@@ -76,8 +84,9 @@ box.addEventListener('click',function(e){
   var id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())).slice(0,8),base='u/livrables/'+d.QID+'/'+id;
   var item2={id:id,t:title.slice(0,120),inv:inv,at:new Date().toISOString()},btn=e.target.closest('[data-dv-save]');
   btn.disabled=true;out.textContent=tr('Envoi des fichiers… (une vidéo peut prendre une minute)','Uploading… (a video can take a minute)');
-  (pf?upload(base+'-apercu.mp4',pf).then(function(){item2.preview=base+'-apercu.mp4';}):Promise.resolve())
-   .then(function(){return ff?upload(base+'-final.mp4',ff).then(function(){item2.final=base+'-final.mp4';}):null;})
+  var pp=pf&&base+'-apercu.'+ext(pf),fp=ff&&base+'-final.'+ext(ff);
+  (pf?upload(pp,pf).then(function(){item2.preview=pp;}):Promise.resolve())
+   .then(function(){return ff?upload(fp,ff).then(function(){item2.final=fp;}):null;})
    .then(function(){return save(list().concat([item2]));})
    .then(function(){var o=box.querySelector('[data-dv-out]');if(o){o.closest('details').open=true;o.textContent=tr('✓ Livrable ajouté : le client le voit dans son espace.','✓ Deliverable added: the client sees it in their area.');}},
      function(err){btn.disabled=false;out.textContent=tr('Envoi impossible : ','Upload failed: ')+((err&&err.message)||'');});

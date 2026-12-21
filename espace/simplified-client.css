@@ -144,6 +144,7 @@ body.dzoft-client .tracking-balance-unavailable{margin:10px 0;padding:12px;backg
 .deliverables .dv-item:first-of-type{border-top:0;padding-top:4px}
 .deliverables h3{margin:0 0 10px;font-size:16px}
 .deliverables .dv-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#0B1020;border-radius:12px}
+.deliverables .dv-image{display:block;max-width:100%;max-height:520px;border-radius:12px;border:1px solid #e6e9f2;background:#f6f7fb}
 .deliverables .dv-note{font-size:13px;margin:8px 0 0}
 .deliverables .dv-actions{margin-top:10px}
 .deliverables .dv-out{font-size:13px;color:#ae2727;margin:6px 0 0}

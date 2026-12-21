@@ -1,4 +1,4 @@
-// Signed link to a deliverable (17 Dec 2026), e.g. a presentation video. Reached with the client's account session,
+// Signed link to a deliverable (17 Dec 2026), e.g. a presentation video, or a flyer (PDF or image) since 21 Dec 2026. Reached with the client's account session,
 // the client's secret link (portal token) or the owner's session. The preview can be watched at once; the final file
 // is given only once the chosen invoice is paid (marked paid, or confirmed receipts reaching its amount), or at once
 // when no invoice was chosen. Files live under u/livrables/ in the private bucket, which no client can read directly.
@@ -20,9 +20,10 @@ export function settled(invoices: any[], receipts: any[], id: string) {
   const got = (receipts || []).filter((r: any) => r.invoice_id === id).reduce((n: number, r: any) => n + Number(r.amount || 0), 0);
   return Number.isFinite(amt) && amt > 0 && got >= amt;
 }
-export function fileName(title: string) {
+export function fileName(title: string, path = "") {
   const base = String(title || "livrable").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
-  return (base || "livrable") + ".mp4";
+  const ext = (/\.(mp4|pdf|png|jpe?g)$/i.exec(String(path)) || [, "mp4"])[1].toLowerCase();
+  return (base || "livrable") + "." + ext;
 }
 
 Deno.serve(async (req) => {
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
       return json({ error: t("Téléchargement disponible après le règlement de la facture" + (num ? " n° " + num : ""), "Download available once invoice" + (num ? " " + num : "") + " is paid"), locked: true }, 402);
     }
   }
-  const options = b.kind === "final" ? { download: fileName(d.t) } : undefined;
+  const options = b.kind === "final" ? { download: fileName(d.t, path) } : undefined;
   const { data: signed, error } = await db.storage.from("client-files").createSignedUrl(path, b.kind === "final" ? 600 : 3600, options);
   if (error || !signed?.signedUrl) return json({ error: t("lien indisponible, réessayez", "link unavailable, please try again") }, 502);
   return json({ url: signed.signedUrl });

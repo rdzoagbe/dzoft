@@ -55,3 +55,31 @@ test('Client home: what the client can ask for, with starting prices, each openi
  await expect(card.locator('.offer',{hasText:'Marketing'})).toContainText('flyers');
 });
 
+test('Flyer: the image preview shows at once, a PDF preview opens on request, the PDF downloads only once paid',async({page,context})=>{
+ await mount(context);const calls=[];
+ const data=JSON.parse(JSON.stringify(D));
+ data.quotes[0].deliverables=[
+  {id:'f1',t:'Flyer recto verso',has_preview:true,has_final:true,preview_kind:'image',final_kind:'pdf',unlocked:false,invoice:'F-2026-0904'},
+  {id:'f2',t:'Plan marketing',has_preview:true,has_final:false,preview_kind:'pdf',unlocked:false,invoice:'F-2026-0904'}];
+ await context.route('https://*.supabase.co/**',async r=>{
+  const n=new URL(r.request().url()).pathname.split('/').pop();
+  if(n==='portal_get')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+  if(n==='deliverable-link'){const b=JSON.parse(r.request().postData()||'{}');calls.push(b);
+   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({url:'https://files.example.invalid/'+b.id+'-'+b.kind})});}
+  return r.fallback();
+ });
+ await context.route('https://files.example.invalid/**',r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('89504e470d0a1a0a','hex')}));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('espace/index.html#/projets/'+Q+'/documents',{waitUntil:'domcontentloaded'});
+ const card=page.locator('.deliverables');
+ await expect(card.locator('img.dv-image[data-dv-preview]')).toHaveAttribute('src','https://files.example.invalid/f1-preview');
+ await expect(card.locator('video')).toHaveCount(0);
+ await expect(card.locator('[data-dv-dl]')).toHaveCount(0);
+ await expect(card).toContainText('Téléchargement disponible après le règlement de la facture n° F-2026-0904');
+ const popup=page.waitForEvent('popup');
+ await card.locator('[data-dv-pdf]').click();
+ await (await popup).close();
+ await expect.poll(()=>calls.some(c=>c.id==='f2'&&c.kind==='preview')).toBe(true);
+ expect(calls.some(c=>c.kind==='final')).toBe(false);
+ expect(errors).toEqual([]);
+});
