@@ -355,7 +355,7 @@ footer{max-width:1180px}
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261221-link"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261217-deliverables">
+<link rel="stylesheet" href="simplified-client.css?v=20261221-flyers">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script>
@@ -891,21 +891,36 @@ footer{max-width:1180px}
         : '<p class="muted">' + L('Téléchargement disponible après le règlement de la facture', 'Download available once invoice') + (d.invoice ? ' <span class="nb">' + L('n° ', 'no. ') + esc(d.invoice) + '</span>' : '') + L('.', ' is paid.') +
           ' <a href="#/projets/' + esc(q.id) + '/paiements">' + L('Voir et payer', 'View and pay') + '</a></p>';
       return '<div class="dv-item"><h3 data-no-translate>' + raw(d.t) + '</h3>' +
-        (d.has_preview ? '<video class="dv-video" controls playsinline preload="none" data-dv-preview data-q="' + esc(q.id) + '" data-id="' + esc(d.id) + '"></video>' +
+        (d.has_preview ? previewTag(q, d) +
           (d.unlocked ? '' : '<p class="muted dv-note">' + L('Aperçu : la version finale, sans marque, sera téléchargeable après le règlement.', 'Preview: the final version, without the mark, can be downloaded once paid.') + '</p>') : '') +
         '<div class="dv-actions">' + after + '</div><p class="dv-out" role="status"></p></div>';
     }).join('') + '</section>';
+  }
+  /* Flyers (21 Dec 2026): an image preview is shown here, a PDF preview opens in a new tab; a video plays here. The
+     server tells only the kind of each file (video, image or pdf), never where it is stored. */
+  function previewTag(q, d){
+    var at = ' data-dv-preview data-q="' + esc(q.id) + '" data-id="' + esc(d.id) + '"';
+    if (d.preview_kind === 'image') return '<img class="dv-image" alt="' + L('Aperçu', 'Preview') + '"' + at + '>';
+    if (d.preview_kind === 'pdf') return '<button class="btn line sm" type="button" data-dv-pdf' + at + '>' + L('Voir l’aperçu', 'View the preview') + '</button>';
+    return '<video class="dv-video" controls playsinline preload="none"' + at + '></video>';
   }
   function deliverableLink(q, id, kind){
     return sb.fnAny('deliverable-link', { quote_id: q, id: id, kind: kind, token: token || undefined, lang: EN() ? 'en' : 'fr' });
   }
   function fillDeliverables(){
-    [].forEach.call(document.querySelectorAll('video[data-dv-preview]'), function(v){
+    [].forEach.call(document.querySelectorAll('video[data-dv-preview], img[data-dv-preview]'), function(v){
       deliverableLink(v.dataset.q, v.dataset.id, 'preview').then(function(r){ if (r && r.url) v.src = r.url; }, function(){
         var out = v.parentNode.querySelector('.dv-out'); if (out) out.textContent = L('Aperçu indisponible pour le moment.', 'Preview unavailable for now.');
       });
     });
   }
+  document.addEventListener('click', function(e){
+    var p = e.target.closest('[data-dv-pdf]'); if (!p) return;
+    // Opened from the click itself (phones block a window opened after a network call), then sent to the signed link.
+    var w = window.open('', '_blank'), out = p.closest('.dv-item').querySelector('.dv-out');
+    deliverableLink(p.dataset.q, p.dataset.id, 'preview').then(function(r){ if (r && r.url && w) w.location = r.url; else if (w) w.close(); },
+      function(){ if (w) w.close(); if (out) out.textContent = L('Aperçu indisponible pour le moment.', 'Preview unavailable for now.'); });
+  });
   document.addEventListener('click', function(e){
     var b = e.target.closest('[data-dv-dl]'); if (!b) return;
     var out = b.closest('.dv-item').querySelector('.dv-out'); b.disabled = true; out.textContent = L('Préparation du téléchargement…', 'Preparing the download…');
