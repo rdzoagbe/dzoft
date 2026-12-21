@@ -384,6 +384,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   ne renvoie donc plus les factures quand elles n’ont pas changé (`invoicesLoaded` dans `save()`), ce qui débloque la relance et les
   enregistrements d’étapes. Côté base (14 déc. 2026, accord de Roland, migration `20261214210000_…`) : la garde compare désormais les montants
   en nombres (350 = 350.00) ; retirer la facture, changer son numéro, son montant ou son état « réglée » à la main reste refusé. Test `tests/unchanged-invoices-not-resaved.test.cjs`.
+  Associer un paiement à sa facture (21 déc. 2026, Roland voyait « Le total des factures dépasserait le montant convenu ») : la liste propose
+  d’abord la facture impayée existante qui couvre le paiement, choisie d’office ; « Générer automatiquement » vient après. Test dans
+  `tests/unchanged-invoices-not-resaved.test.cjs`.
   Avoirs (18 nov. 2026, migration `20261118120000_credit_notes.sql`) : une facture émise ne se modifie ni ne se supprime ;
   « Annuler ou réduire (avoir) » sur chaque facture émise par DZOFT (reste à payer > 0) émet un avoir `issue_credit_note`
   (série A-AAAA-NNNN, cite numéro et date de la facture, motif obligatoire, total ou partiel, jamais plus que le reste impayé,

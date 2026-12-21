@@ -30,3 +30,10 @@ test('the same logic, run: unchanged → left out, changed → sent',()=>{
   fn.save({steps:[],invoices:invoices});
   assert.deepStrictEqual(Object.keys(sent[2]),['steps','invoices']);
 });
+
+test('linking a payment proposes the existing unpaid invoice first, never a new one by default', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'project-tracking.js'), 'utf8');
+  const select = src.slice(src.indexOf('<select name="linkInvoice">'), src.indexOf('</select>', src.indexOf('<select name="linkInvoice">')));
+  assert.ok(select.indexOf('invoiceOptions') < select.indexOf('value="auto"'), 'existing invoices are listed before « Générer »');
+  assert.match(src, /candidates\.map\(function\(i,n\)\{return '<option value="'\+esc\(i\.id\)\+'"'\+\(n===0\?' selected':''\)/);
+});
