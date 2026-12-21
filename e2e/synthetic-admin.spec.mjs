@@ -2401,7 +2401,7 @@ test('Quote editor: « + Vidéo de présentation » sets « no change after the 
 test('Marketing: menu entry, requests with their vision, quotes with marketing lines',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('admin/?marketingFixture=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
+ await page.goto('admin/?marketingFixture=1&flyerCatalogue=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const entry=page.locator('#app .side [data-route="marketing"]');
  await expect(entry).toHaveText(/Marketing/);
  if(!(await entry.isVisible()))await page.locator('#app .side .dzoft-v6-more').click(); // phone: under « Plus »
@@ -2416,8 +2416,15 @@ test('Marketing: menu entry, requests with their vision, quotes with marketing l
  await expect(box.locator('.lead .brief')).toContainText('Public visé');
  await expect(box.locator('.lead .brief')).toContainText('Instagram, Flyers ou affiches');
  await expect(box).not.toContainText('Synthetic Plumber');
- await expect(box.locator('table')).toContainText('Flyer recto');
+ await expect(box.locator('table').last()).toContainText('Flyer recto');
  await expect(page.locator('#dzoft-header-section')).toHaveText('Marketing');
+ // Catalogue prices for marketing and video, read only, with the way to change them.
+ const prices=box.locator('.mk-prices');
+ await expect(prices).toContainText('Flyer recto');
+ await expect(prices).toContainText('150,00');
+ await expect(prices).toContainText('Gestion des réseaux sociaux');
+ await expect(prices).not.toContainText('Page supplémentaire');
+ await expect(prices.locator('a[href="#/catalogue"]')).toBeVisible();
  await expect(box.getByRole('button',{name:'Créer le devis'})).toBeVisible();
  expect(errors).toEqual([]);
 });

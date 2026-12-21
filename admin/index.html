@@ -171,6 +171,9 @@ main{min-width:0}
 #v-marketing .mk-how h3,#v-marketing .mk-h{font-size:16px;margin:0 0 4px}
 #v-marketing .mk-h{margin:22px 0 10px;display:flex;align-items:center;gap:8px}
 #v-marketing .lead{margin-bottom:12px}
+#v-marketing .mk-prices{margin-top:12px}
+#v-marketing .mk-prices table{width:100%;margin-top:6px}
+#v-marketing .mk-muted{color:var(--mute);font-size:13px}
 .lead .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
 th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--soft);padding:9px 12px}
@@ -989,7 +992,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var before = JSON.stringify(data.backup || null); data.backup = s;
     if (JSON.stringify(s) !== before) renderDash();
   });
-  function render(){ dashboardDataLoaded=true; dashboardReceiptReady=false;dashboardReceiptStates={};dashboardReceiptFailures=0; renderLeads(); renderClients(); renderQuotes(); renderDash(); renderProjects(); renderInbox(); renderTrash(); if(location.hash.replace(/^#\/?/, '')==='comptabilite') renderFinance(); mkQuotes=null; if(location.hash.replace(/^#\/?/, '')==='marketing') renderMarketing(); window.dispatchEvent(new Event('dzoft:data-refreshed')); refreshReceiptDashboard(); }
+  function render(){ dashboardDataLoaded=true; dashboardReceiptReady=false;dashboardReceiptStates={};dashboardReceiptFailures=0; renderLeads(); renderClients(); renderQuotes(); renderDash(); renderProjects(); renderInbox(); renderTrash(); if(location.hash.replace(/^#\/?/, '')==='comptabilite') renderFinance(); mkQuotes=null; mkPrices=null; if(location.hash.replace(/^#\/?/, '')==='marketing') renderMarketing(); window.dispatchEvent(new Event('dzoft:data-refreshed')); refreshReceiptDashboard(); }
   var dashboardReceiptStates={},dashboardReceiptReady=false,dashboardReceiptFailures=0,receiptQueryGeneration=0;
   function refreshReceiptDashboard(){
     var ps=projectsList(),current=++receiptQueryGeneration;
@@ -1863,7 +1866,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
      quote editor's buttons. Every action opens the usual place (quote editor, project page, Clients); nothing is saved here. */
   var MK_KINDS = ['Marketing', 'Vidéo de présentation'];
   var MK_LINES = ['Plan marketing', 'Flyer recto', 'Flyer recto verso', 'Gestion des réseaux sociaux', 'Vidéo de présentation'];
-  var mkQuotes = null, mkLoading = false, mkFailed = false;
+  var mkQuotes = null, mkLoading = false, mkFailed = false, mkPrices = null;
+  // Marketing and video entries of the Catalogue (21 Dec 2026, Roland's request): a price reference while preparing a quote.
+  var MK_PRICE = /flyer|marketing|réseaux|vid[ée]o|voix|sous-titres|version verticale|version anglaise|secondes/i;
   function isMkLead(l){ return MK_KINDS.indexOf(String(l.projet || '').replace(/ \(.*$/, '')) >= 0; }
   function mkWhat(q){
     var found = ((q.data && q.data.lines) || []).filter(function(ln){ return ln && MK_LINES.indexOf(String(ln.l || '').trim()) >= 0; })
@@ -1875,6 +1880,10 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var box = $('marketing'); if (!box) return;
     if (mkQuotes === null && !mkLoading) {
       mkLoading = true;
+      sb.select('settings', 'select=price_blocks&id=eq.1').then(function(rows){
+        var b = rows && rows[0] && rows[0].price_blocks;
+        mkPrices = (Array.isArray(b) ? b : []).filter(function(x){ return x && x.label && MK_PRICE.test(x.label); });
+      }, function(){ mkPrices = []; }).then(function(){ if (!$('v-marketing').hidden) renderMarketing(); });
       sb.select('quotes', 'select=id,numero,client_id,lead_id,status,sent_at,accepted_at,total,data&deleted_at=is.null&order=created_at.desc')
         .then(function(rows){ mkQuotes = rows || []; mkFailed = false; }, function(){ mkQuotes = []; mkFailed = true; })
         .then(function(){ mkLoading = false; if (!$('v-marketing').hidden) renderMarketing(); });
@@ -1889,6 +1898,11 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       '<li>« Créer le devis » : dans l’éditeur, « + Plan marketing », « + Flyer recto », « + Flyer recto verso », « + Réseaux sociaux (mois) » ou « + Vidéo de présentation » remplissent les lignes et « Ce devis ne comprend pas ».</li>' +
       '<li>Client qui a déjà un projet : « + Nouveau devis ou supplément » › Supplément, pour que le flyer ou la vidéo reste dans son projet.</li>' +
       '<li>Après signature et paiement, déposez les fichiers dans l’onglet Documents du projet.</li></ol></div>';
+    h += '<div class="card mk-prices"><h3>Mes tarifs marketing et vidéo</h3>' + (mkPrices === null ? '<p class="mk-muted">Chargement du Catalogue…</p>' :
+      (mkPrices.length ? '<table><tbody>' + mkPrices.map(function(x){ return '<tr><td>' + esc(x.label) + '</td><td class="num">' + eur(x.price) + '</td></tr>'; }).join('') +
+        '<tr><td>Gestion des réseaux sociaux <span class="mk-muted">(bouton « + Réseaux sociaux (mois) » de l’éditeur)</span></td><td class="num">' + eur(300) + ' / mois</td></tr></tbody></table>'
+        : '<p class="mk-muted">Aucune prestation marketing ou vidéo dans le Catalogue.</p>')) +
+      '<p class="mk-muted">Ces prix viennent de votre Catalogue : « Calculateur du devis initial » et suppléments les proposent. <a href="#/catalogue">Modifier dans le Catalogue</a></p></div>';
     h += '<h3 class="mk-h">Demandes <span class="chip">' + leads.length + '</span></h3>';
     h += leads.length ? leads.map(function(l){
       var br = l.message ? parseBrief(l.message) : null;

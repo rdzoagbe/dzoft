@@ -76,7 +76,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   demande « Votre vision du projet » ; précisions `#marketing-brief` (public visé, canaux, budget publicitaire payé aux plateformes, pages actuelles),
   lignes regroupées sous « Marketing » dans l’admin. Carte Marketing dans Services (FR/EN, `devis.html#type=marketing`). Flyer = fichier prêt à imprimer :
   impression et budget publicitaire jamais compris. Admin : 8e entrée de menu « Marketing » (`#/marketing`, vue `marketing`, lecture seule) = « Comment
-  procéder », demandes Marketing et Vidéo avec leur brief et « Créer le devis », devis qui contiennent une ligne marketing ou vidéo. Éditeur de devis :
+  procéder », « Mes tarifs marketing et vidéo » (entrées du Catalogue, lecture seule, lien « Modifier dans le Catalogue »), demandes Marketing et Vidéo avec leur brief et « Créer le devis », devis qui contiennent une ligne marketing ou vidéo. Éditeur de devis :
   « + Plan marketing », « + Flyer recto », « + Flyer recto verso », « + Réseaux sociaux (mois) » (`PRESETS[7–10]`), qui ajoutent aussi l’impression ou le
   budget publicitaire à « Ce devis ne comprend pas ». CGV 2027-01 complétées le 21 déc. 2026 (demande de Roland, même version : aucun devis signé sous la 2027-01) : article 2 (marketing, aucun résultat
   garanti, contenus validés par le client, comptes à son nom, budget publicitaire et impression non compris, décisions des plateformes) et article 11
