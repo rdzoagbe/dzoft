@@ -83,6 +83,13 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (flyers, plans marketing, publications), puis article 12 (même jour, choix de Roland : la gestion des réseaux sociaux suit les règles du
   suivi mensuel, sans engagement, arrêt en fin de mois), FR/EN, test `tests/cgv-marketing.test.cjs`.
   Livrables : MP4 seulement pour l’instant (un flyer PDF bloqué jusqu’au paiement demande de changer le bucket). Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+- Calculateur, Catalogue et espace client (21 déc. 2026, demande de Roland) : « Calculateur du devis initial » (`admin/devis.html`) propose aussi
+  « Vidéo de présentation » (450 €, `PRESETS[6]`, règle « rien après le fichier final ») et « Marketing » (0 €, simple titre, prestations prises dans
+  le Catalogue ; un flyer ajoute « impression non comprise »). Catalogue (`settings.price_blocks`, vide jusque-là) rempli dans la base avec les seuls
+  prix validés par Roland : options vidéo (verticale 100, anglaise 100, voix off 150, sous-titres 50, 60 s + 300, 90 s + 550), plan marketing 300,
+  flyer recto 150, recto verso 250 ; modifiable dans Devis › Catalogue. Espace client, accueil : carte « Ce que je peux faire pour vous » (ou « Un nouveau
+  besoin ? ») avec les six types et leur prix de départ lu dans `assets/dzoft-estimate.js`, chacun ouvre la page de devis sur ce type (`#type=…`).
+  E2e « Quote calculator » et « Client home: what the client can ask for ».
 - CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
   « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir

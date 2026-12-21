@@ -147,3 +147,11 @@ body.dzoft-client .tracking-balance-unavailable{margin:10px 0;padding:12px;backg
 .deliverables .dv-note{font-size:13px;margin:8px 0 0}
 .deliverables .dv-actions{margin-top:10px}
 .deliverables .dv-out{font-size:13px;color:#ae2727;margin:6px 0 0}
+
+/* What the client can ask for (21 Dec 2026): one card per project type, each opens the quote form on that type. */
+body.dzoft-client .offer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+body.dzoft-client .offer{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid #e3e6f0;border-radius:12px;text-decoration:none;color:inherit;background:#fff}
+body.dzoft-client .offer:hover,body.dzoft-client .offer:focus-visible{border-color:#4361EE;box-shadow:0 4px 14px rgba(67,97,238,.12)}
+body.dzoft-client .offer b{font-size:15px}
+body.dzoft-client .offer span{font-size:13px;color:#5b6275;line-height:1.45}
+body.dzoft-client .offer small{font-size:13px;font-weight:700;color:#3448D6;margin-top:auto}

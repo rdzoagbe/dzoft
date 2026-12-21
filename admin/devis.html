@@ -647,6 +647,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     if(row.l===PRESETS[2].l)return 'pwa';
     if(row.l===PRESETS[1].l)return 'site';
     if(row.l===PRESETS[0].l)return 'page';
+    if(row.h&&row.l===PRESETS[6].l)return 'video';
     return '';
   }
   function applyPricingPlan(plan){
@@ -656,11 +657,15 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     if(bases.some(function(key){return key!==selected.key;}))
       throw new Error('Un autre forfait figure dans le devis. Retirez-le manuellement avant de choisir ce forfait.');
     var next=old.map(function(l){return Object.assign({},l);}),addedBase=!bases.length;
-    if(addedBase){
+    if(addedBase&&selected.presetIndex<0)next.push({h:1,l:'Marketing',s:'Les prestations choisies ci-dessous.',qpBase:selected.key});
+    else if(addedBase){
       var preset=PRESETS[selected.presetIndex];
       next.push({h:1,l:preset.l,s:preset.s,qpBase:selected.key,pf:preset.pf});
       preset.parts.forEach(function(x){next.push({l:x[0],s:x[1],q:1,u:'forfait',p:x[2],k:x[3]});});
+      if(preset.l==='Vidéo de présentation')videoTerms();
     }
+    // What a flyer's price never covers is written once in « Ce devis ne comprend pas ».
+    if(plan.extras.some(function(x){return /^Flyer/i.test(String(x.label||''));}))addExcl(MARKETING_EXCL.print);
     var count=0;
     function addItems(items,section){
       var additions=[];
@@ -693,7 +698,11 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       {key:'pwa',kind:'pwa',presetIndex:2,label:PRESETS[2].l,price:presetPrice(2)},
       {key:'mobile',kind:'mobile',presetIndex:3,label:PRESETS[3].l,price:presetPrice(3)},
       {key:'site',kind:'site',presetIndex:1,label:PRESETS[1].l,price:presetPrice(1)},
-      {key:'page',kind:'page',presetIndex:0,label:PRESETS[0].l,price:presetPrice(0)}
+      {key:'page',kind:'page',presetIndex:0,label:PRESETS[0].l,price:presetPrice(0)},
+      // 21 Dec 2026 (Roland's request): videos and marketing in the calculator too. Marketing has no base price:
+      // only a heading is added, the services come from the Catalogue (plan, flyers…).
+      {key:'video',kind:'video',presetIndex:6,label:PRESETS[6].l,price:presetPrice(6)},
+      {key:'marketing',kind:'marketing',presetIndex:-1,label:'Marketing (prestations au choix dans le Catalogue)',price:0}
     ],
     loadCatalog:function(){return sb.select('settings','select=price_blocks&id=eq.1')
       .then(function(rows){return rows&&rows[0]&&rows[0].price_blocks||[];});},
@@ -709,7 +718,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     currentTotal:function(key){
       var base=state.lines.map(quoteBaseKey).filter(Boolean);
       var subtotal=state.lines.reduce(function(sum,l){return sum+(!l.h&&!l.o&&l.u!=='mois'?((Number(l.q)||0)*(Number(l.p)||0)):0);},0);
-      var proposed={page:presetPrice(0),site:presetPrice(1),pwa:presetPrice(2),mobile:presetPrice(3)};
+      var proposed={page:presetPrice(0),site:presetPrice(1),pwa:presetPrice(2),mobile:presetPrice(3),video:presetPrice(6),marketing:0};
       return {value:Math.round((subtotal+(base.includes(key)?0:proposed[key]))*100)/100,
        conflict:base.some(function(k){return k!==key;})};
     },

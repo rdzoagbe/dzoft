@@ -43,3 +43,15 @@ test('Deliverable once paid: « Télécharger » asks the server for the final f
  expect(calls.map(c=>c.kind)).toEqual(['preview','final']);
  expect(calls[1]).toMatchObject({quote_id:Q,id:'v1',token:TOKEN});
 });
+
+test('Client home: what the client can ask for, with starting prices, each opening the quote form on that type',async({page,context})=>{
+ await mount(context);
+ await page.goto('espace/index.html#/accueil',{waitUntil:'domcontentloaded'});
+ const card=page.locator('.offers');
+ await expect(card.locator('.offer')).toHaveCount(6);
+ await expect(card.locator('.offer',{hasText:'Vidéo de présentation'})).toHaveAttribute('href','../devis.html#type=video');
+ await expect(card.locator('.offer',{hasText:'Vidéo de présentation'})).toContainText('dès 450');
+ await expect(card.locator('.offer',{hasText:'Marketing'})).toHaveAttribute('href','../devis.html#type=marketing');
+ await expect(card.locator('.offer',{hasText:'Marketing'})).toContainText('flyers');
+});
+

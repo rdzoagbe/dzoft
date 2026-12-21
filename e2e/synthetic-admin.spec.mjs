@@ -61,7 +61,7 @@ const syntheticSb = `
        {id:'m3',client_id:'fictional-client-2',quote_id:null,author:'client',body:'Synthetic older message',created_at:'2026-12-09T10:00:00Z',read_at:'2026-12-09T11:00:00Z'}];
      const one=/client_id=eq\\.([^&]+)/.exec(String(query||''));
      return window.__msgs.filter(m=>!one||m.client_id===one[1]).map(m=>Object.assign({},m)).sort((a,b)=>one?a.created_at.localeCompare(b.created_at):b.created_at.localeCompare(a.created_at));}
-   if(table==='settings')return [{id:1,google_client_id:window.__gcid||null,payment:{},default_line_price:25,price_blocks:[{label:'Page supplémentaire',price:120,words:['page']}],
+   if(table==='settings')return [{id:1,google_client_id:window.__gcid||null,payment:{},default_line_price:25,price_blocks:[{label:'Page supplémentaire',price:120,words:['page']}].concat(location.search.includes('flyerCatalogue=1')?[{label:'Flyer recto',price:150,scope:'extra',words:['flyer']}]:[]),
     price_tiers:[{key:'retouche',label:'Retouche',rule:'Moins de 30 minutes',price:10},{key:'petite',label:'Petite',rule:'Une demi-journée au plus',price:25}]}];
    // remindedDays=N: one e-mail reminder for the unpaid final invoice, N days ago.
    if(table==='notifications'&&/remindedDays=\\d+/.test(location.search)){const n=+/remindedDays=(\\d+)/.exec(location.search)[1];
@@ -2420,4 +2420,3 @@ test('Quote editor: marketing buttons add their lines and what the price does no
  await expect(page.locator('#excl')).toContainText('Le budget publicitaire (payé directement aux plateformes)');
  await expect(page.locator('body')).toContainText('300,00 € / mois');
 });
-
