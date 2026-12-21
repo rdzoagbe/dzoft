@@ -352,10 +352,11 @@ footer{max-width:1180px}
 <script>window.RD_STORE = 'rd-client-session';</script>
 <script src="../admin/sb.js?v=20261217-fnany"></script>
 <script src="../assets/rd-steps.js"></script>
+<script src="../assets/dzoft-estimate.js?v=8"></script>
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261221-link"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261221-flyers">
+<link rel="stylesheet" href="simplified-client.css?v=20261221-offers">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261216-phone"></script>
 <script>
@@ -1080,9 +1081,30 @@ footer{max-width:1180px}
     if (note) h += '<div class="note"><b>' + L('Le mot de Roland · ', 'A note from Roland · ') + raw(title(note)) + '</b>' + raw(note.note) + '</div>';
     var others = projects().filter(function(x){ return x !== q; });
     if (others.length) h += '<section class="card"><h2>' + L('Vos autres projets', 'Your other projects') + '</h2><div class="items">' + others.map(quoteCard).join('') + '</div></section>';
+    h += offersCard(qs.length ? L('Un nouveau besoin ? Vidéo, marketing, site ou application', 'Something new? Video, marketing, website or app') : L('Ce que je peux faire pour vous', 'What I can do for you'));
     return h;
   };
   function quoteFormUrl(){ return EN() ? '../en/quote.html' : '../devis.html'; }
+  /* What the client can ask for (21 Dec 2026, Roland's request): every project type with its starting price, read from
+     assets/dzoft-estimate.js (the one place where prices live). Each opens the quote form on that type, where the client
+     picks the options (video style and length, marketing services…) and sees an estimate. Nothing is sent from here. */
+  var OFFERS = [
+    ['page', 'Page de présentation', L0('Une page claire pour présenter votre activité.', 'One clear page to present your business.')],
+    ['vitrine', 'Site vitrine', L0('Trois à cinq pages, formulaire de contact, les bases pour Google.', 'Three to five pages, contact form, the basics for Google.')],
+    ['pwa', 'Application web installable (PWA)', L0('S’installe depuis le navigateur, sans passer par les stores.', 'Installs from the browser, without the app stores.')],
+    ['mobile', 'Application mobile', L0('iPhone et Android, publiée sur les stores à votre nom.', 'iPhone and Android, published in the stores in your name.')],
+    ['video', 'Vidéo de présentation', L0('Animée, montage de vos images, personnes filmées ou 3D ; de 30 s à plus de 90 s ; version verticale, anglaise, voix off, sous-titres.', 'Animated, editing of your own footage, real people or 3D; from 30 s to over 90 s; vertical or English version, voice-over, subtitles.')],
+    ['marketing', 'Marketing', L0('Plan marketing, flyers prêts à imprimer, gestion de vos réseaux sociaux.', 'Marketing plan, print-ready flyers, management of your social media.')]
+  ];
+  function L0(fr, en){ return [fr, en]; }
+  function offersCard(title){
+    var E = window.DzoftEstimate, kinds = E && E.KINDS || {};
+    return '<section class="card offers"><h2>' + title + '</h2><p class="muted">' + L('Choisissez ce qu’il vous faut : vous verrez les options et une estimation, puis vous m’envoyez votre demande.', 'Pick what you need: you’ll see the options and an estimate, then send me your request.') + '</p>' +
+      '<div class="offer-grid">' + OFFERS.map(function(o){
+        var k = kinds[o[1]], from = k ? L('dès ', 'from ') + E.money(k.from) : '';
+        return '<a class="offer" href="' + quoteFormUrl() + '#type=' + o[0] + '"><b>' + esc(EN() && k ? k.en : o[1]) + '</b><span>' + esc(L(o[2][0], o[2][1])) + '</span>' + (from ? '<small>' + esc(from) + '</small>' : '') + '</a>';
+      }).join('') + '</div></section>';
+  }
   VIEWS.demandes = function(){
     var rq = D.requests || [], qs = quotes(), h = head(L('Mes demandes', 'My requests'), L('Ce que vous m’avez envoyé depuis le site.', 'What you sent me from the website.'));
     if (!rq.length) return h + empty(token ? L('Vos demandes envoyées par WhatsApp ou par e-mail ne s’affichent pas ici, mais vos devis oui.', 'Requests sent by WhatsApp or email don’t show here, but your quotes do.') : L('Aucune demande pour le moment.', 'No requests yet.'), '<a class="btn main" href="' + quoteFormUrl() + '">' + L('Faire une demande', 'Make a request') + '</a>');

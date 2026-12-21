@@ -163,3 +163,27 @@ test('legacy quote with a one-line negotiated package price never gets a duplica
  const labels=await page.locator('#lines tr:not(.grp) input.label').evaluateAll(xs=>xs.map(x=>x.value));
  expect(labels).toEqual(['Application web installable (PWA)','Galerie photo']);
 });
+
+test('Quote calculator: video and marketing are base choices; a flyer from the Catalogue adds « impression non comprise »',async({page})=>{
+ await page.route('**/admin/sb.js*',route=>route.fulfill({
+  status:200,contentType:'application/javascript',
+  body:"window.RDsb={session:()=>({user:{id:'synthetic'}}),aal:()=> 'aal2',mfaFresh:()=>true,select:()=>Promise.resolve([{price_blocks:[{label:'Flyer recto',description:'Une face',price:150,scope:'extra',words:['flyer']}]}]),insert:()=>new Promise(()=>{}),update:()=>new Promise(()=>{}),rpc:()=>new Promise(()=>{})};"
+ }));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/devis.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#b-estimate').click();
+ const kind=page.locator('#qpc-kind');
+ await expect(kind.locator('option')).toHaveText([/Application web installable/,/Application mobile/,/Site vitrine/,/Page de présentation/,/Vidéo de présentation · 450,00/,/Marketing \(prestations au choix dans le Catalogue\) · 0,00/]);
+ await kind.selectOption('marketing');
+ await page.locator('[data-qpc-request]').fill('Un flyer pour mon ouverture.');
+ await page.locator('[data-qpc-detect]').click();
+ await page.locator('[data-qpc-select="catalogue-0"]').check();
+ await page.locator('[data-qpc-apply]').click();
+ await expect(page.locator('#quote-estimator')).toBeHidden();
+ const labels=await page.locator('#lines tr').evaluateAll(rows=>rows.map(r=>(r.querySelector('input.label')||r.querySelector('input'))?.value));
+ expect(labels).toContain('Marketing');expect(labels).toContain('Flyer recto');
+ await expect(page.locator('#t-ttc')).toContainText(/150,00/);
+ await expect(page.locator('#excl')).toContainText('L’impression des flyers et les frais d’envoi');
+ expect(errors).toEqual([]);
+});
+

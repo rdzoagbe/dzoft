@@ -82,6 +82,14 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   garanti, contenus validés par le client, comptes à son nom, budget publicitaire et impression non compris, décisions des plateformes) et article 11
   (flyers, plans marketing, publications), puis article 12 (même jour, choix de Roland : la gestion des réseaux sociaux suit les règles du
   suivi mensuel, sans engagement, arrêt en fin de mois), FR/EN, test `tests/cgv-marketing.test.cjs`.
+  Livrables : MP4 seulement pour l’instant (un flyer PDF bloqué jusqu’au paiement demande de changer le bucket). Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+- Calculateur, Catalogue et espace client (21 déc. 2026, demande de Roland) : « Calculateur du devis initial » (`admin/devis.html`) propose aussi
+  « Vidéo de présentation » (450 €, `PRESETS[6]`, règle « rien après le fichier final ») et « Marketing » (0 €, simple titre, prestations prises dans
+  le Catalogue ; un flyer ajoute « impression non comprise »). Catalogue (`settings.price_blocks`, vide jusque-là) rempli dans la base avec les seuls
+  prix validés par Roland : options vidéo (verticale 100, anglaise 100, voix off 150, sous-titres 50, 60 s + 300, 90 s + 550), plan marketing 300,
+  flyer recto 150, recto verso 250 ; modifiable dans Devis › Catalogue. Espace client, accueil : carte « Ce que je peux faire pour vous » (ou « Un nouveau
+  besoin ? ») avec les six types et leur prix de départ lu dans `assets/dzoft-estimate.js`, chacun ouvre la page de devis sur ce type (`#type=…`).
+  E2e « Quote calculator » et « Client home: what the client can ask for ».
   Livrables des flyers (21 déc. 2026, demande de Roland) : la carte « Livrables (vidéos, flyers) » accepte MP4, PDF, PNG et JPG (aperçu en image marqué
   « APERÇU », final en PDF), même verrou jusqu’au paiement de la facture choisie. Migration `20261221120000_deliverable_kinds.sql` (extensions vérifiées
   par la base ; `portal_data` renvoie seulement `preview_kind` / `final_kind` = video | image | pdf, jamais un chemin) ; le bucket acceptait déjà PDF et
