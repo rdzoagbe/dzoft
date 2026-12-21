@@ -87,7 +87,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   « Vidéo de présentation » (450 €, `PRESETS[6]`, règle « rien après le fichier final ») et « Marketing » (0 €, simple titre, prestations prises dans
   le Catalogue ; un flyer ajoute « impression non comprise »). Catalogue (`settings.price_blocks`, vide jusque-là) rempli dans la base avec les seuls
   prix validés par Roland : options vidéo (verticale 100, anglaise 100, voix off 150, sous-titres 50, 60 s + 300, 90 s + 550), plan marketing 300,
-  flyer recto 150, recto verso 250 ; modifiable dans Devis › Catalogue. Espace client, accueil : carte « Ce que je peux faire pour vous » (ou « Un nouveau
+  flyer recto 150, recto verso 250 ; puis (même jour, choix de Roland : le prix le plus bas de chaque fourchette de `assets/dzoft-estimate.js`)
+  les 13 options site et application : rendez-vous 50, deuxième langue 50 (page) ou 100 (site ou application), textes et photos 50, six pages ou
+  plus 100, modifier soi-même 100, commande ou paiement en ligne 300, comptes utilisateurs 400, notifications 100, sans connexion 100, appareil photo
+  ou position 100, espace d’administration 400, paiements dans l’application 800 (22 entrées) ; modifiable dans Devis › Catalogue. Espace client, accueil : carte « Ce que je peux faire pour vous » (ou « Un nouveau
   besoin ? ») avec les six types et leur prix de départ lu dans `assets/dzoft-estimate.js`, chacun ouvre la page de devis sur ce type (`#type=…`).
   E2e « Quote calculator » et « Client home: what the client can ask for ».
   Livrables des flyers (21 déc. 2026, demande de Roland) : la carte « Livrables (vidéos, flyers) » accepte MP4, PDF, PNG et JPG (aperçu en image marqué
