@@ -19,6 +19,7 @@
   {route:'./#/clients',fr:'Clients',en:'Clients',icon:'♧'},
   {route:'./#/devis',fr:'Devis',en:'Quotes',icon:'▤',active:quotePage},
   {route:'./#/projets',fr:'Projets',en:'Projects',icon:'▱',active:!quotePage},
+  {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦'},
   {route:'./#/comptabilite',fr:'Comptabilité',en:'Accounts',icon:'▧'},
   {route:'./#/messages',fr:'Messages',en:'Messages',icon:'☏'},
   {divider:true},

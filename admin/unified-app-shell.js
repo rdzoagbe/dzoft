@@ -39,6 +39,7 @@ var titles={
  'demandes':['Demandes reçues','Requests'],
  'devis':['Devis','Quotes'],
  'projets':['Projets','Projects'],
+ 'marketing':['Marketing','Marketing'],
  'messages':['Messages','Messages'],
  'factures':['Factures','Invoices'],
  'paiements':['Comptabilité','Accounts'],'comptabilite':['Comptabilité','Accounts'],

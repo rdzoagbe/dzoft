@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 
-// Seven entries (17 Nov 2026). A project's invoices, payments, journal and documents live in the project page.
+// Seven entries (17 Nov 2026), plus Marketing (21 Dec 2026). A project's invoices, payments, journal and documents live in the project page.
 const routes=[
  ['tableau-de-bord','v-dash'],
- ['clients','v-dossiers'],['devis','v-dossiers'],['projets','v-dossiers'],
+ ['clients','v-dossiers'],['devis','v-dossiers'],['projets','v-dossiers'],['marketing','v-marketing'],
  ['comptabilite','v-finance'],['messages','v-inbox'],['parametres','v-settings']
 ];
 const OLD=[['paiements','comptabilite','v-finance'],['factures','comptabilite','v-finance'],['rapports','tableau-de-bord','v-dash'],['journal','projets','v-dossiers'],['documents','projets','v-dossiers']];
@@ -14,10 +14,10 @@ async function reveal(page){
   document.querySelector('#app').hidden=false;
  });
 }
-test('the seven menu entries each open exactly one page within the new shell',async({page},info)=>{
+test('the eight menu entries each open exactly one page within the new shell',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Desktop sidebar navigation');
  await reveal(page);
- await expect(page.locator('#app .side .dzoft-v6-link')).toHaveCount(7);
+ await expect(page.locator('#app .side .dzoft-v6-link')).toHaveCount(8);
  for(const [slug,panel] of routes){
   const item=page.locator('#app .side .dzoft-v6-link[data-route="'+slug+'"]');
   await expect(item,'Route missing: '+slug).toHaveCount(1);
@@ -60,7 +60,7 @@ test('installed mobile menu includes every canonical route and closes after navi
  await expect(page.locator('#v-finance')).toBeVisible();
  await expect(page.locator('#dzoft-installed-app-menu')).not.toHaveAttribute('open','');
 });
-test('inside a project the same seven entries show, with Projets current',async({page},info)=>{
+test('inside a project the same eight entries show, with Projets current',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Project sidebar desktop check');
  const id='12345678-1234-4234-9234-123456789abc';
  // The editor menu is drawn before any data: the page itself is not needed for this check.

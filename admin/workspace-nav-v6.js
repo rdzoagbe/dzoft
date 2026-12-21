@@ -4,7 +4,7 @@
 'use strict';
 // Dashboard only (admin/index.html). The project page and the quote editor draw the same entries with editor-navigation.js.
 var english=function(){return document.documentElement.lang==='en';};
-/* Seven entries (17 Nov 2026, chosen by Roland): one place per job. A project's own invoices, payments,
+/* Seven entries (17 Nov 2026, chosen by Roland), plus Marketing (21 Dec 2026, Roland's request): one place per job. A project's own invoices, payments,
    journal and documents live in the project page, not in this menu. Old addresses still work:
    factures and paiements open Comptabilité, catalogue opens under Devis, rapports opens the dashboard,
    journal and documents open Projets. */
@@ -13,6 +13,7 @@ var routes=[
  {slug:'clients',fr:'Clients',en:'Clients',glyph:'♧'},
  {slug:'devis',fr:'Devis',en:'Quotes',glyph:'▤'},
  {slug:'projets',fr:'Projets',en:'Projects',glyph:'▱'},
+ {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
  {slug:'comptabilite',fr:'Comptabilité',en:'Accounts',glyph:'▧'},
  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}

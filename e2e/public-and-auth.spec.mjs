@@ -132,3 +132,23 @@ test('Hosted Supabase Passkeys beta enables device login without a passkey sign-
   await expect(page.locator('#email-signin-details')).toHaveAttribute('open','');
   expect(requests).toEqual(['POST']);
 });
+
+test('Quote page: Marketing asks for the vision and keeps the monthly price apart, in French and English', async ({page}) => {
+  for (const [url, vision, range, monthly] of [
+    ['devis.html', 'Votre vision du projet', 'À partir de 150', /À partir de 250\s€ \+ 300\s€ par mois/],
+    ['en/quote.html', 'Your vision for the project', 'From 150', /From 250\s€ \+ 300\s€ a month/]
+  ]) {
+    await page.goto(url, {waitUntil: 'domcontentloaded'});
+    await page.locator('.kind[data-kind="Marketing"]').click();
+    await expect(page.locator('[data-estimate-range]')).toContainText(range);
+    await expect(page.locator('label[for="message"]')).toHaveText(vision);
+    await page.locator('[data-estimate-option="flyer2"]').check({force: true});
+    await page.locator('[data-estimate-option="social"]').check({force: true});
+    await expect(page.locator('[data-estimate-range]')).toHaveText(monthly);
+    await page.locator('#quote-more > summary').click();
+    await expect(page.locator('#marketing-brief')).toBeVisible();
+    await expect(page.locator('#mobile-brief')).toBeHidden();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(width).toBeLessThanOrEqual(0);
+  }
+});
