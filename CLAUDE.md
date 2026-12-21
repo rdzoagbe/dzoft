@@ -98,6 +98,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   par la base ; `portal_data` renvoie seulement `preview_kind` / `final_kind` = video | image | pdf, jamais un chemin) ; le bucket acceptait déjà PDF et
   images. Espace client : image affichée, aperçu PDF ouvert dans un nouvel onglet, vidéo lue sur place. `deliverable-link` (v3) garde l’extension du
   fichier au téléchargement. Tests `tests/deliverables.{test.cjs,sql}`, e2e « Flyer » et « Livrables ». Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+- Services, « Les options » (21 déc. 2026, demande de Roland : mêmes fourchettes que la page de devis, choix « Keep the ranges ») : section
+  générée par `node tools/services-options.cjs` depuis `assets/dzoft-estimate.js` entre `<!-- options:start -->` et `<!-- options:end -->`
+  (`services.html`, `en/services.html`) ; à relancer après tout changement de prix, sinon `tests/services-options.test.cjs` échoue.
 - CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
   « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir

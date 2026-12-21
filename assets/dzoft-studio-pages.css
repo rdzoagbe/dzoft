@@ -136,3 +136,17 @@ body.studio-pages{
   .studio-pages form{padding:20px}
 }
 .studio-pages .quote-more summary{padding:4px 30px 4px 0;font-family:Sora,system-ui,sans-serif}
+
+/* Services: the options of each package (21 Dec 2026), built by tools/services-options.cjs from assets/dzoft-estimate.js. */
+.studio-pages .opts{padding:8px 0 56px}
+.studio-pages .opts h2{font-family:Sora,system-ui,sans-serif;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.03em;margin:0 0 10px}
+.studio-pages .opts-lead{max-width:760px;color:#4a5361;font-size:15px;line-height:1.7;margin:0 0 24px}
+.studio-pages .opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.studio-pages .opt-col{background:#fff;border:1px solid #e3e6ee;border-radius:8px;padding:20px 22px}
+.studio-pages .opt-col h3{font-family:Sora,system-ui,sans-serif;font-size:17px;letter-spacing:-.02em;margin:0 0 12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.studio-pages .opt-col h3 small{font-size:13px;font-weight:600;color:#3448D6;white-space:nowrap}
+.studio-pages .opt-col ul{list-style:none;margin:0;padding:0}
+.studio-pages .opt-col li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #eef0f5;font-size:14px;line-height:1.45;color:#2b3240}
+.studio-pages .opt-col li:first-child{border-top:0}
+.studio-pages .opt-col li b{white-space:nowrap;font-weight:700;color:#0B1020}
+@media (max-width:520px){.studio-pages .opt-grid{grid-template-columns:1fr}.studio-pages .opt-col li{flex-direction:column;gap:2px}}
