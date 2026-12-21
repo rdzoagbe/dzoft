@@ -8,7 +8,7 @@
 'use strict';
 var SITE='https://dzoft.com/';
 var TYPES=[['','Le client choisira','The client will choose'],['page','Page de présentation','One-page website'],['vitrine','Site vitrine','Showcase website'],
- ['pwa','Application web installable','Installable web app'],['mobile','Application mobile','Mobile app'],['conseil','Je ne sais pas encore','Not sure yet']];
+ ['pwa','Application web installable','Installable web app'],['mobile','Application mobile','Mobile app'],['video','Vidéo de présentation','Presentation video'],['conseil','Je ne sais pas encore','Not sure yet']];
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var adminEn=function(){return document.documentElement.lang==='en';};
 var tr=function(fr,en){return adminEn()?en:fr;};

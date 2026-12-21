@@ -245,6 +245,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <button class="add" type="button" data-preset="1">+ Site vitrine</button>
       <button class="add" type="button" data-preset="2">+ Application web installable</button>
       <button class="add" type="button" data-preset="3">+ Application mobile</button>
+      <button class="add" type="button" data-preset="6">+ Vidéo de présentation</button>
       <button class="add" type="button" data-preset="4">+ Suivi mensuel</button>
       <button class="add" type="button" data-preset="5">+ Ligne libre</button>
     </div>
@@ -359,7 +360,12 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       ['Comptes utilisateurs et base de données', 'Inscription, connexion, données sécurisées', 200],
       ['Publication sur l’App Store et Google Play', 'Sous votre propre compte développeur', 200, 'pub']]},
     {l:'Hébergement, mises à jour et suivi', s:'Site en ligne, à jour et sécurisé ; petites modifications incluses. Optionnel, sans engagement.', u:'mois', p:25},
-    {l:'', s:'', u:'forfait', p:0}
+    {l:'', s:'', u:'forfait', p:0},
+    // Video (21 Dec 2026): the 30-second animated base; length, voice-over, subtitles and versions are added as free lines.
+    {l:'Vidéo de présentation', s:'Vidéo animée jusqu’à 30 secondes, format horizontal (16:9), fichier MP4 en haute définition.', parts:[
+      ['Script', 'Écrit avec vous et validé avant la production', 100],
+      ['Animation et montage', 'Textes, photos et écrans, à vos couleurs, avec votre logo', 300],
+      ['Musique libre de droits et deux séries de corrections', 'Corrections demandées avant le fichier final', 50]]}
   ];
   // Which stores the mobile app goes to: heading, development detail, publication line.
   var PLATFORMS = {
