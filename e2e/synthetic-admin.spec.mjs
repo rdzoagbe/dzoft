@@ -1221,12 +1221,23 @@ test('Livrables: a video preview and final file are stored privately, the downlo
  expect(await page.evaluate(()=>window.__uploads.map(u=>u[1]))).toEqual(['video/mp4','video/mp4']);
  await expect(card.locator('.dv-admin li')).toContainText('après la facture n° F-2026-0003');
  await expect(card.locator('.dv-state')).toHaveText('Téléchargement verrouillé');
- // A file that is not an MP4 is refused before anything is sent.
- await card.locator('[data-dv-preview-file]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('x')});
+ // A flyer (21 Dec 2026): image preview, PDF final, each stored with its own type.
+ await card.locator('[data-dv-title]').fill('Flyer recto');
+ await card.locator('[data-dv-preview-file]').setInputFiles({name:'flyer.png',mimeType:'image/png',buffer:Buffer.from('x')});
+ await card.locator('[data-dv-final-file]').setInputFiles({name:'flyer.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF')});
+ await card.locator('[data-dv-save]').click();
+ await expect.poll(()=>page.evaluate(()=>(window.__dvSaves||[]).length)).toBe(2);
+ const flyer=await page.evaluate(()=>window.__dvSaves[1].slice(-1)[0]);
+ expect(flyer.preview).toMatch(/-apercu\.png$/);expect(flyer.final).toMatch(/-final\.pdf$/);
+ expect(await page.evaluate(()=>window.__uploads.map(u=>u[1]))).toEqual(['video/mp4','video/mp4','image/png','application/pdf']);
+ // Any other file is refused before anything is sent.
+ await card.locator('.dv-new>summary').click().catch(()=>{});
+ if(!(await card.locator('[data-dv-preview-file]').isVisible()))await card.locator('.dv-new>summary').click();
+ await card.locator('[data-dv-preview-file]').setInputFiles({name:'notes.txt',mimeType:'text/plain',buffer:Buffer.from('x')});
  await card.locator('[data-dv-final-file]').setInputFiles([]);
  await card.locator('[data-dv-save]').click();
- await expect(card.locator('[data-dv-out]')).toContainText('MP4');
- expect(await page.evaluate(()=>window.__uploads.length)).toBe(2);
+ await expect(card.locator('[data-dv-out]')).toContainText('MP4, PDF, PNG ou JPG');
+ expect(await page.evaluate(()=>window.__uploads.length)).toBe(4);
  expect(errors).toEqual([]);
 });
 
