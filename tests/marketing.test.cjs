@@ -74,3 +74,10 @@ test('the quote editor adds marketing lines and says what is not included',()=>{
   assert.match(ed,/'L’impression des flyers et les frais d’envoi',\n    'Le budget publicitaire \(payé directement aux plateformes\)'/);
   assert.match(ed,/if \(p\.excl\) addExcl\(MARKETING_EXCL\[p\.excl\]\);/);
 });
+
+test('the admin Marketing page shows the marketing and video prices of the Catalogue, read only',()=>{
+  const html=read('admin/index.html');
+  assert.match(html,/var MK_PRICE = \/flyer\|marketing\|réseaux\|vid\[ée\]o\|voix\|sous-titres\|version verticale\|version anglaise\|secondes\/i;/);
+  assert.match(html,/Mes tarifs marketing et vidéo/);
+  assert.match(html,/<a href="#\/catalogue">Modifier dans le Catalogue<\/a>/);
+});
