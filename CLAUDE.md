@@ -98,6 +98,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   par la base ; `portal_data` renvoie seulement `preview_kind` / `final_kind` = video | image | pdf, jamais un chemin) ; le bucket acceptait déjà PDF et
   images. Espace client : image affichée, aperçu PDF ouvert dans un nouvel onglet, vidéo lue sur place. `deliverable-link` (v3) garde l’extension du
   fichier au téléchargement. Tests `tests/deliverables.{test.cjs,sql}`, e2e « Flyer » et « Livrables ». Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+- Page publique Marketing (21 déc. 2026, demande de Roland) : `marketing.html` et `en/marketing.html` (modèle de la page vidéo) : ce que je fais
+  (plan, flyers, réseaux sociaux), comment ça se passe, tarifs (mêmes prix que `assets/dzoft-estimate.js`), non compris (impression, distribution,
+  budget publicitaire, photos et licences), aucun résultat garanti, renvois aux articles 2, 4, 11 et 12 des CGV ; bouton « Estimer mon projet »
+  (`devis.html#type=marketing`) ; liée depuis la carte Marketing de Services et le sitemap. Test `tests/marketing-page.test.cjs`.
 - Services, « Les options » (21 déc. 2026, demande de Roland : mêmes fourchettes que la page de devis, choix « Keep the ranges ») : section
   générée par `node tools/services-options.cjs` depuis `assets/dzoft-estimate.js` entre `<!-- options:start -->` et `<!-- options:end -->`
   (`services.html`, `en/services.html`) ; à relancer après tout changement de prix, sinon `tests/services-options.test.cjs` échoue.
