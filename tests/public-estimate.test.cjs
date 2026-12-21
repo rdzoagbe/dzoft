@@ -76,7 +76,7 @@ test('the page says it is not a quote, in French and in English',()=>{
   for(const page of ['devis.html','en/quote.html']){
     const html=read(page);
     assert.match(html,/<div class="full estimate" id="estimate"><div data-estimate-body><\/div><\/div>/);
-    assert.match(html,/assets\/dzoft-estimate\.js\?v=6/);
+    assert.match(html,/assets\/dzoft-estimate\.js\?v=7/);
     assert.ok(html.includes("add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line())"));
   }
   assert.ok(read('admin/index.html').includes("['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p']"));
@@ -149,4 +149,16 @@ test('video: Roland\'s prices (21 Dec 2026), equal on the estimator, the video p
   const m=read('admin/devis.html').match(/\{l:'Vidéo de présentation'[\s\S]*?\]\]\}/);
   assert.ok(m);
   assert.strictEqual([...m[0].matchAll(/', (\d+)\]/g)].reduce((a,x)=>a+Number(x[1]),0),450);
+});
+
+test('video: nothing more once the final file is delivered (21 Dec 2026, Roland)',()=>{
+  const ed=read('admin/devis.html');
+  assert.ok(ed.includes("VIDEO_FIX = 'Deux séries de corrections avant le fichier final ; aucune après sa remise'"));
+  assert.ok(ed.includes("'Toute modification après la remise du fichier final (nouveau devis)'"));
+  assert.match(ed,/if \(p\.l === 'Vidéo de présentation'\) videoTerms\(\);/);
+  // the default « 1 month free » is replaced, a text Roland typed himself is kept
+  assert.match(ed,/fix\.value\.trim\(\) === DEFAULT_FIX/);
+  assert.ok(text(read('video.html')).includes('Une fois le fichier final remis, il n’y a plus de modification comprise'));
+  assert.ok(text(read('en/video.html')).includes('Once the final file is delivered, no further changes are included'));
+  assert.ok(read('assets/dzoft-estimate.js').includes('toute modification après la remise du fichier final'));
 });
