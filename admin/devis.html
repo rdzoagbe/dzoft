@@ -593,8 +593,17 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     if (state.host.some(function(h){ return /^Compte (App Store|Google Play)$/.test(h.l); })) { storeHost(pf); renderHost(); }
     renderLines();
   }
+  // Video (21 Dec 2026, Roland: « once it's sent, that is it, nothing more »): corrections only before the final file.
+  var VIDEO_FIX = 'Deux séries de corrections avant le fichier final ; aucune après sa remise', VIDEO_EXCL = 'Toute modification après la remise du fichier final (nouveau devis)', DEFAULT_FIX = 'Gratuites pendant 1 mois après la livraison';
+  function videoTerms(){
+    var fix = document.querySelector('[data-k="fix"]');
+    if (fix && (!fix.value.trim() || fix.value.trim() === DEFAULT_FIX)) { fix.value = VIDEO_FIX; fix.dispatchEvent(new Event('input', { bubbles: true })); }
+    var lines = exclLines();
+    if (lines.indexOf(VIDEO_EXCL) < 0) { lines.push(VIDEO_EXCL); $('excl').innerText = lines.join('\n'); $('excl').dispatchEvent(new Event('input', { bubbles: true })); }
+  }
   function addPreset(k, pf){
     var p = PRESETS[k];
+    if (p.l === 'Vidéo de présentation') videoTerms();
     if (p.parts) {
       var at = state.lines.length;
       state.lines.push({h: 1, l: p.l, s: p.s, pf: p.pf});
@@ -695,7 +704,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     'Les frais des comptes tiers (nom de domaine, hébergement, comptes Apple et Google)',
     'La rédaction des textes et la création des visuels',
     'Les textes juridiques et leur validation par un juriste',
-    'La maintenance après la période de corrections'
+    'La maintenance après la période de corrections',
+    'Toute modification après la remise du fichier final (nouveau devis)'
   ];
   function exclLines(){ return ($('excl').innerText || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean); }
   function syncExcl(){

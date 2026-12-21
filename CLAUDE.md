@@ -58,6 +58,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   anglaise + 100 €, voix off + 150 €, sous-titres + 50 €). Toujours « À partir de », jamais de plafond ; script validé, deux séries de corrections et
   musique libre de droits compris. La voix off n’est plus comprise d’office (elle l’était avant). `video.html` : mêmes prix, bouton « Estimer ma vidéo »
   (`devis.html#type=video`). Éditeur de devis : « + Vidéo de présentation » (base 450 €, `PRESETS[6]`). Test dans `tests/public-estimate.test.cjs`.
+  Rien après la livraison (21 déc. 2026, Roland : « une fois envoyée, c’est fini ») : pour une vidéo, deux séries de corrections AVANT le fichier
+  final, aucune après sa remise. « + Vidéo de présentation » remplace la phrase par défaut des corrections (« Gratuites pendant 1 mois… », jamais un texte
+  saisi par Roland) et ajoute « Toute modification après la remise du fichier final (nouveau devis) » à « Ce devis ne comprend pas » ; même règle
+  sur `video.html` (FR/EN) et dans l’estimation. E2e « Vidéo de présentation ».
   Livrables (17 déc. 2026, étape 3 du plan validé par Roland) : carte « Livrables (vidéos) » dans l’onglet Documents de la fiche projet
   (`admin/deliverables.js`) : titre, facture qui débloque le téléchargement (ou « tout de suite »), aperçu MP4 marqué « APERÇU » et fichier final,
   50 Mo au plus. Fichiers sous `u/livrables/<projet>/` (aucun client ne peut les lire) ; `quotes.deliverables` (migration
