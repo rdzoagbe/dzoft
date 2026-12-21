@@ -29,7 +29,11 @@
   vertical:['vertical','Version verticale (Instagram, TikTok, Stories)','Vertical version (Instagram, TikTok, Stories)',100,100],
   english:['english','Version anglaise','English version',100,100],
   voice:['voice','Voix off','Voice-over',150,150],
-  subs:['subs','Sous-titres','Subtitles',50,50]
+  subs:['subs','Sous-titres','Subtitles',50,50],
+  plan:['plan','Plan marketing écrit (objectifs, public, canaux, calendrier)','Written marketing plan (goals, audience, channels, calendar)',300,300],
+  flyer1:['flyer1','Flyer recto (fichier prêt à imprimer)','One-sided flyer (print-ready file)',150,150],
+  flyer2:['flyer2','Flyer recto verso (fichier prêt à imprimer)','Two-sided flyer (print-ready file)',250,250],
+  social:['social','Gestion des réseaux sociaux','Social media management',300,300]
  };
  /* Video (21 Dec 2026, Roland's prices): one choice per group. « base » = starting price of a style, « add » = what a
     length adds to an animated video, « quote » = priced case by case (filming, 3D, long videos): no figure is shown.
@@ -52,14 +56,29 @@
    {id:'90',fr:'Jusqu’à 90 secondes',en:'Up to 90 seconds',add:550},
    {id:'more',fr:'Plus de 90 secondes',en:'More than 90 seconds',quote:true}]}
  ];
- function opt(key,low,high){var o=O[key];return {id:o[0],fr:o[1],en:o[2],low:low==null?o[3]:low,high:high==null?o[4]:high};}
+ /* Marketing (21 Dec 2026, Roland's prices: plan 300 €, flyer 150 € / 250 €, social media 300 € a month). The two questions
+    describe the request only: they change no price. Monthly options (« month ») are shown apart, never added to the one-off total. */
+ var MARKETING_GROUPS=[
+  {id:'goal',fr:'Quel est votre objectif ?',en:'What is your goal?',items:[
+   {id:'known',fr:'Faire connaître mon activité',en:'Make my business known'},
+   {id:'clients',fr:'Attirer plus de clients',en:'Attract more customers'},
+   {id:'launch',fr:'Lancer un produit, un site ou une application',en:'Launch a product, a site or an app'},
+   {id:'event',fr:'Annoncer un événement ou une offre',en:'Announce an event or an offer'},
+   {id:'unsure',fr:'Je ne sais pas encore',en:'Not sure yet'}]},
+  {id:'for',fr:'Pour quel projet ?',en:'For which project?',items:[
+   {id:'dzoft',fr:'Un site ou une application réalisé par DZOFT',en:'A site or an app built by DZOFT'},
+   {id:'business',fr:'Mon activité actuelle',en:'My current business'},
+   {id:'new',fr:'Un nouveau projet',en:'A new project'}]}
+ ];
+ function opt(key,low,high,month){var o=O[key],r={id:o[0],fr:o[1],en:o[2],low:low==null?o[3]:low,high:high==null?o[4]:high};if(month)r.month=true;return r;}
  /* Keys are the values of the « Type de projet » list (sent in French from both pages). */
  var KINDS={
   'Page de présentation':{from:300,care:25,en:'One-page website',options:[opt('booking',50,100),opt('lang',50,100),opt('content')]},
   'Site vitrine':{from:600,care:25,en:'Showcase website',options:[opt('pages'),opt('booking'),opt('lang'),opt('edit'),opt('pay'),opt('content')]},
   'Application web installable (PWA)':{from:1000,care:50,en:'Installable web app (PWA)',options:[opt('accounts'),opt('notif'),opt('offline'),opt('device'),opt('pay'),opt('admin'),opt('lang',100,250)]},
   'Application mobile':{from:2000,care:50,en:'Mobile app',options:[opt('accounts'),opt('notif'),opt('offline'),opt('device'),opt('inapp'),opt('admin'),opt('lang',100,250)]},
-  'Vidéo de présentation':{from:450,care:0,en:'Presentation video',groups:VIDEO_GROUPS,options:[opt('vertical'),opt('english'),opt('voice'),opt('subs')]}
+  'Vidéo de présentation':{from:450,care:0,en:'Presentation video',groups:VIDEO_GROUPS,options:[opt('vertical'),opt('english'),opt('voice'),opt('subs')]},
+  'Marketing':{from:150,care:0,en:'Marketing',groups:MARKETING_GROUPS,options:[opt('plan'),opt('flyer1'),opt('flyer2'),opt('social',null,null,true)]}
  };
  /* Indicative scale for requests added after the quote (CGV article 3). */
  var CHANGES=[
@@ -81,18 +100,26 @@
     var want=picks&&Object.prototype.hasOwnProperty.call(picks,g.id)?String(picks[g.id]):'';
     pick[g.id]=g.items.filter(function(i){return i.id===want;})[0]||g.items[0];
    });
-   low=high=pick.style.base||k.from;
-   if(pick.style.id==='anim'){low+=pick.len.add||0;high=low;}
    out.picked=pick;out.open=true; // « à partir de »: the quote may be higher, never a ceiling
-   out.quote=!!(pick.style.quote||pick.len.quote);
+   if(pick.style){
+    low=high=pick.style.base||k.from;
+    if(pick.style.id==='anim'){low+=pick.len.add||0;high=low;}
+    out.quote=!!(pick.style.quote||pick.len.quote);
+   }else low=high=0; // marketing: the price is what is ticked
   }
-  chosen.forEach(function(o){low+=o.low;high+=o.high;});
-  out.low=low;out.high=high;
+  var monthly=0;
+  chosen.forEach(function(o){if(o.month)monthly+=o.low;else{low+=o.low;high+=o.high;}});
+  if(k.groups&&!out.picked.style&&!low&&!monthly)low=high=k.from;
+  out.low=low;out.high=high;out.monthly=monthly;
   return out;
  }
  function range(r,en){
   if(!r)return '';
   if(r.quote)return en?'Priced on request':'Sur devis';
+  if(r.monthly){
+   var month=money(r.monthly)+(en?' a month':' par mois');
+   return (en?'From ':'À partir de ')+(r.low?money(r.low)+' + '+month:month);
+  }
   if(r.open)return (en?'From ':'À partir de ')+money(r.low);
   if(!r.chosen.length)return (en?'From ':'À partir de ')+money(r.from);
   return en?('Between '+money(r.low)+' and '+money(r.high)):('Entre '+money(r.low)+' et '+money(r.high));
@@ -101,6 +128,10 @@
  var FULL_UNDER=500;
  function payNote(r,en){
   if(!r)return '';
+  if(r.monthly){
+   var each=en?'Social media management: invoiced every month.':'Gestion des réseaux sociaux : facturée chaque mois.';
+   return r.low?payNote({low:r.low,high:r.high,open:r.open},en)+' '+each:each;
+  }
   // A « from » price or a price on request can end on either side of 500 €: both cases are stated.
   if(!(r.quote||(r.open&&r.low<FULL_UNDER))){
   if(r.high<FULL_UNDER)return en?'Payment: in full before work starts.':'Paiement : en totalité avant le démarrage.';
@@ -113,6 +144,10 @@
   var r=compute(kind,ids,picks);
   if(!r)return '';
   var names=r.chosen.map(function(o){return en?o.en:o.fr;});
+  if(r.picked&&!r.picked.style){
+   var asked=['goal','for'].map(function(g){return en?r.picked[g].en:r.picked[g].fr;});
+   return range(r,en)+(en?' (marketing: ':' (marketing : ')+asked.join(', ')+(names.length?(en?'; services: ':' ; services : ')+names.join(', '):'')+')';
+  }
   if(r.picked){
    var what=['style','len','goal'].map(function(g){return en?r.picked[g].en:r.picked[g].fr;});
    return range(r,en)+(en?' (video: ':' (vidéo : ')+what.join(', ')+(names.length?(en?'; options: ':' ; options : ')+names.join(', '):'')+')';
@@ -140,14 +175,16 @@
       (hint?'<small class="est-plus">'+esc(hint)+'</small>':'')+'</span></label>';
     }).join('')+'</div>'+(g.id==='len'?'<p class="fhelp" data-estimate-len-note hidden>'+(en?'The length changes the price of an animated video only.':'La durée ne change le prix que pour une vidéo animée.')+'</p>':'')+'</fieldset>';
    }).join('');
-   var included=k.groups?
+   var included=k.groups&&!k.groups.some(function(g){return g.id==='style';})?
+    (en?'Included: a first talk to understand your project, proposals to approve before the final version, and the final files. Not included: printing, advertising budget, bought photos or licences.':'Compris : un premier échange pour comprendre votre projet, des propositions à valider avant la version finale et les fichiers finaux. Non compris : impression, budget publicitaire, achat de photos ou de licences.'):
+    k.groups?
     (en?'Included: a script approved before production, two rounds of corrections and royalty-free music. Not included: filming, actors, paid licences and any change after the final file is delivered.':'Compris : un script validé avant la production, deux séries de corrections et une musique libre de droits. Non compris : tournage, comédiens, licences payantes et toute modification après la remise du fichier final.'):
     (en?'Optional monthly care: from ':'Suivi mensuel, facultatif : dès ')+money(k.care)+(en?' a month. Accounts in your name (domain, app stores) are not included.':' par mois. Les comptes à votre nom (nom de domaine, stores) ne sont pas compris.');
    body.innerHTML=groups+'<fieldset class="brief-group" aria-label="'+(en?'Options':'Options')+'">'+
     '<p class="fhelp">'+(en?'Tick what you need. The range updates as you go; untick to see the difference.':'Cochez ce dont vous avez besoin. La fourchette se met à jour ; décochez pour voir la différence.')+'</p>'+
     '<div class="choice-grid">'+k.options.map(function(o){
      return '<label class="choice"><input type="checkbox" data-estimate-option="'+o.id+'"'+(picked[o.id]?' checked':'')+'><span>'+esc(en?o.en:o.fr)+
-      '<small class="est-plus">+ '+money(o.low)+(o.high>o.low?(en?' to ':' à ')+money(o.high):'')+'</small></span></label>';
+      '<small class="est-plus">+ '+money(o.low)+(o.high>o.low?(en?' to ':' à ')+money(o.high):'')+(o.month?(en?' a month':' par mois'):'')+'</small></span></label>';
     }).join('')+'</div></fieldset>'+
     '<div class="est-result" role="status" aria-live="polite"><span>'+(en?'Indicative estimate':'Estimation indicative')+'</span><strong data-estimate-range>'+esc(range(r,en))+'</strong>'+
     '<small>'+esc(included)+'</small><small class="est-pay" data-estimate-pay>'+esc(payNote(r,en))+'</small></div>'+
@@ -164,7 +201,7 @@
    var pay=body.querySelector('[data-estimate-pay]');
    if(pay&&r)pay.textContent=payNote(r,en);
    var note=body.querySelector('[data-estimate-len-note]');
-   if(note&&r&&r.picked)note.hidden=r.picked.style.id!=='edit';
+   if(note&&r&&r.picked&&r.picked.style)note.hidden=r.picked.style.id!=='edit';
   }
   body.addEventListener('change',function(e){
    var t=e.target,id=t&&t.getAttribute&&t.getAttribute('data-estimate-option');

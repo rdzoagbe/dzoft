@@ -12,13 +12,13 @@ const text=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;| | /g,' ').replace(/\
 test('each project type starts at the public « à partir de » price',()=>{
   const services=text(read('services.html'));
   const expected={'Page de présentation':300,'Site vitrine':600,'Application web installable (PWA)':1000,'Application mobile':2000};
-  assert.deepStrictEqual(Object.keys(E.KINDS),Object.keys(expected).concat('Vidéo de présentation'));
+  assert.deepStrictEqual(Object.keys(E.KINDS),Object.keys(expected).concat('Vidéo de présentation','Marketing'));
   for(const [kind,from] of Object.entries(expected)){
     assert.strictEqual(E.KINDS[kind].from,from);
     assert.ok(services.includes('à partir de '+String(from).replace(/\B(?=(\d{3})+$)/,' ')+' €'),kind+' price is on services.html');
   }
   // monthly care: 25 € for a site, 50 € for an app, as on Services
-  assert.deepStrictEqual(Object.values(E.KINDS).map(k=>k.care),[25,25,50,50,0]);
+  assert.deepStrictEqual(Object.values(E.KINDS).map(k=>k.care),[25,25,50,50,0,0]);
   assert.ok(services.includes('dès 25 € / mois pour un site dès 50 € / mois pour une application'));
   assert.ok(text(read('index.html')).includes('Suivi mensuel dès 25 € par mois pour un site, dès 50 € pour une application.'));
 });
@@ -76,7 +76,7 @@ test('the page says it is not a quote, in French and in English',()=>{
   for(const page of ['devis.html','en/quote.html']){
     const html=read(page);
     assert.match(html,/<div class="full estimate" id="estimate"><div data-estimate-body><\/div><\/div>/);
-    assert.match(html,/assets\/dzoft-estimate\.js\?v=7/);
+    assert.match(html,/assets\/dzoft-estimate\.js\?v=8/);
     assert.ok(html.includes("add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line())"));
   }
   assert.ok(read('admin/index.html').includes("['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p']"));
@@ -104,7 +104,7 @@ test('the quote page is three short steps and the long brief stays closed',()=>{
     const html=read(page);
     assert.strictEqual((html.match(/data-wiz-step="/g)||[]).filter(Boolean).length>=3,true);
     for(const n of [1,2,3])assert.match(html,new RegExp('<div class="full wiz-step" data-wiz-step="'+n+'"'+(n>1?' hidden':'')+'>'));
-    assert.strictEqual((html.match(/class="kind" data-kind="/g)||[]).length,6);
+    assert.strictEqual((html.match(/class="kind" data-kind="/g)||[]).length,7);
     assert.doesNotMatch(html,/quoteMore\.open = true/,'the optional brief never opens by itself');
     assert.match(html,/<details class="full quote-more" id="quote-more">/);
     assert.match(html,/id="pay-note"/);

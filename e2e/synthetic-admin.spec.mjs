@@ -46,7 +46,12 @@ const syntheticSb = `
   aal:()=> 'aal2',mfaFresh:()=>true,
   mfa:{passkey:{supported:()=>false},challenge:()=>Promise.reject('disabled'),verify:()=>Promise.reject('disabled')},
   select:async (table,query)=>{window.__syntheticCalls.push('select:'+table);
+   if(table==='quotes'&&location.search.includes('marketingFixture=1'))return [Object.assign({},quote,{data:{lines:[{h:1,l:'Flyer recto'},{l:'Conception et mise en page',q:1,p:120}]}})];
    if(table==='quotes')return location.search.includes('twoProjects=1')?[quote,Object.assign({},quote,{id:'d1e2f3a4-0000-4000-8000-000000000002',numero:'D-SYNTHETIC-002'})]:[quote];
+   // marketingFixture (21 Dec 2026): one marketing request and one quote holding a flyer line.
+   if(table==='leads'&&location.search.includes('marketingFixture=1'))return [{id:'mk-lead',prenom:'Synthetic Baker',projet:'Marketing',status:'nouvelle',source:'formulaire',contact:'baker@example.invalid',created_at:'2026-12-20T09:00:00Z',
+     message:'Estimation vue sur le site : À partir de 150 € (marketing : Attirer plus de clients, Mon activité actuelle ; services : Flyer recto (fichier prêt à imprimer))\\nPublic visé : familles du quartier\\nCanaux souhaités : Instagram, Flyers ou affiches\\nBudget publicitaire : Moins de 100 € par mois\\nPrécisions : Une image chaleureuse et locale.'},
+     {id:'site-lead',prenom:'Synthetic Plumber',projet:'Site vitrine',status:'nouvelle',source:'formulaire',created_at:'2026-12-19T09:00:00Z',message:'Précisions : un site.'}];
    if(table==='clients')return location.search.includes('messagesFixture=1')?[client,{id:'fictional-client-2',nom:'Second Synthetic Customer',email:'second@example.invalid'}]:[client];
    // messagesFixture: two conversations, one with an unread client message on two lines; replies and « read » marks are kept in memory.
    if(table==='messages'&&location.search.includes('messagesFixture=1')){
@@ -630,7 +635,7 @@ test('Desktop shows sidebar navigation once and keeps direct logout; mobile reta
  if(testInfo.project.name.includes('desktop')){
    await expect(side).toBeVisible();
    await expect(side.locator('[data-route="parametres"]')).toBeVisible();
-   await expect(side.locator('.dzoft-v6-link')).toHaveCount(7);
+   await expect(side.locator('.dzoft-v6-link')).toHaveCount(8);
    await expect(headerMenu).toBeHidden();
    await expect(logout).toBeVisible();
    await expect(page.locator('#dzoft-installed-app-menu')).toBeHidden();
@@ -1013,7 +1018,7 @@ test('The project page has the dashboard menu and a way back to Projets',async({
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
- await expect(side.locator('nav a')).toHaveCount(7);
+ await expect(side.locator('nav a')).toHaveCount(8);
  await expect(side).toContainText('Comptabilité');
  await expect(page.locator('#suivi-back')).toHaveText(/Projets/);
  await expect(page.locator('#ttl')).toHaveText(/^Projet · D-SYNTHETIC-001/);
@@ -1578,7 +1583,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded','true');
   expect(await aside.evaluate(a=>a.inert)).toBe(false);
-  await expect(aside.locator('nav a')).toHaveCount(7);
+  await expect(aside.locator('nav a')).toHaveCount(8);
   await expect(aside.locator('a[href]').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
@@ -2179,7 +2184,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  // The console page: the dashboard is hidden, its menu entry stays the current one, and no eighth entry appears.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
- await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(7);
+ await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(8);
  await expect(page.locator('#app .side a[data-route="tableau-de-bord"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
@@ -2381,3 +2386,38 @@ test('Quote editor: « + Vidéo de présentation » sets « no change after the 
  expect((await page.locator('#excl').innerText()).split('Toute modification après la remise').length-1).toBe(1);
  expect(errors).toEqual([]);
 });
+
+test('Marketing: menu entry, requests with their vision, quotes with marketing lines',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/?marketingFixture=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
+ const entry=page.locator('#app .side [data-route="marketing"]');
+ await expect(entry).toHaveText(/Marketing/);
+ if(!(await entry.isVisible()))await page.locator('#app .side .dzoft-v6-more').click(); // phone: under « Plus »
+ await entry.click();
+ await expect(page).toHaveURL(/#\/marketing$/);
+ await expect(entry).toHaveAttribute('aria-current','page');
+ const box=page.locator('#v-marketing');
+ await expect(box).toBeVisible();
+ await expect(box).toContainText('Comment procéder');
+ await expect(box.locator('.lead')).toHaveCount(1);
+ await expect(box.locator('.lead')).toContainText('Synthetic Baker');
+ await expect(box.locator('.lead .brief')).toContainText('Public visé');
+ await expect(box.locator('.lead .brief')).toContainText('Instagram, Flyers ou affiches');
+ await expect(box).not.toContainText('Synthetic Plumber');
+ await expect(box.locator('table')).toContainText('Flyer recto');
+ await expect(page.locator('#dzoft-header-section')).toHaveText('Marketing');
+ await expect(box.getByRole('button',{name:'Créer le devis'})).toBeVisible();
+ expect(errors).toEqual([]);
+});
+
+test('Quote editor: marketing buttons add their lines and what the price does not cover',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ await page.locator('.add[data-preset="9"]').click();
+ await page.locator('.add[data-preset="10"]').click();
+ await expect(page.locator('#excl')).toContainText('L’impression des flyers et les frais d’envoi');
+ await expect(page.locator('#excl')).toContainText('Le budget publicitaire (payé directement aux plateformes)');
+ await expect(page.locator('body')).toContainText('300,00 € / mois');
+});
+

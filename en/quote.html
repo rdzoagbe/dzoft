@@ -466,12 +466,12 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
         </ol>
         <div class="full wiz-step" data-wiz-step="1">
           <h2 class="full wiz-title" tabindex="-1">What is your project?</h2>
-          <div class="full kind-grid" role="group" aria-label="Type of project"><button type="button" class="kind" data-kind="Page de présentation" aria-pressed="false"><b>One-page website</b><span>One clear page to present your business.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Site vitrine" aria-pressed="false"><b>Showcase website</b><span>Three to five pages, contact form, the basics for Google.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application web installable (PWA)" aria-pressed="false"><b>Installable web app</b><span>Installs from the browser, without the app stores.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application mobile" aria-pressed="false"><b>Mobile app</b><span>iPhone and Android, published on the stores in your name.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Vidéo de présentation" aria-pressed="false"><b>Presentation video</b><span>A short video to present or promote your business.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Je ne sais pas encore" aria-pressed="false"><b>Not sure yet</b><span>Describe your idea and I will suggest the right format.</span><small data-kind-price></small></button></div>
+          <div class="full kind-grid" role="group" aria-label="Type of project"><button type="button" class="kind" data-kind="Page de présentation" aria-pressed="false"><b>One-page website</b><span>One clear page to present your business.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Site vitrine" aria-pressed="false"><b>Showcase website</b><span>Three to five pages, contact form, the basics for Google.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application web installable (PWA)" aria-pressed="false"><b>Installable web app</b><span>Installs from the browser, without the app stores.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Application mobile" aria-pressed="false"><b>Mobile app</b><span>iPhone and Android, published on the stores in your name.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Vidéo de présentation" aria-pressed="false"><b>Presentation video</b><span>A short video to present or promote your business.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Marketing" aria-pressed="false"><b>Marketing</b><span>Marketing plan, flyers and social media to make your project known.</span><small data-kind-price></small></button><button type="button" class="kind" data-kind="Je ne sais pas encore" aria-pressed="false"><b>Not sure yet</b><span>Describe your idea and I will suggest the right format.</span><small data-kind-price></small></button></div>
           <div class="full wiz-select"><label for="projet">Type of project</label>
           <select id="projet" name="projet" required>
             <option value="">Choose…</option>
             <option value="Page de présentation">One-page website</option><option value="Site vitrine">Showcase website</option>
-            <option value="Application web installable (PWA)">Installable web app (PWA)</option><option value="Application mobile">Mobile app</option><option value="Vidéo de présentation">Presentation video</option>
+            <option value="Application web installable (PWA)">Installable web app (PWA)</option><option value="Application mobile">Mobile app</option><option value="Vidéo de présentation">Presentation video</option><option value="Marketing">Marketing</option>
             <option value="Je ne sais pas encore">Not sure yet</option>
           </select></div>
           <p class="full fstatus err" id="wiz-error" role="alert" hidden>Choose a type of project to continue.</p>
@@ -608,6 +608,40 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
                 <label class="choice"><input type="checkbox" name="mobile_features" value="unsure"><span>Work it out together</span></label>
               </div>
             </fieldset>
+          </div>
+          <div class="full project-brief" id="marketing-brief" hidden>
+            <div class="quote-more-grid">
+              <div>
+                <label for="mk-audience">Who do you want to reach?</label>
+                <input id="mk-audience" name="mk_audience" maxlength="200" placeholder="E.g. local families, young professionals, businesses">
+              </div>
+              <div>
+                <label for="mk-ads">Budget for paid advertising</label>
+                <select id="mk-ads" name="mk_ads">
+                  <option value="">Not sure yet</option>
+                  <option value="Aucun">No paid advertising</option>
+                  <option value="Moins de 100 € par mois">Under €100 a month</option>
+                  <option value="100 à 500 € par mois">€100 to €500 a month</option>
+                  <option value="Plus de 500 € par mois">Over €500 a month</option>
+                </select>
+                <p class="fhelp">This budget is paid directly to the platforms (Meta, Google…); it is not part of the quote.</p>
+              </div>
+            </div>
+            <fieldset class="brief-group" style="margin-top:12px">
+              <legend>Where do you want to be seen?</legend>
+              <div class="choice-grid">
+                <label class="choice"><input type="checkbox" name="mk_channels" value="instagram"><span>Instagram</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="facebook"><span>Facebook</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="tiktok"><span>TikTok</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="linkedin"><span>LinkedIn</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="google"><span>Google (Business Profile)</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="print"><span>Flyers or posters</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="mail"><span>E-mail or text messages to your customers</span></label>
+                <label class="choice"><input type="checkbox" name="mk_channels" value="unsure"><span>To be decided together</span></label>
+              </div>
+            </fieldset>
+            <label for="mk-links" style="margin-top:12px">Your current pages (website, Instagram, Google profile…)</label>
+            <input id="mk-links" name="mk_links" maxlength="400" placeholder="E.g. instagram.com/myshop">
           </div>
           <fieldset class="full brief-group" aria-describedby="actions-help">
             <legend>What should the website or app let people do?</legend>
@@ -753,7 +787,7 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
 <script src="../admin/sb.js?v=20261109-passkey"></script>
 <script src="../assets/rd-reviews.js"></script>
 <script src="../assets/rd-booking.js"></script>
-<script src="../assets/dzoft-estimate.js?v=7"></script>
+<script src="../assets/dzoft-estimate.js?v=8"></script>
 <script>
 (function(){
   document.getElementById('y').textContent = new Date().getFullYear();
@@ -792,6 +826,11 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
     } else if (project === 'Application mobile') {
       if (d.get('mobile_audience')) add('Utilisateurs de l’application mobile : ', 'Mobile app users: ', label('mobile-audience'));
       add('Fonctions mobiles à prévoir : ', 'Mobile app requirements: ', selectedChoices('mobile_features'));
+    } else if (project === 'Marketing') {
+      add('Public visé : ', 'Target audience: ', (d.get('mk_audience') || '').trim().slice(0,200));
+      add('Canaux souhaités : ', 'Desired channels: ', selectedChoices('mk_channels'));
+      if (d.get('mk_ads')) add('Budget publicitaire : ', 'Advertising budget: ', label('mk-ads'));
+      add('Pages actuelles : ', 'Current pages: ', (d.get('mk_links') || '').trim().slice(0,400));
     }
     if (estimate) add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line());
     add('Actions attendues : ', 'Key actions: ', selectedChoices('actions'));
@@ -941,11 +980,22 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
       'Page de présentation': 'page-brief',
       'Site vitrine': 'showcase-brief',
       'Application web installable (PWA)': 'pwa-brief',
-      'Application mobile': 'mobile-brief'
+      'Application mobile': 'mobile-brief',
+      'Marketing': 'marketing-brief'
     };
     Object.keys(boxes).forEach(function(key){
       document.getElementById(boxes[key]).hidden = project !== key;
     });
+    // Marketing (21 Dec 2026): the idea box asks for the client's vision.
+    var msgLabel = document.querySelector('label[for="message"]'), msgHelp = document.getElementById('message-help');
+    if (msgLabel) {
+      if (!msgLabel.dataset.base) { msgLabel.dataset.base = msgLabel.textContent; msgHelp.dataset.base = msgHelp.textContent; }
+      msgLabel.textContent = project === 'Marketing' ? 'Your vision for the project' : msgLabel.dataset.base;
+      msgHelp.textContent = project === 'Marketing' ? 'How do you want people to see your business? What you want to make known, to whom, and what you would like them to do next. Detailed answers are optional.' : msgHelp.dataset.base;
+      var msgBox = document.getElementById('message');
+      if (!msgBox.dataset.base) msgBox.dataset.base = msgBox.placeholder;
+      msgBox.placeholder = project === 'Marketing' ? 'E.g. I run a bakery. I want local families to know about our weekend cakes: a flyer to hand out and posts on Instagram.' : msgBox.dataset.base;
+    }
     [].forEach.call(document.querySelectorAll('.ho-item[data-item="Application iPhone"], .ho-item[data-item="Application Android"]'), function(b){
       var item = b.closest('li');
       if (item) item.hidden = project !== 'Application mobile';
@@ -1010,6 +1060,6 @@ footer details p{color:#8fa3b8;font-size:13.5px;padding:0 16px 14px}
   a.addEventListener('click', function(){ if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash; });
 });
 </script>
-<script src="../assets/quote-prefill.js?v=2"></script>
+<script src="../assets/quote-prefill.js?v=3"></script>
 </body>
 </html>

@@ -7,5 +7,5 @@ test('app and payment options use the checked ranges',()=>{
   assert.ok(js.includes(`'${label}',${lo},${hi}]`),label);
 });
 test('both quote pages load the new version',()=>{
- for(const f of ['devis.html','en/quote.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/dzoft-estimate\.js\?v=7/);
+ for(const f of ['devis.html','en/quote.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/dzoft-estimate\.js\?v=8/);
 });

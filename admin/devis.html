@@ -173,7 +173,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=contrast-fix">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
-<link rel="stylesheet" href="editor-navigation.css?v=20261215-one-menu">
+<link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing">
 <link rel="stylesheet" href="../assets/quote-pricing.css?v=20261119-initial1">
 </head>
 <body class="dzoft-admin dzoft-editor">
@@ -246,6 +246,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <button class="add" type="button" data-preset="2">+ Application web installable</button>
       <button class="add" type="button" data-preset="3">+ Application mobile</button>
       <button class="add" type="button" data-preset="6">+ Vidéo de présentation</button>
+      <button class="add" type="button" data-preset="7">+ Plan marketing</button>
+      <button class="add" type="button" data-preset="8">+ Flyer recto</button>
+      <button class="add" type="button" data-preset="9">+ Flyer recto verso</button>
+      <button class="add" type="button" data-preset="10">+ Réseaux sociaux (mois)</button>
       <button class="add" type="button" data-preset="4">+ Suivi mensuel</button>
       <button class="add" type="button" data-preset="5">+ Ligne libre</button>
     </div>
@@ -365,7 +369,19 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     {l:'Vidéo de présentation', s:'Vidéo animée jusqu’à 30 secondes, format horizontal (16:9), fichier MP4 en haute définition.', parts:[
       ['Script', 'Écrit avec vous et validé avant la production', 100],
       ['Animation et montage', 'Textes, photos et écrans, à vos couleurs, avec votre logo', 300],
-      ['Musique libre de droits et deux séries de corrections', 'Corrections demandées avant le fichier final', 50]]}
+      ['Musique libre de droits et deux séries de corrections', 'Corrections demandées avant le fichier final', 50]]},
+    // Marketing (21 Dec 2026, Roland's prices: plan 300 €, flyer 150 € / 250 €, social media from 300 € a month).
+    {l:'Plan marketing', s:'Document écrit : objectifs, public visé, canaux, messages et calendrier des actions.', parts:[
+      ['Échange de cadrage', 'Votre activité, vos objectifs et votre public', 50],
+      ['Analyse et recommandations', 'Canaux, messages et concurrence locale', 150],
+      ['Plan écrit et calendrier des actions', 'Document PDF remis et présenté', 100]]},
+    {l:'Flyer recto', s:'Une face, format au choix (A5, A6…), à vos couleurs.', excl:'print', parts:[
+      ['Conception et mise en page', 'Textes, images et logo, propositions à valider', 120],
+      ['Fichier prêt à imprimer', 'PDF haute définition, aux réglages de votre imprimeur', 30]]},
+    {l:'Flyer recto verso', s:'Deux faces, format au choix (A5, A6…), à vos couleurs.', excl:'print', parts:[
+      ['Conception et mise en page des deux faces', 'Textes, images et logo, propositions à valider', 220],
+      ['Fichier prêt à imprimer', 'PDF haute définition, aux réglages de votre imprimeur', 30]]},
+    {l:'Gestion des réseaux sociaux', s:'Publications et réponses selon le rythme fixé dans ce devis. Budget publicitaire non compris.', u:'mois', p:300, excl:'ads'}
   ];
   // Which stores the mobile app goes to: heading, development detail, publication line.
   var PLATFORMS = {
@@ -601,9 +617,16 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var lines = exclLines();
     if (lines.indexOf(VIDEO_EXCL) < 0) { lines.push(VIDEO_EXCL); $('excl').innerText = lines.join('\n'); $('excl').dispatchEvent(new Event('input', { bubbles: true })); }
   }
+  // Marketing: what the price never covers is written in « Ce devis ne comprend pas » once.
+  var MARKETING_EXCL = {print: 'L’impression des flyers et les frais d’envoi', ads: 'Le budget publicitaire (payé directement aux plateformes)'};
+  function addExcl(line){
+    var lines = exclLines();
+    if (lines.indexOf(line) < 0) { lines.push(line); $('excl').innerText = lines.join('\n'); $('excl').dispatchEvent(new Event('input', { bubbles: true })); }
+  }
   function addPreset(k, pf){
     var p = PRESETS[k];
     if (p.l === 'Vidéo de présentation') videoTerms();
+    if (p.excl) addExcl(MARKETING_EXCL[p.excl]);
     if (p.parts) {
       var at = state.lines.length;
       state.lines.push({h: 1, l: p.l, s: p.s, pf: p.pf});
@@ -705,7 +728,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     'La rédaction des textes et la création des visuels',
     'Les textes juridiques et leur validation par un juriste',
     'La maintenance après la période de corrections',
-    'Toute modification après la remise du fichier final (nouveau devis)'
+    'Toute modification après la remise du fichier final (nouveau devis)',
+    'L’impression des flyers et les frais d’envoi',
+    'Le budget publicitaire (payé directement aux plateformes)'
   ];
   function exclLines(){ return ($('excl').innerText || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean); }
   function syncExcl(){
@@ -934,6 +959,6 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 </script>
-<script src="editor-navigation.js?v=20261215-one-menu"></script>
+<script src="editor-navigation.js?v=20261221-marketing"></script>
 </body>
 </html>

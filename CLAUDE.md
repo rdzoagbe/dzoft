@@ -70,6 +70,16 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Liens signés par la fonction Edge `deliverable-link` (Verify JWT coupé : compte client, lien privé sans compte ou propriétaire ; vérifie le projet
   et le paiement), appelée par `sb.fnAny` (session si elle existe, sinon clé publique). `portal_data` ne renvoie jamais un chemin
   (`private.client_deliverables`). Tests `tests/deliverables.{test.cjs,sql}`, e2e `client-deliverables.spec.mjs` et « Livrables ».
+- Marketing (21 déc. 2026, demande de Roland, prix choisis par lui : plan marketing 300 €, flyer recto 150 €, recto verso 250 €, gestion des réseaux
+  sociaux dès 300 €/mois) : septième type de projet « Marketing » sur `devis.html` / `en/quote.html` (`MARKETING_GROUPS` dans `assets/dzoft-estimate.js` :
+  objectif et projet concerné, qui ne changent aucun prix ; options cochées ; le mensuel est affiché à part, jamais ajouté au total). La zone d’idée
+  demande « Votre vision du projet » ; précisions `#marketing-brief` (public visé, canaux, budget publicitaire payé aux plateformes, pages actuelles),
+  lignes regroupées sous « Marketing » dans l’admin. Carte Marketing dans Services (FR/EN, `devis.html#type=marketing`). Flyer = fichier prêt à imprimer :
+  impression et budget publicitaire jamais compris. Admin : 8e entrée de menu « Marketing » (`#/marketing`, vue `marketing`, lecture seule) = « Comment
+  procéder », demandes Marketing et Vidéo avec leur brief et « Créer le devis », devis qui contiennent une ligne marketing ou vidéo. Éditeur de devis :
+  « + Plan marketing », « + Flyer recto », « + Flyer recto verso », « + Réseaux sociaux (mois) » (`PRESETS[7–10]`), qui ajoutent aussi l’impression ou le
+  budget publicitaire à « Ce devis ne comprend pas ». Les CGV (article 2) ne citent pas encore le marketing : à compléter avec l’accord de Roland.
+  Livrables : MP4 seulement pour l’instant (un flyer PDF bloqué jusqu’au paiement demande de changer le bucket). Tests `tests/marketing.test.cjs`, e2e « Marketing ».
 - CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
   « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
@@ -172,7 +182,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Tableau de bord (17 nov. 2026) : chiffres (déjà encaissé dont ce mois-ci, reste à encaisser dont annoncé par le client,
   prêt à facturer = suppléments signés terminés sans facture, total des contrats, projets en cours), « Projets en cours » et « À faire » ;
   plus de « Dossier sélectionné » ni de « Raccourcis » (les outils d’un projet sont dans le projet).
-  Menu à 7 entrées (17 nov. 2026, choix de Roland) : Tableau de bord, Clients, Devis, Projets, Comptabilité, Messages, Paramètres,
+  Menu à 7 entrées (17 nov. 2026, choix de Roland ; 8 depuis le 21 déc. 2026 avec Marketing, après Projets) : Tableau de bord, Clients, Devis, Projets, Comptabilité, Messages, Paramètres,
   identique partout (`workspace-nav-v6.js`, `editor-navigation.js`, menu de l’app installée) ; dans un projet, « Projets » est l’entrée active
   et les rubriques du projet sont ses onglets. Catalogue s’ouvre depuis Devis (« Catalogue et tarifs »). Anciennes adresses redirigées
   (`OLD_ROUTES` : paiements et factures → comptabilite, rapports → tableau-de-bord, journal et documents → projets).
