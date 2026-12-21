@@ -2354,3 +2354,21 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  await expect(page.locator('#yl-console')).toContainText('Ce commerce n’existe pas ou n’existe plus.');
  expect(errors).toEqual([]);
 });
+
+test('Quote editor: « + Vidéo de présentation » sets « no change after the final file »',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ const fix=page.locator('[data-k="fix"]');
+ await expect(fix).toBeVisible();
+ await fix.fill('Gratuites pendant 1 mois après la livraison');
+ await page.locator('.add[data-preset="6"]').click();
+ await expect(fix).toHaveValue('Deux séries de corrections avant le fichier final ; aucune après sa remise');
+ await expect(page.locator('#excl')).toContainText('Toute modification après la remise du fichier final (nouveau devis)');
+ // a second video does not add the line twice, and Roland's own wording is never overwritten
+ await fix.fill('Trois séries de corrections');
+ await page.locator('.add[data-preset="6"]').click();
+ await expect(fix).toHaveValue('Trois séries de corrections');
+ expect((await page.locator('#excl').innerText()).split('Toute modification après la remise').length-1).toBe(1);
+ expect(errors).toEqual([]);
+});
