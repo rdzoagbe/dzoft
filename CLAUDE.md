@@ -78,7 +78,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   impression et budget publicitaire jamais compris. Admin : 8e entrée de menu « Marketing » (`#/marketing`, vue `marketing`, lecture seule) = « Comment
   procéder », demandes Marketing et Vidéo avec leur brief et « Créer le devis », devis qui contiennent une ligne marketing ou vidéo. Éditeur de devis :
   « + Plan marketing », « + Flyer recto », « + Flyer recto verso », « + Réseaux sociaux (mois) » (`PRESETS[7–10]`), qui ajoutent aussi l’impression ou le
-  budget publicitaire à « Ce devis ne comprend pas ». Les CGV (article 2) ne citent pas encore le marketing : à compléter avec l’accord de Roland.
+  budget publicitaire à « Ce devis ne comprend pas ». CGV 2027-01 complétées le 21 déc. 2026 (demande de Roland, même version : aucun devis signé sous la 2027-01) : article 2 (marketing, aucun résultat
+  garanti, contenus validés par le client, comptes à son nom, budget publicitaire et impression non compris, décisions des plateformes) et article 11
+  (flyers, plans marketing, publications), FR/EN, test `tests/cgv-marketing.test.cjs`.
   Livrables : MP4 seulement pour l’instant (un flyer PDF bloqué jusqu’au paiement demande de changer le bucket). Tests `tests/marketing.test.cjs`, e2e « Marketing ».
 - CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
   « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
