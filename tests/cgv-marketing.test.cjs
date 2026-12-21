@@ -17,6 +17,10 @@ test('article 2 covers marketing, with no promised result, in French and English
 test('article 11 assigns flyers, plans and posts after full payment; the date is shown',()=>{
   assert.match(read('cgv.html'),/\(code, maquettes, éléments graphiques, vidéos, flyers, plans marketing, publications\)/);
   assert.match(read('en/cgv.html'),/\(code, mock-ups, graphic elements, videos, flyers, marketing plans, posts\)/);
-  assert.match(read('cgv.html'),/Version 2027-01 · en vigueur depuis le 13 décembre 2026 · articles 2 et 11 complétés le 17 décembre 2026 \(vidéos de présentation\) et le 21 décembre 2026 \(marketing\)/);
-  assert.match(read('en/cgv.html'),/and on 21 December 2026 \(marketing\)/);
+  assert.match(read('cgv.html'),/Version 2027-01 · en vigueur depuis le 13 décembre 2026 · articles 2 et 11 complétés le 17 décembre 2026 \(vidéos de présentation\), articles 2, 11 et 12 le 21 décembre 2026 \(marketing\)/);
+  assert.match(read('en/cgv.html'),/articles 2, 11 and 12 on 21 December 2026 \(marketing\)/);
+});
+test('article 12: monthly social media management has the same rules as monthly support (Roland, 21 Dec 2026)',()=>{
+  assert.match(read('cgv.html'),/La gestion des réseaux sociaux suit les mêmes règles : elle est optionnelle et sans engagement de durée, payable chaque mois, et peut être arrêtée à tout moment par le client ou par DZOFT, avec effet à la fin du mois en cours\./);
+  assert.match(read('en/cgv.html'),/Social media management follows the same rules: it is optional and has no minimum term, is payable monthly, and may be stopped at any time by the client or by DZOFT, taking effect at the end of the current month\./);
 });
