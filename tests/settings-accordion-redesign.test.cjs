@@ -13,7 +13,7 @@ test('redesigned Settings has visible language card and five collapsed groups (N
  assert.match(settings,/class="settings-language-intro"/);
  assert.match(settings,/class="lang-switch-app settings-language-switch"/);
  const folds=[...settings.matchAll(/<details class="settings-fold" id="([^"]+)" name="dzoft-settings">/g)].map(m=>m[1]);
- assert.deepEqual(folds,['settings-security','settings-push','settings-payment','settings-backup','settings-legal']);
+ assert.deepEqual(folds,['settings-security','settings-install','settings-push','settings-payment','settings-backup','settings-legal']);
  assert.doesNotMatch(settings,/<details class="settings-fold"[^>]*\bopen\b/);
  assert.ok(settings.indexOf('admin-language-settings')<settings.indexOf('settings-security'));
  assert.ok(settings.indexOf('settings-security')<settings.indexOf('settings-payment'));

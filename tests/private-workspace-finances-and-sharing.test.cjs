@@ -74,15 +74,13 @@ test('only Settings changes private workspace language across all admin pages',(
  assert.match(project,/dzoft-language\.js\?v=/);
 });
 
-test('logout is in account menu and installation prompts stay hidden',()=>{
+test('logout is in account menu and the header has no install button',()=>{
  const home=read('admin/index.html'),menu=read('admin/simplified-ui.js'),pwa=read('admin/installed-app-menu.js'),css=read('admin/workspace-epuree.css');
  assert.match(menu,/data-extra="logout"/);
  assert.match(menu,/data-extra="site"/);
  assert.match(menu,/document\.getElementById\('b-out'\)/);
  assert.match(pwa,/action:'logout'/);
- assert.match(home,/id="b-install"[^>]*hidden/);
- assert.match(home,/id="l-install"[^>]*hidden/);
- assert.match(home,/var show = function\(\)\{ btns\.forEach\(function\(b\)\{ b\.hidden = true; \}\); \};/);
+ assert.doesNotMatch(home,/[bl]-install/); // installing lives in Paramètres (tests/install-app.test.cjs)
  assert.match(css,/#app \.top \.in #b-out/);
  assert.match(css,/#app \.top \.workspace-more\{display:block/);
  new vm.Script(menu,{filename:'admin/simplified-ui.js'});
