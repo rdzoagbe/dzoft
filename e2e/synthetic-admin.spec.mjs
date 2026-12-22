@@ -541,7 +541,6 @@ test('Financial dashboard shows actual receipts and outstanding money separately
  await expect(panel).toContainText(/Reçu et confirmé|Received and verified/);
  await expect(panel).toContainText(/Reste à encaisser|Still outstanding/);
  await expect(panel).toContainText('450');
- await expect(page.locator('#app .top #b-install')).toBeHidden();
  if(testInfo.project.name.includes('desktop')){
    await expect(page.locator('#app .top #b-out')).toBeVisible();
    await expect(page.locator('#app .workspace-more')).toBeHidden();
@@ -2026,6 +2025,34 @@ test('Page translator keeps line breaks of any text it does not translate, in Fr
  expect(r.known).toBe('Record verified payment'); // the dictionary still works
  expect(r.edit).toBe('Enregistrer un encaissement vérifié'); // typed text is never rewritten
  expect(errors).toEqual([]);
+});
+
+test('Install the app from Paramètres: the browser offer is never cancelled, the button opens it, otherwise the menu steps are shown',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});
+ await page.locator('#settings-install>summary').click();
+ const box=page.locator('#install-app');
+ await expect(box).toBeVisible();
+ await expect(box.locator('[data-install]')).toHaveCount(0);
+ await expect(box).toContainText(/Dans (Chrome|Safari|Samsung Internet)/);
+ const offer=(outcome)=>page.evaluate((o)=>{
+  const e=new Event('beforeinstallprompt',{cancelable:true});
+  e.prompt=async()=>{window.__asked=(window.__asked||0)+1;};e.userChoice=Promise.resolve({outcome:o});
+  window.dispatchEvent(e);return e.defaultPrevented;
+ },outcome);
+ expect(await offer('dismissed')).toBe(false);
+ await box.locator('[data-install]').click();
+ expect(await page.evaluate(()=>window.__asked)).toBe(1);
+ await expect(box.locator('[data-install]')).toHaveCount(0);
+ await expect(box).toContainText(/Dans (Chrome|Safari|Samsung Internet)/); // refused: still a way to install
+ await offer('accepted');
+ await box.locator('[data-install]').click();
+ await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+ await expect(box).toContainText('App installée');
+ await page.evaluate(()=>{document.documentElement.lang='en';});
+ await expect(page.locator('#settings-install')).toContainText('Install the app');
+ await expect(box).toContainText('App installed');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('Notifications in Paramètres: turn on asks permission first, registers this device, test and turn off, nothing secret in the page',async({page})=>{

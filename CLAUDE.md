@@ -82,7 +82,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   garanti, contenus validés par le client, comptes à son nom, budget publicitaire et impression non compris, décisions des plateformes) et article 11
   (flyers, plans marketing, publications), puis article 12 (même jour, choix de Roland : la gestion des réseaux sociaux suit les règles du
   suivi mensuel, sans engagement, arrêt en fin de mois), FR/EN, test `tests/cgv-marketing.test.cjs`.
-  Livrables : MP4 seulement pour l’instant (un flyer PDF bloqué jusqu’au paiement demande de changer le bucket). Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+  Tests `tests/marketing.test.cjs`, e2e « Marketing ».
 - Calculateur, Catalogue et espace client (21 déc. 2026, demande de Roland) : « Calculateur du devis initial » (`admin/devis.html`) propose aussi
   « Vidéo de présentation » (450 €, `PRESETS[6]`, règle « rien après le fichier final ») et « Marketing » (0 €, simple titre, prestations prises dans
   le Catalogue ; un flyer ajoute « impression non comprise »). Catalogue (`settings.price_blocks`, vide jusque-là) rempli dans la base avec les seuls
@@ -187,8 +187,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   L’assistant le prépare à la fin d’un travail, à partir du journal ; la fiche pré-remplit « Publier une avancée » et propose les étapes.
   Rien ne part au client sans le bouton « Publier et notifier » ni « Ajouter ces étapes » (test `tests/project-journal.test.cjs`).
   Admin installable sur téléphone (PWA, 10 nov. 2026) : `admin/manifest.webmanifest`, `admin/icons/`,
-  `admin/sw.js` (portée `/dzoft/admin/`, ne met AUCUNE donnée Supabase en cache, seulement `admin/offline.html`),
-  bouton « Installer l’app » affiché quand le navigateur le propose.
+  `admin/sw.js` (portée `/admin/`, ne met AUCUNE donnée Supabase en cache, seulement `admin/offline.html`).
+  Installation (22 déc. 2026, Roland ne pouvait plus installer) : Paramètres › « Installer l’app » (`admin/install-app.js`) : bouton quand le
+  navigateur propose l’installation, sinon les étapes de son menu. Ne jamais remettre `preventDefault()` sur `beforeinstallprompt` : avec un
+  bouton masqué, il coupait toute proposition depuis le 17 nov. L’app installée à l’ancienne adresse est à désinstaller. Test `tests/install-app.test.cjs`, e2e.
   Boutons rapides du tableau de bord (17 nov. 2026) : Enregistrer un paiement (`suivi.html?q=…#billing/pay`),
   Publier une avancée (`suivi.html?q=…#work/publish`) ; un supplément (`suivi.html?q=…#billing/new-extra`) se lance uniquement par
   « + Nouveau devis ou supplément » (pas de bouton en double, 18 nov. 2026) ; ils demandent le projet s’il y en a plusieurs
