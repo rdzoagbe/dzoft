@@ -120,6 +120,8 @@ const syntheticSb = `
    return {};
   },
   fn:async(name,body)=>{window.__fnCalls=(window.__fnCalls||[]).concat([{name,body:JSON.parse(JSON.stringify(body||{}))}]);
+    if(name==='payment-reminder'){if(body.action==='preview')return {lang:body.lang||'fr',invoice_id:'unpaid-final',client:'Synthetic Test Customer',email:'demo@example.invalid',phone:'33612345678',amount:'700,00 €',number:'F-2026-0003',message:'Bonjour, la facture est en pièce jointe (PDF).',has_pdf:true,pdf:{path:'u/x/i.pdf',name:'F-2026-0003.pdf'},invoices:[{id:'unpaid-final',label:'F-2026-0003'}],history:[]};
+     return body.action==='email'?{ok:true}:{ok:true,url:'https://wa.me/33612345678?text=x'};}
     if(name==='send-invoice'){if(window.__sendFails)throw Error(window.__sendFails);window.__mailed=(window.__mailed||0)+1;return {ok:true,to:body.to,logged:true};}
     if(name==='owner-push'&&body&&body.action==='key')return {public_key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
     if(name==='owner-push'&&body&&body.action==='test')return {ok:true,devices:1};
@@ -2591,4 +2593,33 @@ test('Invoice on a phone: the share menu receives the PDF itself and the message
  await d.locator('[data-share]').click();
  await expect(d.locator('[data-out]')).toContainText('Rien n’a été envoyé');
  const fit=await d.evaluate(e=>e.scrollWidth<=e.clientWidth);expect(fit).toBe(true);
+});
+
+/* 23 Dec 2026 (Roland): the reminder leaves with the invoice PDF too. */
+test('Payment reminder: the PDF goes with the e-mail, and with WhatsApp (share menu on a phone, download on a computer)',async({page},testInfo)=>{
+ const mobile=testInfo.project.name.includes('mobile');
+ await page.addInitScript(()=>{navigator.canShare=x=>!!(x&&x.files);navigator.share=async x=>{window.__shared={name:x.files[0].name,text:x.text};};});
+ await syntheticOwner(page);
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1',{waitUntil:'load'});
+ await page.evaluate(()=>{window.__chat={closed:false,close(){},location:{}};window.open=()=>window.__chat;});
+ await page.evaluate(()=>{window.DzoftReminder.open('0f1e2d3c-4b5a-4697-8877-665544332211','unpaid-final');}); // the button saves the project first, which this fixture refuses
+ const d=page.locator('#payment-reminder');
+ await expect(d.locator('[data-pdf-note]')).toContainText('Le PDF part avec le message : F-2026-0003.pdf');
+ await page.waitForTimeout(300);
+ await d.locator('[data-wa]').check();
+ const saved=mobile?null:page.waitForEvent('download');
+ await d.locator('[data-send]').click();
+ await expect(d.locator('[data-outcome]')).toContainText('E-mail envoyé au service de messagerie');
+ const sends=await page.evaluate(()=>window.__fnCalls.filter(c=>c.name==='payment-reminder'&&c.body.action!=='preview').map(c=>c.body));
+ expect(sends.map(x=>x.action)).toEqual(['email','whatsapp']);
+ expect(sends[0].attach_pdf).toBe(true);
+ if(mobile){
+  expect(await page.evaluate(()=>window.__chat.location.href)).toBeUndefined();
+  await d.locator('[data-share]').click();
+  await expect(d.locator('[data-share-out]')).toContainText('PDF remis à l’application choisie');
+  expect(await page.evaluate(()=>window.__shared)).toEqual({name:'F-2026-0003.pdf',text:'Bonjour, la facture est en pièce jointe (PDF).'});
+ }else{
+  expect((await saved).suggestedFilename()).toBe('F-2026-0003.pdf');
+  expect(await page.evaluate(()=>window.__chat.location.href)).toContain('https://wa.me/');
+ }
 });
