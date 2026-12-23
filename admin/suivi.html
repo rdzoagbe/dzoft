@@ -1250,7 +1250,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     if (C && !C.user_id) params.set('inscription', '1');
     return sb.PORTAL + '?' + params.toString();
   }
-  /* 24 Dec 2026: the PDF goes with the message; the client area is where they find it again. */
+  /* 23 Dec 2026: the PDF goes with the message; the client area is where they find it again. */
   function invoiceMessage(x, lang){
     var en = lang === 'en', amount = new Intl.NumberFormat(en ? 'en-GB' : 'fr-FR', { style:'currency', currency:'EUR' }).format(Math.round((+x.amt || 0) * 100) / 100);
     var name = first(C && C.nom);
@@ -1352,7 +1352,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     };
     d.showModal();
   }
-  /* One window, one message, the PDF always with it (24 Dec 2026, Roland's request). Nothing leaves without his tap:
+  /* One window, one message, the PDF always with it (23 Dec 2026, Roland's request). Nothing leaves without his tap:
      - e-mail: « Envoyer avec le PDF » (Edge function send-invoice: PDF attached, hidden copy to him), Hotmail draft in second;
      - phone: the share menu gets the PDF itself (WhatsApp, SMS…); a site cannot choose the contact, so he does;
      - computer: the PDF is downloaded and the WhatsApp chat opens with the message; he drops the PDF in it. */
@@ -1897,7 +1897,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-follow.js?v=20261215-money2&en=20261223" defer></script>
 <script src="feature-told.js?v=20261215" defer></script>
 <script src="feature-progress.js?v=20261215-told&en=20261223" defer></script>
-<script src="project-activity.js?v=20261215-approval&inv=20261224" defer></script>
+<script src="project-activity.js?v=20261215-approval&inv=20261223" defer></script>
 <script src="deliverables.js?v=20261221" defer></script>
 <script src="message-draft.js?v=20261215-features&en=20261223" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>

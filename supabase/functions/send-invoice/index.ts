@@ -1,4 +1,4 @@
-// Invoice e-mail with its PDF attached (24 Dec 2026, Roland's request). Owner only, second factor required.
+// Invoice e-mail with its PDF attached (23 Dec 2026, Roland's request). Owner only, second factor required.
 // The text is the one Roland read in the window; the invoice, its number and its PDF always come from the stored records.
 // Roland gets a hidden copy. Each send is written in public.notifications (kind « invoice_email »).
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";

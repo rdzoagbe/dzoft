@@ -392,7 +392,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   propose l’e-mail (PDF archivé + copie de Roland, file d’envoi habituelle) et/ou WhatsApp (message prêt, FR/EN, lien vers la facture
   dans l’espace client, Roland appuie sur Envoyer) ; rien ne part sans « Envoyer ». « Relancer le paiement (e-mail ou WhatsApp) » est
   aussi visible sur chaque facture impayée. Test e2e « Invoice send window ».
-  Facture en PDF avec le message (24 déc. 2026, demande de Roland ; remplace les brouillons sans pièce jointe du 18 nov.) : « Envoyer la facture (PDF) »,
+  Facture en PDF avec le message (23 déc. 2026, demande de Roland ; remplace les brouillons sans pièce jointe du 18 nov.) : « Envoyer la facture (PDF) »,
   un seul message modifiable (« en pièce jointe (PDF) », puis « Vous pouvez aussi la retrouver dans votre espace client » et le lien). E-mail :
   « Envoyer l’e-mail avec le PDF » = fonction Edge `send-invoice` (Verify JWT, propriétaire + second facteur ; PDF archivé vérifié avant tout envoi, copie
   cachée à Roland, une clé par appui = jamais deux envois, journal `notifications` kind `invoice_email`, état sous la facture et « Fil du projet ») ;

@@ -87,7 +87,7 @@ function items(){
  // Payment reminders (15 Dec 2026): e-mail sent or WhatsApp prepared, from notifications.ref « payment:<quote>:<invoice>:<channel> ».
  var invs=Array.isArray(q.invoices)?q.invoices:[];
  (Array.isArray(d.sent)?d.sent:[]).forEach(function(n){
-  // Invoice sent by e-mail with its PDF (24 Dec 2026): « invoice:<quote>:<invoice>:email ».
+  // Invoice sent by e-mail with its PDF (23 Dec 2026): « invoice:<quote>:<invoice>:email ».
   if(n&&n.kind==='invoice_email'){var ip=String(n.ref||'').split(':'),it=stamp(n.created_at);if(ip[0]!=='invoice'||ip[1]!==q.id||!it)return;
    var sentInv=invs.filter(function(x){return x&&x.id===ip[2];})[0];
    out.push({t:it,kind:'money',label:tr('Facture','Invoice'),text:tr('Facture envoyée par e-mail avec son PDF','Invoice sent by email with its PDF')+(sentInv?' · '+(sentInv.num||sentInv.n||''):'')});return;}

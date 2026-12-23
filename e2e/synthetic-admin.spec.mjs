@@ -2528,7 +2528,7 @@ test('Quote editor in English: buttons are translated, the quote the client sign
  await expect(page.locator('#lines select option:checked').last()).toHaveText(/^(forfait|unité|jour|mois)$/);
 });
 
-/* 24 Dec 2026 (Roland): the invoice leaves as a PDF, the client area is the second way to find it. */
+/* 23 Dec 2026 (Roland): the invoice leaves as a PDF, the client area is the second way to find it. */
 async function openInvoiceWindow(page,query=''){
  await syntheticOwner(page);
  await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1'+query,{waitUntil:'load'});
