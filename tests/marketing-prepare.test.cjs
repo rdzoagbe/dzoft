@@ -44,12 +44,14 @@ test('the new number counts quotes in the bin; the message follows the client’
  assert.match(P.message({lang:'en',name:'Sam Example',services:['flyer2']}),/^Hello Sam,[\s\S]*a flyer/);
  assert.match(P.message({name:'Camille Exemple',services:['video','social']}),/une vidéo de présentation et la gestion de vos réseaux sociaux/);
 });
-test('one write only (the new draft), and the link never reaches the client',()=>{
- assert.deepEqual([...src.matchAll(/sb\.(insert|update|remove|rpc|fn)\(/g)].map(m=>m[1]),['insert']);
+test('two writes only (the new draft, the private direction), and the link never reaches the client',()=>{
+ assert.deepEqual([...src.matchAll(/sb\.(insert|update|remove|rpc|fn)\(/g)].map(m=>m[1]).sort(),['insert','update']);
+ assert.match(src,/sb\.update\('quotes',H\.quote\.id,\{video_direction:keep\}\)/,'the direction alone, on the new quote');
  assert.doesNotMatch(read('admin/linked-quotes.js'),/sb\.(insert|update|remove|rpc|fn)\(/);
+ for(const page of ['espace/index.html','admin/devis.html','assets/dzoft-documents.js'])assert.doesNotMatch(read(page),/video_direction/,page);
  assert.doesNotMatch(read('espace/index.html'),/source_quote_id/);
  const sql=read('supabase/schema.sql'),i=sql.indexOf('function public.portal_data(');
- assert.doesNotMatch(sql.slice(i,sql.indexOf('$function$\n;',i)),/source_quote_id/);
+ assert.doesNotMatch(sql.slice(i,sql.indexOf('$function$\n;',i)),/source_quote_id|video_direction/);
 });
 test('Catalogue: the base video is not offered twice, a monthly price is never a one-off',()=>{
  const Q=require('../assets/quote-pricing.js');

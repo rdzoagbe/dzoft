@@ -250,6 +250,7 @@ body.dzoft-admin .mkp-services b{white-space:nowrap;font-weight:650}
 body.dzoft-admin #mkp-dialog .mkp-total{margin:12px 0 0;font-size:14px;font-weight:650;color:#16204a}
 body.dzoft-admin .mkp-private{margin-top:18px;padding:14px;border-radius:12px;background:#f4f6ff;border:1px solid #dfe5fb}
 body.dzoft-admin .mkp-private p{margin:0 0 8px}
+body.dzoft-admin .mkp-private .mkp-saved{margin:10px 0 0;font-size:14px;font-weight:600;min-height:1.4em}
 body.dzoft-admin #mkp-dialog a.btn{text-decoration:none}
 @media (max-width:560px){body.dzoft-admin #mkp-dialog .sd-pick-actions{flex-wrap:wrap}body.dzoft-admin #mkp-dialog .sd-pick-actions .btn{flex:1 1 auto;text-align:center}}
 body.dzoft-admin .mkp-video{margin:0 0 6px;padding:4px 12px 8px 30px;background:#f7f8fd;border-radius:0 0 10px 10px}
