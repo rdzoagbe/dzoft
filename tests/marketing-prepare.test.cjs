@@ -8,7 +8,7 @@ const P=ctx.DzoftMarketingPrepare,plain=x=>JSON.parse(JSON.stringify(x));
 const blocks=[{label:'Vidéo de présentation',price:450},{label:'Flyer recto',price:150},{label:'Flyer recto verso',price:250},{label:'Plan marketing',price:300},{label:'Gestion des réseaux sociaux',price:300,unit:'mois'}];
 const project={id:'p1',numero:'D-TEST-1',client_id:'c1',accepted_at:'2026-11-02T10:00:00Z',steps:[{done:true}],data:{f:{cname:'Mauvaise version'},lines:[]},
  accepted_data:{f:{cname:'Camille Exemple',caddr:'2 rue Fictive',myaddr:'1 rue Inventée',desc:'Appli de Camille Exemple, 06 11 22 33 44, camille@example.com : réserver un créneau et payer 99 €.'},lines:[{h:1,l:'Application mobile'},{l:'Écrans',q:1,p:500}]}};
-const make=(services,blk)=>plain(P.draft({project,client:{nom:'Camille Exemple',email:'camille@example.com',phone:'+33 6 11 22 33 44'},services,blocks:blk||blocks,summary:'Résumé',number:'D-TEST-2',now:new Date('2026-12-23T12:00:00Z')}));
+const make=(services,blk,pick)=>plain(P.draft({...(pick||{}),project,client:{nom:'Camille Exemple',email:'camille@example.com',phone:'+33 6 11 22 33 44'},services,blocks:blk||blocks,summary:'Résumé',number:'D-TEST-2',now:new Date('2026-12-23T12:00:00Z')}));
 
 test('the draft follows the Catalogue, the payment rule and the usual exclusions',()=>{
  const v=make(['video']);
@@ -58,4 +58,26 @@ test('Catalogue: the base video is not offered twice, a monthly price is never a
  assert.match(read('assets/quote-pricing.js'),/normalize\(x\.label\)!==base/);
  assert.match(read('assets/change-requests.js'),/blocks=allBlocks\.filter\(function\(x\)\{return x\.unit!=='mois';\}\)/);
  assert.match(read('assets/change-requests.js'),/addBlocks\(fresh\)/,'saving a price from an extra keeps the monthly items');
+});
+
+test('only what is ticked goes into the quote: parts of the video and Catalogue options',()=>{
+ const all=blocks.concat([{label:'Version verticale (Instagram, TikTok, Stories)',price:100},{label:'Durée jusqu’à 60 secondes (vidéo animée)',price:300}]);
+ const names=v=>v.data.lines.filter(l=>!l.h).map(l=>l.l);
+ const base=make(['video'],all);
+ assert.deepEqual(names(base),['Script','Animation et montage','Musique libre de droits et deux séries de corrections'],'no option is ever added by itself');
+ const v=make(['video'],all,{parts:['edit','music'],options:['vertical']});
+ assert.deepEqual(names(v),['Animation et montage','Musique libre de droits et deux séries de corrections','Version verticale (Instagram, TikTok, Stories)']);
+ assert.equal(v.total,450);assert.doesNotMatch(JSON.stringify(v.data.lines),/[Ss]cript/,'an unticked part is not described anywhere');
+ const long=make(['video'],all,{options:['s60']});
+ assert.equal(long.total,750);assert.doesNotMatch(long.data.lines[0].s,/30 secondes/);
+ assert.deepEqual(plain(P.videoFacts({data:long.data})),{seconds:60,vertical:false});
+ assert.match(P.videoDirection(project,true,{seconds:60,vertical:true}),/^Create a 60-second[^\n]*9:16/);
+ assert.throws(()=>make(['video'],all,{options:['voice']}),/Catalogue/);
+ assert.deepEqual(names(make(['video','plan'],all,{parts:[],options:[]})),['Plan marketing'],'nothing ticked in the video: no empty title');
+});
+test('the parts of the video are those of the quote editor',()=>{
+ const ed=read('admin/devis.html');
+ for(const x of P.parts)assert.ok(ed.includes("['"+x.l+"', '"+x.s+"', "+x.p+"]"),x.l);
+ // Another price in the Catalogue: one line at that price, never parts that do not add up.
+ assert.deepEqual(make(['video'],[{label:'Vidéo de présentation',price:500}]).data.lines.map(l=>[l.l,l.p]),[['Vidéo de présentation',500]]);
 });

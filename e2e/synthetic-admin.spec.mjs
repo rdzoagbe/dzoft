@@ -2786,7 +2786,7 @@ test('Marketing, prepare from a project in English; the quote and the client mes
  await expect(d.locator('#mkp-message')).toHaveValue(/^Bonjour Camille/);
  const [made]=await page.evaluate(()=>window.__inserted);
  expect(made.total).toBe(450); // the monthly service is never in the one-off total
- expect(made.data.lines.map(l=>[l.l,l.u,l.p])).toEqual([['Vidéo de présentation','forfait',450],['Gestion des réseaux sociaux','mois',300]]);
+ expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',100],['Animation et montage','forfait',300],['Musique libre de droits et deux séries de corrections','forfait',50],['Gestion des réseaux sociaux','mois',300]]);
 });
 test('Linked quotes: the project names its quotes, and the quote names its project',async({page})=>{
  await syntheticOwner(page);
@@ -2800,4 +2800,22 @@ test('Linked quotes: the project names its quotes, and the quote names its proje
  expect(Math.abs(bar-sheet)).toBeLessThan(3); // aligned with the quote, not under the menu
  await page.emulateMedia({media:'print'});
  await expect(page.locator('#linked-quotes')).toBeHidden(); // never on paper
+});
+
+/* 23 Dec 2026 (Roland): « I need to be able to choose the options ». */
+test('Marketing, prepare from a project: the owner ticks each part and option of the video, nothing is added for them',async({page})=>{
+ const d=await openPrepare(page);
+ await expect(d.locator('#mkp-video')).toBeHidden();
+ await d.locator('[data-service="video"]').check();
+ await expect(d.locator('#mkp-video')).toBeVisible();
+ await expect(d.locator('[data-option]:checked')).toHaveCount(0);
+ await d.locator('[data-part="script"]').uncheck();
+ await expect(d.locator('#mkp-total')).toContainText('350,00');
+ await d.locator('[data-option="vertical"]').check();
+ await expect(d.locator('#mkp-total')).toContainText('450,00');
+ expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ await d.locator('[data-mkp="create"]').click();
+ await expect(d.locator('#mkp-prompt')).toHaveValue(/9:16/);
+ const [made]=await page.evaluate(()=>window.__inserted);
+ expect(made.data.lines.filter(l=>!l.h).map(l=>l.l)).toEqual(['Animation et montage','Musique libre de droits et deux séries de corrections','Version verticale (Instagram, TikTok, Stories)']);
 });

@@ -21,6 +21,22 @@ var SERVICES=[
  {id:'plan',label:'Plan marketing',en:'Marketing plan'},
  {id:'social',label:'Gestion des réseaux sociaux',en:'Social media management',month:true}
 ];
+/* Inside a video (23 Dec 2026, Roland: « I need to be able to choose the options »): the parts of the base price and the
+   options of the Catalogue, each with its own box. Only what is ticked goes into the quote. The parts are those of the quote
+   editor; they are offered one by one only while they add up to the Catalogue price, else the video is one line. */
+var PARTS=[
+ {id:'script',l:'Script',s:'Écrit avec vous et validé avant la production',p:100,en:'Script'},
+ {id:'edit',l:'Animation et montage',s:'Textes, photos et écrans, à vos couleurs, avec votre logo',p:300,en:'Animation and editing'},
+ {id:'music',l:'Musique libre de droits et deux séries de corrections',s:'Corrections demandées avant le fichier final',p:50,en:'Royalty-free music and two rounds of corrections'}
+];
+var OPTIONS=[
+ {id:'vertical',label:'Version verticale (Instagram, TikTok, Stories)',en:'Vertical version (Instagram, TikTok, Stories)'},
+ {id:'english',label:'Version anglaise',en:'English version'},
+ {id:'voice',label:'Voix off',en:'Voice-over'},
+ {id:'subs',label:'Sous-titres',en:'Subtitles'},
+ {id:'s60',label:'Durée jusqu’à 60 secondes (vidéo animée)',en:'Up to 60 seconds instead of 30',group:'len'},
+ {id:'s90',label:'Durée jusqu’à 90 secondes (vidéo animée)',en:'Up to 90 seconds instead of 30',group:'len'}
+];
 /* Same sentences as the quote editor (admin/devis.html): tests/marketing-prepare.test.cjs keeps them equal. */
 var FIX='Gratuites pendant 1 mois après la livraison',VIDEO_FIX='Deux séries de corrections avant le fichier final ; aucune après sa remise';
 var EXCL={video:'Toute modification après la remise du fichier final (nouveau devis)',print:'L’impression des flyers et les frais d’envoi',ads:'Le budget publicitaire (payé directement aux plateformes)'};
@@ -50,7 +66,22 @@ function summary(q){
 /* ---- the draft ---- */
 function find(blocks,label){var n=plain(label);return (blocks||[]).filter(function(b){return b&&plain(b.label)===n&&b.price!==''&&b.price!=null&&Number(b.price)>=0;})[0]||null;}
 function chosen(ids){return SERVICES.filter(function(s){return ids.indexOf(s.id)>=0;});}
-function lines(ids,blocks){
+function hasParts(blocks){var b=find(blocks,'Vidéo de présentation');return !!b&&Number(b.price)===PARTS.reduce(function(n,x){return n+x.p;},0);}
+function videoLines(blocks,pick){
+ var parts=pick&&pick.parts||PARTS.map(function(x){return x.id;}),options=pick&&pick.options||[],long=options.indexOf('s60')>=0||options.indexOf('s90')>=0,out;
+ if(hasParts(blocks)){
+  out=[{h:1,l:'Vidéo de présentation',s:'Vidéo animée'+(long?'':' jusqu’à 30 secondes')+', format horizontal (16:9), fichier MP4 en haute définition.',qpBase:'video'}];
+  PARTS.forEach(function(x){if(parts.indexOf(x.id)>=0)out.push({l:x.l,s:x.s,q:1,u:'forfait',p:x.p,o:false});});
+ }else out=lines(['video'],blocks,null,true);
+ OPTIONS.forEach(function(x){
+  if(options.indexOf(x.id)<0)return;
+  var b=find(blocks,x.label);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+x.label);
+  out.push({l:x.label,s:String(b.description||''),q:1,u:'forfait',p:Number(b.price),o:false});
+ });
+ return out.length===1&&out[0].h?[]:out; // nothing ticked inside the video: no empty title
+}
+function lines(ids,blocks,pick,whole){
+ if(!whole&&ids.indexOf('video')>=0)return videoLines(blocks,pick).concat(lines(ids.filter(function(x){return x!=='video';}),blocks,null,true));
  return chosen(ids).map(function(s){
   var b=find(blocks,s.label);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+s.label);
   var l={l:s.label,s:String(b.description||''),q:1,u:s.month?'mois':'forfait',p:Number(b.price),o:false};
@@ -58,14 +89,14 @@ function lines(ids,blocks){
   return l;
  });
 }
-function totals(ls){var once=0,month=0;ls.forEach(function(l){if(l.u==='mois')month+=l.p*l.q;else once+=l.p*l.q;});return {once:round(once),month:round(month)};}
+function totals(ls){var once=0,month=0;ls.forEach(function(l){if(l.h)return;if(l.u==='mois')month+=l.p*l.q;else once+=l.p*l.q;});return {once:round(once),month:round(month)};}
 function nextNumber(rows,year){
  var max=0;(rows||[]).forEach(function(q){var m=/^D-(\d{4})-(\d+)$/.exec(q.numero||'');if(m&&+m[1]===year)max=Math.max(max,+m[2]);});
  return 'D-'+year+'-'+String(max+1).padStart(3,'0');
 }
 function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function draft(o){
- var q=o.project,c=o.client||{},old=signed(q).f||{},ls=lines(o.services,o.blocks),t=totals(ls),now=o.now||new Date(),end=new Date(now);end.setDate(end.getDate()+30);
+ var q=o.project,c=o.client||{},old=signed(q).f||{},ls=lines(o.services,o.blocks,{parts:o.parts,options:o.options}),t=totals(ls),now=o.now||new Date(),end=new Date(now);end.setDate(end.getDate()+30);
  var mail=c.email||(String(c.contact||'').indexOf('@')>0?c.contact:''),tel=c.phone||(String(c.contact||'').indexOf('@')<0?c.contact:'');
  var contact=[mail,tel].map(function(x){return String(x||'').trim();}).filter(Boolean).join(' · ')||old.ccontact||'';
  var has=function(id){return o.services.indexOf(id)>=0;},onlyMonthly=!t.once&&t.month>0,pay=payment(t.once);
@@ -100,7 +131,13 @@ var THEMES=[
  [/compte|inscription|connexion/,'on crée son compte en quelques secondes','an account is created in seconds'],
  [/photo|galerie|portfolio/,'de belles images défilent','beautiful images go by'],
  [/notification|alerte/,'une notification arrive au bon moment','a notification arrives at the right time']];
-function videoDirection(q,en){
+/* Length and formats sold in the quote, read from its own lines. */
+function videoFacts(quote){
+ var t=((quote&&signed(quote).lines)||[]).map(function(l){return plain(l&&l.l);}).join(' | ');
+ return {seconds:/90 secondes/.test(t)?90:/60 secondes/.test(t)?60:30,vertical:/version verticale/.test(t)};
+}
+function videoDirection(q,en,facts){
+ facts=facts||{seconds:30,vertical:false};
  var d=signed(q),text=plain([].concat((d.lines||[]).map(function(l){return (l&&l.l||'')+' '+(l&&l.s||'');}),d.f&&d.f.desc||'').join(' ')),heads=plain(headings(q).join(' ')||title(q)),i=en?2:1;
  var kind=KIND.filter(function(k){return k[0].test(heads);})[0]||KIND.filter(function(k){return k[0].test(text);})[0];
  var themes=THEMES.filter(function(t){return t[0].test(text);}).slice(0,4).map(function(t){return t[i];});
@@ -108,7 +145,7 @@ function videoDirection(q,en){
  var scenes=themes.map(function(t,n){return (n+3)+'. '+t.charAt(0).toUpperCase()+t.slice(1)+'.';});
  var last=themes.length+3;
  return (en?[
-  'Create a 30-second animated motion-graphics video, 16:9, 1920×1080, presenting '+(kind?kind[2]:'a digital product')+'.',
+  'Create a '+facts.seconds+'-second animated motion-graphics video, 16:9, 1920×1080'+(facts.vertical?', plus a second layout in 9:16, 1080×1920':'')+', presenting '+(kind?kind[2]:'a digital product')+'.',
   'Goal: make people want to try it. One idea per scene, smooth movement, warm and modern.','',
   'Scenes:','1. The everyday situation, before the product: a small frustration anyone recognises.','2. The product appears on a phone: the mood brightens.'].concat(scenes,[
   last+'. Closing: empty space for the logo, the slogan and where to find it.','',
@@ -116,7 +153,7 @@ function videoDirection(q,en){
   'Leave empty areas for the captions, the real screens and the logo: they are added in the edit.',
   'No real person, no real name, no address, no real user data: invented content only on the screens.',
   'No alcohol, no tobacco, no shisha, no other brand. No price, no figure, no promise of results. No generated text.']):[
-  'Crée une vidéo animée (motion design) de 30 secondes, format 16:9, 1920×1080, qui présente '+(kind?kind[1]:'un produit numérique')+'.',
+  'Crée une vidéo animée (motion design) de '+facts.seconds+' secondes, format 16:9, 1920×1080'+(facts.vertical?', avec une seconde mise en page en 9:16, 1080×1920':'')+', qui présente '+(kind?kind[1]:'un produit numérique')+'.',
   'Objectif : donner envie de l’essayer. Une idée par scène, mouvements fluides, ton chaleureux et moderne.','',
   'Scènes :','1. La situation de tous les jours, avant le produit : une petite gêne que chacun reconnaît.','2. Le produit apparaît sur un téléphone : l’ambiance s’éclaire.'].concat(scenes,[
   last+'. Fin : un espace vide pour le logo, le slogan et l’endroit où le trouver.','',
@@ -156,22 +193,34 @@ function build(){
   if(ev.target.id==='mkp-project'){var q=project();$('#mkp-summary').value=q?summary(q):'';}
   var s=ev.target.dataset&&ev.target.dataset.service;
   if(s&&ev.target.checked&&/^flyer/.test(s))dlg.querySelectorAll('[data-service^="flyer"]').forEach(function(x){if(x!==ev.target)x.checked=false;});
-  if(S.mode==='form')refresh();
+  var o=ev.target.dataset&&ev.target.dataset.option;
+  if(o&&ev.target.checked&&/^s\d/.test(o))dlg.querySelectorAll('[data-option^="s6"],[data-option^="s9"]').forEach(function(x){if(x!==ev.target)x.checked=false;});
+  if(S.mode==='form'){var v=$('#mkp-video');if(v)v.hidden=picked().indexOf('video')<0;refresh();}
  });
 }
 function show(){if(!dlg.open){if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}dlg.scrollTop=0;}
 function project(){var id=$('#mkp-project').value;return S.projects.filter(function(q){return q.id===id;})[0]||null;}
 function picked(){return Array.prototype.map.call(dlg.querySelectorAll('[data-service]:checked'),function(x){return x.dataset.service;});}
+function ticked(k){return Array.prototype.map.call(dlg.querySelectorAll('[data-'+k+']:checked'),function(x){return x.dataset[k];});}
+function inside(){return {parts:ticked('part'),options:ticked('option')};}
 function clientOf(q){return S.clients.filter(function(c){return c.id===q.client_id;})[0]||null;}
 function say(t){var o=$('[data-mkp-out]');if(o)o.textContent=t||'';}
 function refresh(){
- var ids=picked(),q=project(),text=tr('Choisissez au moins une prestation.','Choose at least one service.');
- if(ids.length){
-  var t=totals(lines(ids,S.blocks)),pay=payment(t.once);
+ var ids=picked(),q=project(),text=tr('Choisissez au moins une prestation.','Choose at least one service.'),ls=ids.length?lines(ids,S.blocks,inside()):[];
+ if(ls.length){
+  var t=totals(ls),pay=payment(t.once);
   text=[t.once?tr('Total : ','Total: ')+money(t.once)+' · '+(pay.pct==='100'?tr('payé en totalité avant de commencer','paid in full before you start'):money(t.once/2)+tr(' avant de commencer, le reste à la livraison',' before you start, the rest on delivery')):'',
    t.month?money(t.month)+tr(' par mois, facturé chaque mois',' a month, invoiced every month'):''].filter(Boolean).join(' + ');
  }
- $('#mkp-total').textContent=text;$('[data-mkp="create"]').disabled=busy||!ids.length||!q;
+ $('#mkp-total').textContent=text;$('[data-mkp="create"]').disabled=busy||!ls.length||!q;
+}
+/* Shown under « Vidéo » once it is ticked. The parts of the base price start ticked; no option ever does. */
+function videoBox(){
+ var row=function(kind,x,label,price,on){return '<label><input type="checkbox" data-'+kind+'="'+x.id+'"'+(on?' checked':'')+'><span>'+esc(tr(label,x.en))+'</span><b>'+esc((kind==='option'?'+ ':'')+money(price))+'</b></label>';};
+ var opts=OPTIONS.map(function(x){var b=find(S.blocks,x.label);return b?row('option',x,x.label,b.price,false):'';}).join('');
+ return '<div class="mkp-video" id="mkp-video" hidden>'+
+  (hasParts(S.blocks)?'<p>'+esc(tr('Dans la vidéo : décochez ce que vous ne voulez pas','In the video: untick what you do not want'))+'</p>'+PARTS.map(function(x){return row('part',x,x.l,x.p,true);}).join(''):'')+
+  (opts?'<p>'+esc(tr('Options : cochez celles que le client veut','Options: tick the ones the client wants'))+'</p>'+opts:'')+'</div>';
 }
 function form(){
  S.mode='form';
@@ -180,7 +229,7 @@ function form(){
   '<label for="mkp-project">'+esc(tr('Projet du client','Client’s project'))+'</label><select id="mkp-project">'+S.projects.map(function(q){
     var c=clientOf(q)||{};return '<option value="'+esc(q.id)+'">'+esc([q.numero+(finished(q)?tr(' (terminé)',' (finished)'):''),c.nom||tr('Sans client','No client'),title(q)].filter(Boolean).join(' · '))+'</option>';}).join('')+'</select>'+
   '<fieldset class="mkp-services"><legend>'+esc(tr('Ce que veut le client','What the client wants'))+'</legend>'+SERVICES.map(function(s){
-    var b=find(S.blocks,s.label);return '<label><input type="checkbox" data-service="'+s.id+'"'+(b?'':' disabled')+'><span>'+esc(tr(s.label,s.en))+'</span><b>'+esc(b?money(b.price)+(s.month?tr(' / mois',' / month'):''):tr('prix absent du Catalogue','price missing from the Catalogue'))+'</b></label>';}).join('')+'</fieldset>'+
+    var b=find(S.blocks,s.label);return '<label><input type="checkbox" data-service="'+s.id+'"'+(b?'':' disabled')+'><span>'+esc(tr(s.label,s.en))+'</span><b>'+esc(b?money(b.price)+(s.month?tr(' / mois',' / month'):''):tr('prix absent du Catalogue','price missing from the Catalogue'))+'</b></label>'+(s.id==='video'&&b?videoBox():'');}).join('')+'</fieldset>'+
   '<label for="mkp-summary">'+esc(tr('Résumé du projet (le client le lira dans le devis)','Project summary (the client will read it in the quote, in French)'))+'</label><textarea id="mkp-summary" rows="5" maxlength="1500"></textarea>'+
   '<p id="mkp-total" class="mkp-total" role="status"></p>'+
   '<div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>'+esc(tr('Annuler','Cancel'))+'</button><button type="button" class="btn main" data-mkp="create">'+esc(tr('Créer le brouillon','Create the draft'))+'</button></div>'+
@@ -203,7 +252,7 @@ function help(quote,source,ids,created){
   '<p class="pf-out" data-mkp-out role="status"></p>'+
   '<div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>'+esc(tr('Fermer','Close'))+'</button><a class="btn main" href="'+(quote.accepted_at?'suivi':'devis')+'.html?q='+encodeURIComponent(quote.id)+'">'+esc(tr('Relire le devis','Review the quote'))+'</a></div></form>';
  $('#mkp-message').value=message({lang:c.lang,name:c.nom,services:ids});
- if(video)$('#mkp-prompt').value=videoDirection(source,isEn());
+ if(video)$('#mkp-prompt').value=videoDirection(source,isEn(),videoFacts(quote));
  show();
 }
 function copy(id,ok){
@@ -232,13 +281,13 @@ function act(kind){
 }
 var FIELDS='select=id,numero,client_id,status,shared,sent_at,accepted_at,deleted_at,steps,data,accepted_data,source_quote_id';
 function create(){
- if(busy)return;var q=project(),ids=picked(),text=$('#mkp-summary').value,sb=S.sb;if(!q||!ids.length)return;
+ if(busy)return;var q=project(),ids=picked(),text=$('#mkp-summary').value,sb=S.sb,pick=inside();if(!q||!ids.length)return;
  busy=true;refresh();say(tr('Création du brouillon…','Creating the draft…'));
  // Numbers include quotes in the bin, so a restored quote never shares its number.
  sb.select('quotes','select=id,numero,accepted_at,deleted_at').then(function(rows){
   var still=(rows||[]).filter(function(x){return x.id===q.id;})[0];
   if(!still||still.deleted_at||!still.accepted_at)throw new Error(tr('ce projet n’est plus disponible.','this project is no longer available.'));
-  return sb.insert('quotes',draft({project:q,client:clientOf(q),services:ids,blocks:S.blocks,summary:text,number:nextNumber(rows,new Date().getFullYear())}));
+  return sb.insert('quotes',draft({project:q,client:clientOf(q),services:ids,parts:pick.parts,options:pick.options,blocks:S.blocks,summary:text,number:nextNumber(rows,new Date().getFullYear())}));
  }).then(function(made){
   busy=false;document.dispatchEvent(new CustomEvent('dzoft:quote-prepared',{detail:{id:made.id}}));
   help(made,q,ids,true);
@@ -258,5 +307,5 @@ function openHelp(sb,id){
   help(q,src,servicesOf(q),false);
  });
 }
-global.DzoftMarketingPrepare={open:open,openHelp:openHelp,draft:draft,summary:summary,videoDirection:videoDirection,message:message,servicesOf:servicesOf,nextNumber:nextNumber,payment:payment,finished:finished};
+global.DzoftMarketingPrepare={open:open,openHelp:openHelp,draft:draft,summary:summary,videoDirection:videoDirection,videoFacts:videoFacts,parts:PARTS,message:message,servicesOf:servicesOf,nextNumber:nextNumber,payment:payment,finished:finished};
 })(window);
