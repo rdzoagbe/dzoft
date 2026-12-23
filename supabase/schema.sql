@@ -5025,3 +5025,10 @@ alter table public.quotes add constraint quotes_source_quote_id_fkey
 alter table public.quotes drop constraint if exists quotes_source_not_itself;
 alter table public.quotes add constraint quotes_source_not_itself check (source_quote_id is null or source_quote_id <> id);
 create index if not exists quotes_source_quote_id_idx on public.quotes (source_quote_id) where source_quote_id is not null;
+
+-- Ajouté : migration 20261223200000_quote_video_direction (direction vidéo privée, gardée avec le devis).
+alter table public.quotes add column if not exists video_direction text;
+alter table public.quotes drop constraint if exists quotes_video_direction_length;
+alter table public.quotes add constraint quotes_video_direction_length
+  check (video_direction is null or char_length(video_direction) between 1 and 8000);
+comment on column public.quotes.video_direction is 'Private video direction, written by the owner. Never returned to the client.';

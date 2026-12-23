@@ -3,7 +3,8 @@
    the client's details, a summary of the project and the Catalogue prices, linked to the project (source_quote_id).
    - The original quote, its invoices and its payments are only read, never written.
    - Nothing is sent: the draft is not shared; the message to the client is copied or opened, Roland presses Send.
-   - The video direction is private: shown here only, never saved, so it cannot reach the quote, a PDF or the client area.
+   - The video direction is private: kept in quotes.video_direction only when the owner presses « Enregistrer la direction »,
+     never in the quote's own data, so it cannot reach the quote, a PDF or the client area.
      It is written from fixed phrases only: no text typed by or about the client is ever copied into it. */
 (function(global){
 'use strict';
@@ -188,7 +189,8 @@ var $=function(s){return dlg.querySelector(s);};
 function build(){
  dlg=document.createElement('dialog');dlg.id='mkp-dialog';dlg.className='sd-pick pf-dialog';dlg.setAttribute('aria-labelledby','mkp-title');dlg.setAttribute('data-no-translate','');
  document.body.appendChild(dlg);
- dlg.addEventListener('click',function(ev){var b=ev.target.closest('[data-mkp]');if(b)act(b.dataset.mkp,b);});
+ dlg.addEventListener('click',function(ev){if(ev.target.closest('.sd-pick-actions [value="cancel"],.sd-pick-actions a')&&!mayLeave())return ev.preventDefault();var b=ev.target.closest('[data-mkp]');if(b)act(b.dataset.mkp,b);});
+ dlg.addEventListener('cancel',function(ev){if(!mayLeave())ev.preventDefault();});
  dlg.addEventListener('change',function(ev){
   if(ev.target.id==='mkp-project'){var q=project();$('#mkp-summary').value=q?summary(q):'';}
   var s=ev.target.dataset&&ev.target.dataset.service;
@@ -238,22 +240,40 @@ function form(){
  else say(tr('Aucun projet signé pour le moment.','No signed project yet.'));
  refresh();show();
 }
-/* After the draft (or later, from the list): the private direction and the message to the client. Nothing here is saved. */
+/* After the draft (or later, from the list): the private direction and the message to the client.
+   The direction is saved only on its own button; the message never is. */
 function help(quote,source,ids,created){
- S.mode='help';var c=clientOf(quote)||clientOf(source)||{};S.help={client:c,quote:quote};
+ S.mode='help';var c=clientOf(quote)||clientOf(source)||{};S.help={client:c,quote:quote,base:''};
  var video=ids.indexOf('video')>=0;
  dlg.innerHTML='<form method="dialog" novalidate><h2 id="mkp-title">'+esc(created?tr('Brouillon ','Draft ')+quote.numero+tr(' créé',' created'):tr('Idées et message · ','Ideas and message · ')+quote.numero)+'</h2>'+
   '<p class="pf-help">'+esc((created?tr('Lié au projet ','Linked to project ')+source.numero+'. ':'')+tr('Rien n’a été envoyé au client.','Nothing has been sent to the client.'))+'</p>'+
   '<label for="mkp-message">'+esc(tr('1. Message au client : demandez ses idées','1. Message to the client: ask for their ideas'))+'</label><textarea id="mkp-message" rows="9"></textarea>'+
   '<div class="pf-actions"><button type="button" class="btn line" data-mkp="copy-message">'+esc(tr('Copier le message','Copy the message'))+'</button>'+
    '<button type="button" class="btn line" data-mkp="wa">'+esc(tr('Ouvrir dans WhatsApp','Open in WhatsApp'))+'</button><button type="button" class="btn line" data-mkp="mail">'+esc(tr('Préparer l’e-mail','Prepare the email'))+'</button></div>'+
-  (video?'<div class="mkp-private"><label for="mkp-prompt">'+esc(tr('2. Direction de la vidéo · privé','2. Video direction · private'))+'</label><p>'+esc(tr('Pour vous seul : jamais dans le devis, le PDF ou l’espace client. Copiez-la, elle n’est pas enregistrée.','For you only: never in the quote, the PDF or the client area. Copy it, it is not saved.'))+'</p>'+
-   '<textarea id="mkp-prompt" rows="11"></textarea><div class="pf-actions"><button type="button" class="btn line" data-mkp="copy-prompt">'+esc(tr('Copier la direction','Copy the direction'))+'</button></div></div>':'')+
+  (video?'<div class="mkp-private"><label for="mkp-prompt">'+esc(tr('2. Direction de la vidéo · privé','2. Video direction · private'))+'</label><p>'+esc(tr('Pour vous seul : jamais dans le devis, le PDF ou l’espace client. Écrivez-y vos idées et celles du client, puis enregistrez.','For you only: never in the quote, the PDF or the client area. Add your ideas and the client’s, then save.'))+'</p>'+
+   '<textarea id="mkp-prompt" rows="11" maxlength="8000"></textarea><div class="pf-actions"><button type="button" class="btn main" data-mkp="save-prompt">'+esc(tr('Enregistrer la direction','Save the direction'))+'</button><button type="button" class="btn line" data-mkp="copy-prompt">'+esc(tr('Copier la direction','Copy the direction'))+'</button></div><p class="mkp-saved" id="mkp-saved" role="status"></p></div>':'')+
   '<p class="pf-out" data-mkp-out role="status"></p>'+
   '<div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>'+esc(tr('Fermer','Close'))+'</button><a class="btn main" href="'+(quote.accepted_at?'suivi':'devis')+'.html?q='+encodeURIComponent(quote.id)+'">'+esc(tr('Relire le devis','Review the quote'))+'</a></div></form>';
  $('#mkp-message').value=message({lang:c.lang,name:c.nom,services:ids});
- if(video)$('#mkp-prompt').value=videoDirection(source,isEn(),videoFacts(quote));
+ if(video){
+  var box=$('#mkp-prompt');box.value=quote.video_direction||videoDirection(source,isEn(),videoFacts(quote));S.help.base=box.value;
+  saved(quote.video_direction?tr('Votre version enregistrée.','Your saved version.'):tr('Proposition automatique, pas encore enregistrée.','Automatic suggestion, not saved yet.'));
+  box.addEventListener('input',function(){saved(unsaved()?tr('Modifications non enregistrées.','Changes not saved.'):'');});
+ }
  show();
+}
+function saved(t){var o=$('#mkp-saved');if(o)o.textContent=t;}
+function unsaved(){var box=S&&S.mode==='help'&&$('#mkp-prompt');return !!box&&box.value!==S.help.base;}
+/* True when the window may close: nothing typed is lost without a question. */
+function mayLeave(){return !unsaved()||global.confirm(tr('La direction a des modifications non enregistrées. Fermer sans les garder ?','The direction has changes that are not saved. Close without keeping them?'));}
+function savePrompt(){
+ var H=S.help,box=$('#mkp-prompt'),b=$('[data-mkp="save-prompt"]'),text=box.value,keep=text.trim()?text:null;
+ b.disabled=true;saved(tr('Enregistrement…','Saving…'));
+ S.sb.update('quotes',H.quote.id,{video_direction:keep}).then(function(row){
+  if(!row)throw new Error(tr('devis introuvable.','quote not found.'));
+  H.base=text;H.quote.video_direction=keep;if(S.help!==H)return;
+  saved(unsaved()?tr('Modifications non enregistrées.','Changes not saved.'):keep?tr('Direction enregistrée. Vous la retrouverez dans Marketing, avec « Idées et message ».','Direction saved. Find it again in Marketing, under “Ideas and message”.'):tr('Direction effacée : la proposition automatique reviendra à la prochaine ouverture.','Direction cleared: the automatic suggestion will come back next time.'));
+ }).catch(function(e){if(S.help===H)saved(tr('Non enregistrée : ','Not saved: ')+(e&&e.message||tr('erreur','error')));}).then(function(){b.disabled=false;});
 }
 function copy(id,ok){
  var el=$(id),done=function(){say(ok);},byHand=function(){el.focus();el.select();say(tr('Texte sélectionné : copiez-le avec Ctrl + C.','Text selected: copy it with Ctrl + C.'));};
@@ -263,6 +283,7 @@ function act(kind){
  var F=global.DzoftProjectFormLink||{};
  if(kind==='copy-message')return copy('#mkp-message',tr('Message copié.','Message copied.'));
  if(kind==='copy-prompt')return copy('#mkp-prompt',tr('Direction copiée.','Direction copied.'));
+ if(kind==='save-prompt')return savePrompt();
  if(kind==='create')return create();
  var c=S.help&&S.help.client||{},text=$('#mkp-message').value.trim();
  if(!text)return say(tr('Le message est vide.','The message is empty.'));
@@ -279,7 +300,7 @@ function act(kind){
   return say(tr('Hotmail ouvert : relisez puis appuyez sur Envoyer.','Hotmail opened: review, then press Send.'));
  }
 }
-var FIELDS='select=id,numero,client_id,status,shared,sent_at,accepted_at,deleted_at,steps,data,accepted_data,source_quote_id';
+var FIELDS='select=id,numero,client_id,status,shared,sent_at,accepted_at,deleted_at,steps,data,accepted_data,source_quote_id,video_direction';
 function create(){
  if(busy)return;var q=project(),ids=picked(),text=$('#mkp-summary').value,sb=S.sb,pick=inside();if(!q||!ids.length)return;
  busy=true;refresh();say(tr('Création du brouillon…','Creating the draft…'));

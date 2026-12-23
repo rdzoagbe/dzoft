@@ -92,9 +92,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   « Préparer depuis un projet existant » (23 déc. 2026, demande de Roland) : seul bouton en haut de la page Marketing (`admin/marketing-prepare.js`) : un projet signé
   (même terminé), les prestations, un résumé modifiable → UN devis en brouillon aux prix du Catalogue, lié au projet (`quotes.source_quote_id`, migration
   `20261223180000_quote_source_link.sql`, jamais renvoyé au client) ; le devis d’origine n’est jamais écrit et rien n’est envoyé. Ensuite (ou « Idées et message »
-  dans la liste) : message au client à envoyer soi-même et direction de la vidéo, privée, jamais enregistrée, écrite seulement avec des phrases fixes
+  dans la liste) : message au client à envoyer soi-même et direction de la vidéo, privée, proposée avec des phrases fixes
   (aucun texte ni donnée du client). Vidéo (même jour, Roland : « je dois pouvoir choisir les options ») : chaque partie des 450 € et chaque option du Catalogue a sa
-  case ; seules les parties sont cochées d’office, jamais une option, et seul ce qui est coché va dans le devis. Ne jamais remettre une ligne qu’il a retirée. Lien affiché des deux côtés par `admin/linked-quotes.js`. La liste reconnaît aussi un devis vidéo sans sa ligne de titre
+  case ; seules les parties sont cochées d’office, jamais une option, et seul ce qui est coché va dans le devis. Ne jamais remettre une ligne qu’il a retirée. « Enregistrer la direction » (même jour, demande de Roland)
+  garde son texte avec le devis dans `quotes.video_direction` (8 000 caractères, migration `20261223200000_quote_video_direction.sql`), privé : jamais dans le devis, le PDF ni
+  l’espace client ; fermer avec des modifications non enregistrées demande confirmation ; vide = la proposition automatique revient. Test `tests/quote-video-direction.sql`. Lien affiché des deux côtés par `admin/linked-quotes.js`. La liste reconnaît aussi un devis vidéo sans sa ligne de titre
   et les suppléments. Catalogue : `unit:'mois'` = prix mensuel (jamais dans un total unique ni dans un supplément) ; la vidéo de base n’est pas reproposée en
   plus du même forfait. Tests `tests/marketing-prepare.test.cjs`, `tests/quote-source-link.sql`, e2e « prepare from a project ».
 - Calculateur, Catalogue et espace client (21 déc. 2026, demande de Roland) : « Calculateur du devis initial » (`admin/devis.html`) propose aussi

@@ -191,6 +191,7 @@ const syntheticSb = `
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
+    if(table==='quotes'&&location.search.includes('prepareFixture=1')&&Object.keys(values).join()==='video_direction'){if(window.__saveFails)return Promise.reject(Error('Réseau indisponible'));const q=window.__pq.find(x=>x.id===id);if(q)Object.assign(q,values);(window.__dirSaves=window.__dirSaves||[]).push([id,values.video_direction]);return Promise.resolve(q);}
     if(table==='quotes'&&values&&'feature_progress' in values&&Object.keys(values).length===1){window.__fpSaves=(window.__fpSaves||[]).concat([JSON.parse(JSON.stringify(values.feature_progress))]);quote.feature_progress=values.feature_progress;return Promise.resolve({});}
     if(table==='quotes'&&values&&'github_repo' in values&&Object.keys(values).length===1){window.__repoSaves=(window.__repoSaves||[]).concat([values.github_repo]);quote.github_repo=values.github_repo;return Promise.resolve({});}
     if(table==='quotes'&&values&&'deliverables' in values&&Object.keys(values).length===1){window.__dvSaves=(window.__dvSaves||[]).concat([JSON.parse(JSON.stringify(values.deliverables))]);quote.deliverables=values.deliverables;return Promise.resolve({});}
@@ -2818,4 +2819,37 @@ test('Marketing, prepare from a project: the owner ticks each part and option of
  await expect(d.locator('#mkp-prompt')).toHaveValue(/9:16/);
  const [made]=await page.evaluate(()=>window.__inserted);
  expect(made.data.lines.filter(l=>!l.h).map(l=>l.l)).toEqual(['Animation et montage','Musique libre de droits et deux séries de corrections','Version verticale (Instagram, TikTok, Stories)']);
+});
+
+/* 23 Dec 2026 (Roland): keep the video direction with its quote, for him only. */
+test('Marketing: the private video direction is saved with its quote, found again, and never lost without a question',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const d=await openPrepare(page),box=d.locator('#mkp-prompt'),note=d.locator('#mkp-saved'),save=d.locator('[data-mkp="save-prompt"]');
+ const before=await page.evaluate(id=>JSON.stringify(window.__pq.find(q=>q.id===id)),PRJ);
+ await d.locator('[data-service="video"]').check();await d.locator('[data-mkp="create"]').click();
+ await expect(note).toContainText('pas encore enregistrée');
+ const mine='Mes idées : bleu et or.\nDeuxième ligne.';
+ await box.fill(mine);await expect(note).toHaveText('Modifications non enregistrées.');
+ // Closing, Escape and « Relire le devis » ask first; saying no keeps the window and the text.
+ const asked=[];let answer=false;page.on('dialog',x=>{asked.push(x.message());return answer?x.accept():x.dismiss();});
+ await d.getByRole('button',{name:'Fermer'}).click();await d.getByRole('link',{name:'Relire le devis'}).click();
+ expect(asked).toHaveLength(2);await expect(d).toBeVisible();await expect(box).toHaveValue(mine);
+ // A failed save says so and keeps the text unsaved.
+ await page.evaluate(()=>{window.__saveFails=true;});await save.click();
+ await expect(note).toContainText('Non enregistrée : Réseau indisponible');await expect(box).toHaveValue(mine);
+ await page.evaluate(()=>{window.__saveFails=false;});await save.click();
+ await expect(note).toContainText('Direction enregistrée');
+ expect(await page.evaluate(()=>window.__dirSaves)).toEqual([['44444444-4444-4444-8444-444444444444',mine]]);
+ expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ await d.getByRole('button',{name:'Fermer'}).click();await expect(d).toBeHidden();expect(asked).toHaveLength(2);
+ // Found again from the list, with its line breaks.
+ const again=page.locator('#marketing table').last().locator('tbody tr').filter({hasText:'D-2026-014'}).locator('[data-a="ideas"]');
+ await again.click();await expect(box).toHaveValue(mine);await expect(note).toHaveText('Votre version enregistrée.');
+ await box.fill('autre');await page.keyboard.press('Escape');await expect.poll(()=>asked.length).toBe(3);await expect(d).toBeVisible();
+ answer=true;await d.getByRole('button',{name:'Fermer'}).click();await expect(d).toBeHidden();
+ // Emptied and saved: the automatic suggestion comes back.
+ await again.click();await expect(box).toHaveValue(mine);await box.fill('  ');await save.click();await expect(note).toContainText('Direction effacée');
+ await d.getByRole('button',{name:'Fermer'}).click();await again.click();await expect(box).toHaveValue(/Scènes :/);
+ expect(await page.evaluate(id=>JSON.stringify(window.__pq.find(q=>q.id===id)),PRJ)).toBe(before);
+ expect(await page.evaluate(()=>window.__opened)).toEqual([]);expect(errors).toEqual([]);
 });
