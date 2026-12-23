@@ -16,6 +16,9 @@ const syntheticSb = `
  };
  // One project page (17 Nov 2026): signed scope, one signed extra and one proposal still awaiting the client.
  const summaryFixture=location.search.includes('summaryFixture=1');
+ // quoteDraft: a quote never sent nor signed (23 Dec 2026, delete button of the quote editor).
+ if(location.search.includes('quoteDraft=1'))Object.assign(quote,{accepted_at:null,accepted_total:null,status:'brouillon',shared:false});
+ window.__syntheticQuote=quote;
  // featureFixture: a saved feature list, to check « client informed » from the Messages screen.
  if(location.search.includes('featureFixture=1'))quote.feature_progress={items:[{id:'f1',t:'Connexion',s:'built'},{id:'f2',t:'Profil',s:'planned'}]};
  if(summaryFixture)quote.accepted_data={f:{num:'D-SYNTHETIC-001'},lines:[{l:'Application web installable',q:1,p:1200},{l:'Comptes utilisateurs',q:1,p:300}]};
@@ -164,6 +167,7 @@ const syntheticSb = `
     if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));},
   update:(table,id,values)=>{window.__syntheticCalls.push('update:'+table);
+   if(table==='quotes'&&values&&values.deleted_at){sessionStorage.setItem('deletedQuote',id);return Promise.resolve({});}
     if(table==='clients'&&values&&'phone' in values){window.__phoneSaves=(window.__phoneSaves||[]).concat([values.phone]);client.phone=values.phone;}
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
@@ -2412,6 +2416,27 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  await page.goto('admin/#/yourloyalty/99999999-9999-4999-8999-999999999999',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#yl-console')).toContainText('Ce commerce n’existe pas ou n’existe plus.');
  expect(errors).toEqual([]);
+});
+
+test('Quote editor: a draft can be deleted (asked first, to the bin); a sent or signed quote never',async({page})=>{
+ await syntheticOwner(page);
+ const q='0f1e2d3c-4b5a-4697-8877-665544332211',btn=page.locator('#b-delete');
+ await page.goto('admin/devis.html?q='+q,{waitUntil:'domcontentloaded'}); // signed
+ await expect(page.locator('#sync')).toContainText('enregistré');await expect(btn).toBeHidden();
+ await page.goto('admin/devis.html?quoteDraft=1&q='+q,{waitUntil:'domcontentloaded'});
+ await expect(btn).toBeVisible();
+ let answer=false,asked='';page.on('dialog',d=>{asked=d.message();answer?d.accept():d.dismiss();});
+ const deleted=()=>page.evaluate(()=>sessionStorage.getItem('deletedQuote'));
+ await btn.click();
+ expect(asked).toContain('Supprimer ce brouillon ?');expect(await deleted()).toBeNull(); // « no »
+ answer=true;
+ await page.evaluate(()=>{window.__syntheticQuote.shared=true;}); // sent meanwhile from another tab
+ await btn.click();
+ await expect(page.locator('#sync')).toContainText('non supprimé');await expect(btn).toBeHidden();expect(await deleted()).toBeNull();
+ await page.reload({waitUntil:'domcontentloaded'});await expect(btn).toBeVisible();
+ await btn.click();
+ await expect(page).toHaveURL(/\/admin\/#\/devis$/);
+ expect(await deleted()).toBe(q);
 });
 
 test('Quote editor: VAT box asks before adding VAT, and a new quote starts without VAT',async({page})=>{

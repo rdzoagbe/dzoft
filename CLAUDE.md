@@ -19,6 +19,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   `depauto`, coupée dès que Roland saisit un pourcentage) ; un devis signé garde son pourcentage. Test `tests/payment-rule.test.cjs`.
 - TVA (23 déc. 2026, demande de Roland après un brouillon à 540 € au lieu de 450 €) : dans l’éditeur de devis, décocher « Franchise de TVA » demande
   confirmation, et « Nouveau devis » recoche toujours la case. E2e « VAT box ».
+- « Supprimer ce brouillon » (23 déc. 2026, demande de Roland) : dans l’éditeur, seulement pour un devis jamais envoyé, partagé ni signé (état relu juste avant) ;
+  confirmation, puis corbeille (restaurable). E2e « a draft can be deleted ».
 - Ancien nom : RD Créations (abandonné en octobre 2026, ne plus l'utiliser).
 
 ## Le site
