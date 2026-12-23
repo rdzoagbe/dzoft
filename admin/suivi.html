@@ -264,7 +264,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   .invoice-send input[name=amount]{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit}
 </style>
 
-<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="english.js?v=20261223-wd" defer></script><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215&en=20261223" defer></script>
+<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="english.js?v=20261223-rv" defer></script><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing&link=20261223">
@@ -1789,7 +1789,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         '<div class="warn" style="margin-top:10px">Le client n’a pas autorisé la publication : cet avis reste privé.</div>') +
       '<label for="rv-reply">Votre réponse publique (facultatif)</label><textarea id="rv-reply" maxlength="1000" placeholder="Merci pour votre confiance…">' + esc(RV.reply || '') + '</textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn sm line" id="rv-save" type="button">Enregistrer la réponse</button><button class="btn sm ghost" id="rv-del" type="button">Supprimer l’avis</button></div>' +
-      '<p class="muted" style="margin-top:8px">Règle affichée sur le site : vous publiez tous les avis autorisés, positifs comme négatifs, sauf s’ils sont injurieux, hors sujet ou contiennent des données personnelles.</p>';
+      '<p class="muted" style="margin-top:8px">Règle affichée sur le site : vous publiez tous les avis autorisés, positifs comme négatifs, sous 14 jours, sauf s’ils sont injurieux, hors sujet ou contiennent des données personnelles. Si vous refusez un avis, écrivez au client pourquoi : la loi l’exige.</p>';
     function upd(row, msg){ return sb.update('reviews', RV.id, row).then(function(){ for (var k in row) RV[k] = row[k]; renderReview(); toast(msg); }, fail); }
     if ($('rv-pub')) $('rv-pub').onchange = function(){ var on = this.checked; upd({ published: on, published_at: on ? new Date().toISOString() : null }, on ? 'Avis publié sur le site.' : 'Avis retiré du site.'); };
     $('rv-save').onclick = function(){ upd({ reply: $('rv-reply').value.trim() }, 'Réponse enregistrée.'); };

@@ -133,6 +133,11 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Admin : premier de « À faire », avis rouge sur la fiche (`admin/withdrawal-notice.js`), « Marquer comme traitée ». Rien d’autre n’est écrit : remboursement, arrêt et avoir
   restent à Roland. CGV 2027-01 complétées (articles 1 et 6, annexe ; aucun devis signé sous cette version). Tests `tests/contract-withdrawals.{test.cjs,sql}`,
   e2e `client-withdrawal.spec.mjs` et « Online withdrawal in the admin ». Restent : médiateur (article 16), résiliation en ligne du suivi mensuel (L215-1-1, avis du juriste).
+- Avis clients sur l’accueil (23 déc. 2026, demande de Roland) : section `#avis-clients` de `index.html` et `en/index.html`, remplie par `assets/rd-reviews.js` et cachée
+  tant qu’aucun avis réel n’est publié (jamais d’avis inventé ni de note dans le JSON-LD). Code de la consommation L111-7-2, D111-10 à D111-12 : contrôle, date de publication,
+  de modification et de mise en ligne du projet, ordre chronologique, aucune contrepartie, publication sous 14 jours, affichage 5 ans au plus (appliqué par `public_reviews()`,
+  migration `20261223230000_public_reviews_dates.sql`), raison donnée en cas de refus. La case « J’accepte que cet avis soit publié » n’est jamais cochée d’avance (CNIL).
+  Tests `tests/client-reviews.test.cjs`, `tests/public-reviews.sql`, e2e `public-reviews.spec.mjs`.
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
   de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
