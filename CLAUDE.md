@@ -398,6 +398,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   cachée à Roland, une clé par appui = jamais deux envois, journal `notifications` kind `invoice_email`, état sous la facture et « Fil du projet ») ;
   « Ouvrir dans Hotmail » reste en second (PDF à joindre à la main). Téléphone : menu de partage avec le PDF (WhatsApp, SMS…), Roland choisit le client,
   message aussi copié. Ordinateur : PDF téléchargé + discussion WhatsApp ouverte. Tests `tests/send-invoice.test.cjs`, e2e « Invoice e-mail », « Invoice on a phone ».
+  Relances avec le PDF (23 déc. 2026, demande de Roland) : même règle pour `payment-reminder` ; le PDF archivé part toujours (plus de case à cocher), le texte dit
+  « en pièce jointe (PDF) » et « aussi dans votre espace client » seulement si un PDF valide existe (`invoicePdf`, `whereInvoice`) ; WhatsApp ou SMS : bouton de
+  partage sur téléphone, PDF téléchargé + discussion sur ordinateur ; PDF illisible = rien n’est préparé. Acompte sans facture : lien seul. E2e « Payment reminder: the PDF ».
   « Copie à » (14 déc. 2026, demande de Roland : garder une trace sur les deux adresses d’un client) : champ facultatif de la fenêtre de
   relance, une seule adresse, envoyée en copie du même e-mail (`cc` Brevo), jamais l’adresse principale une seconde fois ; les deux
   adresses sont notées dans `notifications.recipient` et affichées dans « Dernières relances ». La fiche client ne change pas.
