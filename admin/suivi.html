@@ -264,7 +264,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   .invoice-send input[name=amount]{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit}
 </style>
 
-<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="english.js?v=20261223-del" defer></script><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215&en=20261223" defer></script>
+<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="english.js?v=20261223-wd" defer></script><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing&link=20261223">
@@ -278,8 +278,8 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/invoice-pdf.js?v=20261115-pay-template&multi=20261115&accepted=20261115&recap=20261115"></script>
 <script src="../assets/project-tracking.js?v=20261221-link&en=20261223"></script>
 <script src="client-whatsapp.js?v=20261216"></script>
-<script src="linked-quotes.js?v=20261223"></script>
-<style>.linked-quotes{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#eef2ff;font-size:14px}.linked-quotes a{color:#3448D6;font-weight:700}</style>
+<script src="linked-quotes.js?v=20261223"></script><script src="withdrawal-notice.js?v=20261223"></script>
+<style>.linked-quotes{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:#eef2ff;font-size:14px}.linked-quotes a{color:#3448D6;font-weight:700}.withdrawal-notice{margin:14px 0 0;display:grid;gap:10px}.withdrawal-notice[hidden]{display:none}.withdrawal-notice .wn{padding:12px 16px;border-radius:10px;background:#fdecea;border:1px solid #f0c9c4;font-size:14.5px;color:#7d1f15}.withdrawal-notice .wn p{margin:6px 0 10px}.withdrawal-notice .btn{min-height:44px}.withdrawal-notice .done{background:#f3f4f8;border-color:#dfe3ec;color:#3b4256}</style>
 </head>
 <body class="dzoft-admin dzoft-editor">
 <header class="top">
@@ -294,6 +294,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 
 <main id="main">
   <p class="linked-quotes" id="linked-quotes" data-no-translate hidden></p>
+  <div class="withdrawal-notice" id="withdrawal-notice" data-no-translate role="status" hidden></div>
   <p class="muted" id="loading">Chargement…</p>
 
   <section class="card" id="c-share" hidden>
@@ -493,7 +494,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&en=20261223-mk"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223-mk"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -556,6 +557,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         if (!(Q.steps || []).length) Q.steps = fresh();
         render(); markRead();
         window.DzoftLinkedQuotes.show($('linked-quotes'), Q, sb);
+        window.DzoftWithdrawals.show($('withdrawal-notice'), Q.id, sb);
       });
     }, function(e){ $('loading').textContent = 'Connexion expirée : reconnectez-vous depuis l’espace privé.'; });
   }
@@ -1891,7 +1893,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });
 </script>
-<script src="project-workspace.js?v=20261214-simple2&link=20261223" defer></script>
+<script src="project-workspace.js?v=20261214-simple2&wd=20261223&link=20261223" defer></script>
 <script src="update-notice.js?v=20261120-sessionlock3" defer></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
 <script src="project-summary.js?v=20261221-loose&en=20261223"></script>
@@ -1901,7 +1903,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-follow.js?v=20261215-money2&en=20261223" defer></script>
 <script src="feature-told.js?v=20261215" defer></script>
 <script src="feature-progress.js?v=20261215-told&en=20261223" defer></script>
-<script src="project-activity.js?v=20261215-approval&inv=20261223" defer></script>
+<script src="project-activity.js?v=20261215-approval&wd=20261223&inv=20261223" defer></script>
 <script src="deliverables.js?v=20261221" defer></script>
 <script src="message-draft.js?v=20261215-features&en=20261223" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>

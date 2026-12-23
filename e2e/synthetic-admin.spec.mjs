@@ -51,6 +51,8 @@ const syntheticSb = `
   select:async (table,query)=>{window.__syntheticCalls.push('select:'+table);
    // prepareFixture (23 Dec 2026): a finished signed project with invented contact details, a signed one in progress, and a
    // video draft without its title line, linked to the first. Drafts created by the test are kept in memory.
+   // withdrawFixture (23 Dec 2026): the client of the project withdrew online.
+   if(table==='contract_withdrawals'&&location.search.includes('withdrawFixture=1')){window.__wd=window.__wd||[{id:'wd1',quote_id:'0f1e2d3c-4b5a-4697-8877-665544332211',client_id:'fictional-client',contract_ref:'D-2026-010',name:'Camille Exemple',email:'c@example.invalid',signed_at:'2026-12-20T10:00:00Z',declared_at:'2026-12-23T17:05:00Z',early_start:true,handled_at:null}];return window.__wd.filter(w=>!/handled_at=is.null/.test(query||'')||!w.handled_at);}
    if(location.search.includes('prepareFixture=1')){
     if(table==='quotes'){
      window.__pq=window.__pq||[
@@ -192,6 +194,7 @@ const syntheticSb = `
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
       return 'invoices' in (values||{})?Promise.reject(Error('An invoice with recorded receipts cannot be removed or changed')):Promise.resolve({});}
     if(table==='quotes'&&location.search.includes('prepareFixture=1')&&Object.keys(values).join()==='video_direction'){if(window.__saveFails)return Promise.reject(Error('Réseau indisponible'));const q=window.__pq.find(x=>x.id===id);if(q)Object.assign(q,values);(window.__dirSaves=window.__dirSaves||[]).push([id,values.video_direction]);return Promise.resolve(q);}
+    if(table==='contract_withdrawals'){(window.__wdSaves=window.__wdSaves||[]).push([id,Object.keys(values).join()]);Object.assign(window.__wd[0],values);return Promise.resolve(window.__wd[0]);}
     if(table==='quotes'&&values&&'feature_progress' in values&&Object.keys(values).length===1){window.__fpSaves=(window.__fpSaves||[]).concat([JSON.parse(JSON.stringify(values.feature_progress))]);quote.feature_progress=values.feature_progress;return Promise.resolve({});}
     if(table==='quotes'&&values&&'github_repo' in values&&Object.keys(values).length===1){window.__repoSaves=(window.__repoSaves||[]).concat([values.github_repo]);quote.github_repo=values.github_repo;return Promise.resolve({});}
     if(table==='quotes'&&values&&'deliverables' in values&&Object.keys(values).length===1){window.__dvSaves=(window.__dvSaves||[]).concat([JSON.parse(JSON.stringify(values.deliverables))]);quote.deliverables=values.deliverables;return Promise.resolve({});}
@@ -2874,4 +2877,19 @@ for(const en of [false,true])test('Marketing list: a draft has its own delete bu
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await del.click();await expect(row).toHaveCount(0);await expect(list).toContainText('D-2026-014');
  expect(await gone()).toEqual(['D-2026-013']); // only the chosen one
+});
+
+/* 23 Dec 2026: a client withdrew online. */
+for(const en of [false,true])test('Online withdrawal in the admin: first in « À faire », red notice on the project, marked as handled'+(en?' (English)':''),async({page})=>{
+ if(en)await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ await syntheticOwner(page);
+ await page.goto('admin/?withdrawFixture=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('body')).toContainText(en?/Withdrawal by Camille Exemple · D-2026-010: stop the work and refund by 06\/01\/2027/:/Rétractation de Camille Exemple · D-2026-010 : arrêter le travail et rembourser au plus tard le 06\/01\/2027/);
+ await page.goto('admin/suivi.html?withdrawFixture=1&q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ const box=page.locator('#withdrawal-notice');
+ await expect(box).toBeVisible();await expect(box).toContainText(en?'refund the sums paid by 6 January 2027':'remboursez les sommes versées au plus tard le 6 janvier 2027');
+ let answer=false;page.on('dialog',d=>answer?d.accept():d.dismiss());
+ await box.getByRole('button').click();expect(await page.evaluate(()=>window.__wdSaves)).toBeUndefined();
+ answer=true;await box.getByRole('button').click();
+ await expect(box).toContainText(en?'Handled on':'Traitée le');expect(await page.evaluate(()=>window.__wdSaves)).toEqual([['wd1','handled_at']]);
 });

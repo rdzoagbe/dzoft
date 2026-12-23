@@ -33,7 +33,7 @@ var KIND={
 var EVENT_KIND={quote_published:'quote',quote_accepted:'client',step_validation_requested:'work',step_progress:'work',
  client_step_validated:'client',invoice_shared:'money',client_file_uploaded:'client',review_submitted:'client',payment_reported:'client',
  progress_digest:'work',payment_received:'money',payment_reopened:'money',change_proposed:'money',change_signed:'client',
- feature_validation_requested:'work',client_feature_validated:'client'};
+ feature_validation_requested:'work',client_feature_validated:'client',contract_withdrawn:'client'};
 var METHODS={transfer:['virement','bank transfer'],card:['carte','card'],cash:['espèces','cash'],other:['autre','other']};
 var JOURNAL={fait:['Fait','Done'],demande:['Demande du client','Client request'],'décision':['Décision','Decision'],attente:['En attente','Waiting']};
 var FILTERS=[['all','Tout','All'],['client','Client','Client'],['money','Argent','Money'],['work','Travail','Work'],['private','Journal privé','Private journal']];

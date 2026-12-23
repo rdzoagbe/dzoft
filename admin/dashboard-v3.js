@@ -63,6 +63,7 @@ function renderProjects(data){
 // Category of a to-do line from the owner dashboard (admin/index.html), for its colour dot and title.
 function todoKind(t){
  var x=t.text,g=t.target||"";
+ if(/^Rétractation de/.test(x))return ["failed","Rétractation","Withdrawal"];
  if(/^Virement signalé|^Paiement déclaré/.test(x))return ["reported","Virement signalé","Reported transfer"];
  if(g.indexOf("thread:")===0)return ["message","Message client","Client message"];
  if(/^Demande de modification/.test(x))return ["request","Demande du client","Client request"];

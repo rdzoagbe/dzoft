@@ -124,6 +124,15 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (`services.html`, `en/services.html`) ; à relancer après tout changement de prix, sinon `tests/services-options.test.cjs` échoue.
 - CGV 2027-01, articles 2 et 11 complétés le 17 déc. 2026 (demande de Roland) : « vidéos de présentation » ajoutées au champ d’application,
   « vidéos » aux créations cédées après paiement intégral, musiques et voix de synthèse aux éléments de tiers non cédés (FR/EN, date indiquée en tête) ; même version, car aucun devis n’avait encore été signé sous la 2027-01. Test dans `tests/video-page.test.cjs`.
+- Mentions légales et rétractation en ligne (23 déc. 2026, demande de Roland) : adresse complète partout (mentions, CGV article 1, confidentialité, espace client),
+  directeur de la publication, page de contact de l’hébergeur (GitHub ne publie pas de numéro : ne jamais en inventer). Code de la consommation L221-21 et D221-5
+  (depuis le 19 juin 2026) : bouton « Renoncer au contrat ici » pendant tout le délai (accueil de l’espace client, page du projet et du devis, pied de page), page
+  `#/renoncer` (nom, contrat, e-mail au choix, « Confirmer la rétractation »), devis et suppléments signés. Table `contract_withdrawals` (migration
+  `20261223210000_contract_withdrawals.sql`, conservée même si le devis est supprimé, dans la sauvegarde) ; dernier jour calculé par la base (14 jours, reporté après un
+  week-end ou un jour férié, L221-19) ; événement `contract_withdrawn` = accusé de réception à l’adresse donnée (jamais le lien secret) + copie et notification à Roland.
+  Admin : premier de « À faire », avis rouge sur la fiche (`admin/withdrawal-notice.js`), « Marquer comme traitée ». Rien d’autre n’est écrit : remboursement, arrêt et avoir
+  restent à Roland. CGV 2027-01 complétées (articles 1 et 6, annexe ; aucun devis signé sous cette version). Tests `tests/contract-withdrawals.{test.cjs,sql}`,
+  e2e `client-withdrawal.spec.mjs` et « Online withdrawal in the admin ». Restent : médiateur (article 16), résiliation en ligne du suivi mensuel (L215-1-1, avis du juriste).
 - CGV version 2027-01 (13 déc. 2026) : reprend la 2026-12 et change seulement le paiement (article 4 : 100 % à la commande sous 500 €, 50 % à partir
   de 500 € ; articles 7, 10 et 14 accordés : « paiement à la commande », « sommes déjà versées »). Version 2026-12 archivée (`cgv-2026-12.html`).
 - CGV version 2026-12 (21 nov. 2026, demande de Roland après un supplément contesté) : le devis liste ce qui est compris, accord écrit
