@@ -62,7 +62,7 @@ test('the summary and the documents are read-only and use server figures',()=>{
  assert.match(summary,/var tab=document\.getElementById\('project-tab-'\+g\.dataset\.psGo\);if\(tab\)\{tab\.click\(\)/);
  // A payment the client reported is to verify, never to chase; the deposit step opens Paiements, where it is handled.
  assert.match(summary,/if\(x\.payment_reported_at\)return \{title:tr\('Paiement annoncé par le client, à vérifier'/);
- assert.match(summary,/if\(st&&st\.k==='deposit'\)return \{title:st\.t,[^}]*go:'billing'/);
+ assert.match(summary,/if\(st&&st\.k==='deposit'\)return \{title:label\(st\.t\),[^}]*go:'billing'/);
  // A draft extra (not sent) is never described as waiting for the client.
  assert.match(summary,/r\.status==='proposed'&&r\.sent_at/);
  assert.match(summary,/r\.status==='proposed'&&!r\.sent_at/);

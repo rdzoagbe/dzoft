@@ -29,7 +29,7 @@ function rows(){
  steps.forEach(function(s,i){
   if(!s||!String(s.t||'').trim())return;
   var status=s.done?'done':s.ask?'client':i===first?'doing':'todo';
-  out.push({id:'step-'+i,title:s.t,raw:true,status:status,
+  out.push({id:'step-'+i,title:en()&&window.dzoftLabel?window.dzoftLabel(s.t):s.t,raw:true,status:status,
    kind:s.ask&&!s.done?tr('Validation','Approval'):tr('Étape','Step'),
    sub:s.done?(s.d?tr('Terminée le ','Completed on ')+day(s.d):''):s.ask?tr('En attente de la validation du client','Waiting for the client’s approval'):'',
    note:s.done?tr('Étape visible par le client, terminée.','Step visible to the client, completed.'):

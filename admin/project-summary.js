@@ -10,6 +10,8 @@ var en=function(){return document.documentElement.lang==='en';};
 var tr=function(fr,english){return en()?english:fr;};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var num=function(v){var n=Number(v);return v!==null&&v!==undefined&&v!==''&&Number.isFinite(n)?Math.round(n*100)/100:null;};
+// Default step names are shown in English in the English admin; a name Roland typed himself stays as it is.
+var label=function(t){return en()&&window.dzoftLabel?window.dzoftLabel(t):t;};
 var money=function(v){return v===null||v===undefined?'—':new Intl.NumberFormat(en()?'en-GB':'fr-FR',{style:'currency',currency:'EUR'}).format(v);};
 var day=function(v){if(!v)return '—';var d=new Date(String(v).length===10?v+'T12:00:00':v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString(en()?'en-GB':'fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});};
 var ACCEPTED=['approved','in_progress','completed'];
@@ -66,8 +68,8 @@ function nextAction(){
  if(asked)return {title:tr('Demande du client à chiffrer','Client request to price'),sub:asked.title||'',go:'billing',part:'extras',button:tr('Voir la demande','See the request'),raw:false};
  var st=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&!x.done&&String(x.t||'').trim();})[0];
  // The deposit step is handled in Paiements (its controls are moved there), every other step in Travaux et demandes.
- if(st&&st.k==='deposit')return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'billing',button:tr('Voir les paiements','See payments'),raw:true};
- if(st)return {title:st.t,sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'work',button:tr('Ouvrir les travaux','Open the work'),raw:true};
+ if(st&&st.k==='deposit')return {title:label(st.t),sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'billing',button:tr('Voir les paiements','See payments'),raw:true};
+ if(st)return {title:label(st.t),sub:tr('Prochaine étape du projet.','Next step of the project.'),go:'work',button:tr('Ouvrir les travaux','Open the work'),raw:true};
  return {title:tr('Tout est à jour','Everything is up to date'),sub:tr('Aucune action en attente sur ce projet.','Nothing is waiting on this project.')};
 }
 /* Latest three entries: what was published to the client (shared) and the private journal. */
@@ -100,7 +102,7 @@ function renderSummary(){
   h+='<div class="ps-next"><div><span class="ps-over">'+tr('Prochaine action','Next action')+'</span><strong'+(act.raw?' data-no-translate':'')+'>'+esc(act.title)+'</strong>'+(act.sub?'<small>'+esc(act.sub)+'</small>':'')+'</div>'+
    (act.go?'<button type="button" class="btn line" data-ps-go="'+act.go+'"'+(act.part?' data-ps-part="'+act.part+'"':'')+'>'+esc(act.button)+'</button>':'')+'</div>';
   h+='<div class="ps-grid"><section class="ps-card"><header><h3>'+tr('Travaux et demandes','Work and requests')+'</h3><button type="button" class="btn sm line" data-ps-go="work">'+tr('Tout voir','See all')+'</button></header>'+
-   (st.rows.length?st.rows.map(function(r){return '<div class="ps-line"><span data-no-translate>'+esc(r.t)+'</span><em class="ps-pill '+r.tone+'">'+esc(r.label)+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Aucune étape pour le moment.','No step yet.')+'</p>')+
+   (st.rows.length?st.rows.map(function(r){return '<div class="ps-line"><span data-no-translate>'+esc(label(r.t))+'</span><em class="ps-pill '+r.tone+'">'+esc(r.label)+'</em></div>';}).join(''):'<p class="ps-note">'+tr('Aucune étape pour le moment.','No step yet.')+'</p>')+
    (st.total?'<footer><small>'+st.done+tr(' étapes terminées sur ',' steps completed out of ')+st.total+'</small><div class="ps-meter"><span style="width:'+Math.round(st.done*100/st.total)+'%"></span></div></footer>':'')+'</section>'+
    '<div class="ps-side"><section class="ps-card"><header><h3>'+tr('Paiements','Payments')+'</h3></header>'+
    row(tr('Montant convenu','Agreed amount'),money(agreed),'',extras?tr('dont suppléments signés : ','including signed extras: ')+money(extras):'')+
@@ -145,7 +147,7 @@ function renderDocuments(){
  h+='<h3 class="ps-doc-group">'+tr('Factures','Invoices')+'</h3>'+(inv.length?'<div class="ps-doc-list">'+inv.map(function(x){
   // « Réglée » comes from the payments recorded on the server, never from the invoice's own flag.
   var got=paidFor(x.id),cr=creditFor(x.id),settled=Number(x.amt)>0&&got+cr>=Number(x.amt)-0.005;
-  return entry((x.num?x.num+' · ':'')+(x.n||tr('Facture','Invoice')),money(num(x.amt))+' · '+(cr>=Number(x.amt)-0.005&&Number(x.amt)>0?tr('annulée par avoir','cancelled by credit note'):settled?tr('réglée','paid'):(got>0?tr('reçu ','received ')+money(got):tr('à régler','to pay'))+(cr>0?' · '+tr('avoir ','credit note ')+money(cr):'')),
+  return entry((x.num?x.num+' · ':'')+(x.n?label(x.n):tr('Facture','Invoice')),money(num(x.amt))+' · '+(cr>=Number(x.amt)-0.005&&Number(x.amt)>0?tr('annulée par avoir','cancelled by credit note'):settled?tr('réglée','paid'):(got>0?tr('reçu ','received ')+money(got):tr('à régler','to pay'))+(cr>0?' · '+tr('avoir ','credit note ')+money(cr):'')),
    x.file?'<button type="button" class="btn sm line" data-ps-file="'+esc(x.file)+'">PDF</button>':'<small class="ps-note">'+tr('PDF pas encore archivé','PDF not archived yet')+'</small>');
  }).join('')+'</div>':'<p class="ps-note">'+tr('Aucune facture pour le moment.','No invoice yet.')+'</p>');
  // Credit notes (« avoirs », 18 Nov 2026): each cites its invoice; PDF drawn from the recorded credit note.

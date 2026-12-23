@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem('dzoft-ui-locale')==='en')document.documentElement.lang='en'}catch(_){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -253,7 +254,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
-<script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215" defer></script>
+<script src="english.js?v=20261223" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
@@ -668,7 +669,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div class="toast" id="toast" hidden></div>
 
 <script src="sb.js?v=20261217-fnany"></script>
-<script src="backup.js?v=20261217-status"></script>
+<script src="backup.js?v=20261217-status&en=20261223"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
 <script src="../assets/rd-steps.js"></script>
@@ -2103,7 +2104,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     box.innerHTML =
       '<div class="msgs-head" id="mt-head"></div>' +
       '<div class="thread" id="mt-list" aria-live="polite"><p style="color:var(--mute)">Chargement…</p></div>' +
-      '<div class="msgs-reply"><textarea id="mt-reply" maxlength="2000" data-no-translate placeholder="Votre réponse : le client la voit dans son espace" aria-label="Votre réponse"></textarea>' +
+      '<div class="msgs-reply"><textarea id="mt-reply" maxlength="2000" placeholder="Votre réponse : le client la voit dans son espace" aria-label="Votre réponse"></textarea>' +
       '<p class="note">Le client reçoit automatiquement un e-mail de notification. Les détails restent dans son espace.</p>' +
       '<div class="row"><button class="btn main" id="mt-send" type="button">Envoyer</button></div></div>';
     $('mt-reply').value = msgDrafts[id] || '';
@@ -2293,7 +2294,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-form-link.js?v=202612212"></script>
 <script src="yourloyalty-panel.js?v=20261220b"></script>
 <script src="unified-app-shell.js?v=20261221-marketing"></script>
-<script src="../assets/change-requests.js?v=20261216-phone"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&en=20261223"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261221-marketing"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

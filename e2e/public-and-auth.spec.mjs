@@ -142,8 +142,10 @@ test('Quote page: Marketing asks for the vision and keeps the monthly price apar
     await page.locator('.kind[data-kind="Marketing"]').click();
     await expect(page.locator('[data-estimate-range]')).toContainText(range);
     await expect(page.locator('label[for="message"]')).toHaveText(vision);
-    await page.locator('[data-estimate-option="flyer2"]').check({force: true});
-    await page.locator('[data-estimate-option="social"]').check({force: true});
+    await page.locator('label:has([data-estimate-option="flyer2"])').click(); // like a visitor: waits for the smooth scroll to end
+    await expect(page.locator('[data-estimate-option="flyer2"]')).toBeChecked();
+    await page.locator('label:has([data-estimate-option="social"])').click(); // like a visitor: waits for the smooth scroll to end
+    await expect(page.locator('[data-estimate-option="social"]')).toBeChecked();
     await expect(page.locator('[data-estimate-range]')).toHaveText(monthly);
     await page.locator('#quote-more > summary').click();
     await expect(page.locator('#marketing-brief')).toBeVisible();

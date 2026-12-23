@@ -84,7 +84,7 @@ function render(){
   '<div class="md-actions"><button type="button" class="btn sm line" data-md-prepare>'+tr('Préparer le brouillon','Prepare the draft')+'</button>'+
   '<button type="button" class="btn sm ghost" data-md-clear>'+tr('Effacer le brouillon','Clear the draft')+'</button></div>'+
   '<p class="md-note">'+(clientEnglish()?tr('Le client lit en anglais : le brouillon sera écrit en anglais. ','The client reads in English: the draft will be in English. '):'')+
-   tr('Le brouillon s’écrit dans la zone ci-dessous. Relisez-le : rien ne part avant « Envoyer la réponse ».','The draft is written in the box below. Read it again: nothing is sent before “Envoyer la réponse”.')+'</p>';
+   tr('Le brouillon s’écrit dans la zone ci-dessous. Relisez-le : rien ne part avant « Envoyer la réponse ».','The draft is written in the box below. Read it again: nothing is sent before “Send reply”.')+'</p>';
  box.innerHTML=h;
 }
 box.addEventListener('change',function(e){var id=e.target&&e.target.dataset&&e.target.dataset.md;if(id)picked[id]=e.target.checked;});
