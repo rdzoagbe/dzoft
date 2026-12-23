@@ -251,6 +251,9 @@ a.item:hover{border-color:#b9cbe0;box-shadow:0 2px 10px rgba(8,22,38,.06)}
 .withdraw{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
 .withdraw b{font-size:14px}.withdraw p{font-size:13.5px;margin-top:2px}
 .withdraw .chk{margin-top:8px}
+.wd-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 0}.wd-row+.wd-row{border-top:1px solid var(--line)}.wd-row p{flex:1 1 260px;margin:0}
+.wd-list{border:0;padding:0;margin:0 0 6px}.wd-list legend{font-weight:700;padding:0}.wd-list .chk{margin-top:10px;display:flex;align-items:flex-start;gap:10px;font-weight:400}.wd-list .chk input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:0 0 auto}#wd-form .row{display:flex;flex-wrap:wrap;gap:12px}.wd-say{margin:14px 0;font-size:14.5px}
+.infobox p{margin:0 0 10px}.wd-row .btn,.infobox .btn{min-height:44px}
 .infobox{background:#eaf4ff;border:1px solid #cfe3fb;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14.5px}
 .pay .due{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:12px 14px}
 .pay .due b{font-size:22px}
@@ -348,7 +351,7 @@ footer{max-width:1180px}
   <nav class="side" id="nav" aria-label="Menu de l’espace client"></nav>
   <main class="content" id="view" tabindex="-1"></main>
 </div>
-<footer>DZOFT · Roland Dzoagbe, entrepreneur individuel · <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> · <a href="../cgv.html">CGV</a> · <a href="../confidentialite.html">Confidentialité</a> · Cet espace est personnel : ne partagez ni son lien ni votre mot de passe.</footer>
+<footer>DZOFT · Roland Dzoagbe, entrepreneur individuel · 89 avenue Carnot, 93140 Bondy · <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> · <a href="../cgv.html">CGV</a> · <a href="../confidentialite.html">Confidentialité</a> · <a href="#/renoncer">Renoncer à un contrat</a> · Cet espace est personnel : ne partagez ni son lien ni votre mot de passe.</footer>
 
 <script>window.RD_STORE = 'rd-client-session';</script>
 <script src="../admin/sb.js?v=20261217-fnany"></script>
@@ -359,7 +362,7 @@ footer{max-width:1180px}
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
 <link rel="stylesheet" href="simplified-client.css?v=20261221-offers">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&en=20261223"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -524,7 +527,7 @@ footer{max-width:1180px}
     if (token) {
       return sb.rpc('portal_get', { p_token: token }).then(function(d){
         if (!d) { try { localStorage.removeItem('rd-espace'); } catch(e){} show('s-bad'); return; }
-        D = d; show('app'); syncLanguage(); route(); loadCredits(); loadFeatures();
+        D = d; show('app'); syncLanguage(); route(); loadCredits(); loadFeatures(); loadWithdrawals();
       }, function(){ show('s-err'); });
     }
     if (!sb.session()) { form(createAccount ? 'f-signup' : 'f-login'); return Promise.resolve(); }
@@ -532,7 +535,7 @@ footer{max-width:1180px}
       if (owner) return;
       return sb.rpc('my_space', {}, true).then(function(d){
       D = d; var current = sb.session(); activeClientUserId = current && current.user && current.user.id;
-      $('b-out').hidden = false; show('app'); restoreRequestedRoute(); syncLanguage(); route(); loadCredits(); loadFeatures();
+      $('b-out').hidden = false; show('app'); restoreRequestedRoute(); syncLanguage(); route(); loadCredits(); loadFeatures(); loadWithdrawals();
     }, function(err){
       if (/administrateur/.test(err.message)) { form('f-login', L('Impossible de vérifier votre accès administrateur. Réessayez.', 'Your admin access could not be checked. Please try again.')); return; }
       if (/confirm/.test(err.message)) { sb.signOut(); form('f-login', L('Adresse pas encore confirmée : cliquez sur le lien reçu par e-mail.', 'Email address not confirmed yet: click the link in the email we sent you.')); return; }
@@ -601,7 +604,7 @@ footer{max-width:1180px}
   function route(){
     if (!D) return;
     var parts = (location.hash.replace(/^#\/?/, '') || 'accueil').split('/'), page = parts[0], id = parts[1], sub = parts[2];
-    if (!NAV.some(function(n){ return n[0] === page; })) page = 'accueil';
+    if (page !== 'renoncer' && !NAV.some(function(n){ return n[0] === page; })) page = 'accueil';
     var pend = quotes().filter(pending).length, un = unseen();
     var primaryNav = ['accueil','projets','devis','messages','documents'];
     function navigationLink(n){
@@ -625,7 +628,7 @@ footer{max-width:1180px}
       [].some.call(invoiceRows, function(row){ if (row.dataset.invoiceId === focusInvoice) { invoiceRow = row; return true; } return false; });
       if (invoiceRow) { invoiceRow.classList.add('invoice-target'); invoiceRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     }
-    document.title = navLabel(NAV.filter(function(n){ return n[0] === page; })[0] || NAV[0]) + L(' · Espace client DZOFT', ' · DZOFT client area');
+    document.title = (page === 'renoncer' ? L('Renoncer au contrat', 'Withdraw from the contract') : navLabel(NAV.filter(function(n){ return n[0] === page; })[0] || NAV[0])) + L(' · Espace client DZOFT', ' · DZOFT client area');
     var cur = $('nav').querySelector('[aria-current]'); if (cur && cur.scrollIntoView && window.innerWidth < 900) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
     window.scrollTo(0, 0);
   }
@@ -725,13 +728,37 @@ footer{max-width:1180px}
       return '<li><a href="' + esc(d.u) + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>' + raw(d.n || L('Document', 'Document')) + '</a></li>';
     }).join('') + '</ul>';
   }
-  function withdrawEnd(d){ var e = new Date(d); e.setDate(e.getDate() + 14); return e; }
+  /* Online withdrawal (23 Dec 2026): Code de la consommation, L221-21 and D221-5. The server says which contracts are still
+     within the period (last day moved past weekends and holidays) and which were already withdrawn from. */
+  function loadWithdrawals(){
+    return call('withdrawals', {}).then(function(list){
+      if (!D) return; D.withdrawals = Array.isArray(list) ? list : []; D.withdrawalsFailed = false;
+      if ((D.withdrawals.length || onWithdraw()) && !$('app').hidden) route();
+    }, function(){ if (!D) return; D.withdrawalsFailed = true; if (onWithdraw() && !$('app').hidden) route(); });
+  }
+  function onWithdraw(){ return /^#\/?renoncer/.test(location.hash); }
+  function contracts(){ return (D && D.withdrawals) || []; }
+  function contractKey(c){ return c.quote_id + (c.change_id ? '/' + c.change_id : ''); }
+  function lastDay(c){ return day(c.last_day + 'T12:00:00'); }
+  function contractName(c){ return (c.change_id ? L('Supplément n° ', 'Extra no. ') : L('Devis n° ', 'Quote no. ')) + '<span class="nb">' + esc(c.ref) + '</span>'; }
+  function withdrawLink(c){ return '<a class="btn line sm" href="#/renoncer/' + esc(c.quote_id) + (c.change_id ? '/' + esc(c.change_id) : '') + '">' + L('Renoncer au contrat ici', 'Withdraw from the contract here') + '</a>'; }
+  function declaredText(c){ return L('Vous avez renoncé à ce contrat le ' + dayTime(c.declared.at) + '. L’accusé de réception est envoyé à ' + esc(c.declared.email) + '.', 'You withdrew from this contract on ' + dayTime(c.declared.at) + '. The acknowledgement is sent to ' + esc(c.declared.email) + '.'); }
+  function dayTime(v){ return new Date(v).toLocaleString(EN() ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  /* One line per contract, on the home page: the button stays easy to find for the whole period. */
+  function withdrawCard(){
+    var list = contracts(); if (!list.length) return '';
+    return '<section class="card" id="withdraw-card"><h2>' + L('Délai de rétractation', 'Cancellation period') + '</h2>' + list.map(function(c){
+      return '<div class="wd-row" data-no-translate><p><b>' + contractName(c) + '</b><br>' + (c.declared ? declaredText(c) : L('Signé le ' + day(c.signed_at) + '. Vous pouvez y renoncer jusqu’au <b>' + lastDay(c) + '</b> inclus.', 'Signed on ' + day(c.signed_at) + '. You can withdraw until <b>' + lastDay(c) + '</b> included.')) + '</p>' + (c.declared ? '' : withdrawLink(c)) + '</div>';
+    }).join('') + '</section>';
+  }
   function withdrawText(q){
-    if (!q.accepted_at || !q.accepted_terms) return '';
-    var end = withdrawEnd(q.accepted_at), open = end > new Date();
-    if (q.accepted_early_start) return '<div class="infobox">' + L('Vous avez demandé que le travail commence dès l’acceptation, avant la fin du délai de rétractation de 14 jours.', 'You asked for work to start as soon as you accepted, before the end of the 14-day cancellation period.') + '</div>';
-    return open ? '<div class="infobox">' + L('Délai de rétractation : jusqu’au <b>' + day(end) + '</b>. Si vous êtes concerné (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 des CGV</a>), je commence le travail après cette date. Vous voulez démarrer plus tôt ? <a href="#/messages">Écrivez-le-moi</a>.',
-      'Cancellation period: until <b>' + day(end) + '</b>. If it applies to you (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 of the terms</a>), I start work after that date. Want to start sooner? <a href="#/messages">Tell me</a>.') + '</div>' : '';
+    return contracts().filter(function(c){ return c.quote_id === q.id; }).map(function(c){
+      if (c.declared) return '<div class="infobox"><b>' + contractName(c) + '</b> · ' + declaredText(c) + '</div>';
+      var a6 = '<a href="' + quoteTermsUrl(q) + '#a6" target="_blank" rel="noopener">';
+      return '<div class="infobox"><p><b>' + contractName(c) + '</b> · ' + L('Délai de rétractation : jusqu’au <b>' + lastDay(c) + '</b> inclus, si vous êtes concerné (' + a6 + 'article 6 des CGV</a>). ', 'Cancellation period: until <b>' + lastDay(c) + '</b> included, if it applies to you (' + a6 + 'article 6 of the terms</a>). ') +
+        (c.early_start ? L('Vous avez demandé que le travail commence tout de suite : si vous renoncez, le travail déjà réalisé reste dû.', 'You asked for work to start right away: if you withdraw, the work already done remains payable.') :
+          c.change_id ? '' : L('Je commence le travail après cette date. Vous voulez démarrer plus tôt ? <a href="#/messages">Écrivez-le-moi</a>.', 'I start work after that date. Want to start sooner? <a href="#/messages">Tell me</a>.')) + '</p>' + withdrawLink(c) + '</div>';
+    }).join('');
   }
   function depositDone(q){ return steps(q).some(function(s){ return s.k === 'deposit' && s.done; }); }
   function completedStages(q){ return steps(q).filter(function(s){ return s.done; }).length + ' / ' + steps(q).length + L(' étapes terminées', ' stages completed'); }
@@ -1078,6 +1105,7 @@ footer{max-width:1180px}
         '<div><h3>' + L('Paiement', 'Payment') + '</h3>' + paymentSummary(q) + '</div></div>' +
         '<div class="row"><a class="btn main" href="#/projets/' + q.id + '">' + L('Ouvrir le projet', 'Open the project') + '</a><a class="btn line" href="#/messages">' + L('Écrire à Roland', 'Message Roland') + '</a></div></section>';
     }
+    h += withdrawCard();
     var note = qs.filter(function(x){ return x.note; })[0];
     if (note) h += '<div class="note"><b>' + L('Le mot de Roland · ', 'A note from Roland · ') + raw(title(note)) + '</b>' + raw(note.note) + '</div>';
     var others = projects().filter(function(x){ return x !== q; });
@@ -1106,6 +1134,24 @@ footer{max-width:1180px}
         return '<a class="offer" href="' + quoteFormUrl() + '#type=' + o[0] + '"><b>' + esc(EN() && k ? k.en : o[1]) + '</b><span>' + esc(L(o[2][0], o[2][1])) + '</span>' + (from ? '<small>' + esc(from) + '</small>' : '') + '</a>';
       }).join('') + '</div></section>';
   }
+  VIEWS.renoncer = function(id, sub){
+    var h = head(L('Renoncer au contrat', 'Withdraw from the contract'), L('C’est gratuit et vous n’avez pas de motif à donner.', 'It is free and you do not have to give a reason.'));
+    if (D.withdrawalsFailed) return h + empty(L('Vos contrats n’ont pas pu être lus. Réessayez, ou envoyez votre décision à <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> : elle a la même valeur.', 'Your contracts could not be read. Try again, or send your decision to <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a>: it has the same effect.'), '<button class="btn main" type="button" id="wd-retry">' + L('Réessayer', 'Try again') + '</button>');
+    if (!D.withdrawals) return h + '<section class="card"><p class="muted">' + L('Chargement…', 'Loading…') + '</p></section>';
+    var open = contracts().filter(function(c){ return !c.declared; }), done = contracts().filter(function(c){ return c.declared; });
+    h += done.map(function(c){ return '<div class="okbox" role="status" data-no-translate><b>' + contractName(c) + '</b> ' + declaredText(c) + '</div>'; }).join('');
+    if (!open.length) return h + (done.length ? '' : empty(L('Aucun contrat n’est dans le délai de rétractation de 14 jours.', 'No contract is within the 14-day cancellation period.'), '<a class="btn line" href="#/messages">' + L('Écrire à Roland', 'Message Roland') + '</a>'));
+    var wanted = id ? id + (sub ? '/' + sub : '') : '', email = D.email || (/@/.test((D.client || {}).contact || '') ? D.client.contact : '');
+    return h + '<section class="card" id="wd-form"><h2>' + L('Votre déclaration', 'Your declaration') + '</h2>' +
+      '<fieldset class="wd-list"><legend>' + L('Contrat concerné', 'Contract') + '</legend>' + open.map(function(c, i){
+        var on = wanted ? contractKey(c) === wanted : i === 0;
+        return '<label class="chk"><input type="radio" name="wd-c" value="' + esc(contractKey(c)) + '"' + (on ? ' checked' : '') + '><span data-no-translate><b>' + contractName(c) + '</b>' + (c.title ? ' · ' + esc(c.title) : '') + '<br>' + L('Signé le ' + day(c.signed_at) + ' · possible jusqu’au ' + lastDay(c) + ' inclus', 'Signed on ' + day(c.signed_at) + ' · possible until ' + lastDay(c) + ' included') + '</span></label>';
+      }).join('') + '</fieldset>' +
+      '<label for="wd-name">' + L('Votre nom et prénom', 'Your full name') + '</label><input id="wd-name" autocomplete="name" maxlength="120" value="' + esc((D.client || {}).nom || '') + '">' +
+      '<label for="wd-mail">' + L('E-mail pour recevoir l’accusé de réception', 'Email address for the acknowledgement') + '</label><input id="wd-mail" type="email" autocomplete="email" maxlength="254" value="' + esc(email) + '">' +
+      '<p class="wd-say">' + L('En confirmant, vous déclarez renoncer au contrat choisi. Les sommes déjà versées vous sont remboursées sous 14 jours au plus tard. Si vous aviez demandé un démarrage immédiat, le travail déjà réalisé reste dû.', 'By confirming, you declare that you withdraw from the chosen contract. Sums already paid are refunded within 14 days at most. If you asked for work to start right away, the work already done remains payable.') + ' <a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">' + L('Article 6 des CGV', 'Article 6 of the terms') + '</a></p>' +
+      '<div class="row"><button class="btn main" type="button" id="wd-go">' + L('Confirmer la rétractation', 'Confirm the withdrawal') + '</button><a class="btn line" href="#/accueil">' + L('Retour sans rien changer', 'Go back, change nothing') + '</a></div><p class="msgline" id="wd-msg" role="status" aria-live="polite"></p></section>';
+  };
   VIEWS.demandes = function(){
     var rq = D.requests || [], qs = quotes(), h = head(L('Mes demandes', 'My requests'), L('Ce que vous m’avez envoyé depuis le site.', 'What you sent me from the website.'));
     if (!rq.length) return h + empty(token ? L('Vos demandes envoyées par WhatsApp ou par e-mail ne s’affichent pas ici, mais vos devis oui.', 'Requests sent by WhatsApp or email don’t show here, but your quotes do.') : L('Aucune demande pour le moment.', 'No requests yet.'), '<a class="btn main" href="' + quoteFormUrl() + '">' + L('Faire une demande', 'Make a request') + '</a>');
@@ -1129,11 +1175,12 @@ footer{max-width:1180px}
     var f = q.data.f || {}, st = state(q), h = back('devis', L('Mes devis', 'My quotes'));
     h += '<div class="phead"><h1 data-no-translate>' + esc(title(q)) + '</h1><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span><span class="num">' + L('Devis ', 'Quote ') + esc(q.numero) + '</span></div>';
     if (q.accepted_at) h += '<div class="okbox"><b>' + L('Devis accepté ✓', 'Quote accepted ✓') + '</b>' + L('Le ' + day(q.accepted_at) + ', par ' + esc(q.accepted_name) + '.', 'On ' + day(q.accepted_at) + ', by ' + esc(q.accepted_name) + '.') + ' <a href="#/projets/' + q.id + '">' + L('Suivre le projet →', 'Follow the project →') + '</a></div>';
+    if (q.accepted_at) h += withdrawText(q);
     else if (expired(q)) h += '<div class="warnbox">' + L('Ce devis a expiré le ' + day(isoDay(f.valid)) + '. <a href="#/messages">Écrivez-moi</a> : je vous en envoie un à jour.', 'This quote expired on ' + day(isoDay(f.valid)) + '. <a href="#/messages">Message me</a> and I’ll send you an updated one.') + '</div>';
     // Legal wording: in English the French text stays available, and it is the binding version.
     function binding(fr){ return EN() ? '<details class="fr-binding"><summary>Texte français (fait foi) · French text (binding)</summary><p lang="fr">' + fr + '</p></details>' : ''; }
     var tAccept = 'J’ai lu le devis n° ' + esc(q.numero) + ' d’un montant de <b>' + eur(q.total) + '</b> et j’accepte son contenu ainsi que les <a href="' + TERMS_URL + '" target="_blank" rel="noopener">conditions générales de vente</a>. Je comprends que toute prestation supplémentaire sera soumise à un nouveau devis à accepter avant sa réalisation et sa facturation.';
-    var tWithdraw = 'Si vous êtes un particulier, ou un professionnel de 5 salariés au plus et que ce projet ne relève pas de votre activité principale, vous disposez de 14 jours pour changer d’avis, sans frais (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 des CGV</a>). Sans demande de votre part, je commence le travail à la fin de ce délai.';
+    var tWithdraw = 'Si vous êtes un particulier, ou un professionnel de 5 salariés au plus et que ce projet ne relève pas de votre activité principale, vous disposez de 14 jours pour changer d’avis, sans frais (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 des CGV</a>). Pour y renoncer en ligne, le bouton « Renoncer au contrat ici » reste affiché pendant tout ce délai sur l’accueil de votre espace client et sur la page du projet. Sans demande de votre part, je commence le travail à la fin de ce délai.';
     var tEarly = 'Je demande que le travail commence <b>dès maintenant</b>, avant la fin du délai de 14 jours. Je reconnais que si je me rétracte, je paierai le travail déjà réalisé, et que je perdrai mon droit de rétractation une fois la prestation entièrement réalisée.';
     var tSign = 'Saisir le code vaut signature électronique du devis (« bon pour accord ») et acceptation des conditions générales de vente (version ' + TERMS.slice(1) + '). Votre nom, la date, l’heure, l’adresse de connexion, le moyen de réception du code et votre choix sur le délai de rétractation sont enregistrés comme preuve de votre accord.';
     if (pending(q)) h += '<section class="card accept" id="acc"><h2>' + L('Bon pour accord', 'Accept the quote') + '</h2>' +
@@ -1143,7 +1190,7 @@ footer{max-width:1180px}
       (EN() ? '<p class="muted">' + 'The quote and these terms are in French, which is the binding version. English is provided to help you understand them.' + '</p>' : '') +
       '<label for="a-name">' + L('Votre nom et prénom', 'Your full name') + '</label><input id="a-name" autocomplete="name" maxlength="120" value="' + esc(D.client.nom) + '">' +
       '<label class="chk"><input type="checkbox" id="a-ok"><span>' + L(tAccept, 'I have read quote no. ' + esc(q.numero) + ' for <b>' + eur(q.total) + '</b> and I accept its content and the <a href="' + TERMS_URL + '" target="_blank" rel="noopener">terms and conditions of sale</a>. I understand that any additional work will need a new quote, accepted by me before it is carried out and invoiced.') + '</span></label>' + binding(tAccept) +
-      '<div class="withdraw"><b>' + L('Délai de rétractation', 'Cancellation period') + '</b><p>' + L(tWithdraw, 'If you are a private individual, or a business with 5 employees or fewer and this project is outside your main activity, you have 14 days to change your mind at no cost (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 of the terms</a>). Unless you ask otherwise, I start work at the end of this period.') + '</p>' + binding(tWithdraw) +
+      '<div class="withdraw"><b>' + L('Délai de rétractation', 'Cancellation period') + '</b><p>' + L(tWithdraw, 'If you are a private individual, or a business with 5 employees or fewer and this project is outside your main activity, you have 14 days to change your mind at no cost (<a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">article 6 of the terms</a>). To withdraw online, the button “Withdraw from the contract here” stays on the home page of your client area and on the project page for the whole period. Unless you ask otherwise, I start work at the end of this period.') + '</p>' + binding(tWithdraw) +
       '<label class="chk"><input type="checkbox" id="a-early"><span>' + L(tEarly, 'I ask for work to start <b>right away</b>, before the end of the 14-day period. I accept that if I cancel, I will pay for the work already done, and that I will lose my right to cancel once the work has been fully completed.') + '</span></label>' + binding(tEarly) + '</div>' +
       '<div class="sign"><b>' + L('Signature électronique', 'Electronic signature') + '</b>' + (
         '<p>' + L('Pour signer, recevez un code à 6 chiffres par e-mail' + (D.email ? ' à <b>' + esc(D.email) + '</b>' : '') + ', puis saisissez-le ci-dessous. Pensez à regarder dans vos courriers indésirables.', 'To sign, get a 6-digit code by email' + (D.email ? ' at <b>' + esc(D.email) + '</b>' : '') + ', then enter it below. Remember to check your spam folder.') + '</p>' +
@@ -1199,6 +1246,25 @@ footer{max-width:1180px}
     var ps = projects(), h = head(L('Mes projets', 'My projects'), L('Les devis acceptés et leur avancement, étape par étape.', 'Your accepted quotes and their progress, stage by stage.'));
     if (!ps.length) return h + empty(quotes().some(pending) ? L('Votre projet démarre dès que vous acceptez votre devis.', 'Your project starts as soon as you accept your quote.') : L('Aucun projet en cours pour le moment.', 'No active projects yet.'), quotes().some(pending) ? '<a class="btn main" href="#/devis">' + L('Voir mes devis', 'View my quotes') + '</a>' : '');
     return h + '<div class="items">' + ps.map(quoteCard).join('') + '</div>';
+  };
+  WIRE.renoncer = function(){
+    if ($('wd-retry')) $('wd-retry').onclick = function(){ this.disabled = true; loadWithdrawals(); };
+    if (!$('wd-go')) return;
+    var say = function(t, ok){ var e = $('wd-msg'); if (e) { e.textContent = t; e.className = 'msgline ' + (ok ? 'ok' : 'err'); } };
+    $('wd-go').onclick = function(){
+      var b = this, c = document.querySelector('[name="wd-c"]:checked'), nm = $('wd-name').value.trim(), mail = $('wd-mail').value.trim();
+      if (!c) return say(L('Choisissez le contrat.', 'Choose the contract.'));
+      if (nm.length < 2) { $('wd-name').focus(); return say(L('Indiquez votre nom et votre prénom.', 'Enter your full name.')); }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { $('wd-mail').focus(); return say(L('Indiquez une adresse e-mail valable.', 'Enter a valid email address.')); }
+      var k = c.value.split('/');
+      b.disabled = true; say(L('Envoi de votre déclaration…', 'Sending your declaration…'), true);
+      call('withdraw', { p_quote: k[0], p_change: k[1] || null, p_name: nm, p_email: mail }).then(function(){
+        location.hash = '#/renoncer'; return loadWithdrawals();
+      }, function(e){
+        b.disabled = false;
+        say(/délai/.test(e && e.message || '') ? L('Le délai de rétractation de ce contrat est terminé.', 'The cancellation period of this contract is over.') : L('Votre déclaration n’est pas partie. Réessayez, ou écrivez à dzoft.pro@outlook.com : cela a la même valeur.', 'Your declaration was not sent. Try again, or write to dzoft.pro@outlook.com: it has the same effect.'));
+      });
+    };
   };
   WIRE.projets = function(id){
     var q = id && byId(id); if (!q) return;

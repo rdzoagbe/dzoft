@@ -261,7 +261,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
-<script src="english.js?v=20261223-del" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
+<script src="english.js?v=20261223-wd" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
@@ -676,7 +676,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div class="toast" id="toast" hidden></div>
 
 <script src="sb.js?v=20261217-fnany"></script>
-<script src="backup.js?v=20261217-status&en=20261223"></script>
+<script src="backup.js?v=20261223-wd&en=20261223"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
 <script src="../assets/rd-steps.js"></script>
@@ -920,7 +920,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var clientBox=$('clients');if(clientBox)clientBox.innerHTML='<div class="v4-empty" role="status">Chargement des clients…</div>';
     // Independent reads: a timeout in Messages or another ancillary service
     // must never hide Clients, issued invoices, or accepted quotations.
-    var names=['leads','clients','quotes','messages','reviews','project_events','email_outbox','brevo_delivery_monitor','change_requests','credit_notes','backup_status','payment_reminders'];
+    var names=['leads','clients','quotes','messages','reviews','project_events','email_outbox','brevo_delivery_monitor','change_requests','credit_notes','backup_status','payment_reminders','contract_withdrawals'];
     var reads=[
       sb.select('leads', 'select=*&order=created_at.desc'),
       sb.select('clients', 'select=*&order=created_at.desc'),
@@ -948,7 +948,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       // Backup reminder (optional read).
       sb.rpc('owner_backup_status',{},true).catch(function(){return null;}),
       // Payment reminders already sent (15 Dec 2026): an invoice chased less than 7 days ago leaves « À faire ». Optional read.
-      sb.select('notifications','select=quote_id,kind,ref,created_at&ok=eq.true&kind=in.(payment_email,payment_whatsapp)&order=created_at.desc&limit=500').catch(function(){return [];})
+      sb.select('notifications','select=quote_id,kind,ref,created_at&ok=eq.true&kind=in.(payment_email,payment_whatsapp)&order=created_at.desc&limit=500').catch(function(){return [];}),
+      // Online withdrawals not handled yet (23 Dec 2026). Optional read.
+      sb.select('contract_withdrawals','select=id,quote_id,client_id,contract_ref,name,declared_at&handled_at=is.null').catch(function(){return [];})
     ];
     return Promise.allSettled(reads).then(function(results){
       if(generation!==loadGeneration)return;
@@ -975,6 +977,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       data.changes=Array.isArray(r[8])?r[8]:[];
       data.backup=r[10]||null;
       data.reminders=Array.isArray(r[11])?r[11]:[];
+      data.withdrawals=Array.isArray(r[12])?r[12]:[];
       data.credited={};(Array.isArray(r[9])?r[9]:[]).forEach(function(c){if(c.invoice_id)data.credited[c.invoice_id]=(data.credited[c.invoice_id]||0)+Math.round((Number(c.amount)||0)*100);});
       ['leads','clients','quotes','messages'].forEach(function(name,i){
         if(!Array.isArray(r[i])&&!loadErrors[name])loadErrors[name]=new Error('Réponse serveur inattendue');
@@ -1276,6 +1279,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       var said = ago === null ? 'jamais relancée' : 'dernière relance il y a ' + ago + ' jour' + (ago > 1 ? 's' : '');
       todo.push(['Paiement à vérifier · ' + (x.n || x.num) + ' · ' + ((client(q.client_id) || {}).nom || 'Client') + (x.amt ? ' · ' + eur(Math.round(((Number(x.amt) || 0) - credited(x)) * 100) / 100) : '') + ' · ' + said, 'remind:' + q.id + ':' + (x.id || ''), 'Relancer']);
     }); });
+    // A client withdrew online: refund within 14 days (Code de la consommation, L221-24).
+    (data.withdrawals || []).forEach(function(w){ todo.push(['Rétractation de ' + w.name + ' · ' + w.contract_ref + ' : arrêter le travail et rembourser au plus tard le ' + day(new Date(new Date(w.declared_at).getTime() + 14 * 864e5).toISOString()), w.quote_id ? 'follow:' + w.quote_id : 'dash', 'Ouvrir']); });
     // Extra work (changes after signature): what the client is waiting for, and what is yours to do.
     (data.changes || []).forEach(function(c){
       var who = (client(c.client_id) || {}).nom || 'Client', ref = c.proposal_number || ('« ' + c.title + ' »');
@@ -1296,7 +1301,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       if ((!lastB && lastC) || (lastB && lastC && lastC > lastB) || old)
         todo.push([lastB ? 'Sauvegarde à refaire : ' + (old ? 'la dernière date de plus de 30 jours' : 'des factures, paiements ou signatures ont changé depuis') : 'Aucune sauvegarde de vos données : faites la première', 'backup', 'Sauvegarder']);
     }
-    todo = todo.map(function(t, i){ return { task:t, order:i, rank:t[0].indexOf('Virement signalé par le client') === 0 ? 0 : t[1].indexOf('thread:') === 0 || t[0].indexOf('Demande de modification') === 0 ? 1 : t[1] === 'leads' ? 2 : t[0].indexOf('Échec') === 0 ? 3 : 4 }; })
+    todo = todo.map(function(t, i){ return { task:t, order:i, rank:t[0].indexOf('Rétractation de') === 0 ? -1 : t[0].indexOf('Virement signalé par le client') === 0 ? 0 : t[1].indexOf('thread:') === 0 || t[0].indexOf('Demande de modification') === 0 ? 1 : t[1] === 'leads' ? 2 : t[0].indexOf('Échec') === 0 ? 3 : 4 }; })
       .sort(function(a,b){ return a.rank - b.rank || a.order - b.order; }).map(function(x){ return x.task; });
     var firstAction = todo[0];
     if(window.DzoftToday){
@@ -2343,12 +2348,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="installed-app-menu.js?v=20261119-audit-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
-<script src="dashboard-v3.js?v=20261215-first"></script>
+<script src="dashboard-v3.js?v=20261215-first&wd=20261223"></script>
 <script src="project-form-link.js?v=202612231"></script>
 <script src="marketing-prepare.js?v=20261223-save"></script>
 <script src="yourloyalty-panel.js?v=20261220b"></script>
 <script src="unified-app-shell.js?v=20261221-marketing"></script>
-<script src="../assets/change-requests.js?v=20261216-phone&en=20261223-mk"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223-mk"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261221-marketing"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

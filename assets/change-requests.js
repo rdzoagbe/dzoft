@@ -83,6 +83,7 @@ function clientCard(r,en,name,terms){
    '<label class="dzoft-change-check"><input type="checkbox" name="consent" required><span>'+
    tr(en,'J’ai lu les prestations, leur prix et le délai éventuel. Je comprends que ma signature autorise ces travaux et leur facturation, en complément du devis d’origine.','I have reviewed the items, their price and any timeline impact. I understand that my signature authorizes this additional work and its invoicing, on top of the original quote.')+termsLine(en,terms)+
    '</span></label>'+
+   '<p class="dzoft-change-help">'+tr(en,'Si le droit de rétractation vous concerne (article 6 des CGV), vous avez 14 jours après la signature pour changer d’avis : le bouton « Renoncer au contrat ici » reste affiché pendant ce délai sur l’accueil de votre espace client.','If the right of withdrawal applies to you (article 6 of the terms), you have 14 days after signing to change your mind: the button “Withdraw from the contract here” stays on the home page of your client area during that period.')+'</p>'+
    '<div class="dzoft-change-actions"><button class="btn main" type="button" data-change-code="'+esc(r.id)+'">'+tr(en,'Recevoir mon code de signature par e-mail','Send my signing code by e-mail')+'</button></div>'+
    '<div class="dzoft-change-code" hidden><p data-code-sent></p><label>'+tr(en,'Code reçu par e-mail (6 chiffres)','Code received by e-mail (6 digits)')+
    '<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456"></label>'+

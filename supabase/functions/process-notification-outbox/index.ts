@@ -72,6 +72,34 @@ function digestHtmlEn(items: DigestItem[]) {
   return `<ul style="padding-left:18px;margin:16px 0">${items.map((u) =>
     `<li style="margin:0 0 12px"><b>${esc(DIGEST_GROUPS_EN[u.category] || "Other work")}</b> · ${esc(DIGEST_STATUS_EN[u.status] || "")}<br>${esc(u.summary)}</li>`).join("")}</ul>`;
 }
+// Acknowledgement of an online withdrawal (Code de la consommation, D221-5): content of the declaration, date and time.
+type Withdrawal = { contract_ref: string; signed_at: string; name: string; email: string; declared_at: string; early_start: boolean };
+function withdrawalCopy(w: Withdrawal, isOwner: boolean, english: boolean) {
+  const at = (value: string, time: boolean) => new Date(value).toLocaleString(english ? "en-GB" : "fr-FR", {
+    timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric", ...(time ? { hour: "2-digit", minute: "2-digit", second: "2-digit" } : {}),
+  } as Intl.DateTimeFormatOptions);
+  const line = (label: string, value: string) => `<li><b>${label}</b> ${esc(value)}</li>`;
+  const list = (rows: string[]) => `<ul style="background:#f3f6fc;border-radius:10px;padding:14px 14px 14px 32px;margin:18px 0">${rows.join("")}</ul>`;
+  if (english) return {
+    subject: `Acknowledgement of your withdrawal · ${w.contract_ref} · DZOFT`,
+    intro: "We have received your declaration of withdrawal. Here is its content:",
+    body: list([line("Declaration:", "I withdraw from the contract below."), line("Contract:", `${w.contract_ref}, signed on ${at(w.signed_at, false)}`),
+      line("Name:", w.name), line("Acknowledgement sent to:", w.email), line("Declaration sent on:", `${at(w.declared_at, true)} (Paris time)`)]) +
+      `<p>Sums already paid are refunded within 14 days at most, by the same payment method unless you agree otherwise.${w.early_start ? " As you asked for work to start right away, the work already done remains payable in proportion to the total price (article 6 of the terms)." : ""} Please keep this email.</p>`,
+  };
+  const rows = [line("Déclaration :", "je me rétracte du contrat ci-dessous."), line("Contrat :", `${w.contract_ref}, signé le ${at(w.signed_at, false)}`),
+    line("Nom :", w.name), line("Accusé de réception envoyé à :", w.email), line("Déclaration envoyée le :", `${at(w.declared_at, true)} (heure de Paris)`)];
+  if (isOwner) return {
+    subject: `Rétractation reçue · ${w.contract_ref} · DZOFT`,
+    intro: "Un client a renoncé à un contrat en ligne. Arrêtez le travail prévu et remboursez les sommes versées sous 14 jours au plus tard, par le même moyen de paiement.",
+    body: list(rows) + (w.early_start ? "<p>Le client avait demandé un démarrage immédiat : le travail déjà réalisé reste dû, en proportion du prix total (article 6 des CGV).</p>" : ""),
+  };
+  return {
+    subject: `Accusé de réception de votre rétractation · ${w.contract_ref} · DZOFT`,
+    intro: "Nous avons bien reçu votre déclaration de rétractation. En voici le contenu :",
+    body: list(rows) + `<p>Les sommes déjà versées vous sont remboursées sous 14 jours au plus tard, par le même moyen de paiement, sauf accord différent de votre part.${w.early_start ? " Comme vous aviez demandé un démarrage immédiat, le travail déjà réalisé reste dû, en proportion du prix total (article 6 des CGV)." : ""} Conservez cet e-mail.</p>`,
+  };
+}
 function eventCopyEn(type: string, summary: string, quote: any, message: string, digest: DigestItem[] = []) {
   const number = quote?.numero ? ` · quote ${quote.numero}` : "";
   const detail = summary.split(" · ").slice(1).join(" · ");
@@ -317,7 +345,15 @@ Deno.serve(async (req) => {
       const isOwner = job.recipient_role === "owner";
       const paymentEvent = event.event_type.startsWith("payment_");
       const english = !isOwner && client?.lang === "en";
-      const copy = english && !paymentEvent ? eventCopyEn(event.event_type, event.summary, quote, message, digest) : eventCopy(event.event_type, event.summary, quote, message, isOwner, digest);
+      let withdrawal: Withdrawal | null = null;
+      if (event.event_type === "contract_withdrawn") {
+        const { data, error } = await db.from("contract_withdrawals").select("contract_ref,signed_at,name,email,declared_at,early_start")
+          .eq("id", String(event.event_key || "").replace(/^withdrawal:/, "")).maybeSingle();
+        if (error) throw Object.assign(new Error("withdrawal could not be read"), { retryable: true });
+        if (!data) throw Object.assign(new Error("withdrawal is missing"), { retryable: false });
+        withdrawal = data as Withdrawal;
+      }
+      const copy = withdrawal ? withdrawalCopy(withdrawal, isOwner, english) : english && !paymentEvent ? eventCopyEn(event.event_type, event.summary, quote, message, digest) : eventCopy(event.event_type, event.summary, quote, message, isOwner, digest);
       const firstName = String(client?.nom || "").trim().split(/\s+/)[0] || "";
       let link = isOwner ? ADMIN : PORTAL;
       if (isOwner && quote?.id) link = `${ADMIN}suivi.html?q=${encodeURIComponent(quote.id)}`;
@@ -331,10 +367,12 @@ Deno.serve(async (req) => {
         if (!client?.user_id) query.set("inscription", "1");
         link = `${PORTAL}?${query.toString()}`;
       }
+      // The address was typed by the client: never put the secret link of the client area in this e-mail.
+      else if (!isOwner && withdrawal) link = PORTAL;
       else if (!isOwner && client?.user_id) link = PORTAL + (event.event_type.includes("message") ? "#/messages" : quote?.id ? (event.event_type === "quote_published" ? `#/devis/${quote.id}` : `#/projets/${quote.id}`) : "#/messages");
       else if (!isOwner && client?.portal_token) link = PORTAL + "#" + client.portal_token;
       const hello = isOwner ? "Bonjour Roland," : `${english ? "Hello" : "Bonjour"}${firstName ? " " + esc(firstName) : ""},`;
-      const heading = isOwner ? `Événement projet · ${esc(event.summary)}` : event.event_type === "change_proposed" ? (english ? "An additional proposal to sign" : "Une proposition complémentaire à signer") : event.event_type === "change_signed" ? (english ? "Your signature has been recorded" : "Votre signature est enregistrée") : (english ? "An update on your project" : "Une mise à jour de votre projet");
+      const heading = isOwner ? `Événement projet · ${esc(event.summary)}` : event.event_type === "change_proposed" ? (english ? "An additional proposal to sign" : "Une proposition complémentaire à signer") : withdrawal ? (english ? "Acknowledgement of withdrawal" : "Accusé de réception de rétractation") : event.event_type === "change_signed" ? (english ? "Your signature has been recorded" : "Votre signature est enregistrée") : (english ? "An update on your project" : "Une mise à jour de votre projet");
       let attachment: Array<{ name: string; content: string }> = [];
 
       if (job.attach_invoice_pdf) {
@@ -402,7 +440,7 @@ Deno.serve(async (req) => {
         <p>Roland Dzoagbe<br>DZOFT · <a href="mailto:${esc(sender)}" style="color:#3448D6">${esc(sender)}</a></p>
         <p style="font-size:12px;color:#5d6f83">${english ? "Project update email from DZOFT. Attachments are limited to invoice PDFs that Roland has explicitly chosen to send." : "E-mail de suivi de votre projet avec DZOFT. Les pièces jointes sont limitées aux factures PDF que Roland a explicitement choisi d’envoyer."}</p>
       </div>`;
-      const textContent = `${isOwner ? "Bonjour Roland," : `${english ? "Hello" : "Bonjour"}${firstName ? " " + firstName : ""},`}\n\n${copy.intro}\n\n${paymentEvent || event.event_type === "change_proposed" || event.event_type === "change_signed" ? copy.body.replace(/<[^>]*>/g, " ").trim() : digest.length ? digest.map((u) => english ? `- ${DIGEST_GROUPS_EN[u.category] || "Other work"} · ${DIGEST_STATUS_EN[u.status] || ""}: ${u.summary}` : `- ${DIGEST_GROUPS[u.category] || "Autres travaux"} · ${DIGEST_STATUS[u.status] || ""} : ${u.summary}`).join("\n") : ""}\n\n${message}\n\n${portalLine}\n${link}\n\nRoland Dzoagbe · DZOFT`;
+      const textContent = `${isOwner ? "Bonjour Roland," : `${english ? "Hello" : "Bonjour"}${firstName ? " " + firstName : ""},`}\n\n${copy.intro}\n\n${paymentEvent || withdrawal || event.event_type === "change_proposed" || event.event_type === "change_signed" ? copy.body.replace(/<[^>]*>/g, " ").trim() : digest.length ? digest.map((u) => english ? `- ${DIGEST_GROUPS_EN[u.category] || "Other work"} · ${DIGEST_STATUS_EN[u.status] || ""}: ${u.summary}` : `- ${DIGEST_GROUPS[u.category] || "Autres travaux"} · ${DIGEST_STATUS[u.status] || ""} : ${u.summary}`).join("\n") : ""}\n\n${message}\n\n${portalLine}\n${link}\n\nRoland Dzoagbe · DZOFT`;
       const response = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": brevoKey, "Content-Type": "application/json", Accept: "application/json" },

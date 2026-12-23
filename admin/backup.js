@@ -36,7 +36,7 @@ var LABELS={leads:['Demandes','Requests'],clients:['Clients','Clients'],quotes:[
   project_payment_statuses:['Paiements annoncés','Reported payments'],project_updates:['Avancées publiées','Published updates'],
   project_work_items:['Tâches','Tasks'],project_events:['Événements','Events'],email_outbox:['E-mails envoyés','E-mails sent'],
   dzoft_change_requests:['Suppléments','Extras'],dzoft_change_events:['Historique des suppléments','Extras history'],
-  dzoft_credit_notes:['Avoirs','Credit notes'],settings:['Réglages','Settings'],invoice_registry:['Registre des factures','Invoice register']};
+  dzoft_credit_notes:['Avoirs','Credit notes'],contract_withdrawals:['Rétractations','Withdrawals'],settings:['Réglages','Settings'],invoice_registry:['Registre des factures','Invoice register']};
 function countsTable(counts){
   return '<table class="backup-counts" data-no-translate><tbody>'+Object.keys(LABELS).filter(function(k){return k in (counts||{});}).map(function(k){
     return '<tr><th scope="row">'+tr(LABELS[k][0],LABELS[k][1])+'</th><td>'+Number(counts[k])+'</td></tr>';}).join('')+'</tbody></table>';
