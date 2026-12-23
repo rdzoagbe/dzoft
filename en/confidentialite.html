@@ -105,7 +105,7 @@ th{color:var(--ink);font-size:13px}
     <li><b>Invoices and accounting records</b>: ten years from the end of the financial year. <b>Accepted quotes, proof of acceptance and withdrawal declarations</b>: generally five years for commercial contracts; an electronically concluded consumer contract worth €120 or more is kept for ten years from delivery or performance where that rule applies.</li>
     <li><b>Unconverted requests</b>: the target period is three years from collection or the most recent later contact initiated by the prospect. A message or follow-up sent by DZOFT does not reset this period. At that point, the request is flagged in the admin for review. Archiving is reversible and does not erase it; deletion is manual, so a record may remain beyond the target period until reviewed. Formspree and email copies follow their own account and inbox settings.</li>
     <li><b>Notification log</b>: 24 months after the event. Email copies received by the client or DZOFT follow their inbox settings and Brevo’s settings.</li>
-    <li><b>Published reviews</b>: until you ask for them to be removed.</li>
+    <li><b>Published reviews</b>: displayed for five years at most, or until you ask for them to be removed if that comes first.</li>
     <li><b>Signature codes</b>: usable for ten minutes. The code itself is never stored; its salted hash, masked destination, attempts and timestamps remain linked to the quote until the quote is permanently deleted.</li>
   </ul>
   <p>You can ask to close your client area and erase your data. I also check files and copies held by service providers; accounting or contractual records that must be kept remain for the applicable period.</p>
@@ -115,7 +115,7 @@ th{color:var(--ink);font-size:13px}
   <div class="tw"><table>
     <thead><tr><th>Provider</th><th>Role</th><th>Location</th></tr></thead>
     <tbody>
-      <tr><td>Supabase</td><td>Database, client-account authentication, activation/password-reset emails and files</td><td>The project is hosted in Paris. Supabase says some account, support and technical-log data, and some content served through its CDN, may be processed in other regions; transfers are covered by its DPA and the standard contractual clauses.</td></tr>
+      <tr><td>Supabase</td><td>Database, client-account authentication, activation/password-reset emails, files and display of the published reviews on the home page</td><td>The project is hosted in Paris. Supabase says some account, support and technical-log data, and some content served through its CDN, may be processed in other regions; transfers are covered by its DPA and the standard contractual clauses.</td></tr>
       <tr><td>Brevo (Sendinblue SAS)</td><td>Sending emails: account activation, password, signature codes, project notifications, invoices and payment reminders; the only attachment is the PDF of the invoice concerned</td><td>European Union</td></tr>
       <tr><td>Formspree, Inc.</td><td>Receiving and storing quote-request form submissions, then forwarding them to DZOFT</td><td>United States, covered by the standard contractual clauses</td></tr>
       <tr><td>GitHub, Inc.</td><td>Website hosting. Its servers log visitors’ IP addresses for security purposes.</td><td>United States, covered by the Data Privacy Framework and the standard contractual clauses</td></tr>
