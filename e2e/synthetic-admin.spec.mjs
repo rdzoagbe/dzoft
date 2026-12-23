@@ -2414,6 +2414,30 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  expect(errors).toEqual([]);
 });
 
+test('Quote editor: VAT box asks before adding VAT, and a new quote starts without VAT',async({page})=>{
+ await syntheticOwner(page);
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ const box=page.locator('#novat');
+ await expect(page.locator('#sync')).toContainText('enregistré');
+ await expect(box).toBeChecked();
+ const before=await page.locator('#t-ttc').textContent();
+ const asked=[];let answer=false;page.on('dialog',d=>{asked.push(d.message());answer?d.accept():d.dismiss();});
+ await box.click();
+ expect(asked[0]).toContain('Ajouter 20 % de TVA à ce devis ?');
+ await expect(box).toBeChecked(); // « no »: nothing changes
+ await expect(page.locator('#t-ttc')).toHaveText(before);
+ await expect(page.locator('#r-vat')).toBeHidden();
+ answer=true;await box.click();
+ await expect(box).not.toBeChecked();await expect(page.locator('#r-vat')).toBeVisible();
+ await box.click(); // ticking it again never asks
+ await expect(box).toBeChecked();expect(asked).toHaveLength(2);
+ // the local editor: « Nouveau devis » ticks the box again
+ await page.goto('admin/devis.html',{waitUntil:'load'});
+ await box.click();await expect(box).not.toBeChecked();
+ await page.locator('#b-new').click();
+ await expect(box).toBeChecked();await expect(page.locator('#r-vat')).toBeHidden();
+});
+
 test('Quote editor: « + Vidéo de présentation » sets « no change after the final file »',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

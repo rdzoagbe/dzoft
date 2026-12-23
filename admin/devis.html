@@ -763,6 +763,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     $('excl-adders').appendChild(b);
   });
   $('excl').addEventListener('input', syncExcl);
+  // VAT (23 Dec 2026, Roland's request): he is exempt, so unticking the box asks first. « No » leaves the quote untouched.
+  $('novat').addEventListener('click', function(e){
+    if (!this.checked && !confirm('Ajouter 20 % de TVA à ce devis ? Vous êtes en franchise de TVA (article 293 B du CGI) : vos devis et factures n’en comportent pas.')) e.preventDefault();
+  });
   ['deppct','payterms'].forEach(function(id){ $(id).addEventListener('input', function(){ $('depauto').checked = false; }); });
   function setField(k, v){
     var el = document.querySelector('[data-k="' + k + '"]'); if (!el) return;
@@ -776,6 +780,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       else if (el.type !== 'checkbox') el.value = el.defaultValue;
     });
     $('depauto').checked = true;
+    $('novat').checked = true; // a new quote never inherits VAT from the previous one
     syncExcl();
     var d = new Date(), v = new Date(); v.setDate(v.getDate() + 30);
     $('num').value = nextNum(); $('date').value = iso(d); $('valid').value = iso(v);
