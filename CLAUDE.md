@@ -17,6 +17,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 - Paiement des nouveaux devis (13 déc. 2026, choix de Roland) : moins de 500 €, tout est réglé avant le démarrage ; à partir de 500 €,
   50 % avant le démarrage et le solde à la livraison. L’éditeur de devis l’applique seul aux nouveaux devis (`DzoftPaymentRule`, case cachée
   `depauto`, coupée dès que Roland saisit un pourcentage) ; un devis signé garde son pourcentage. Test `tests/payment-rule.test.cjs`.
+- TVA (23 déc. 2026, demande de Roland après un brouillon à 540 € au lieu de 450 €) : dans l’éditeur de devis, décocher « Franchise de TVA » demande
+  confirmation, et « Nouveau devis » recoche toujours la case. E2e « VAT box ».
 - Ancien nom : RD Créations (abandonné en octobre 2026, ne plus l'utiliser).
 
 ## Le site
