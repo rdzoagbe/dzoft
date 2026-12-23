@@ -89,6 +89,13 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (flyers, plans marketing, publications), puis article 12 (même jour, choix de Roland : la gestion des réseaux sociaux suit les règles du
   suivi mensuel, sans engagement, arrêt en fin de mois), FR/EN, test `tests/cgv-marketing.test.cjs`.
   Tests `tests/marketing.test.cjs`, e2e « Marketing ».
+  « Préparer depuis un projet existant » (23 déc. 2026, demande de Roland) : seul bouton en haut de la page Marketing (`admin/marketing-prepare.js`) : un projet signé
+  (même terminé), les prestations, un résumé modifiable → UN devis en brouillon aux prix du Catalogue, lié au projet (`quotes.source_quote_id`, migration
+  `20261223180000_quote_source_link.sql`, jamais renvoyé au client) ; le devis d’origine n’est jamais écrit et rien n’est envoyé. Ensuite (ou « Idées et message »
+  dans la liste) : message au client à envoyer soi-même et direction de la vidéo, privée, jamais enregistrée, écrite seulement avec des phrases fixes
+  (aucun texte ni donnée du client). Lien affiché des deux côtés par `admin/linked-quotes.js`. La liste reconnaît aussi un devis vidéo sans sa ligne de titre
+  et les suppléments. Catalogue : `unit:'mois'` = prix mensuel (jamais dans un total unique ni dans un supplément) ; la vidéo de base n’est pas reproposée en
+  plus du même forfait. Tests `tests/marketing-prepare.test.cjs`, `tests/quote-source-link.sql`, e2e « prepare from a project ».
 - Calculateur, Catalogue et espace client (21 déc. 2026, demande de Roland) : « Calculateur du devis initial » (`admin/devis.html`) propose aussi
   « Vidéo de présentation » (450 €, `PRESETS[6]`, règle « rien après le fichier final ») et « Marketing » (0 €, simple titre, prestations prises dans
   le Catalogue ; un flyer ajoute « impression non comprise »). Catalogue (`settings.price_blocks`, vide jusque-là) rempli dans la base avec les seuls

@@ -90,6 +90,8 @@ tr.is-opt .otag{display:inline-block}
 tr.is-opt .tot{font-style:italic;color:var(--mute)}
 .why{font-size:12.5px;color:var(--ink2);background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:8px}
 .adders{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.linked-quotes{max-width:820px;margin:14px auto 0;padding:10px 14px;border-radius:10px;background:#eef2ff;font-size:14px}
+.linked-quotes a{color:#3448D6;font-weight:700}
 .excl-hint{font-size:12.5px;color:#8a5a00;background:#fff3d6;border-radius:8px;padding:6px 10px;margin-top:8px}
 .add[aria-pressed="true"]{border-style:solid;background:#e6edff}
 a.tb{text-decoration:none;display:inline-flex;align-items:center}
@@ -174,9 +176,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=contrast-fix">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
-<link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing">
+<link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing&link=20261223">
 <link rel="stylesheet" href="../assets/quote-pricing.css?v=20261119-initial1">
-<script src="english.js?v=20261223" defer></script><script src="../assets/dzoft-language.js?v=20261223-admin&reactive=20261215" defer></script>
+<script src="linked-quotes.js?v=20261223"></script><script src="english.js?v=20261223-mk" defer></script><script src="../assets/dzoft-language.js?v=20261223-admin&reactive=20261215" defer></script>
 </head>
 <body class="dzoft-admin dzoft-editor" data-own-title>
 <div class="tools">
@@ -201,6 +203,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
 <section class="quote-estimator noprint" id="quote-estimator" aria-label="Calculateur du devis initial" hidden></section>
 <div class="accbanner noprint" id="accbanner" hidden></div>
+<p class="linked-quotes noprint" id="linked-quotes" data-no-translate hidden></p>
 <!-- The quote itself stays in French (it is what the client signs); only the owner’s controls are translated. -->
 <main class="sheet" id="sheet" data-no-translate>
   <div class="top">
@@ -314,7 +317,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 </main>
 
 <script src="sb.js?v=20261217-fnany"></script>
-<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261223"></script>
+<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261223-mk"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -670,6 +673,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     }
     // What a flyer's price never covers is written once in « Ce devis ne comprend pas ».
     if(plan.extras.some(function(x){return /^Flyer/i.test(String(x.label||''));}))addExcl(MARKETING_EXCL.print);
+    if(plan.extras.some(function(x){return /réseaux sociaux/i.test(String(x.label||''));}))addExcl(MARKETING_EXCL.ads);
     var count=0;
     function addItems(items,section){
       var additions=[];
@@ -679,7 +683,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         var id='quote-'+section+'-'+normal;
         if(next.some(function(l){return l.qpKey===id||(!l.h&&window.DzoftQuotePricing.normalize(l.l)===normal);}))return;
         additions.push({l:label,s:(section==='included'?'Inclus dans le forfait. ':'Prestation complémentaire. ')+String(item.description||'').slice(0,300),
-          q:1,u:'forfait',p:section==='included'?0:item.price,qpKey:id});
+          q:1,u:item.unit==='mois'?'mois':'forfait',p:section==='included'?0:item.price,qpKey:id});
         count++;
       });
       if(!additions.length)return;
@@ -879,6 +883,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if (quoteAccepted && d.f) d.f.depauto = false; // a signed quote keeps the figures it was signed with
       apply(d);
       $('b-follow').hidden = false;
+      if (window.DzoftLinkedQuotes) window.DzoftLinkedQuotes.show($('linked-quotes'), q, sb);
       $('b-delete').hidden = !!(quoteAccepted || QSHARED || q.sent_at || q.status === 'envoyé' || q.deleted_at);
       $('b-follow').href = 'suivi.html?q=' + encodeURIComponent(QID);
       $('b-follow').textContent = q.accepted_at ? 'Dossier client' : 'Suivi du devis';

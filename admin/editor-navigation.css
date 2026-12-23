@@ -17,7 +17,7 @@
  body.dzoft-admin.dzoft-editor>.tools .tb:hover{background:#e8ecff;color:#112dae}
  body.dzoft-admin.dzoft-editor>.tools .tb.main{background:linear-gradient(125deg,#2c4ff3,#1235d9);color:#fff}
  body.dzoft-admin.dzoft-editor>header.top .back{color:#2442ce!important}
- body.dzoft-admin.dzoft-editor>.sheet,body.dzoft-admin.dzoft-editor>main,body.dzoft-admin.dzoft-editor>.importbox,body.dzoft-admin.dzoft-editor>.accbanner{position:relative;margin-left:max(254px,calc(238px + max(16px,(100vw - 238px - 1160px)/2)))}
+ body.dzoft-admin.dzoft-editor>.sheet,body.dzoft-admin.dzoft-editor>main,body.dzoft-admin.dzoft-editor>.importbox,body.dzoft-admin.dzoft-editor>.linked-quotes,body.dzoft-admin.dzoft-editor>.accbanner{position:relative;margin-left:max(254px,calc(238px + max(16px,(100vw - 238px - 1160px)/2)))}
  body.dzoft-admin.dzoft-editor>.sheet{margin-right:auto}
  /* The initial-quote calculator is a direct child of body too: keep it clear of the fixed menu (21 Nov 2026). */
  body.dzoft-admin.dzoft-editor>.quote-estimator{position:relative;width:auto;max-width:1160px;margin-left:max(254px,calc(238px + max(16px,(100vw - 238px - 1160px)/2)));margin-right:max(16px,calc((100vw - 238px - 1160px)/2))}
@@ -40,7 +40,7 @@
  body.dzoft-admin.dzoft-editor .dzoft-editor-sidebar{width:min(280px,88vw);transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 20px 40px rgba(0,0,0,.15)}
  body.dzoft-admin.dzoft-editor.dzoft-editor-menu-open .dzoft-editor-sidebar{transform:translateX(0)}
  body.dzoft-admin.dzoft-editor>.tools,body.dzoft-admin.dzoft-editor>header.top{margin-left:0}
- body.dzoft-admin.dzoft-editor>.sheet,body.dzoft-admin.dzoft-editor>main,body.dzoft-admin.dzoft-editor>.importbox,body.dzoft-admin.dzoft-editor>.accbanner{margin-left:auto;margin-right:auto}
+ body.dzoft-admin.dzoft-editor>.sheet,body.dzoft-admin.dzoft-editor>main,body.dzoft-admin.dzoft-editor>.importbox,body.dzoft-admin.dzoft-editor>.linked-quotes,body.dzoft-admin.dzoft-editor>.accbanner{margin-left:auto;margin-right:auto}
  body.dzoft-admin.dzoft-editor>.quote-estimator{margin-left:auto;margin-right:auto;width:calc(100% - 20px)}
  body.dzoft-admin.dzoft-editor>main#main{width:calc(100% - 24px);max-width:1250px;margin:14px auto}
  body.dzoft-admin.dzoft-editor>.workspace-shell{margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px}
@@ -64,6 +64,7 @@
  body.dzoft-admin.dzoft-editor>.tools b{flex:0 1 auto;order:0}
  body.dzoft-admin.dzoft-editor>.tools .tb{font-size:12px;padding:8px}
  body.dzoft-admin.dzoft-editor>.sheet{width:calc(100% - 18px);padding:18px 14px}
+ body.dzoft-admin.dzoft-editor>.linked-quotes{width:calc(100% - 18px)}
  body.dzoft-admin.dzoft-editor>.workspace-shell{padding-left:12px;padding-right:12px}
 }
 @media print{

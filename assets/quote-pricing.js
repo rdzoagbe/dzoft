@@ -32,7 +32,7 @@
    var price=validPrice(block.price);
    if(price===null)return;
    var item={id:'catalogue-'+index,label:String(block.label).trim(),description:String(block.description||'').slice(0,400),
-    price:price,scope:SCOPES.includes(block.scope)?block.scope:'extra'};
+    price:price,scope:SCOPES.includes(block.scope)?block.scope:'extra',unit:block.unit==='mois'?'mois':'forfait'};
    (isIncluded(item,kind)?included:extras).push(item);
   });
   return {included:included,extras:extras,unknown:!included.length&&!extras.length};
@@ -63,18 +63,22 @@
      (isIncluded(block,chosenPackage().kind)?items.included:items.extras).push(block);
     }
    });
+   // The Catalogue also lists the base video (23 Dec 2026): never offered on top of the same package.
+   var base=normalize(chosenPackage().label),other=function(x){return normalize(x.label)!==base;};
+   items.included=items.included.filter(other);items.extras=items.extras.filter(other);
    return items;
   }
   function itemHtml(x,included){
    var quoted=!!(options.isAlreadyQuoted&&options.isAlreadyQuoted(x)),mark=quoted||Object.prototype.hasOwnProperty.call(selected,x.id)?(quoted||selected[x.id]?'checked':''):(included?'checked':'');
    return '<label class="qpc-item"><input type="checkbox" data-qpc-select="'+esc(x.id)+'" '+mark+(quoted?' disabled':'')+'>'+
     '<span><b>'+esc(x.label)+'</b><small>'+esc(quoted?'Déjà inscrit au devis':(x.description||(included?'Déjà compris dans le forfait':'À chiffrer séparément')))+'</small></span>'+
-    '<strong>'+ (included?'Inclus · 0 €':euro(x.price))+'</strong></label>';
+    '<strong>'+ (included?'Inclus · 0 €':euro(x.price)+(x.unit==='mois'?' / mois':''))+'</strong></label>';
   }
   function updateTotal(){
    if(!last)return;
    var p=chosenPackage(),extra=0;
-   last.extras.forEach(function(x){var check=root.querySelector('[data-qpc-select="'+x.id+'"]');if(check&&check.checked&&!check.disabled)extra+=x.price;});
+   last.extras.forEach(function(x){var check=root.querySelector('[data-qpc-select="'+x.id+'"]');if(check&&check.checked&&!check.disabled&&x.unit!=='mois')extra+=x.price; // a monthly service is never in the one-off total
+  });
    // This is an estimate of the package + selected extras, not a replacement for
    // totals()/VAT/deposit from the original quotation editor.
    var current=options.currentTotal?options.currentTotal(p.key):null;
@@ -120,7 +124,7 @@
     catalog=list.slice(0,200).filter(function(b){return b&&String(b.label||'').trim()&&validPrice(b.price)!==null;});
     loaded=true;
     $('[data-qpc-manual]').innerHTML='<option value="">— Sélectionner —</option>'+
-     catalog.map(function(b,i){return '<option value="'+i+'">'+esc(b.label)+' · '+euro(b.price)+'</option>';}).join('');
+     catalog.map(function(b,i){return '<option value="'+i+'">'+esc(b.label)+' · '+euro(b.price)+(b.unit==='mois'?' / mois':'')+'</option>';}).join('');
     if(!catalog.length)error('Catalogue vide : les prestations du forfait restent disponibles ; ajoutez vos tarifs dans Devis → Catalogue.');
     if(request.value)render(false);
    }).catch(function(){
@@ -147,7 +151,7 @@
    if(b.hasAttribute('data-qpc-detect')){if(!loaded){error('Catalogue indisponible. Réessayez plus tard.');return;}error('');render();return;}
    if(b.hasAttribute('data-qpc-add')){
     var id=$('[data-qpc-manual]').value;if(id===''||!catalog[+id])return;
-    var c=catalog[+id],item={id:'catalogue-'+id,label:String(c.label).trim(),description:String(c.description||''),price:validPrice(c.price),scope:c.scope||'extra'};
+    var c=catalog[+id],item={id:'catalogue-'+id,label:String(c.label).trim(),description:String(c.description||''),price:validPrice(c.price),scope:c.scope||'extra',unit:c.unit==='mois'?'mois':'forfait'};
     manual.set(item.id,item);render();$('[data-qpc-manual]').value='';return;
    }
    if(b.hasAttribute('data-qpc-apply')){

@@ -109,5 +109,5 @@ function open(prefill){
 document.addEventListener('click',function(ev){var b=ev.target.closest('#sd-project-form');if(b)open();});
 function label(){var b=document.getElementById('sd-project-form');if(b)b.textContent=tr('Envoyer le formulaire de projet','Send the project form');}
 label();document.addEventListener('dzoft:locale-change',label);
-global.DzoftProjectFormLink={open:open,link:link,message:message,subject:subject};
+global.DzoftProjectFormLink={digits:digits,validEmail:validEmail,openHotmail:openHotmail,open:open,link:link,message:message,subject:subject};
 })(window);
