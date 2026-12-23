@@ -21,6 +21,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   confirmation, et « Nouveau devis » recoche toujours la case. E2e « VAT box ».
 - « Supprimer ce brouillon » (23 déc. 2026, demande de Roland) : dans l’éditeur, seulement pour un devis jamais envoyé, partagé ni signé (état relu juste avant) ;
   confirmation, puis corbeille (restaurable). E2e « a draft can be deleted ».
+- Ligne contact du devis « e-mail · téléphone » (23 déc. 2026, WhatsApp ouvrait une page 404) : `DzoftQuoteContact` (`admin/devis.html`) donne l’e-mail à « Préparer
+  l’e-mail » et le numéro seul à WhatsApp, jamais les chiffres d’une adresse. Test `tests/quote-contact-line.test.cjs`.
 - Ancien nom : RD Créations (abandonné en octobre 2026, ne plus l'utiliser).
 
 ## Le site

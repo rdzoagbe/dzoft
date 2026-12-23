@@ -1695,6 +1695,18 @@ test('« Préparer l’e-mail » opens Hotmail (Outlook.com) with the quote, not
  expect(page.url()).toContain('admin/devis.html');
 });
 
+test('Quote editor: WhatsApp and e-mail each take their own part of « e-mail · téléphone »',async({page})=>{
+ await syntheticOwner(page);
+ await page.addInitScript(()=>{window.__opened=[];window.open=u=>{window.__opened.push(u);return {opener:1};};});
+ await page.goto('admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#b-wa')).toBeEnabled();
+ await page.locator('#c-contact').fill('name.75@example.com · +33 6 12 34 56 78');
+ await page.locator('#b-wa').click();await page.locator('#b-mail').click();
+ const [wa,mail]=(await page.evaluate(()=>window.__opened)).map(u=>new URL(u));
+ expect(wa.origin+wa.pathname).toBe('https://wa.me/33612345678');
+ expect(mail.searchParams.get('to')).toBe('name.75@example.com');
+});
+
 test('Cancel buttons close what they opened, without saving (withdraw, paste a request, external invoice, quick note)',async({page})=>{
  await syntheticOwner(page);
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
