@@ -59,7 +59,7 @@ const syntheticSb = `
         lines:[{h:1,l:'Application mobile iPhone et Android'},{l:'Conception des écrans',q:1,p:500},{l:'Comptes utilisateurs',q:1,p:1000}]}},
       {id:'22222222-2222-4222-8222-222222222222',numero:'D-2026-012',client_id:'fictional-client',status:'accepté',shared:true,accepted_at:'2026-12-01T10:00:00Z',total:600,created_at:'2026-11-30',steps:[{t:'Maquettes',done:false}],data:{f:{},lines:[{h:1,l:'Site vitrine'},{l:'Pages',q:1,p:600}]}},
       {id:'33333333-3333-4333-8333-333333333333',numero:'D-2026-013',client_id:'fictional-client',status:'brouillon',shared:false,accepted_at:null,total:550,created_at:'2026-12-20',source_quote_id:'11111111-1111-4111-8111-111111111111',steps:[],data:{f:{},lines:[{l:'Script',q:1,p:100},{l:'Animation et montage',q:1,p:300},{l:'Musique libre de droits et deux séries de corrections',q:1,p:50},{l:'Version verticale (Instagram, TikTok, Stories)',q:1,p:100}]}}];
-     const m=/[?&]?id=eq\\.([^&]+)/.exec(query||'');return JSON.parse(JSON.stringify(m?window.__pq.filter(x=>x.id===decodeURIComponent(m[1])):window.__pq));
+     const m=/[?&]?id=eq\\.([^&]+)/.exec(query||'');return JSON.parse(JSON.stringify(m?window.__pq.filter(x=>x.id===decodeURIComponent(m[1])):/deleted_at=is.null/.test(query||'')?window.__pq.filter(x=>!x.deleted_at):window.__pq));
     }
     if(table==='clients')return [{id:'fictional-client',nom:'Camille Exemple',entreprise:'Café Inventé',email:'camille.75@example.com',phone:'+33 6 11 22 33 44',contact:'camille.75@example.com',adresse:'',user_id:null,lang:'fr'}];
     if(table==='settings')return [{id:1,payment:{},price_tiers:[],price_blocks:[{label:'Vidéo de présentation',price:450,scope:'extra',words:['video de presentation'],description:'Vidéo animée jusqu’à 30 secondes.'},{label:'Version verticale (Instagram, TikTok, Stories)',price:100,scope:'extra',words:['verticale']},{label:'Plan marketing',price:300,scope:'extra',words:['plan marketing']},{label:'Flyer recto',price:150,scope:'extra',words:['flyer']},{label:'Flyer recto verso',price:250,scope:'extra',words:['recto verso']},{label:'Gestion des réseaux sociaux',price:300,unit:'mois',scope:'extra',words:['reseaux sociaux']}]}];
@@ -186,7 +186,7 @@ const syntheticSb = `
     if(table==='messages'&&location.search.includes('messagesFixture=1')){window.__msgs.push(Object.assign({id:'m'+(window.__msgs.length+1),created_at:new Date().toISOString(),read_at:null},values));return Promise.resolve({});}
     return Promise.reject(Error('Read-only fixture'));},
   update:(table,id,values)=>{window.__syntheticCalls.push('update:'+table);
-   if(table==='quotes'&&values&&values.deleted_at){sessionStorage.setItem('deletedQuote',id);return Promise.resolve({});}
+   if(table==='quotes'&&values&&values.deleted_at){if(window.__pq)window.__pq.filter(x=>x.id===id).forEach(x=>{x.deleted_at=values.deleted_at;});sessionStorage.setItem('deletedQuote',id);return Promise.resolve({});}
     if(table==='clients'&&values&&'phone' in values){window.__phoneSaves=(window.__phoneSaves||[]).concat([values.phone]);client.phone=values.phone;}
     // saveFixture: behaves like the real server guard on paid invoices (refuses a save that sends invoices back).
     if(table==='quotes'&&location.search.includes('saveFixture=1')){(window.__savedKeys=window.__savedKeys||[]).push(Object.keys(values||{}).sort().join(','));
@@ -2852,4 +2852,26 @@ test('Marketing: the private video direction is saved with its quote, found agai
  await d.getByRole('button',{name:'Fermer'}).click();await again.click();await expect(box).toHaveValue(/Scènes :/);
  expect(await page.evaluate(id=>JSON.stringify(window.__pq.find(q=>q.id===id)),PRJ)).toBe(before);
  expect(await page.evaluate(()=>window.__opened)).toEqual([]);expect(errors).toEqual([]);
+});
+
+/* 23 Dec 2026 (Roland): delete a draft from the Marketing list. */
+for(const en of [false,true])test('Marketing list: a draft has its own delete button, asked first, to the bin'+(en?' (English)':''),async({page})=>{
+ if(en)await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ await syntheticOwner(page);await page.goto('admin/?prepareFixture=1#/marketing',{waitUntil:'domcontentloaded'});
+ const list=page.locator('#marketing .mk-list'),row=list.locator('tbody tr').filter({hasText:'D-2026-013'}),del=row.locator('[data-a="mk-del"]');
+ await expect(del).toHaveText(en?'Delete':'Supprimer');await expect(row).toContainText(en?'Draft':'Brouillon');
+ await expect(list.locator('[data-a="mk-del"]')).toHaveCount(1); // never on an extra
+ const asked=[];let answer=false;page.on('dialog',x=>{asked.push(x.message());return answer?x.accept():x.dismiss();});
+ const gone=()=>page.evaluate(()=>window.__pq.filter(q=>q.deleted_at).map(q=>q.numero));
+ await del.click();await expect.poll(()=>asked.length).toBe(1);expect(asked[0]).toContain(en?'Delete draft D-2026-013?':'Supprimer le brouillon D-2026-013 ?');
+ expect(await gone()).toEqual([]);await expect(del).toBeEnabled();
+ answer=true;await page.evaluate(()=>{window.__pq[2].shared=true;}); // sent meanwhile from another tab
+ await del.click();await expect(row).toBeVisible();await expect(del).toHaveCount(0);expect(await gone()).toEqual([]);
+ await page.evaluate(()=>{window.__pq[2].shared=false;});
+ await page.locator('[data-a="prepare"]').click();await page.locator('#mkp-dialog [data-service="video"]').check();await page.locator('#mkp-dialog [data-mkp="create"]').click();
+ await page.locator('#mkp-dialog .sd-pick-actions [value="cancel"]').click(); // a second draft; the list is read again
+ await expect(list.locator('[data-a="mk-del"]')).toHaveCount(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await del.click();await expect(row).toHaveCount(0);await expect(list).toContainText('D-2026-014');
+ expect(await gone()).toEqual(['D-2026-013']); // only the chosen one
 });
