@@ -61,7 +61,7 @@ th{color:var(--ink);font-size:13px}
 <main>
 <article class="doc"><button type="button" class="noprint" onclick="window.print()">Imprimer ou PDF</button>
   <h1>Politique de confidentialité</h1>
-  <p class="meta">Mise à jour le 30 octobre 2026</p>
+  <p class="meta">Mise à jour le 23 décembre 2026</p>
   <nav class="toc" aria-label="Sommaire">
     <a href="#p1">1. Qui est responsable</a><a href="#p2">2. Données collectées</a><a href="#p3">3. Pourquoi et sur quelle base</a>
     <a href="#p4">4. Durées de conservation</a><a href="#p5">5. Prestataires</a><a href="#p6">6. Sécurité</a>
@@ -81,7 +81,7 @@ th{color:var(--ink);font-size:13px}
     <li><b>Acceptation d’un devis</b> : le nom saisi, la date et l’heure, l’adresse IP, l’adresse e-mail qui a reçu le code de signature, la version des conditions générales acceptée et votre choix sur le démarrage avant la fin du délai de rétractation. Le code à six chiffres n’est jamais conservé en clair, seulement sous une forme hachée (empreinte avec un sel aléatoire) qui ne permet pas de le retrouver.</li>
     <li><b>Avis</b> : si vous laissez un avis, la note, le texte, le nom et l’activité que vous choisissez d’afficher, et votre accord ou non pour sa publication.</li>
     <li><b>Facturation</b> : nom, entreprise, adresse, montants et références des factures.</li>
-    <li><b>Notifications par e-mail</b> : un journal interne conserve pendant 24 mois la date, le type, le destinataire et l’état de livraison des notifications importantes (devis envoyé ou accepté, messages, validation d’étape, jalon, facture, fichier reçu, avis). Le journal ne copie pas le texte des messages ni le contenu des fichiers, mais l’e-mail de notification peut contenir le texte d’un message et le nom d’un fichier reçu. Un PDF officiel de facture est joint aux e-mails uniquement si DZOFT coche cette option ; les autres documents ne sont jamais joints automatiquement.</li>
+    <li><b>Notifications par e-mail</b> : un journal interne conserve pendant 24 mois la date, le type, le destinataire et l’état de livraison des notifications importantes (devis envoyé ou accepté, messages, validation d’étape, jalon, facture, fichier reçu, avis). Le journal ne copie pas le texte des messages ni le contenu des fichiers, mais l’e-mail de notification peut contenir le texte d’un message et le nom d’un fichier reçu. Le PDF officiel de la facture, lorsqu’il est disponible, est joint aux e-mails par lesquels DZOFT vous envoie une facture ou vous rappelle son paiement ; il peut aussi être joint à la notification d’une facture. Aucun autre document n’est joint automatiquement.</li>
   </ul>
 
   <h2 id="p3">3. Pourquoi et sur quelle base</h2>
@@ -115,7 +115,7 @@ th{color:var(--ink);font-size:13px}
     <thead><tr><th>Prestataire</th><th>Rôle</th><th>Lieu</th></tr></thead>
     <tbody>
       <tr><td>Supabase</td><td>Base de données, authentification des comptes clients, e-mails d’activation/réinitialisation et fichiers</td><td>Le projet est hébergé à Paris. Supabase indique que certaines données de compte, de support, journaux techniques et certains contenus servis par CDN peuvent être traités dans d’autres régions ; les transferts sont encadrés par son DPA et les clauses contractuelles types.</td></tr>
-      <tr><td>Brevo (Sendinblue SAS)</td><td>Envoi des e-mails : activation du compte, mot de passe, code de signature et notifications de projet ; pièce jointe limitée au PDF de facture explicitement sélectionné</td><td>Union européenne</td></tr>
+      <tr><td>Brevo (Sendinblue SAS)</td><td>Envoi des e-mails : activation du compte, mot de passe, code de signature, notifications de projet, factures et rappels de paiement ; seule pièce jointe : le PDF de la facture concernée</td><td>Union européenne</td></tr>
       <tr><td>Formspree, Inc.</td><td>Réception et stockage des demandes envoyées par le formulaire de devis, puis transfert à DZOFT</td><td>États-Unis, encadré par les clauses contractuelles types</td></tr>
       <tr><td>GitHub, Inc.</td><td>Hébergement du site. Ses serveurs enregistrent l’adresse IP des visiteurs pour la sécurité.</td><td>États-Unis, encadré par le Data Privacy Framework et les clauses contractuelles types</td></tr>
       <tr><td>Google (Agenda)</td><td>Prise de rendez-vous pour un appel : prénom, nom, e-mail et téléphone que vous indiquez en réservant</td><td>Union européenne et États-Unis, encadré par le Data Privacy Framework et les clauses contractuelles types</td></tr>
