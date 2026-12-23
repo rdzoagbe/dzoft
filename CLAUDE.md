@@ -392,6 +392,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   propose l’e-mail (PDF archivé + copie de Roland, file d’envoi habituelle) et/ou WhatsApp (message prêt, FR/EN, lien vers la facture
   dans l’espace client, Roland appuie sur Envoyer) ; rien ne part sans « Envoyer ». « Relancer le paiement (e-mail ou WhatsApp) » est
   aussi visible sur chaque facture impayée. Test e2e « Invoice send window ».
+  Facture en PDF avec le message (23 déc. 2026, demande de Roland ; remplace les brouillons sans pièce jointe du 18 nov.) : « Envoyer la facture (PDF) »,
+  un seul message modifiable (« en pièce jointe (PDF) », puis « Vous pouvez aussi la retrouver dans votre espace client » et le lien). E-mail :
+  « Envoyer l’e-mail avec le PDF » = fonction Edge `send-invoice` (Verify JWT, propriétaire + second facteur ; PDF archivé vérifié avant tout envoi, copie
+  cachée à Roland, une clé par appui = jamais deux envois, journal `notifications` kind `invoice_email`, état sous la facture et « Fil du projet ») ;
+  « Ouvrir dans Hotmail » reste en second (PDF à joindre à la main). Téléphone : menu de partage avec le PDF (WhatsApp, SMS…), Roland choisit le client,
+  message aussi copié. Ordinateur : PDF téléchargé + discussion WhatsApp ouverte. Tests `tests/send-invoice.test.cjs`, e2e « Invoice e-mail », « Invoice on a phone ».
   « Copie à » (14 déc. 2026, demande de Roland : garder une trace sur les deux adresses d’un client) : champ facultatif de la fenêtre de
   relance, une seule adresse, envoyée en copie du même e-mail (`cc` Brevo), jamais l’adresse principale une seconde fois ; les deux
   adresses sont notées dans `notifications.recipient` et affichées dans « Dernières relances ». La fiche client ne change pas.

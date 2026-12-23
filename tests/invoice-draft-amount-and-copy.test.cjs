@@ -88,7 +88,7 @@ test('sending invoice includes its archived PDF for BOTH client and owner',()=>{
  assert.match(html,/x\.attachPdf = true/);
  assert.match(html,/data-outlook/);
  assert.match(html,/data-pdf/);
- assert.match(html,/Outlook s’ouvre dans votre navigateur/);
+ assert.match(html,/Ouvrir dans Hotmail/);
  assert.match(html,/!x\.num \|\| !x\.file/);
  assert.match(html,/invoiceDeliverySummary\(x\)/);
  assert.match(html,/job\.status === 'sent'/);

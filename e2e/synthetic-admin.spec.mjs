@@ -66,6 +66,7 @@ const syntheticSb = `
    // remindedDays=N: one e-mail reminder for the unpaid final invoice, N days ago.
    if(table==='notifications'&&/remindedDays=\\d+/.test(location.search)){const n=+/remindedDays=(\\d+)/.exec(location.search)[1];
      return [{quote_id:qid,kind:'payment_email',ref:'payment:'+qid+':unpaid-final:email',created_at:new Date(Date.now()-n*864e5).toISOString(),ok:true}];}
+   if(table==='notifications'&&window.__mailed)return [{quote_id:qid,kind:'invoice_email',ref:'invoice:'+qid+':unpaid-final:email',created_at:now,ok:true}];
    if(table==='project_events')return [{id:'synthetic-email-event',event_type:'payment_received',summary:'Synthetic payment notification',quote_id:qid,created_at:now}];
    if(table==='email_outbox')return [
     {id:'synthetic-client-email',event_id:'synthetic-email-event',recipient_role:'client',status:'sent',delivery_status:'delivered',sent_at:now,created_at:now},
@@ -119,6 +120,7 @@ const syntheticSb = `
    return {};
   },
   fn:async(name,body)=>{window.__fnCalls=(window.__fnCalls||[]).concat([{name,body:JSON.parse(JSON.stringify(body||{}))}]);
+    if(name==='send-invoice'){if(window.__sendFails)throw Error(window.__sendFails);window.__mailed=(window.__mailed||0)+1;return {ok:true,to:body.to,logged:true};}
     if(name==='owner-push'&&body&&body.action==='key')return {public_key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
     if(name==='owner-push'&&body&&body.action==='test')return {ok:true,devices:1};
     // yourloyalty panel: invented shops, kept in the page so suspend and restore show; ?ylFixture=off = « not linked yet ».
@@ -153,7 +155,7 @@ const syntheticSb = `
       monthly_cents:location.search.includes('ylRevenue=off')?null:2900*n(p=>p==='salon')},shops:Y.shops,events:Y.events};
     }
     return {};},
-  files:{list:async()=>[],link:async()=>'',remove:()=>Promise.reject(Error('Read-only fixture')),
+  files:{list:async()=>[],link:async()=>location.search.includes('invoiceFixture=1')?'data:application/pdf;base64,JVBERi0xLjQK':'',remove:()=>Promise.reject(Error('Read-only fixture')),
    // deliverableFixture: uploads are kept in memory (path, type, size) instead of being refused.
    upload:(path,file)=>location.search.includes('deliverableFixture=1')?((window.__uploads=window.__uploads||[]).push([path,file.type,file.size]),Promise.resolve('')):Promise.reject(Error('Read-only fixture'))},
   insert:(table,values)=>{window.__syntheticCalls.push('insert:'+table);
@@ -1252,11 +1254,11 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
  const d=page.locator('#invoice-send');
  await expect(d).toBeVisible();
  await expect(d.locator('[data-subject]')).toHaveValue(/Facture F-2026-0003/);
- await expect(d.locator('[data-email-body]')).toHaveValue(/facture n° F-2026-0003 d’un montant de 700,00/);
- await expect(d.locator('[data-email-body]')).toHaveValue(/espace\/\?projet=0f1e2d3c-4b5a-4697-8877-665544332211&facture=unpaid-final&inscription=1/);
- await expect(d.locator('[data-msg]')).toHaveValue(/facture n° F-2026-0003/);
+ await expect(d.locator('[data-msg]')).toHaveValue(/facture n° F-2026-0003 d’un montant de 700,00.*en pièce jointe \(PDF\)/);
+ await expect(d.locator('[data-msg]')).toHaveValue(/Vous pouvez aussi la retrouver dans votre espace client[\s\S]*espace\/\?projet=0f1e2d3c-4b5a-4697-8877-665544332211&facture=unpaid-final&inscription=1/);
+ await expect(d.locator('[data-pdf-state]')).toContainText('PDF prêt : F-2026-0003.pdf');
  await d.locator('[data-lang]').selectOption('en');
- await expect(d.locator('[data-msg]')).toHaveValue(/Here is your invoice F-2026-0003 for €700\.00/);
+ await expect(d.locator('[data-msg]')).toHaveValue(/Here is your invoice F-2026-0003 for €700\.00[\s\S]*attached as a PDF[\s\S]*You can also find it in your client area/);
  await d.locator('[data-lang]').selectOption('fr');
  await page.screenshot({path:testInfo.outputPath('invoice-send.png')});
  const before=await page.evaluate(()=>window.__syntheticCalls.length);
@@ -1265,7 +1267,9 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
  await expect(d.locator('[data-out]')).toContainText('Brouillon ouvert');
  await expect.poll(()=>page.evaluate(()=>window.__opened.length)).toBe(1);
  await d.locator('[data-phone]').fill('06 12 34 56 78');
+ const saved=page.waitForEvent('download');
  await d.locator('[data-wa-open]').click();
+ expect((await saved).suggestedFilename()).toBe('F-2026-0003.pdf');
  await expect(d.locator('[data-out]')).toContainText('WhatsApp prêt');
  const opened=await page.evaluate(()=>window.__opened);
  expect(opened).toHaveLength(2);
@@ -1276,6 +1280,7 @@ test('Invoice send window prepares editable Outlook and WhatsApp drafts without 
  expect(decodeURIComponent(opened[1].split('text=')[1])).toContain('F-2026-0003');
  const calls=await page.evaluate(n=>window.__syntheticCalls.slice(n),before);
  expect(JSON.stringify(calls)).not.toMatch(/emailAt|process-notification-outbox|invoice_shared/);
+ expect(await page.evaluate(()=>(window.__fnCalls||[]).filter(c=>c.name==='send-invoice').length)).toBe(0);
  await d.locator('[data-later]').click();
  await expect(d).toHaveCount(0);
  if(testInfo.project.name.includes('mobile')){
@@ -2521,4 +2526,69 @@ test('Quote editor in English: buttons are translated, the quote the client sign
  await expect(page.locator('#sheet .meta h2')).toHaveText('DEVIS');
  await expect(page.locator('#t-label')).toHaveText('Net à payer');
  await expect(page.locator('#lines select option:checked').last()).toHaveText(/^(forfait|unité|jour|mois)$/);
+});
+
+/* 23 Dec 2026 (Roland): the invoice leaves as a PDF, the client area is the second way to find it. */
+async function openInvoiceWindow(page,query=''){
+ await syntheticOwner(page);
+ await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&invoiceFixture=1'+query,{waitUntil:'load'});
+ await page.locator('[data-project-tab="billing"]').click();
+ await page.locator('#invs .invr').filter({hasText:'F-2026-0003'}).locator('[data-a="invoice-send"]').click();
+ const d=page.locator('#invoice-send');
+ await expect(d.locator('[data-pdf-state]')).toContainText('PDF prêt');
+ return d;
+}
+const sentInvoices=page=>page.evaluate(()=>(window.__fnCalls||[]).filter(c=>c.name==='send-invoice').map(c=>c.body));
+
+test('Invoice e-mail: asked first, sent once with exactly the text on screen, then shown under the invoice',async({page})=>{
+ const d=await openInvoiceWindow(page);
+ const asked=[];let answer=false;page.on('dialog',x=>{asked.push(x.message());answer?x.accept():x.dismiss();});
+ await d.locator('[data-msg]').fill('Mon texte à moi.\nDeuxième ligne.');
+ await d.locator('[data-send]').click();
+ expect(asked[0]).toContain('avec son PDF à demo@example.invalid');
+ expect(await sentInvoices(page)).toEqual([]); // « no »: nothing leaves
+ answer=true;
+ await d.locator('[data-send]').click();
+ await expect(d.locator('[data-out]')).toContainText('E-mail envoyé à demo@example.invalid avec le PDF');
+ const calls=await sentInvoices(page);
+ expect(calls).toHaveLength(1);
+ expect(calls[0]).toMatchObject({invoice_id:'unpaid-final',to:'demo@example.invalid',subject:'Facture F-2026-0003 · DZOFT',message:'Mon texte à moi.\nDeuxième ligne.'});
+ expect(calls[0].request_key).toMatch(/^[0-9a-f-]{36}$/);
+ await d.locator('[data-later]').click();
+ await expect(page.locator('#invs .invr').filter({hasText:'F-2026-0003'})).toContainText('Envoyée par e-mail avec le PDF le');
+});
+
+test('Invoice e-mail: another address is pointed out, and an unconfirmed send keeps its key so it cannot leave twice',async({page})=>{
+ const d=await openInvoiceWindow(page);
+ let asked='';page.on('dialog',x=>{asked=x.message();x.accept();});
+ await page.evaluate(()=>{window.__sendFails='Pas de réponse';});
+ await d.locator('[data-recipient]').fill('autre@example.com');
+ await d.locator('[data-send]').click();
+ expect(asked).toContain('n’est pas l’adresse de la fiche client');
+ await expect(d.locator('[data-out]')).toContainText('Envoi non confirmé');
+ await d.locator('[data-send]').click();
+ await expect.poll(async()=>(await sentInvoices(page)).length).toBe(2);
+ const [a,b]=await sentInvoices(page);
+ expect(a.request_key).toBe(b.request_key);
+});
+
+test('Invoice on a phone: the share menu receives the PDF itself and the message; cancelling says nothing was sent',async({page},testInfo)=>{
+ await page.addInitScript(()=>{
+  navigator.canShare=x=>!!(x&&x.files&&x.files.length);
+  navigator.share=async x=>{window.__shared={name:x.files[0].name,type:x.files[0].type,text:x.text,head:await x.files[0].slice(0,5).text()};if(window.__cancelShare)throw new DOMException('no','AbortError');};
+ });
+ const d=await openInvoiceWindow(page);
+ if(!testInfo.project.name.includes('mobile')){ // computer: WhatsApp chat + downloaded PDF
+  await expect(d.locator('[data-share]')).toBeHidden();await expect(d.locator('[data-wa-open]')).toBeVisible();return;
+ }
+ await expect(d.locator('[data-wa-open]')).toBeHidden();
+ await d.locator('[data-share]').click();
+ await expect(d.locator('[data-out]')).toContainText('PDF remis à l’application choisie');
+ const shared=await page.evaluate(()=>window.__shared);
+ expect(shared).toMatchObject({name:'F-2026-0003.pdf',type:'application/pdf',head:'%PDF-'});
+ expect(shared.text).toContain('Vous pouvez aussi la retrouver dans votre espace client');
+ await page.evaluate(()=>{window.__cancelShare=true;});
+ await d.locator('[data-share]').click();
+ await expect(d.locator('[data-out]')).toContainText('Rien n’a été envoyé');
+ const fit=await d.evaluate(e=>e.scrollWidth<=e.clientWidth);expect(fit).toBe(true);
 });
