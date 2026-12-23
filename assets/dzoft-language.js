@@ -179,6 +179,32 @@ Object.assign(dzoftEnglish,{
 function dzoftDynamicEnglish(text){
  return text.replace(/^Confirmé par Roland le /,'Confirmed by Roland on ').replace(/^Merci ! Votre déclaration du (.+) a été transmise\. Roland confirmera la réception après vérification\.$/,'Thank you! Your payment notification from $1 has been sent. Roland will confirm receipt after checking.').replace(/^Le client a déclaré son paiement le /,'The client reported their payment on ').replace(' · Réception confirmée.',' · Receipt confirmed.').replace(' · Vérifiez votre compte bancaire avant de confirmer.',' · Check your bank account before confirming.').replace(/^Paiement déclaré envoyé par le client · /,'Payment reported as sent by the client · ').replace(/^Paiement déclaré envoyé · /,'Payment reported as sent · ').replace(/^Paiement reçu et confirmé par Roland · /,'Payment received and confirmed by Roland · ').replace(/^Confirmation de paiement corrigée : vérification en cours · /,'Payment confirmation corrected: verification in progress · ').replace(/^Paiement à vérifier · /,'Payment to check · ').replace(/^Signé électroniquement le /,'Electronically signed on ').replace(' · code reçu par e-mail à ',' · email code sent to ').replace(' · adresse IP ',' · IP address ').replace(' · montant accepté : ',' · accepted amount: ').replace(/^CGV (\S+) acceptées\. Le client a demandé un$/, 'Terms $1 accepted. The client requested an').replace(/^démarrage immédiat$/, 'immediate start').replace(/^: vous pouvez commencer dès réception de l’acompte\.$/, ': work can start once the deposit is received.').replace('(compte client actif : utilisez le lien de connexion ; l’ancien lien privé est révoqué)','(active client account: use the sign-in link; the old private link is revoked)').replace(/^E-mail envoyé au client le /,'Client email sent on ').replace(/^Envoyé le /,'Sent on ').replace(/^Fiche projet · /,'Project record · ').replace(/^Devis accepté · /,'Quote accepted · ').replace(/^E-mail du devis renvoyé · /,'Quote email resent · ').replace(/Client : envoyé/g,'Client: sent').replace(/Vous : envoyé/g,'You: sent').replace(/^(\d+) \/ (\d+) étapes terminées$/, '$1 / $2 stages completed').replace(/^Acompte à recevoir · /,'Deposit pending · ').replace(/^(\d+) nouvelles? demandes?$/, '$1 new requests').replace(/^(\d+) messages? non lus?$/, '$1 unread messages').replace(/^(\d+) devis en attente d’accord$/, '$1 quotes awaiting acceptance').replace(/^(\d+) projets? en cours$/, '$1 active projects').replace(/^signés en (\d{4})$/, 'signed in $1').replace(/^de suivi mensuel$/, 'monthly maintenance').replace(/^accepté le /,'accepted on ');
 }
+Object.assign(dzoftEnglish,{'Connexion impossible':'Could not connect','Recharger':'Reload','Menu de l’espace client':'Client area menu'}); // client area too
+/* Admin texts (23 Dec 2026): admin/english.js gives exact texts and sentences with {} in place of a name, a date or an
+   amount. A text already known here keeps its translation. Only labels are translated: never a saved value. */
+const dzoftAdminEnglish=typeof window!=='undefined'&&window.DzoftAdminEnglish||null;
+if(dzoftAdminEnglish)Object.entries(dzoftAdminEnglish.texts).forEach(([fr,en])=>{if(!(fr in dzoftEnglish))dzoftEnglish[fr]=en;});
+const dzoftSentences=(dzoftAdminEnglish?dzoftAdminEnglish.sentences:[]).map(([fr,en])=>[new RegExp('^'+fr.split('{}').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$'),en]);
+const dzoftDateWords={lundi:'Monday',mardi:'Tuesday',mercredi:'Wednesday',jeudi:'Thursday',vendredi:'Friday',samedi:'Saturday',dimanche:'Sunday',janvier:'January','février':'February',mars:'March',avril:'April',mai:'May',juin:'June',juillet:'July','août':'August',septembre:'September',octobre:'October',novembre:'November','décembre':'December','janv.':'Jan','févr.':'Feb','avr.':'Apr','juil.':'Jul','sept.':'Sept','oct.':'Oct','nov.':'Nov','déc.':'Dec'};
+const dzoftDatePattern=/^(?:(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) )?(?:(\d{1,2})(?:er)? )?(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)(?: (\d{4}))?(?:(?:,| à) (\d{2}:\d{2}))?$/;
+function dzoftValueEnglish(text){
+ const d=dzoftDatePattern.exec(text);
+ if(d&&(d[2]||d[4]))return [d[1]&&dzoftDateWords[d[1]],d[2],dzoftDateWords[d[3]],d[4]].filter(Boolean).join(' ')+(d[5]?', '+d[5]:'');
+ const m=/^([−+-] ?)?(\d{1,3}(?:[\s\u00a0\u202f]\d{3})*|\d+),(\d{2})[\s\u00a0\u202f]€$/.exec(text);
+ if(m)return (m[1]||'')+'€'+m[2].replace(/[\s\u00a0\u202f]/g,',')+'.'+m[3];
+ return null;
+}
+// One admin label: exact text, date, amount, sentence with values, then « A · B » piece by piece.
+function dzoftAdminText(text,depth){
+ if(dzoftEnglish[text]!=null)return dzoftEnglish[text];
+ const value=dzoftValueEnglish(text);if(value!=null)return value;
+ if((depth||0)>3)return null;
+ for(const [pattern,en] of dzoftSentences){const hit=pattern.exec(text);if(hit){let i=0;return en.replace(/\{\}/g,()=>{const part=hit[++i]||'';const known=dzoftAdminText(part.trim(),(depth||0)+1);return known==null?part:part.replace(part.trim(),()=>known);});}}
+ if(text.includes(' · ')||/^· |^— | ·$/.test(text)){const parts=text.split('·');let changed=false;
+  const out=parts.map(x=>{const core=x.trim();if(!core)return x;let y=dzoftAdminText(core,(depth||0)+1);if(y==null){const z=dzoftDynamicEnglish(core);if(z!==core)y=z;}if(y==null)return x;changed=true;return x.replace(core,()=>y);});
+  if(changed)return out.join('·');}
+ return null;
+}
 (function(){
   const storageKey='dzoft-ui-locale', originalText=new WeakMap(), originalAttrs=new WeakMap();
   // Remember our own rendered values so later changes made by the app become
@@ -189,8 +215,13 @@ function dzoftDynamicEnglish(text){
   // a payment reminder had lost its line breaks). Only a text the dictionary knows is replaced.
   const translate=value=>{const raw=String(value||''), lead=(raw.match(/^\s*/)||[''])[0], tail=(raw.match(/\s*$/)||[''])[0], core=raw.trim().replace(/\s+/g,' ');
     let out=locale==='en'?dzoftEnglish[core]:dzoftFrenchMap[core];
+    if(out==null&&locale==='en'&&dzoftAdminEnglish)out=dzoftAdminText(core);
     if(out==null&&locale==='en'){const d=dzoftDynamicEnglish(core);if(d!==core)out=d;}
     return out==null?raw:lead+out+tail;};
+  // data-no-translate protects a block (what people typed, the quote itself); data-translate reopens one control inside it.
+  const kept=el=>{const near=el&&el.closest('[data-no-translate],[data-translate]');return !!near&&near.hasAttribute('data-no-translate');};
+  // A choice without its own value would save the translated word: its original text becomes its value first.
+  const keepValue=n=>{const o=n.parentElement;if(o&&o.tagName==='OPTION'&&!o.hasAttribute('value'))o.setAttribute('value',o.textContent.trim().replace(/\s+/g,' '));};
   function process(root){
     if(!root||busy)return;
     busy=true;
@@ -202,17 +233,17 @@ function dzoftDynamicEnglish(text){
         while(w.nextNode())nodes.push(w.currentNode);
       }
       for(const n of nodes){
-        if(n.parentElement?.closest('script,style,svg,textarea,[contenteditable],[data-no-translate]'))continue; // never what people type
+        if(n.parentElement?.closest('script,style,svg,textarea,[contenteditable]')||kept(n.parentElement))continue; // never what people type
         const current=n.nodeValue;
         if(!originalText.has(n)||current!==renderedText.get(n))originalText.set(n,current);
         const output=translate(originalText.get(n));
         renderedText.set(n,output);
-        if(current!==output)n.nodeValue=output;
+        if(current!==output){keepValue(n);n.nodeValue=output;}
       }
       const els=root.nodeType===Node.ELEMENT_NODE?[root,...root.querySelectorAll('*')]:root===document?[...document.querySelectorAll('*')]:[];
       for(const el of els){
-        if(el.closest('script,style,svg,[data-no-translate]'))continue;
-        for(const attr of ['placeholder','title','aria-label']){
+        if(el.closest('script,style,svg')||kept(el))continue;
+        for(const attr of ['placeholder','title','aria-label','data-ph']){
           if(!el.hasAttribute(attr))continue;
           let originals=originalAttrs.get(el),rendered=renderedAttrs.get(el);
           if(!originals){originals={};originalAttrs.set(el,originals);}
@@ -226,7 +257,12 @@ function dzoftDynamicEnglish(text){
       }
     }finally{busy=false;}
   }
-  function setLanguage(next){locale=next==='en'?'en':'fr';document.documentElement.lang=locale;if(document.body.classList.contains('dzoft-client'))document.title=locale==='en'?'Client area · DZOFT':'Espace client · DZOFT';if(document.body.classList.contains('dzoft-admin'))document.title=locale==='en'?'Private workspace · DZOFT':'Espace privé · DZOFT';try{localStorage.setItem(storageKey,locale);}catch(_){}document.querySelectorAll('[data-dzoft-lang]').forEach(b=>{const active=b.dataset.dzoftLang===locale;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);});document.querySelectorAll('.lang-switch-app').forEach(x=>x.setAttribute('aria-label',locale==='en'?'Language':'Langue'));process(document);document.dispatchEvent(new CustomEvent('dzoft:locale-change',{detail:{locale}}));}
+  // Questions shown by the browser itself (confirm, alert, prompt) are translated line by line, admin only.
+  if(dzoftAdminEnglish)['confirm','alert','prompt'].forEach(name=>{const own=window[name];if(typeof own!=='function')return;
+    window[name]=function(message,...rest){return own.call(window,String(message==null?'':message).split('\n').map(translate).join('\n'),...rest);};});
+  // For modules that draw their own labels: English of a known label (step name, invoice name…), else the text itself.
+  window.dzoftLabel=value=>translate(value);
+  function setLanguage(next){locale=next==='en'?'en':'fr';document.documentElement.lang=locale;if(document.body.classList.contains('dzoft-client'))document.title=locale==='en'?'Client area · DZOFT':'Espace client · DZOFT';if(document.body.classList.contains('dzoft-admin')&&!document.body.hasAttribute('data-own-title'))document.title=locale==='en'?'Private workspace · DZOFT':'Espace privé · DZOFT';try{localStorage.setItem(storageKey,locale);}catch(_){}document.querySelectorAll('[data-dzoft-lang]').forEach(b=>{const active=b.dataset.dzoftLang===locale;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);});document.querySelectorAll('.lang-switch-app').forEach(x=>x.setAttribute('aria-label',locale==='en'?'Language':'Langue'));process(document);document.dispatchEvent(new CustomEvent('dzoft:locale-change',{detail:{locale}}));}
   function init(){
     let saved='fr';
     try{saved=localStorage.getItem(storageKey)||'fr';}catch(_){}
@@ -239,7 +275,7 @@ function dzoftDynamicEnglish(text){
         else if(r.type==='attributes')process(r.target);
       }
     });
-    observer.observe(document.body,{childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label'],subtree:true});
+    observer.observe(document.body,{childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','data-ph'],subtree:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();

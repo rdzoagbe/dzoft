@@ -94,8 +94,9 @@
     '<p class="qpc-assist">Seules les lignes cochées seront ajoutées. Les lignes « incluses » coûtent 0 € en plus du forfait ; les autres sont facturées au prix affiché.</p>';
    var current=options.currentTotal?options.currentTotal(p.key):null;
    var conflict=!!(current&&current.conflict);
+   message.dataset.conflict=conflict?'1':message.dataset.conflict||'';
    if(conflict)error('Un autre forfait est déjà présent. Retirez-le manuellement pour en choisir un autre.');
-   else if(message.textContent.indexOf('Un autre forfait')===0)error('');
+   else if(message.dataset.conflict){message.dataset.conflict='';error('');} // a flag, not the text: the text may be shown in English
    apply.disabled=!loaded||busy||conflict;
    updateTotal();
   }

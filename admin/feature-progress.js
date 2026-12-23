@@ -123,7 +123,7 @@ function render(){
   '<button class="btn sm line" type="submit"'+(items.length>=MAX||saving?' disabled':'')+'>'+tr('Ajouter','Add')+'</button></form>';
  if(items.some(function(x){return x.s!=='planned';}))
   h+='<div class="fp-actions"><button type="button" class="btn sm line" data-fp-summary>'+tr('Préparer un résumé pour le client','Prepare a summary for the client')+'</button>'+
-   '<small>'+tr('Ouvre Messages avec les fonctions cochées : vous relisez, puis « Envoyer la réponse ».','Opens Messages with the features ticked: read it, then “Envoyer la réponse”.')+'</small></div>';
+   '<small>'+tr('Ouvre Messages avec les fonctions cochées : vous relisez, puis « Envoyer la réponse ».','Opens Messages with the features ticked: read it, then “Send reply”.')+'</small></div>';
  var focused=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:'';
  box.innerHTML=h;
  if(focused){var f=document.getElementById(focused);if(f)f.focus();}

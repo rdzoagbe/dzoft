@@ -135,7 +135,7 @@ function bind(sb){
   }
   function failed(e){
     var m=(e&&e.message)||'erreur';
-    if(/^google-(denied|closed|access_denied|popup)/.test(m)||/access_denied|popup_closed/.test(m))msg.textContent=tr('Google n’a pas donné l’accès (fenêtre fermée ou refusée). Rien n’a été enregistré ; réessayez quand vous voulez.','Google did not grant access (window closed or refused). Nothing was saved; try again whenever you like.');
+    if(/^google-(denied|closed|access_denied|popup)/.test(m)||/access_denied|popup_closed/.test(m))msg.textContent=tr('Google n’a pas donné l’accès (fenêtre fermée ou refusée). Rien n’a été enregistré ; réessayez quand vous voulez. Si Google affichait « origin_mismatch » : ajoutez https://dzoft.com aux origines JavaScript de votre ID client, dans Google Cloud (guide, étape 7).','Google did not grant access (window closed or refused). Nothing was saved; try again whenever you like. If Google showed “origin_mismatch”: add https://dzoft.com to the JavaScript origins of your client ID, in Google Cloud (guide, step 7).');
     else if(m==='google-not-ready'||m==='google-script')msg.textContent=tr('Google n’a pas encore fini de se charger : réessayez dans quelques secondes.','Google has not finished loading yet: try again in a few seconds.');
     else msg.textContent=tr('Sauvegarde impossible : ','Backup failed: ')+m+tr('. Rien n’a été enregistré ; reconnectez-vous avec votre code si besoin, puis réessayez.','. Nothing was saved; sign in again with your code if needed, then try again.');
   }

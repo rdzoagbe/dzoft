@@ -335,6 +335,12 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   (liste fixe ; avec « Autre », ses propres mots), le SIRET (14 chiffres) et le code postal ; la fonction ne laisse passer que ces formes. Le téléphone du commerce n’est
   pas affiché.
   Tests `tests/yourloyalty-panel.test.cjs`, e2e « yourloyalty: a short card… » et « yourloyalty: one shop’s page… ».
+- Admin entièrement en anglais (23 déc. 2026, Roland : des textes restaient en français) : `admin/english.js` = textes exacts et phrases avec `{}` (nom,
+  date, montant), lu par `assets/dzoft-language.js` (admin seulement), qui traduit aussi dates, montants et questions du navigateur (`confirm`).
+  Tout nouveau libellé français de l’admin doit y avoir sa ligne (ou son `tr('français','English')`). Un choix sans `value` garde sa valeur française
+  à l’enregistrement. `data-no-translate` protège un bloc, `data-translate` y rouvre un contrôle : dans l’éditeur, le devis reste en français (signé par le
+  client), les boutons sont traduits. Langue posée dès le `<head>` (sinon des blocs se dessinaient en français). Tests `tests/admin-english.test.cjs`,
+  e2e « Admin in English » (tous les écrans).
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),
   `assets/dzoft-studio-pages.css` (style studio de Services, Méthode, FAQ, Devis et leurs versions `en/`), `assets/dzoft-motion.js` (apparitions au défilement, désactivées

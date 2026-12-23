@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem('dzoft-ui-locale')==='en')document.documentElement.lang='en'}catch(_){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -175,8 +176,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing">
 <link rel="stylesheet" href="../assets/quote-pricing.css?v=20261119-initial1">
+<script src="english.js?v=20261223" defer></script><script src="../assets/dzoft-language.js?v=20261223-admin&reactive=20261215" defer></script>
 </head>
-<body class="dzoft-admin dzoft-editor">
+<body class="dzoft-admin dzoft-editor" data-own-title>
 <div class="tools">
   <a class="tb" href="./#/devis">← Devis et clients</a>
   <b>Devis <span id="sync" role="status" aria-live="polite" style="font-weight:400;font-size:12.5px;color:#9fb3c8;margin-left:6px"></span></b>
@@ -198,7 +200,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
 <section class="quote-estimator noprint" id="quote-estimator" aria-label="Calculateur du devis initial" hidden></section>
 <div class="accbanner noprint" id="accbanner" hidden></div>
-<main class="sheet" id="sheet">
+<!-- The quote itself stays in French (it is what the client signs); only the owner’s controls are translated. -->
+<main class="sheet" id="sheet" data-no-translate>
   <div class="top">
     <div class="brand">
       <div><img class="wordmark" src="../assets/dzoft-logo-light.svg" alt="DZOFT" width="182" height="40"><p>Roland Dzoagbe · sites web, applications et solutions numériques</p></div>
@@ -216,22 +219,22 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <h3>Prestataire</h3>
       <div class="l"><b>Roland Dzoagbe</b>, entrepreneur individuel</div>
       <div class="l">SIRET 104 838 727 00014</div>
-      <input class="f" data-k="myaddr" data-keep="1" placeholder="Votre adresse professionnelle (obligatoire)">
+      <input class="f" data-k="myaddr" data-keep="1" data-translate placeholder="Votre adresse professionnelle (obligatoire)">
       <div class="l">07 82 88 46 46 · dzoft.pro@outlook.com</div>
       <div class="l">dzoft.com</div>
     </div>
     <div class="party">
       <h3>Client</h3>
-      <input class="f name" id="c-name" data-k="cname" placeholder="Nom et prénom">
-      <input class="f" id="c-org" data-k="corg" placeholder="Entreprise ou activité">
-      <input class="f" data-k="caddr" placeholder="Adresse">
-      <input class="f" id="c-contact" data-k="ccontact" placeholder="E-mail ou téléphone">
+      <input class="f name" id="c-name" data-k="cname" data-translate placeholder="Nom et prénom">
+      <input class="f" id="c-org" data-k="corg" data-translate placeholder="Entreprise ou activité">
+      <input class="f" data-k="caddr" data-translate placeholder="Adresse">
+      <input class="f" id="c-contact" data-k="ccontact" data-translate placeholder="E-mail ou téléphone">
     </div>
   </div>
 
   <div class="blk">
     <h3>Le projet</h3>
-    <div class="ed desc" contenteditable="true" id="desc" data-k="desc" data-ph="L’idée du client, ce qui est prévu, ce qui est fourni (logo, textes, photos), les délais…"></div>
+    <div class="ed desc" contenteditable="true" data-translate id="desc" data-k="desc" data-ph="L’idée du client, ce qui est prévu, ce qui est fourni (logo, textes, photos), les délais…"></div>
   </div>
 
   <div class="blk">
@@ -240,7 +243,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">Prix unitaire</th><th class="num">Total</th><th class="noprint"></th></tr></thead>
       <tbody id="lines"></tbody>
     </table>
-    <div class="adders" id="adders">
+    <div class="adders" id="adders" data-translate>
       <button class="add" type="button" data-preset="0">+ Page de présentation</button>
       <button class="add" type="button" data-preset="1">+ Site vitrine</button>
       <button class="add" type="button" data-preset="2">+ Application web installable</button>
@@ -266,14 +269,14 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     <div class="vatline" id="vatline">TVA non applicable, article 293 B du CGI.</div>
     <div class="why"><b>Comment lire ce devis.</b> Chaque ligne correspond à une partie du travail, avec son prix : le total en est la somme. <span id="why-opt" hidden>Les lignes marquées « Option » ne sont pas comprises dans le total : vous choisissez de les ajouter ou non. </span>Si le budget ne convient pas, une partie peut être retirée ou simplifiée : dites-moi lesquelles et je mets le devis à jour.</div>
     <div class="why" id="scope-change-quote"><b>Prix convenu et demandes après signature.</b> Le montant ci-dessus couvre les prestations décrites dans le présent devis. Une nouvelle fonctionnalité, une page supplémentaire ou toute modification importante demandée après acceptation peut modifier le budget et le délai. DZOFT proposera d’abord un devis complémentaire ou un avenant précisant ces changements : aucun supplément ne sera réalisé ni facturé sans votre accord exprès. Les corrections nécessaires pour respecter ce devis restent incluses.</div>
-    <label class="chk noprint"><input type="checkbox" id="novat" data-k="novat" data-keep="1" checked> Franchise de TVA (article 293 B du CGI)</label>
+    <label class="chk noprint" data-translate><input type="checkbox" id="novat" data-k="novat" data-keep="1" checked> Franchise de TVA (article 293 B du CGI)</label>
   </div>
 
   <div class="blk excl-empty" id="excl-blk">
     <h3>Ce devis ne comprend pas</h3>
-    <div class="ed" contenteditable="true" id="excl" data-k="excl" data-ph="Une ligne par élément non compris dans le prix. Le client le lit avant de signer."></div>
-    <div class="adders" id="excl-adders" aria-label="Éléments non compris, à ajouter d’un clic"></div>
-    <p class="excl-hint noprint" id="excl-hint">Rien n’est listé. Indiquez ce qui n’est pas compris : c’est la ligne que le client lit, et elle évite les malentendus sur le prix.</p>
+    <div class="ed" contenteditable="true" data-translate id="excl" data-k="excl" data-ph="Une ligne par élément non compris dans le prix. Le client le lit avant de signer."></div>
+    <div class="adders" id="excl-adders" data-translate aria-label="Éléments non compris, à ajouter d’un clic"></div>
+    <p class="excl-hint noprint" id="excl-hint" data-translate>Rien n’est listé. Indiquez ce qui n’est pas compris : c’est la ligne que le client lit, et elle évite les malentendus sur le prix.</p>
   </div>
 
   <div class="blk accounts" id="accounts">
@@ -284,7 +287,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <tbody id="hostlist"></tbody>
     </table>
   </div>
-  <div class="hostadd noprint">
+  <div class="hostadd noprint" data-translate>
     <button class="add" type="button" id="b-host">+ Hébergement conseillé pour ce projet</button>
     <button class="add" type="button" id="b-hostline">+ Ligne d’hébergement</button>
   </div>
@@ -293,12 +296,12 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <div class="blk">
     <h3>Conditions</h3>
     <div class="conds">
-      <div class="kv"><span>Délai de réalisation</span><input class="f" data-k="delay" placeholder="Ex. : 3 semaines après le premier paiement"></div>
+      <div class="kv"><span>Délai de réalisation</span><input class="f" data-k="delay" data-translate placeholder="Ex. : 3 semaines après le premier paiement"></div>
       <div class="kv"><span>À régler à la signature</span><input class="f" id="deppct" data-k="deppct" type="number" min="0" max="100" value="50" style="max-width:70px"> %<input type="checkbox" id="depauto" data-k="depauto" hidden></div>
       <div class="kv"><span>Paiement</span><input class="f" id="payterms" data-k="pay" value="Virement bancaire ; 50 % avant le démarrage, solde à la livraison"></div>
       <div class="kv"><span>Corrections</span><input class="f" data-k="fix" value="Gratuites pendant 1 mois après la livraison"></div>
     </div>
-    <div class="ed" contenteditable="true" data-k="notes" data-ph="Remarques (facultatif)" style="font-size:13px;margin-top:6px"></div>
+    <div class="ed" contenteditable="true" data-translate data-k="notes" data-ph="Remarques (facultatif)" style="font-size:13px;margin-top:6px"></div>
   </div>
 
   <div class="sign">
@@ -310,7 +313,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 </main>
 
 <script src="sb.js?v=20261217-fnany"></script>
-<script src="../assets/quote-pricing.js?v=20261119-initial1"></script>
+<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261223"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -497,8 +500,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       var tr = document.createElement('tr');
       if (ln.h) {
         tr.className = 'grp';
-        tr.innerHTML = '<td colspan="5"><input class="f label" placeholder="Titre de la partie" value="' + esc(ln.l) + '"><div class="ed sub" contenteditable="true" data-ph="Présentation (facultatif)">' + esc(ln.s || '') + '</div></td>' +
-          '<td class="noprint">' + (ln.pf ? '<select class="pfsel" title="Stores visés">' + Object.keys(PLATFORMS).map(function(k){ return '<option value="' + k + '"' + (ln.pf === k ? ' selected' : '') + '>' + PLATFORMS[k].t + '</option>'; }).join('') + '</select>' : '') +
+        tr.innerHTML = '<td colspan="5"><input class="f label" data-translate placeholder="Titre de la partie" value="' + esc(ln.l) + '"><div class="ed sub" contenteditable="true" data-translate data-ph="Présentation (facultatif)">' + esc(ln.s || '') + '</div></td>' +
+          '<td class="noprint" data-translate>' + (ln.pf ? '<select class="pfsel" title="Stores visés">' + Object.keys(PLATFORMS).map(function(k){ return '<option value="' + k + '"' + (ln.pf === k ? ' selected' : '') + '>' + PLATFORMS[k].t + '</option>'; }).join('') + '</select>' : '') +
           '<button class="rm" type="button" title="Retirer le titre" aria-label="Retirer le titre">×</button></td>';
         if (ln.pf) tr.querySelector('.pfsel').onchange = function(){ setPlatform(i, this.value); };
         tr.querySelector('input').oninput = function(){ ln.l = this.value; save(); };
@@ -510,11 +513,11 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       tr.classList.toggle('is-opt', !!ln.o);
       // a blank line (no label, no price) stays editable here but is left out of the printed quote
       tr.classList.toggle('blank', !String(ln.l || '').trim() && !(+ln.p));
-      tr.innerHTML = '<td><span class="otag">Option</span><input class="f label" placeholder="Désignation" value="' + esc(ln.l) + '"><div class="ed sub" contenteditable="true" data-ph="Détail (facultatif)">' + esc(ln.s) + '</div></td>' +
+      tr.innerHTML = '<td><span class="otag">Option</span><input class="f label" data-translate placeholder="Désignation" value="' + esc(ln.l) + '"><div class="ed sub" contenteditable="true" data-translate data-ph="Détail (facultatif)">' + esc(ln.s) + '</div></td>' +
         '<td class="num"><input class="f q" type="number" min="0" step="1" value="' + ln.q + '"></td>' +
         '<td><select><option' + (ln.u === 'forfait' ? ' selected' : '') + '>forfait</option><option' + (ln.u === 'unité' ? ' selected' : '') + '>unité</option><option' + (ln.u === 'jour' ? ' selected' : '') + '>jour</option><option' + (ln.u === 'mois' ? ' selected' : '') + '>mois</option></select></td>' +
         '<td class="num"><input class="f pu" type="number" min="0" step="1" value="' + ln.p + '"></td>' +
-        '<td class="num tot"></td><td class="noprint"><label class="optc" title="Proposer cette ligne en option, hors total"><input type="checkbox" class="opt"' + (ln.o ? ' checked' : '') + '> option</label><button class="rm" type="button" title="Retirer la ligne" aria-label="Retirer la ligne">×</button></td>';
+        '<td class="num tot"></td><td class="noprint" data-translate><label class="optc" title="Proposer cette ligne en option, hors total"><input type="checkbox" class="opt"' + (ln.o ? ' checked' : '') + '> option</label><button class="rm" type="button" title="Retirer la ligne" aria-label="Retirer la ligne">×</button></td>';
       var ins = tr.querySelectorAll('input');
       ins[0].oninput = function(){ ln.l = this.value; tr.classList.toggle('blank', !ln.l.trim() && !(+ln.p)); save(); };
       tr.querySelector('.sub').oninput = function(){ ln.s = this.innerText; save(); };
@@ -557,10 +560,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var tb = $('hostlist'); tb.innerHTML = '';
     state.host.forEach(function(h, i){
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td class="w"><input class="f" placeholder="Élément" value="' + esc(h.l) + '"></td>' +
-        '<td><input class="f" list="providers" placeholder="Prestataire" value="' + esc(h.w) + '"></td>' +
-        '<td class="c"><input class="f" placeholder="Coût" value="' + esc(h.c) + '"></td>' +
-        '<td class="noprint"><button class="rm" type="button" title="Retirer la ligne" aria-label="Retirer la ligne">×</button></td>';
+      tr.innerHTML = '<td class="w"><input class="f" data-translate placeholder="Élément" value="' + esc(h.l) + '"></td>' +
+        '<td><input class="f" list="providers" data-translate placeholder="Prestataire" value="' + esc(h.w) + '"></td>' +
+        '<td class="c"><input class="f" data-translate placeholder="Coût" value="' + esc(h.c) + '"></td>' +
+        '<td class="noprint" data-translate><button class="rm" type="button" title="Retirer la ligne" aria-label="Retirer la ligne">×</button></td>';
       var ins = tr.querySelectorAll('input');
       ins[0].oninput = function(){ h.l = this.value; save(); };
       ins[1].oninput = function(){

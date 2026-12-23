@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem('dzoft-ui-locale')==='en')document.documentElement.lang='en'}catch(_){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -260,7 +261,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   .invoice-send input[name=amount]{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit}
 </style>
 
-<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215" defer></script>
+<link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal"><script src="english.js?v=20261223" defer></script><script src="../assets/dzoft-language.js?v=20261115-billing-fr-en&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing">
@@ -272,7 +273,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/vendor/qrcode-generator.js?v=20261115-offline"></script>
 <script src="../assets/invoice-preview.js?v=20261115-pay-template"></script>
 <script src="../assets/invoice-pdf.js?v=20261115-pay-template&multi=20261115&accepted=20261115&recap=20261115"></script>
-<script src="../assets/project-tracking.js?v=20261221-link"></script>
+<script src="../assets/project-tracking.js?v=20261221-link&en=20261223"></script>
 <script src="client-whatsapp.js?v=20261216"></script>
 </head>
 <body class="dzoft-admin dzoft-editor">
@@ -486,7 +487,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&en=20261223"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -921,7 +922,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     shown.forEach(function(x){ per[x.d || ''] = (per[x.d || ''] || 0) + 1; });
     shown.forEach(function(x){
       if ((x.d || '') !== day) { day = x.d || ''; html += '<p class="jr-day">' + esc(jrDay(day)) + '<span>' + per[day] + ' entrée' + (per[day] > 1 ? 's' : '') + '</span></p>'; }
-      html += '<div class="jr-item"><span class="jr-tag k-' + esc(x.k || 'fait') + '">' + esc(label[x.k] || 'Fait') + '</span><span>' + esc(x.t || '') + '</span></div>';
+      html += '<div class="jr-item"><span class="jr-tag k-' + esc(x.k || 'fait') + '">' + esc(label[x.k] || 'Fait') + '</span><span data-no-translate>' + esc(x.t || '') + '</span></div>';
     });
     if(filtered.length>8){
       html += '<button type="button" class="btn sm line jr-show-more" data-more="1">'+(jrExpanded?'Voir moins':'Voir tout l’historique ('+filtered.length+')')+'</button>';
@@ -1812,16 +1813,16 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-workspace.js?v=20261214-simple2" defer></script>
 <script src="update-notice.js?v=20261120-sessionlock3" defer></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
-<script src="project-summary.js?v=20261221-loose"></script>
+<script src="project-summary.js?v=20261221-loose&en=20261223"></script>
 <script src="project-workspace-tabs.js?v=20261215-money2" defer></script>
 <script src="github-journal.js?v=20261215-repo" defer></script>
 <script src="work-items.js?v=20261215-repo" defer></script>
-<script src="project-follow.js?v=20261215-money2" defer></script>
+<script src="project-follow.js?v=20261215-money2&en=20261223" defer></script>
 <script src="feature-told.js?v=20261215" defer></script>
-<script src="feature-progress.js?v=20261215-told" defer></script>
+<script src="feature-progress.js?v=20261215-told&en=20261223" defer></script>
 <script src="project-activity.js?v=20261215-approval" defer></script>
 <script src="deliverables.js?v=20261221" defer></script>
-<script src="message-draft.js?v=20261215-features" defer></script>
+<script src="message-draft.js?v=20261215-features&en=20261223" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>
 <script src="editor-navigation.js?v=20261221-marketing"></script>
 </body>

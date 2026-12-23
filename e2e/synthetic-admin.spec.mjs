@@ -2465,3 +2465,60 @@ test('Quote editor: marketing buttons add their lines and what the price does no
  await expect(page.locator('#excl')).toContainText('Le budget publicitaire (payé directement aux plateformes)');
  await expect(page.locator('body')).toContainText('300,00 € / mois');
 });
+
+/* 23 Dec 2026 (Roland: some texts were still in French with English chosen). Every admin screen is opened in English; any
+   French label left, visible or folded, fails here. Allowed: what clients or Roland typed, and the quote itself. */
+const FRENCH=/[àâçèêëîïôùûœ«»]|[a-z]é|É|\b(le|la|les|des|du|une|un|est|pas|pour|avec|vos|votre|vous|dans|aucune?|sans|devis|factures?|paiements?|projets?|enregistrer|ajouter|supprimer|modifier|annuler|fermer|ouvrir|envoyer|voir|jours?|mois|montant|adresse|suivi|demandes?|travaux|livrables?|ensemble|contenu|formulaire|facultatif|rapide|avant|ajouts|chiffrage|forfait|fichier|outil|relier|sauvegarde|recharger|connexion)\b/i;
+const OWN=/^Connexion$|Page supplémentaire|Conception et mise en page|^À partir de 150 €|familles du quartier|Flyers ou affiches|^Moins de 100 € par mois$|Une image chaleureuse|^un site\.$|Ajouts demandés|Photo floutée|Écran|demande \| Blurred photo|^E\.g\./;
+const ENGLISH_SCREENS=[
+ ...['tableau-de-bord','clients','devis','projets','marketing','comptabilite','messages','parametres','catalogue','demandes','corbeille'].map(r=>'admin/?marketingFixture=1&invoiceFixture=1&messagesFixture=1#/'+r),
+ ...['overview','work','billing','documents','messages'].map(t=>'admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&summaryFixture=1&invoiceFixture=1&messagesFixture=1#'+t),
+ 'admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211&draftFixture=1#billing/c-changes','admin/devis.html','admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211'];
+for(const url of ENGLISH_SCREENS)test('Admin in English, no French label left: '+url.replace(/0f1e[^&#]*/,'…'),async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ await syntheticOwner(page);
+ await page.goto(url,{waitUntil:'load'});
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ const left=()=>page.evaluate(([fr,own])=>{
+  const FR=new RegExp(fr,'i'),OWN=new RegExp(own),out=[];
+  const kept=el=>{const n=el.closest('[data-no-translate],[data-translate]');return n&&n.hasAttribute('data-no-translate');};
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const p=n.parentElement,t=n.nodeValue.trim();if(t&&!p.closest('script,style,textarea,[contenteditable]')&&!kept(p)&&FR.test(t)&&!OWN.test(t))out.push(t);}
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{if(!kept(el))['placeholder','title','aria-label'].forEach(a=>{const t=el.getAttribute(a)||'';if(FR.test(t)&&!OWN.test(t))out.push(a+': '+t);});});
+  return out;},[FRENCH.source,OWN.source]);
+ await expect.poll(left).toEqual([]);
+ await page.waitForTimeout(400); // late panels
+ expect(await left()).toEqual([]);
+});
+
+test('Admin in English: a choice shown in English still saves the French value, and questions are asked in English',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ await syntheticOwner(page);
+ await page.goto('admin/?marketingFixture=1#/demandes',{waitUntil:'load'});
+ const lead=page.locator('#leads .lead').first();
+ await lead.locator('summary').click();
+ const status=lead.locator('select[data-a="st"]');
+ await expect(status.locator('option',{hasText:'contacted'})).toHaveCount(1);
+ await page.evaluate(()=>{const own=RDsb.update;RDsb.update=(t,id,v)=>{window.__saved={t,v};return own(t,id,v);};});
+ await status.selectOption({label:'contacted'});
+ expect(await page.evaluate(()=>window.__saved)).toEqual({t:'leads',v:{status:'contactée'}});
+ let asked='';page.on('dialog',d=>{asked=d.message();d.dismiss();});
+ await page.locator('#leads .lead').first().locator('[data-a="del"]').evaluate(b=>b.click());
+ expect(asked).toBe('Move this request to the bin? You can restore it.');
+ // What people typed is never touched, even when it is exactly a known label.
+ const kept=await page.evaluate(async()=>{const d=document.createElement('div');d.innerHTML='<p>Annuler</p><p data-no-translate>Annuler</p><textarea>Annuler</textarea><p contenteditable>Annuler</p><p data-no-translate><b data-translate>Annuler</b></p>';
+  document.body.appendChild(d);await new Promise(r=>setTimeout(r,100));return [...d.children].map(x=>x.textContent);});
+ expect(kept).toEqual(['Cancel','Annuler','Annuler','Annuler','Cancel']);
+});
+
+test('Quote editor in English: buttons are translated, the quote the client signs stays in French',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ await syntheticOwner(page);
+ await page.goto('admin/devis.html',{waitUntil:'load'});
+ await expect(page.locator('#adders [data-preset="8"]')).toHaveText('+ One-sided flyer');
+ await page.locator('#adders [data-preset="8"]').click();
+ await expect(page.locator('#lines input.label').first()).toHaveValue('Flyer recto');
+ await expect(page.locator('#sheet .meta h2')).toHaveText('DEVIS');
+ await expect(page.locator('#t-label')).toHaveText('Net à payer');
+ await expect(page.locator('#lines select option:checked').last()).toHaveText(/^(forfait|unité|jour|mois)$/);
+});

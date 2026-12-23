@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const lang=fs.readFileSync(path.join(root,'assets/dzoft-language.js'),'utf8');
 test('language controller tracks runtime text and attribute mutations without overriding authored content',()=>{
  assert.match(lang,/characterData:true/);
- assert.match(lang,/attributeFilter:\['placeholder','title','aria-label'\]/);
+ assert.match(lang,/attributeFilter:\['placeholder','title','aria-label','data-ph'\]/);
  assert.match(lang,/r\.type==='characterData'/);
  assert.match(lang,/r\.type==='attributes'/);
  assert.match(lang,/renderedText=new WeakMap\(\)/);
@@ -41,5 +41,5 @@ test('text with no translation is kept exactly as written: line breaks and space
  assert.match(lang,/return out==null\?raw:lead\+out\+tail;/);
  assert.match(lang,/if\(d!==core\)out=d;/);
  // Nothing people type is ever rewritten.
- assert.match(lang,/closest\('script,style,svg,textarea,\[contenteditable\],\[data-no-translate\]'\)/);
+ assert.match(lang,/closest\('script,style,svg,textarea,\[contenteditable\]'\)\|\|kept\(n\.parentElement\)/);
 });

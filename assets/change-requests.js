@@ -8,8 +8,10 @@
 var api={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function cash(v){return Number(v||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});}
-function when(v){return v?new Date(v).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';}
+function when(v){return v?new Date(v).toLocaleString(typeof document!=='undefined'&&document.documentElement.lang==='en'?'en-GB':'fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';}
 function tr(en,fr,english){return en?english:fr;}
+// Built-in level names and rules (« Retouche », « Moins de 30 minutes ») in English on screen only; the saved text never changes.
+function shown(en,text){return en&&global.dzoftLabel?global.dzoftLabel(text):text;}
 function num(v){var n=Number(String(v==null?'':v).replace(',','.'));return Number.isFinite(n)?n:NaN;}
 function cents(v){return Math.round(num(v)*100);}
 // Prices and quantities: at most two decimals, comma or point (what the server accepts).
@@ -138,7 +140,7 @@ function fixedCents(row){var pf=row.querySelector('[name=pct]');return pf&&pf.da
 function lineRow(l,en,tiers){
  l=l||{};tiers=tiers||[];var discount=Number(l.price)<0||l.discount;
  var level=discount?'':'<select name="level" aria-label="'+tr(en,'Niveau de la prestation','Level of the item')+'"><option value="">'+tr(en,'Prix libre','Free price')+'</option>'+
-  tiers.map(function(t){return '<option value="'+esc(t.key)+'"'+(l.level===t.key?' selected':'')+'>'+esc(t.label)+' · '+cash(t.price)+'</option>';}).join('')+'</select>';
+  tiers.map(function(t){return '<option value="'+esc(t.key)+'"'+(l.level===t.key?' selected':'')+'>'+esc(shown(en,t.label))+' · '+cash(t.price)+'</option>';}).join('')+'</select>';
  return '<tr data-line'+(discount?' data-discount':'')+' data-when="'+esc(l.when||'')+'"><td><input name="label" maxlength="160" required placeholder="'+tr(en,'Prestation','Item')+'" value="'+esc(l.label||'')+'">'+
   '<input type="hidden" name="source" value="'+esc(l.source||'')+'"><input type="hidden" name="detail" value="'+esc(l.detail||'')+'">'+level+
   '<small data-line-detail>'+esc(l.detail||'')+'</small>'+(l.origin?'<small class="dzoft-calc-origin" data-line-origin>'+esc(l.origin)+'</small>':'')+'</td>'+
@@ -191,7 +193,7 @@ function priceList(en,blocks,defaultPrice,tiers){
  return '<div class="dzoft-price-list">'+
   '<h4>'+tr(en,'Niveaux de prix','Price levels')+'</h4><p class="dzoft-change-note">'+tr(en,'Chaque ligne affiche au client son niveau et sa règle. Prix proposés en proportion de votre premier devis signé : modifiez-les librement.','Each line shows the client its level and rule. Default prices are proportional to your first signed quote: change them freely.')+'</p>'+
   '<div class="dzoft-change-table"><table><thead><tr><th>'+tr(en,'Niveau','Level')+'</th><th>'+tr(en,'Règle montrée au client','Rule shown to the client')+'</th><th>'+tr(en,'Prix','Price')+'</th></tr></thead><tbody>'+
-  tiers.map(function(t,i){return '<tr><td>'+esc(t.label)+'</td><td>'+esc(t.rule)+'</td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(t.price)+'" data-tier-price="'+i+'" aria-label="'+tr(en,'Prix du niveau ','Price of level ')+esc(t.label)+'"></td></tr>';}).join('')+
+  tiers.map(function(t,i){return '<tr><td>'+esc(shown(en,t.label))+'</td><td>'+esc(shown(en,t.rule))+'</td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(t.price)+'" data-tier-price="'+i+'" aria-label="'+tr(en,'Prix du niveau ','Price of level ')+esc(t.label)+'"></td></tr>';}).join('')+
   '</tbody></table></div><button class="btn line sm" type="button" data-tier-save>'+tr(en,'Enregistrer les niveaux','Save levels')+'</button>'+
   '<h4>'+tr(en,'Prestations connues','Known items')+'</h4>'+
   '<p class="dzoft-change-note">'+tr(en,'Les mots-clés permettent de repérer une demande. Le forfait indique quand la prestation est déjà incluse au devis initial ; il ne change pas le calcul des suppléments après signature.','Matching words detect a request. Package scope marks work already included in an initial quote; it never changes pricing for approved supplements.')+'</p>'+
@@ -512,7 +514,7 @@ function bindOwner(root,options){
     (secretMode?'<p class="dzoft-share-security">Lien privé : le destinataire e-mail est verrouillé pour protéger l’accès au dossier du client.</p>':'')+
     '<div class="dzoft-share-compose-grid">'+
       '<section class="dzoft-share-preview-panel" aria-label="Aperçu du message"><div class="dzoft-share-panel-title"><strong>Aperçu du message</strong><span>Tel qu’il sera préparé</span></div>'+
-        '<div class="dzoft-share-preview" data-share-preview role="region" aria-label="Message proposé"></div></section>'+
+        '<div class="dzoft-share-preview" data-share-preview data-no-translate role="region" aria-label="Message proposé"></div></section>'+
       '<section class="dzoft-share-editor-panel"><div class="dzoft-share-panel-title"><strong>Modifier le message</strong><span>Vous gardez le contrôle du texte</span></div>'+
         '<label class="dzoft-share-edit-label" for="dzoft-share-message">Texte modifiable</label>'+
         '<textarea data-share-body id="dzoft-share-message" rows="18" maxlength="12000"></textarea>'+
