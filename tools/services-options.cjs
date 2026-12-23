@@ -24,13 +24,13 @@ function build(en) {
       const quote = [].concat(style ? style.items : [], len ? len.items : []).filter(i => i.quote).map(i => en ? i.en : i.fr);
       if (quote.length) rows.push([quote.map((q, n) => n ? q.charAt(0).toLowerCase() + q.slice(1) : q).join(', ').replace(/3d/, '3D'), en ? 'priced on request' : 'sur devis']);
     }
-    return '      <div class="opt-col"><h3>' + esc(en ? k.en : name) + ' <small>' + (en ? 'from ' : 'dès ') + esc(E.money(k.from)) + '</small></h3><ul>' +
-      rows.map(r => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('') + '</ul></div>';
+    return '      <details class="opt-col"><summary><h3>' + esc(en ? k.en : name) + ' <small>' + (en ? 'from ' : 'dès ') + esc(E.money(k.from)) + '</small></h3></summary><ul>' +
+      rows.map(r => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('') + '</ul></details>';
   });
   return '<!-- options:start -->\n<section class="opts" aria-labelledby="opts-title">\n  <div class="wrap">\n' +
     '    <h2 id="opts-title">' + (en ? 'Options' : 'Les options') + '</h2>\n' +
-    '    <p class="opts-lead">' + (en ? 'Added to your package only if you need them. Indicative prices, net, VAT not applicable: the written quote sets the exact price. '
-      : 'Ajoutées au forfait seulement si vous en avez besoin. Prix indicatifs, nets, TVA non applicable : le devis écrit fixe le prix exact. ') +
+    '    <p class="opts-lead">' + (en ? 'Added to your package only if you need them. Choose your project to see its options and their prices. Indicative prices, net, VAT not applicable: the written quote sets the exact price. '
+      : 'Ajoutées au forfait seulement si vous en avez besoin. Choisissez votre projet pour voir ses options et leurs prix. Prix indicatifs, nets, TVA non applicable : le devis écrit fixe le prix exact. ') +
     '<a href="' + (en ? 'quote.html' : 'devis.html') + '">' + (en ? 'Estimate my project' : 'Estimer mon projet') + '</a>.</p>\n' +
     '    <div class="opt-grid">\n' + cols.join('\n') + '\n    </div>\n  </div>\n</section>\n<!-- options:end -->';
 }

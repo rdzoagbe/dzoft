@@ -133,6 +133,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   Admin : premier de « À faire », avis rouge sur la fiche (`admin/withdrawal-notice.js`), « Marquer comme traitée ». Rien d’autre n’est écrit : remboursement, arrêt et avoir
   restent à Roland. CGV 2027-01 complétées (articles 1 et 6, annexe ; aucun devis signé sous cette version). Tests `tests/contract-withdrawals.{test.cjs,sql}`,
   e2e `client-withdrawal.spec.mjs` et « Online withdrawal in the admin ». Restent : médiateur (article 16), résiliation en ligne du suivi mensuel (L215-1-1, avis du juriste).
+- Site plus clair (23 déc. 2026, demande de Roland après la revue) : Vidéo et Marketing liés depuis le pied de toutes les pages et les prix de l’accueil (six prix) ; aucun texte
+  sous 12 px sur les pages publiques ; page vidéo et fin de l’exemple « en 30 secondes » (durée comprise dans les 450 €) ; Services : options repliées par type de projet
+  (`<details>`, `tools/services-options.cjs`), points compris en liste.
 - Avis clients sur l’accueil (23 déc. 2026, demande de Roland) : section `#avis-clients` de `index.html` et `en/index.html`, remplie par `assets/rd-reviews.js` et cachée
   tant qu’aucun avis réel n’est publié (jamais d’avis inventé ni de note dans le JSON-LD). Code de la consommation L111-7-2, D111-10 à D111-12 : contrôle, date de publication,
   de modification et de mise en ligne du projet, ordre chronologique, aucune contrepartie, publication sous 14 jours, affichage 5 ans au plus (appliqué par `public_reviews()`,
