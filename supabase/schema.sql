@@ -5016,3 +5016,12 @@ revoke all on function public.yourloyalty_alert(text, text) from public, anon, a
 grant execute on function public.yourloyalty_alert(text, text) to service_role;
 comment on function public.yourloyalty_alert(text, text) is
   'Queues an owner notification for a yourloyalty event (shop name only, never an amount). Service role only: called by the Edge Function yourloyalty-alert after it has checked the shared secret.';
+
+-- Ajouté : migration 20261223180000_quote_source_link (devis préparé depuis un projet existant).
+alter table public.quotes add column if not exists source_quote_id uuid;
+alter table public.quotes drop constraint if exists quotes_source_quote_id_fkey;
+alter table public.quotes add constraint quotes_source_quote_id_fkey
+  foreign key (source_quote_id) references public.quotes(id) on delete set null;
+alter table public.quotes drop constraint if exists quotes_source_not_itself;
+alter table public.quotes add constraint quotes_source_not_itself check (source_quote_id is null or source_quote_id <> id);
+create index if not exists quotes_source_quote_id_idx on public.quotes (source_quote_id) where source_quote_id is not null;

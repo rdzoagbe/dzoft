@@ -201,7 +201,7 @@ function priceList(en,blocks,defaultPrice,tiers){
   '<input type="number" min="0" max="1000000" step="0.01" data-default-price value="'+esc(defaultPrice==null?'':defaultPrice)+'" placeholder="'+tr(en,'Vide : à chiffrer à la main','Empty: priced by hand')+'"></label>'+
   '<button class="btn line sm" type="button" data-default-save>'+tr(en,'Enregistrer','Save')+'</button></div>'+
   (blocks.length?'<div class="dzoft-change-table"><table><thead><tr><th>'+tr(en,'Prestation','Item')+'</th><th>'+tr(en,'Prix','Price')+'</th><th>'+tr(en,'Description','Description')+'</th><th>'+tr(en,'Forfait','Package')+'</th><th>'+tr(en,'Mots repérés','Matching words')+'</th><th><span class="sr-only">'+tr(en,'Retirer','Remove')+'</span></th></tr></thead><tbody>'+
-   blocks.map(function(b,i){return '<tr><td>'+esc(b.label)+'</td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(b.price)+'" data-block-price="'+i+'" aria-label="'+tr(en,'Prix de ','Price of ')+esc(b.label)+'"></td>'+
+   blocks.map(function(b,i){return '<tr><td>'+esc(b.label)+(b.unit==='mois'?' <small>'+tr(en,'(prix par mois)','(price per month)')+'</small>':'')+'</td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(b.price)+'" data-block-price="'+i+'" aria-label="'+tr(en,'Prix de ','Price of ')+esc(b.label)+'"></td>'+
     '<td><input maxlength="400" value="'+esc(b.description||'')+'" data-block-description="'+i+'" aria-label="'+tr(en,'Description de ','Description of ')+esc(b.label)+'"></td>'+
     '<td><select data-block-scope="'+i+'" aria-label="'+tr(en,'Forfait de ','Package for ')+esc(b.label)+'">'+scopeOptions(b.scope)+'</select></td>'+
     '<td><input maxlength="200" value="'+esc((Array.isArray(b.words)?b.words:[]).join(', '))+'" data-block-words="'+i+'" aria-label="'+tr(en,'Mots repérés pour ','Matching words for ')+esc(b.label)+'"></td>'+
@@ -337,11 +337,13 @@ function bindOwner(root,options){
  root.__dzoftOwnerOptions=options;
  if(root.__dzoftOwnerRefresh&&root.__dzoftOwnerQuote===quoteId)return root.__dzoftOwnerRefresh();
  function invoiceOf(r){var list=(root.__dzoftOwnerOptions||{}).invoices||[];for(var i=0;i<list.length;i++)if(list[i]&&list[i].change===r.id)return list[i];return null;}
- root.innerHTML=rootMarkup(en);var records=[],blocks=[],defaultPrice=null,tiers=[];
- function loadBlocks(){return Promise.resolve(sb.select('settings','select=price_blocks,default_line_price,price_tiers&id=eq.1')).then(function(rows){var row=rows&&rows[0]||{},b=row.price_blocks;blocks=Array.isArray(b)?b.filter(function(x){return x&&x.label;}):[];defaultPrice=row.default_line_price==null?null:Number(row.default_line_price);
-  tiers=Array.isArray(row.price_tiers)?row.price_tiers.filter(function(t){return t&&t.key&&t.label;}).map(function(t){return {key:String(t.key),label:String(t.label),rule:String(t.rule||''),price:Number(t.price)||0};}):[];root.__dzoftTiers=tiers;}).catch(function(){blocks=[];tiers=[];});}
+ root.innerHTML=rootMarkup(en);var records=[],allBlocks=[],blocks=[],defaultPrice=null,tiers=[];
+ function loadBlocks(){return Promise.resolve(sb.select('settings','select=price_blocks,default_line_price,price_tiers&id=eq.1')).then(function(rows){var row=rows&&rows[0]||{},b=row.price_blocks;allBlocks=Array.isArray(b)?b.filter(function(x){return x&&x.label;}):[];
+  // A monthly service is never a one-off extra (23 Dec 2026): not offered here, kept when the list is saved.
+  blocks=allBlocks.filter(function(x){return x.unit!=='mois';});defaultPrice=row.default_line_price==null?null:Number(row.default_line_price);
+  tiers=Array.isArray(row.price_tiers)?row.price_tiers.filter(function(t){return t&&t.key&&t.label;}).map(function(t){return {key:String(t.key),label:String(t.label),rule:String(t.rule||''),price:Number(t.price)||0};}):[];root.__dzoftTiers=tiers;}).catch(function(){allBlocks=[];blocks=[];tiers=[];});}
  function tierOf(key){for(var i=0;i<tiers.length;i++)if(tiers[i].key===key)return tiers[i];return null;}
- function saveBlocks(next){return Promise.resolve(sb.update('settings',1,{price_blocks:next.slice(0,200)})).then(function(){blocks=next.slice(0,200);});}
+ function addBlocks(fresh){var next=allBlocks.concat(fresh).slice(0,200);return Promise.resolve(sb.update('settings',1,{price_blocks:next})).then(function(){allBlocks=next;blocks=next.filter(function(x){return x.unit!=='mois';});});}
  function refresh(){return Promise.all([sb.rpc('owner_list_change_requests',{p_quote:quoteId},true),loadBlocks()]).then(function(res){records=Array.isArray(res[0])?res[0]:[];
   var keepOpen=root.querySelector('.dzoft-change-new[data-new-proposal]');keepOpen=keepOpen&&keepOpen.open;
   root.querySelector('.dzoft-change-content').innerHTML=
@@ -644,10 +646,10 @@ function bindOwner(root,options){
    var total=lines.reduce(function(n,l){return n+Math.round(l.qty*l.price*100);},0)/100;
    if(!(total>0)){banner(root,tr(en,'Le total doit rester positif après la remise.','The total must stay positive after the discount.'),true);return;}
    if(!global.confirm(f.hasAttribute('data-edit')?tr(en,'Enregistrer ce brouillon à '+cash(total)+' ? Il reste privé jusqu’à la confirmation d’un partage manuel.','Save this draft at '+cash(total)+'? It stays private until you confirm manual sharing.'):tr(en,'Créer ce brouillon de '+cash(total)+' ? Vous seul le voyez : le client ne le voit pas avant votre confirmation d’envoi manuel.','Create this '+cash(total)+' draft? Only you can see it: the client cannot see it before you confirm manual sharing.')))return;
-   var known=blocks.map(function(bl){return bl.label;}),fresh=f.elements.keep.checked?lines.filter(function(l){return l.price>0&&!l.source&&known.indexOf(l.label)<0;}).map(function(l){return {label:l.label,price:l.price,words:words(l.label).slice(0,6)};}):[];
+   var known=allBlocks.map(function(bl){return bl.label;}),fresh=f.elements.keep.checked?lines.filter(function(l){return l.price>0&&!l.source&&known.indexOf(l.label)<0;}).map(function(l){return {label:l.label,price:l.price,words:words(l.label).slice(0,6)};}):[];
    var call=f.dataset.for?sb.rpc('owner_price_change_request',{p_request:f.dataset.for,p_lines:lines,p_timeline:f.elements.timeline.value.trim(),p_already_done:f.elements.done.checked},true)
     :sb.rpc('owner_create_priced_proposal',{p_quote:quoteId,p_title:f.elements.title.value.trim(),p_lines:lines,p_timeline:f.elements.timeline.value.trim(),p_already_done:f.elements.done.checked},true);
-   perform(call.then(function(r){return fresh.length?saveBlocks(blocks.concat(fresh)).catch(function(){}).then(function(){return r;}):r;}),
+   perform(call.then(function(r){return fresh.length?addBlocks(fresh).catch(function(){}).then(function(){return r;}):r;}),
     f.hasAttribute('data-edit')?tr(en,'Brouillon modifié : relisez-le ci-dessous, puis préparez un message Outlook ou WhatsApp.','Draft updated: check it below, then prepare an Outlook or WhatsApp message.'):tr(en,'Brouillon créé : relisez-le ci-dessous, puis « Envoyer au client ».','Draft created: check it below, then “Send to client”.'));
    return;
   }

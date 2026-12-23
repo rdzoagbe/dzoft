@@ -238,3 +238,17 @@ body.dzoft-admin .pf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px
 body.dzoft-admin .pf-actions .btn{min-height:44px}
 body.dzoft-admin .pf-out{margin:10px 0 0;font-size:13px;color:#5b6178}
 @media (max-width:560px){body.dzoft-admin .pf-grid{grid-template-columns:1fr}body.dzoft-admin .pf-actions .btn{flex:1 1 100%}}
+
+/* « Préparer depuis un projet existant » (Marketing page, 23 Dec 2026) */
+body.dzoft-admin #mkp-dialog textarea{width:100%;font:inherit;font-size:14px;line-height:1.45;padding:9px 11px;border:1px solid #cad3e1;border-radius:10px;resize:vertical;color:#16204a;background:#fff}
+body.dzoft-admin .mkp-services{border:0;padding:0;margin:14px 0}
+body.dzoft-admin .mkp-services legend{font-size:12px;font-weight:650;padding:0;margin:0 0 6px}
+body.dzoft-admin .mkp-services label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 2px;border-bottom:1px solid #e7e9f3;font-size:14px;font-weight:500}
+body.dzoft-admin .mkp-services input{width:20px;height:20px;flex:none;margin:0}
+body.dzoft-admin .mkp-services span{flex:1}
+body.dzoft-admin .mkp-services b{white-space:nowrap;font-weight:650}
+body.dzoft-admin #mkp-dialog .mkp-total{margin:12px 0 0;font-size:14px;font-weight:650;color:#16204a}
+body.dzoft-admin .mkp-private{margin-top:18px;padding:14px;border-radius:12px;background:#f4f6ff;border:1px solid #dfe5fb}
+body.dzoft-admin .mkp-private p{margin:0 0 8px}
+body.dzoft-admin #mkp-dialog a.btn{text-decoration:none}
+@media (max-width:560px){body.dzoft-admin #mkp-dialog .sd-pick-actions{flex-wrap:wrap}body.dzoft-admin #mkp-dialog .sd-pick-actions .btn{flex:1 1 auto;text-align:center}}

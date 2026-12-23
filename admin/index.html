@@ -174,6 +174,13 @@ main{min-width:0}
 #v-marketing .lead{margin-bottom:12px}
 #v-marketing .mk-prices{margin-top:12px}
 #v-marketing .mk-prices table{width:100%;margin-top:6px}
+#v-marketing .mk-prepare{margin:0 0 14px}
+#v-marketing .mk-from{font-size:12.5px}
+#v-marketing .mk-acts .btn{margin:2px 0 2px 6px;white-space:nowrap}
+@media (max-width:760px){#v-marketing .mk-list,#v-marketing .mk-list tbody{display:block;width:100%}#v-marketing .mk-list thead{display:none}
+#v-marketing .mk-list tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#v-marketing .mk-list td{display:block;padding:0;border:0;text-align:left}#v-marketing .mk-list td.hide-m{display:block;grid-column:1/-1}
+#v-marketing .mk-list .mk-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#v-marketing .mk-list .mk-acts .btn{margin:0;min-height:44px}}
 #v-marketing .mk-muted{color:var(--mute);font-size:13px}
 .lead .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
@@ -254,7 +261,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
-<script src="english.js?v=20261223" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
+<script src="english.js?v=20261223-mk" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
@@ -1001,7 +1008,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var before = JSON.stringify(data.backup || null); data.backup = s;
     if (JSON.stringify(s) !== before) renderDash();
   });
-  function render(){ dashboardDataLoaded=true; dashboardReceiptReady=false;dashboardReceiptStates={};dashboardReceiptFailures=0; renderLeads(); renderClients(); renderQuotes(); renderDash(); renderProjects(); renderInbox(); renderTrash(); if(location.hash.replace(/^#\/?/, '')==='comptabilite') renderFinance(); mkQuotes=null; mkPrices=null; if(location.hash.replace(/^#\/?/, '')==='marketing') renderMarketing(); window.dispatchEvent(new Event('dzoft:data-refreshed')); refreshReceiptDashboard(); }
+  function render(){ dashboardDataLoaded=true; dashboardReceiptReady=false;dashboardReceiptStates={};dashboardReceiptFailures=0; renderLeads(); renderClients(); renderQuotes(); renderDash(); renderProjects(); renderInbox(); renderTrash(); if(location.hash.replace(/^#\/?/, '')==='comptabilite') renderFinance(); mkQuotes=null; mkPrices=null; mkLoading=false; mkLoad++; if(location.hash.replace(/^#\/?/, '')==='marketing') renderMarketing(); window.dispatchEvent(new Event('dzoft:data-refreshed')); refreshReceiptDashboard(); }
   var dashboardReceiptStates={},dashboardReceiptReady=false,dashboardReceiptFailures=0,receiptQueryGeneration=0;
   function refreshReceiptDashboard(){
     var ps=projectsList(),current=++receiptQueryGeneration;
@@ -1875,41 +1882,59 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
      quote editor's buttons. Every action opens the usual place (quote editor, project page, Clients); nothing is saved here. */
   var MK_KINDS = ['Marketing', 'Vidéo de présentation'];
   var MK_LINES = ['Plan marketing', 'Flyer recto', 'Flyer recto verso', 'Gestion des réseaux sociaux', 'Vidéo de présentation'];
-  var mkQuotes = null, mkLoading = false, mkFailed = false, mkPrices = null;
+  var mkQuotes = null, mkExtras = [], mkLoading = false, mkFailed = false, mkPrices = null;
+  var mkLoad = 0; // one number per load: an answer that belongs to an older load is ignored (the prices could stay on « Chargement… »)
   // Marketing and video entries of the Catalogue (21 Dec 2026, Roland's request): a price reference while preparing a quote.
   var MK_PRICE = /flyer|marketing|réseaux|vid[ée]o|voix|sous-titres|version verticale|version anglaise|secondes/i;
   function isMkLead(l){ return MK_KINDS.indexOf(String(l.projet || '').replace(/ \(.*$/, '')) >= 0; }
-  function mkWhat(q){
-    var found = ((q.data && q.data.lines) || []).filter(function(ln){ return ln && MK_LINES.indexOf(String(ln.l || '').trim()) >= 0; })
-      .map(function(ln){ return String(ln.l).trim(); });
-    return found.filter(function(x, i){ return found.indexOf(x) === i; });
+  /* What a line sells, from its own words (23 Dec 2026): a video quote whose title line is missing, a renamed line or a line of
+     an extra are recognised too. « Animation et montage » is the priced part of every video quote. */
+  var MK_WORDS = [[/^(vid[ée]o\b|animation et montage$)|\bvid[ée]o (de pr[ée]sentation|anim[ée]e|promotionnelle|publicitaire)/i, 'Vidéo de présentation'],
+    [/\bflyers?\b.*recto[ -]verso/i, 'Flyer recto verso'], [/\bflyers?\b/i, 'Flyer recto'], [/\bplan marketing\b/i, 'Plan marketing'], [/\br[ée]seaux sociaux\b/i, 'Gestion des réseaux sociaux']];
+  function mkKind(label){
+    var s = String(label || '').trim(); if (MK_LINES.indexOf(s) >= 0) return s;
+    var hit = MK_WORDS.filter(function(w){ return w[0].test(s); })[0]; return hit ? hit[1] : '';
   }
+  function mkFound(labels){ return labels.map(mkKind).filter(function(x, i, a){ return x && a.indexOf(x) === i; }); }
+  function mkWhat(q){ return mkFound((((q.accepted_data || q.data || {}).lines) || []).map(function(ln){ return ln && ln.l; })); }
+  var MK_EXTRA = { requested: 'Demande du client', approved: 'Signé', in_progress: 'En cours', completed: 'Terminé', declined: 'Refusé par le client', rejected: 'Non retenu', withdrawn: 'Retiré' };
+  function mkExtraState(c){ return c.status === 'proposed' ? (c.sent_at ? 'Envoyé au client' : 'Brouillon') : (MK_EXTRA[c.status] || c.status); }
   function mkState(q){ return q.accepted_at ? 'Signé' : q.sent_at || q.status === 'envoyé' ? 'Envoyé au client' : 'Brouillon'; }
   function renderMarketing(){
     var box = $('marketing'); if (!box) return;
     if (mkQuotes === null && !mkLoading) {
       mkLoading = true;
+      var turn = mkLoad;
       sb.select('settings', 'select=price_blocks&id=eq.1').then(function(rows){
+        if (turn !== mkLoad) return;
         var b = rows && rows[0] && rows[0].price_blocks;
         mkPrices = (Array.isArray(b) ? b : []).filter(function(x){ return x && x.label && MK_PRICE.test(x.label); });
-      }, function(){ mkPrices = []; }).then(function(){ if (!$('v-marketing').hidden) renderMarketing(); });
-      sb.select('quotes', 'select=id,numero,client_id,lead_id,status,sent_at,accepted_at,total,data&deleted_at=is.null&order=created_at.desc')
-        .then(function(rows){ mkQuotes = rows || []; mkFailed = false; }, function(){ mkQuotes = []; mkFailed = true; })
-        .then(function(){ mkLoading = false; if (!$('v-marketing').hidden) renderMarketing(); });
+      }, function(){ if (turn === mkLoad) mkPrices = []; }).then(function(){ if (turn === mkLoad && !$('v-marketing').hidden) renderMarketing(); });
+      sb.select('quotes', 'select=id,numero,client_id,lead_id,status,sent_at,accepted_at,total,accepted_total,data,accepted_data,source_quote_id&deleted_at=is.null&order=created_at.desc')
+        .then(function(rows){
+          rows = rows || [];
+          // Extras live in their project: one read per signed project (the server lists them project by project).
+          return Promise.all(rows.filter(function(q){ return q.accepted_at; }).map(function(q){
+            return sb.rpc('owner_list_change_requests', { p_quote: q.id }, true).then(function(list){ return (Array.isArray(list) ? list : []).map(function(c){ return { c: c, q: q }; }); });
+          })).then(function(all){ if (turn !== mkLoad) return; mkExtras = [].concat.apply([], all); mkQuotes = rows; mkFailed = false; });
+        }).catch(function(){ if (turn !== mkLoad) return; mkQuotes = []; mkExtras = []; mkFailed = true; })
+        .then(function(){ if (turn !== mkLoad) return; mkLoading = false; if (!$('v-marketing').hidden) renderMarketing(); });
     }
     var leads = data.leads.filter(function(l){ return isMkLead(l) && l.status !== 'archivée' && l.status !== 'perdue'; });
     var mkLeadIds = data.leads.filter(isMkLead).map(function(l){ return l.id; });
     var quotes = (mkQuotes || []).map(function(q){ return { q: q, what: mkWhat(q) }; })
       .filter(function(x){ return x.what.length || mkLeadIds.indexOf(x.q.lead_id) >= 0; });
-    var h = '<div class="card mk-how"><h3>Comment procéder</h3><ol>' +
+    var extras = mkExtras.map(function(x){ return { c: x.c, q: x.q, what: mkFound([x.c.title].concat((x.c.lines || []).map(function(ln){ return ln && ln.label; }))) }; }).filter(function(x){ return x.what.length; });
+    var number = function(id){ var q = (mkQuotes || []).filter(function(x){ return x.id === id; })[0]; return q ? q.numero : ''; };
+    var h = '<p class="mk-prepare"><button class="btn main" type="button" data-a="prepare">Préparer depuis un projet existant</button></p>' +
+      '<div class="card mk-how"><h3>Comment procéder</h3><ol>' +
       '<li>Lisez la demande : la vision du client, son objectif, son public et les canaux voulus.</li>' +
       '<li>Appelez-le ou écrivez-lui pour préciser ce qui manque.</li>' +
       '<li>« Créer le devis » : dans l’éditeur, « + Plan marketing », « + Flyer recto », « + Flyer recto verso », « + Réseaux sociaux (mois) » ou « + Vidéo de présentation » remplissent les lignes et « Ce devis ne comprend pas ».</li>' +
-      '<li>Client qui a déjà un projet : « + Nouveau devis ou supplément » › Supplément, pour que le flyer ou la vidéo reste dans son projet.</li>' +
+      '<li>Client qui a déjà un projet, même terminé : « Préparer depuis un projet existant » crée le devis en brouillon, lié à son projet.</li>' +
       '<li>Après signature et paiement, déposez les fichiers dans l’onglet Documents du projet.</li></ol></div>';
     h += '<div class="card mk-prices"><h3>Mes tarifs marketing et vidéo</h3>' + (mkPrices === null ? '<p class="mk-muted">Chargement du Catalogue…</p>' :
-      (mkPrices.length ? '<table><tbody>' + mkPrices.map(function(x){ return '<tr><td>' + esc(x.label) + '</td><td class="num">' + eur(x.price) + '</td></tr>'; }).join('') +
-        '<tr><td>Gestion des réseaux sociaux <span class="mk-muted">(bouton « + Réseaux sociaux (mois) » de l’éditeur)</span></td><td class="num">' + eur(300) + ' / mois</td></tr></tbody></table>'
+      (mkPrices.length ? '<table><tbody>' + mkPrices.map(function(x){ return '<tr><td>' + esc(x.label) + '</td><td class="num">' + eur(x.price) + (x.unit === 'mois' ? ' <span>/ mois</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>'
         : '<p class="mk-muted">Aucune prestation marketing ou vidéo dans le Catalogue.</p>')) +
       '<p class="mk-muted">Ces prix viennent de votre Catalogue : « Calculateur du devis initial » et suppléments les proposent. <a href="#/catalogue">Modifier dans le Catalogue</a></p></div>';
     h += '<h3 class="mk-h">Demandes <span class="chip">' + leads.length + '</span></h3>';
@@ -1922,18 +1947,30 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         '<span class="d">' + day(l.created_at) + '</span></div><div class="meta">' + chips + '</div>' + body +
         '<div class="acts"><button class="btn sm main" type="button" data-a="quote">Créer le devis</button><a class="btn sm line" href="#/demandes">Statut et relances</a></div></article>';
     }).join('') : '<div class="empty">Aucune demande de marketing ou de vidéo en cours. Elles arrivent ici quand un client choisit « Marketing » ou « Vidéo de présentation » sur la page de devis.</div>';
-    h += '<h3 class="mk-h">Devis et projets <span class="chip">' + quotes.length + '</span></h3>';
+    h += '<h3 class="mk-h">Devis et suppléments <span class="chip">' + (quotes.length + extras.length) + '</span></h3>';
     if (mkQuotes === null) h += '<div class="empty">Chargement des devis…</div>';
     else if (mkFailed) h += '<div class="empty">Les devis n’ont pas pu être lus. Rechargez la page.</div>';
-    else if (!quotes.length) h += '<div class="empty">Aucun devis de marketing ou de vidéo pour le moment.</div>';
-    else h += '<table><thead><tr><th>Devis</th><th>Client</th><th class="hide-m">Contenu</th><th>État</th><th class="num">Total</th><th></th></tr></thead><tbody>' + quotes.map(function(x){
+    else if (!quotes.length && !extras.length) h += '<div class="empty">Aucun devis de marketing ou de vidéo pour le moment.</div>';
+    else h += '<table class="mk-list"><thead><tr><th>Devis</th><th>Client</th><th class="hide-m">Contenu</th><th>État</th><th class="num">Total</th><th></th></tr></thead><tbody>' + quotes.map(function(x){
       var q = x.q, href = q.accepted_at ? 'suivi.html?q=' + encodeURIComponent(q.id) : 'devis.html?q=' + encodeURIComponent(q.id);
-      return '<tr><td><b>' + esc(q.numero || '—') + '</b></td><td>' + esc((client(q.client_id) || {}).nom || '—') + '</td><td class="hide-m">' + esc(x.what.join(', ') || 'Demande marketing') + '</td>' +
-        '<td>' + esc(mkState(q)) + '</td><td class="num">' + eur(q.total) + '</td><td class="num"><a class="btn sm line" href="' + href + '">' + (q.accepted_at ? 'Ouvrir le projet' : 'Ouvrir le devis') + '</a></td></tr>';
+      var from = q.source_quote_id && number(q.source_quote_id);
+      return '<tr><td><b>' + esc(q.numero || '—') + '</b>' + (from ? '<br><a class="mk-from" href="suivi.html?q=' + encodeURIComponent(q.source_quote_id) + '">Lié à ' + esc(from) + '</a>' : '') + '</td><td>' + esc((client(q.client_id) || {}).nom || '—') + '</td><td class="hide-m">' + esc(x.what.join(', ') || 'Demande marketing') + '</td>' +
+        '<td>' + esc(mkState(q)) + '</td><td class="num">' + eur(q.accepted_total || q.total) + '</td><td class="num mk-acts"><a class="btn sm line" href="' + href + '">' + (q.accepted_at ? 'Ouvrir le projet' : 'Ouvrir le devis') + '</a>' +
+        (from ? '<button class="btn sm line" type="button" data-a="ideas" data-q="' + esc(q.id) + '">Idées et message</button>' : '') + '</td></tr>';
+    }).join('') + extras.map(function(x){
+      return '<tr><td><b>' + esc(x.c.proposal_number || 'Supplément') + '</b><br><a class="mk-from" href="suivi.html?q=' + encodeURIComponent(x.q.id) + '">Supplément de ' + esc(x.q.numero || '—') + '</a></td><td>' + esc((client(x.q.client_id) || {}).nom || '—') + '</td><td class="hide-m">' + esc(x.what.join(', ')) + '</td>' +
+        '<td>' + esc(mkExtraState(x.c)) + '</td><td class="num">' + (x.c.extra_price == null ? '—' : eur(x.c.extra_price)) + '</td><td class="num mk-acts"><a class="btn sm line" href="suivi.html?q=' + encodeURIComponent(x.q.id) + '#billing/c-changes">Ouvrir le supplément</a></td></tr>';
     }).join('') + '</tbody></table>';
     box.innerHTML = h;
   }
+  document.addEventListener('dzoft:quote-prepared', function(){ loadAll(); });
   $('marketing').onclick = function(e){
+    var p = e.target.closest('button[data-a="prepare"],button[data-a="ideas"]');
+    if (p) {
+      p.disabled = true;
+      (p.dataset.a === 'ideas' ? window.DzoftMarketingPrepare.openHelp(sb, p.dataset.q) : window.DzoftMarketingPrepare.open(sb)).catch(fail).then(function(){ p.disabled = false; });
+      return;
+    }
     var b = e.target.closest('button[data-a="quote"]'); if (!b) return;
     var l = data.leads.filter(function(x){ return x.id === b.closest('.lead').dataset.id; })[0];
     if (l) quoteFromLead(l);
@@ -2291,10 +2328,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first"></script>
-<script src="project-form-link.js?v=202612212"></script>
+<script src="project-form-link.js?v=202612231"></script>
+<script src="marketing-prepare.js?v=20261223"></script>
 <script src="yourloyalty-panel.js?v=20261220b"></script>
 <script src="unified-app-shell.js?v=20261221-marketing"></script>
-<script src="../assets/change-requests.js?v=20261216-phone&en=20261223"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&en=20261223-mk"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261221-marketing"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

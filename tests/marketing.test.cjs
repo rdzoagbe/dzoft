@@ -55,7 +55,8 @@ test('the admin has a Marketing entry and page, read only',()=>{
   assert.match(html,/if\(v==='marketing'\)renderMarketing\(\);/);
   const fn=html.slice(html.indexOf('function renderMarketing'),html.indexOf('function quoteFromLead'));
   assert.ok(fn.length>200);
-  assert.doesNotMatch(fn,/sb\.(insert|update|remove|rpc)\(/,'the page reads, it never writes');
+  assert.doesNotMatch(fn,/sb\.(insert|update|remove)\(/,'the page reads, it never writes');
+  assert.deepEqual([...fn.matchAll(/sb\.rpc\('([^']+)'/g)].map(m=>m[1]),['owner_list_change_requests'],'its only server call lists the extras');
   assert.match(fn,/quoteFromLead\(l\)/,'« Créer le devis » is the usual action');
   // The brief lines are grouped under « Marketing ».
   for(const l of ['Public visé','Canaux souhaités','Budget publicitaire','Pages actuelles'])assert.match(html,new RegExp("\\['"+l+"', '[^']+', '"+l+"', 'm'\\]"));
