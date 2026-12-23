@@ -41,9 +41,10 @@ test('both quote pages offer Marketing, ask for the vision and send the brief li
 });
 
 test('Services shows the same marketing prices, in French and English',()=>{
-  const fr=read('services.html'),en=read('en/services.html');
-  for(const s of ['plan marketing écrit (300 €)','flyer recto (150 €)','recto verso (250 €)','dès 300 € par mois','Impression et budget publicitaire non compris','dès 150 €'])assert.ok(fr.includes(s),s);
-  for(const s of ['marketing plan (€300)','flyer (€150)','flyer (€250)','from €300 a month','Printing and advertising budget not included','from €150'])assert.ok(en.includes(s),s);
+  const plain=f=>read(f).replace(/[\u202f\u00a0]/g,' '),fr=plain('services.html'),en=plain('en/services.html');
+  // prices live in the folded Marketing options (built from dzoft-estimate.js), the card only names the services
+  for(const s of ['calendrier)</span><b>300 €','Flyer recto (fichier prêt à imprimer)</span><b>150 €','Flyer recto verso (fichier prêt à imprimer)</span><b>250 €','<b>300 € par mois','Impression et budget publicitaire non compris','dès 150 €'])assert.ok(fr.includes(s),s);
+  for(const s of ['channels, calendar)</span><b>300 €','One-sided flyer (print-ready file)</span><b>150 €','Two-sided flyer (print-ready file)</span><b>250 €','<b>300 € a month','Printing and advertising budget not included','from €150'])assert.ok(en.includes(s),s);
 });
 
 test('the admin has a Marketing entry and page, read only',()=>{

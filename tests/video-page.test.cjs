@@ -6,7 +6,7 @@ test('the page exists in both languages with the same prices and the demo video'
   for(const [f,pre,base,opt] of [['video.html','','dès 450 €','+ 100 €'],['en/video.html','../','from €450','+ €100']]){
     const t=read(f);
     assert.ok(t.includes(base),f);assert.equal(t.split(opt).length-1,2,f);
-    assert.ok(t.includes('src="'+pre+'assets/videos/demo-fournil.mp4"'),f);
+    assert.ok(t.includes('src="'+pre+'assets/videos/demo-fournil.mp4?v=2"'),f);
     assert.ok(t.includes('poster="'+pre+'assets/videos/demo-fournil-poster.jpg"'),f);
     assert.match(t,/fictive|fictional/);
     assert.match(t,/cgv\.html#a4/);assert.match(t,/cgv\.html#a11/);

@@ -150,3 +150,15 @@ body.studio-pages{
 .studio-pages .opt-col li:first-child{border-top:0}
 .studio-pages .opt-col li b{white-space:nowrap;font-weight:700;color:#0B1020}
 @media (max-width:520px){.studio-pages .opt-grid{grid-template-columns:1fr}.studio-pages .opt-col li{flex-direction:column;gap:2px}}
+/* Services, lighter (23 Dec 2026): included points as a list, options folded by type of project. */
+.studio-pages .incl{list-style:none;padding:0}.studio-pages .incl li{padding:10px 0;border-top:1px solid #e0ddd5}.studio-pages .incl li:first-child{border-top:0}
+.studio-pages .opt-grid{align-items:start}
+.studio-pages .opt-col{padding:0}
+.studio-pages .opt-col summary{cursor:pointer;list-style:none;position:relative;padding:18px 48px 18px 22px;min-height:44px;border-radius:8px}
+.studio-pages .opt-col summary::-webkit-details-marker{display:none}
+.studio-pages .opt-col summary:after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font:400 22px/1 Sora,system-ui,sans-serif;color:#3448D6}
+.studio-pages .opt-col[open] summary:after{content:"–"}
+.studio-pages .opt-col summary:focus-visible{outline:3px solid #218ba8;outline-offset:2px}
+.studio-pages .opt-col summary h3{margin:0}
+.studio-pages .opt-col ul{padding:0 22px 16px}
+@media(min-width:900px){.studio-pages .care{flex-wrap:nowrap}.studio-pages .care .p{flex:none;text-align:right}}
