@@ -253,6 +253,9 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   .invoice-send input[type=tel],.invoice-send input[type=email],.invoice-send input[type=text],.invoice-send select,.invoice-send textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400}
   .invoice-send .invoice-send-check{display:flex;gap:10px;align-items:flex-start;font-weight:400;padding:10px 12px;border:1px solid #dbe3f0;border-radius:12px}
   .invoice-send .invoice-send-check input{margin-top:3px;flex:0 0 auto;width:auto}
+  .invoice-send h3{margin:20px 0 0;padding-top:16px;border-top:1px solid #dbe3f0;font-size:1.02rem}
+  .invoice-send .invoice-send-pdf{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
+  .invoice-send .invoice-send-out{font-weight:600;margin:14px 0 0}
   .invoice-send .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .invoice-credits{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px;font-size:13px}
   .invoice-credits li{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px}
@@ -1042,7 +1045,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         '<div class="invoice-record-actions">' +
           (x.file ? '<button class="btn sm line" type="button" data-a="pdf-get">'+il('Télécharger le PDF','Download PDF')+'</button>' : '')+
           (!x.file && official ? '<button class="btn sm main" type="button" data-a="pdf-archive">'+il('Archiver le PDF','Archive PDF')+'</button>' : '')+
-          (x.file && !creditInfo(x).cancelled ? '<button class="btn sm main" type="button" data-a="invoice-send">' + (x.emailAt ? il('Préparer (Outlook ou WhatsApp)','Prepare in Outlook or WhatsApp') : il('Préparer (Outlook ou WhatsApp)','Prepare in Outlook or WhatsApp')) + '</button>' : '')+
+          (x.file && !creditInfo(x).cancelled ? '<button class="btn sm main" type="button" data-a="invoice-send">' + il('Envoyer la facture (PDF)','Send the invoice (PDF)') + '</button>' : '')+
           (official && creditInfo(x).open > 0 ? '<button class="btn sm line" type="button" data-a="credit-note">'+il('Annuler ou réduire (avoir)','Cancel or reduce (credit note)')+'</button>' : '')+
           (!x.paid && !x.payment_reported_at && Q.accepted_at && official && creditInfo(x).open > 0 ? '<button class="btn sm line" type="button" data-a="payment-reminder">'+il('Relancer le paiement (e-mail ou WhatsApp)','Payment reminder (email or WhatsApp)')+'</button>' : '')+
           (!x.file && !official ? '<span class="muted">Ajoutez le PDF dans les détails pour activer l’envoi.</span>' : '')+
@@ -1101,6 +1104,9 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
      when the owner clicked Send. Separate client and owner copy are audited. */
   function invoiceTitle(x){ var name=x.n||'Facture'; var known={'Facture de solde':'Final invoice','Facture d’acompte':'Deposit invoice','Facture intermédiaire':'Interim invoice','Facture complémentaire':'Additional invoice'};return document.documentElement.lang==='en'?(known[name]||name):name; }
   function invoiceDeliverySummary(invoice){
+    // Sent from the window with its PDF (Edge function send-invoice), the latest one first.
+    var mailed = (sent || []).filter(function(n){ return n.kind === 'invoice_email' && n.ref === 'invoice:' + QID + ':' + invoice.id + ':email'; })[0];
+    if (mailed) return il('Envoyée par e-mail avec le PDF le ','Sent by email with the PDF on ') + new Date(mailed.created_at).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
     var event = events.filter(function(e){ return e.event_type === 'invoice_shared' && e.invoice_id === invoice.id; }).sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);})[0];
     if (!event) return invoice.emailAt ? il('Envoi demandé · état à actualiser','Send requested · status pending') : il('Pas encore envoyée','Not sent yet');
     var related = outbox.filter(function(job){ return job.event_id === event.id; });
@@ -1244,12 +1250,13 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     if (C && !C.user_id) params.set('inscription', '1');
     return sb.PORTAL + '?' + params.toString();
   }
+  /* 24 Dec 2026: the PDF goes with the message; the client area is where they find it again. */
   function invoiceMessage(x, lang){
     var en = lang === 'en', amount = new Intl.NumberFormat(en ? 'en-GB' : 'fr-FR', { style:'currency', currency:'EUR' }).format(Math.round((+x.amt || 0) * 100) / 100);
     var name = first(C && C.nom);
     return en
-      ? 'Hello' + (name ? ' ' + name : '') + ',\n\nHere is your invoice ' + x.num + ' for ' + amount + ', for quote ' + Q.numero + '. You can view it, download it and find the payment details in your client area:\n' + invoiceLink(x) + '\n\nThank you,\nRoland — DZOFT'
-      : 'Bonjour' + (name ? ' ' + name : '') + ',\n\nVoici votre facture n° ' + x.num + ' d’un montant de ' + amount + ', pour le devis ' + Q.numero + '. Vous pouvez la consulter, la télécharger et trouver les informations de paiement dans votre espace client :\n' + invoiceLink(x) + '\n\nMerci, à bientôt,\nRoland — DZOFT';
+      ? 'Hello' + (name ? ' ' + name : '') + ',\n\nHere is your invoice ' + x.num + ' for ' + amount + ', for quote ' + Q.numero + ', attached as a PDF.\n\nYou can also find it in your client area, with the payment details:\n' + invoiceLink(x) + '\n\nThank you,\nRoland — DZOFT'
+      : 'Bonjour' + (name ? ' ' + name : '') + ',\n\nVoici votre facture n° ' + x.num + ' d’un montant de ' + amount + ', pour le devis ' + Q.numero + ', en pièce jointe (PDF).\n\nVous pouvez aussi la retrouver dans votre espace client, avec les informations de paiement :\n' + invoiceLink(x) + '\n\nMerci, à bientôt,\nRoland — DZOFT';
   }
   /* Client details typed once (16 Dec 2026): the phone field of the client record first, then a « contact » that is a number. */
   function clientPhone(){ return (C && (C.phone || '').trim()) || (C && (C.contact || '').indexOf('@') < 0 ? (C.contact || '').trim() : ''); }
@@ -1345,53 +1352,123 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     };
     d.showModal();
   }
-  /* Review-first: opening Outlook and WhatsApp never queues invoice email. */
+  /* One window, one message, the PDF always with it (24 Dec 2026, Roland's request). Nothing leaves without his tap:
+     - e-mail: « Envoyer avec le PDF » (Edge function send-invoice: PDF attached, hidden copy to him), Hotmail draft in second;
+     - phone: the share menu gets the PDF itself (WhatsApp, SMS…); a site cannot choose the contact, so he does;
+     - computer: the PDF is downloaded and the WhatsApp chat opens with the message; he drops the PDF in it. */
   function sendInvoiceDialog(x, fresh){
     if(document.getElementById('invoice-send'))return;
     var recipient=mailTo(), phone=waNumber(clientPhone()), lang=C&&C.lang==='en'?'en':'fr';
+    var newKey=function(){return window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():null;};
+    var key=newKey(), written=invoiceMessage(x,lang), pdf=null, busy=false;
+    var title=function(l){return (l==='en'?'Invoice ':'Facture ')+x.num+' · DZOFT';};
+    var pdfName=String(x.num||'facture').replace(/[^\w.-]/g,'_')+'.pdf';
+    var mobile=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
     var d=document.createElement('dialog');d.id='invoice-send';d.className='invoice-send';
     d.innerHTML=
-      '<h2>'+il('Préparer l’envoi de la facture ','Prepare sending invoice ')+esc(x.num)+'</h2>'+
-      '<p class="muted">'+esc(invoiceTitle(x))+' · '+eur(x.amt)+' · '+il('Aucun envoi automatique : vous relisez et envoyez depuis Outlook ou WhatsApp.','Nothing is sent automatically: review and send in Outlook or WhatsApp.')+'</p>'+
-      '<label>'+il('Destinataire e-mail','Email recipient')+'<input type="email" data-recipient value="'+esc(recipient)+'" placeholder="client@example.com"></label>'+
-      '<label>'+il('Objet','Subject')+'<input type="text" data-subject maxlength="240" value="'+esc('Facture '+x.num+' · DZOFT')+'"></label>'+
-      '<label>'+il('Message e-mail à relire','Email message to review')+'<textarea data-email-body rows="7" maxlength="6000">'+esc(invoiceMessage(x,lang))+'</textarea></label>'+
-      '<p class="muted">'+il('Outlook s’ouvre dans votre navigateur sur le compte actuellement connecté. Vérifiez votre adresse Hotmail. Le PDF ne se joint pas automatiquement : ouvrez-le et joignez-le avant Envoi.','Outlook opens in your browser in the currently signed-in account. Check your Hotmail address. The PDF cannot be attached automatically: open and attach it before sending.')+'</p>'+
-      '<div class="row"><button type="button" class="btn sm line" data-pdf>'+il('Voir le PDF à joindre','View PDF to attach')+'</button><button type="button" class="btn main" data-outlook>'+il('Ouvrir dans Outlook','Open in Outlook')+'</button></div>'+
-      '<hr><label>'+il('WhatsApp du client (+33…)','Client WhatsApp (+33…)')+'<input type="tel" data-phone value="'+esc(phone?'+'+phone:'')+'"></label>'+
-      '<label>'+il('Langue du WhatsApp','WhatsApp language')+'<select data-lang><option value="fr"'+(lang==='fr'?' selected':'')+'>Français</option><option value="en"'+(lang==='en'?' selected':'')+'>English</option></select></label>'+
-      '<label>'+il('Message WhatsApp à relire','WhatsApp message to review')+'<textarea data-msg rows="6" maxlength="3000">'+esc(invoiceMessage(x,lang))+'</textarea></label>'+
-      '<p class="muted">'+il('WhatsApp peut proposer d’ouvrir l’application installée. Vérifiez le destinataire avant d’envoyer.','WhatsApp may offer to open the installed app. Check the recipient before sending.')+'</p>'+
-      '<div class="row"><button type="button" class="btn main" data-wa-open>'+il('Ouvrir WhatsApp','Open WhatsApp')+'</button><button type="button" class="btn line" data-later>'+il('Fermer','Close')+'</button></div>'+
-      '<p data-out role="status" class="muted"></p>';
+      '<h2>'+il('Envoyer la facture ','Send invoice ')+esc(x.num)+'</h2>'+
+      '<p class="muted">'+esc(invoiceTitle(x))+' · '+eur(x.amt)+' · '+il('le PDF part avec le message. Rien ne part sans vous.','the PDF goes with the message. Nothing leaves without you.')+'</p>'+
+      '<p class="invoice-send-pdf"><span data-pdf-state role="status">'+il('Préparation du PDF…','Getting the PDF ready…')+'</span> <button type="button" class="btn sm line" data-pdf>'+il('Voir le PDF','View the PDF')+'</button></p>'+
+      '<label>'+il('Langue du message','Message language')+'<select data-lang><option value="fr"'+(lang==='fr'?' selected':'')+'>Français</option><option value="en"'+(lang==='en'?' selected':'')+'>English</option></select></label>'+
+      '<label>'+il('Message (modifiable)','Message (you can edit it)')+'<textarea data-msg data-no-translate rows="9" maxlength="3000">'+esc(written)+'</textarea></label>'+
+      '<h3>'+il('Par e-mail','By email')+'</h3>'+
+      '<label>'+il('Destinataire','Recipient')+'<input type="email" data-recipient value="'+esc(recipient)+'" placeholder="client@example.com"></label>'+
+      '<label>'+il('Objet','Subject')+'<input type="text" data-subject maxlength="240" value="'+esc(title(lang))+'"></label>'+
+      '<div class="row"><button type="button" class="btn main" data-send>'+il('Envoyer l’e-mail avec le PDF','Send the email with the PDF')+'</button>'+
+      '<button type="button" class="btn line" data-outlook>'+il('Ouvrir dans Hotmail','Open in Hotmail')+'</button></div>'+
+      '<p class="muted">'+il('Envoyé par DZOFT, avec une copie pour vous. Dans Hotmail, joignez le PDF vous-même : un site ne peut pas le faire à votre place.','Sent by DZOFT, with a copy to you. In Hotmail, attach the PDF yourself: a website cannot do it for you.')+'</p>'+
+      '<h3>'+il('Par WhatsApp ou SMS','By WhatsApp or text')+'</h3>'+
+      '<div data-share-box hidden><div class="row"><button type="button" class="btn main" data-share disabled>'+il('Envoyer le PDF (WhatsApp, SMS…)','Send the PDF (WhatsApp, text…)')+'</button></div>'+
+      '<p class="muted">'+il('Choisissez l’application puis le client. Le message est aussi copié : collez-le s’il n’apparaît pas avec le PDF.','Choose the app, then the client. The message is copied too: paste it if it does not appear with the PDF.')+'</p></div>'+
+      '<div data-wa-box><label>'+il('WhatsApp du client (+33…)','Client WhatsApp (+33…)')+'<input type="tel" data-phone value="'+esc(phone?'+'+phone:'')+'"></label>'+
+      '<div class="row"><button type="button" class="btn main" data-wa-open>'+il('Ouvrir WhatsApp et télécharger le PDF','Open WhatsApp and download the PDF')+'</button></div>'+
+      '<p class="muted">'+il('Le PDF arrive dans vos téléchargements : glissez-le dans la discussion avant d’envoyer.','The PDF goes to your downloads: drop it in the chat before sending.')+'</p></div>'+
+      '<p data-out role="status" class="invoice-send-out"></p>'+
+      '<div class="row"><button type="button" class="btn line" data-later>'+il('Fermer','Close')+'</button></div>';
     document.body.appendChild(d);
     var q=function(sel){return d.querySelector(sel);};
-    q('[data-lang]').onchange=function(e){q('[data-msg]').value=invoiceMessage(x,e.target.value);};
-    q('[data-later]').onclick=function(){d.close();};
+    var out=function(t){q('[data-out]').textContent=t;if(t)q('[data-out]').scrollIntoView({block:'nearest'});};
+    // The PDF is read as soon as the window opens: the phone's share menu only accepts a file that is ready when he taps.
+    var ready=!x.file?Promise.reject(new Error('no file')):sb.files.link(x.file).then(function(url){return fetch(url);}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.blob();}).then(function(blob){
+      return blob.slice(0,5).text().then(function(head){if(head!=='%PDF-')throw new Error('not a pdf');pdf=new File([blob],pdfName,{type:'application/pdf'});return pdf;});
+    });
+    ready.then(function(){
+      q('[data-pdf-state]').textContent='✓ '+il('PDF prêt : ','PDF ready: ')+pdfName;
+      var can=false;try{can=mobile&&!!navigator.canShare&&navigator.canShare({files:[pdf]});}catch(_){}
+      if(can){q('[data-share-box]').hidden=false;q('[data-share]').disabled=false;q('[data-wa-box]').hidden=true;}
+    }).catch(function(){q('[data-pdf-state]').textContent=il('Le PDF n’a pas pu être préparé ici : fermez puis rouvrez cette fenêtre.','The PDF could not be prepared here: close this window and open it again.');});
+    function savePdf(){
+      var a=document.createElement('a'),u=URL.createObjectURL(pdf);a.href=u;a.download=pdfName;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(u);},10000);
+    }
+    q('[data-lang]').onchange=function(e){
+      if(q('[data-msg]').value!==written&&!confirm('Changer la langue remplacera vos modifications du texte. Continuer ?')){e.target.value=lang;return;}
+      if(q('[data-subject]').value===title(lang))q('[data-subject]').value=title(e.target.value);
+      lang=e.target.value;written=invoiceMessage(x,lang);q('[data-msg]').value=written;
+    };
+    q('[data-later]').onclick=function(){if(!busy)d.close();};
+    d.addEventListener('cancel',function(e){if(busy)e.preventDefault();}); // an e-mail is on its way: its result must be read
     d.addEventListener('close',function(){d.remove();});
     q('[data-pdf]').onclick=function(){
-      if(!x.file){q('[data-out]').textContent=il('Archivez le PDF officiel avant de l’ouvrir.','Archive the official PDF before opening it.');return;}
+      if(!x.file){out(il('Archivez le PDF officiel avant de l’ouvrir.','Archive the official PDF before opening it.'));return;}
       var w=window.open('about:blank','_blank');
-      if(!w){q('[data-out]').textContent=il('Autorisez les fenêtres contextuelles pour ouvrir le PDF.','Allow pop-ups to open the PDF.');return;}
+      if(!w){out(il('Autorisez les fenêtres contextuelles pour ouvrir le PDF.','Allow pop-ups to open the PDF.'));return;}
       w.opener=null;
       sb.files.link(x.file,true).then(function(url){w.location=url;},function(err){
-        w.close();q('[data-out]').textContent=il('PDF indisponible : ','PDF unavailable: ')+(err.message||'erreur');
+        w.close();out(il('PDF indisponible : ','PDF unavailable: ')+(err.message||'erreur'));
       });
     };
+    function mailFields(){
+      var f={to:q('[data-recipient]').value.trim(),subject:q('[data-subject]').value.trim(),message:q('[data-msg]').value.trim()};
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.to)){out(il('Vérifiez le destinataire e-mail.','Check the email recipient.'));return null;}
+      if(!f.subject||!f.message){out(il('Renseignez l’objet et le message.','Enter the subject and message.'));return null;}
+      return f;
+    }
+    q('[data-send]').onclick=function(){
+      if(busy)return;
+      var f=mailFields();if(!f)return;
+      if(!key){out(il('Navigateur trop ancien pour envoyer en sécurité.','This browser is too old to send safely.'));return;}
+      // An address that is not the client's own is said before a private invoice goes to it.
+      if(!confirm(f.to.toLowerCase()===recipient.toLowerCase()
+        ?il('Envoyer la facture '+x.num+' avec son PDF à '+f.to+' ?','Send invoice '+x.num+' with its PDF to '+f.to+'?')
+        :il('Attention : '+f.to+' n’est pas l’adresse de la fiche client. Y envoyer quand même la facture '+x.num+' avec son PDF ?','Careful: '+f.to+' is not the address on the client record. Send invoice '+x.num+' with its PDF there anyway?')))return;
+      busy=true;q('[data-send]').disabled=q('[data-later]').disabled=true;out(il('Envoi en cours…','Sending…'));
+      sb.fn('send-invoice',{quote_id:QID,invoice_id:x.id,request_key:key,to:f.to,subject:f.subject,message:f.message}).then(function(r){
+        if(!r||r.ok!==true)throw new Error(r&&r.error||'');
+        key=newKey();
+        out('✓ '+il('E-mail envoyé à '+f.to+' avec le PDF. Une copie arrive dans votre boîte.','Email sent to '+f.to+' with the PDF. A copy is on its way to you.')+(r.logged===false?il(' (Le journal n’a pas pu être mis à jour.)',' (The log could not be updated.)'):''));
+        document.dispatchEvent(new Event('dzoft:reminder-sent')); // rereads the history shown under the invoice
+      }).catch(function(err){
+        if(/Rien n’a été envoyé/.test(err&&err.message||''))key=newKey();
+        // Otherwise the same key is kept: if the first try did leave, a second press is refused instead of sending twice.
+        out(il('Envoi non confirmé : ','Sending not confirmed: ')+(err&&err.message||il('vérifiez la connexion.','check the connection.')));
+      }).then(function(){busy=false;if(q('[data-send]'))q('[data-send]').disabled=q('[data-later]').disabled=false;});
+    };
     q('[data-outlook]').onclick=function(){
-      var to=q('[data-recipient]').value.trim(),subject=q('[data-subject]').value.trim(),message=q('[data-email-body]').value.trim();
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){q('[data-out]').textContent=il('Vérifiez le destinataire e-mail.','Check the email recipient.');return;}
-      if(!subject||!message){q('[data-out]').textContent=il('Renseignez l’objet et le message.','Enter the subject and message.');return;}
-      openHotmail(to,subject,message);
-      q('[data-out]').textContent=il('Brouillon ouvert. Vérifiez que vous êtes connecté à Hotmail et joignez le PDF. DZOFT ne sait pas si vous avez envoyé le message.','Draft opened. Check your Hotmail sign-in and attach the PDF. DZOFT cannot confirm manual sending.');
+      var f=mailFields();if(!f)return;
+      openHotmail(f.to,f.subject,f.message);
+      out(il('Brouillon ouvert. Vérifiez que vous êtes connecté à Hotmail et joignez le PDF. DZOFT ne sait pas si vous avez envoyé le message.','Draft opened. Check your Hotmail sign-in and attach the PDF. DZOFT cannot confirm manual sending.'));
+    };
+    q('[data-share]').onclick=function(){
+      var message=q('[data-msg]').value.trim();if(!pdf||!message)return;
+      // Both calls start inside the tap: browsers refuse them later.
+      try{if(navigator.clipboard)navigator.clipboard.writeText(message).catch(function(){});}catch(_){}
+      navigator.share({files:[pdf],text:message}).then(function(){
+        out(il('PDF remis à l’application choisie. Vérifiez qu’il est bien parti : DZOFT ne peut pas le savoir.','PDF handed to the app you chose. Check that it was sent: DZOFT cannot know.'));
+      },function(err){
+        if(err&&err.name==='AbortError'){out(il('Partage annulé. Rien n’a été envoyé.','Sharing cancelled. Nothing was sent.'));return;}
+        q('[data-wa-box]').hidden=false;out(il('Le partage n’a pas marché sur ce téléphone. Utilisez « Ouvrir WhatsApp et télécharger le PDF ».','Sharing did not work on this phone. Use “Open WhatsApp and download the PDF”.'));
+      });
     };
     q('[data-wa-open]').onclick=function(){
       var number=waNumber(q('[data-phone]').value),message=q('[data-msg]').value.trim();
-      if(!number||!message){q('[data-out]').textContent=il('Vérifiez le numéro et le message WhatsApp.','Check WhatsApp number and message.');return;}
+      if(!number||!message){out(il('Vérifiez le numéro et le message WhatsApp.','Check WhatsApp number and message.'));return;}
+      if(!pdf){out(il('Le PDF n’est pas encore prêt. Attendez un instant puis réessayez.','The PDF is not ready yet. Wait a moment, then try again.'));return;}
+      savePdf();
       var w=window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank');
       if(w)w.opener=null;
       rememberPhone(q('[data-phone]').value);
-      q('[data-out]').textContent=il('WhatsApp prêt : relisez puis appuyez sur Envoyer. DZOFT ne peut pas confirmer un envoi manuel.','WhatsApp ready: review then press Send. DZOFT cannot confirm manual delivery.');
+      out(il('WhatsApp prêt et PDF téléchargé : ajoutez-le dans la discussion, puis appuyez sur Envoyer. DZOFT ne peut pas confirmer un envoi manuel.','WhatsApp ready and PDF downloaded: add it to the chat, then press Send. DZOFT cannot confirm manual delivery.'));
     };
     d.showModal();
   }
@@ -1820,7 +1897,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-follow.js?v=20261215-money2&en=20261223" defer></script>
 <script src="feature-told.js?v=20261215" defer></script>
 <script src="feature-progress.js?v=20261215-told&en=20261223" defer></script>
-<script src="project-activity.js?v=20261215-approval" defer></script>
+<script src="project-activity.js?v=20261215-approval&inv=20261224" defer></script>
 <script src="deliverables.js?v=20261221" defer></script>
 <script src="message-draft.js?v=20261215-features&en=20261223" defer></script>
 <script src="weekly-review.js?v=20261215-repo" defer></script>
