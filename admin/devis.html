@@ -187,6 +187,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <button class="tb" type="button" id="b-estimate">Calculer un devis</button>
   <button class="tb" type="button" id="b-new">Nouveau devis</button>
   <a class="tb" id="b-follow" href="#" hidden>Fiche projet</a>
+  <button class="tb" type="button" id="b-delete" hidden>Supprimer ce brouillon</button>
   <button class="tb" type="button" id="b-mail">Préparer l’e-mail</button>
   <button class="tb" type="button" id="b-wa">WhatsApp</button>
   <button class="tb main" type="button" id="b-print">Imprimer / PDF</button>
@@ -878,6 +879,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if (quoteAccepted && d.f) d.f.depauto = false; // a signed quote keeps the figures it was signed with
       apply(d);
       $('b-follow').hidden = false;
+      $('b-delete').hidden = !!(quoteAccepted || QSHARED || q.sent_at || q.status === 'envoyé' || q.deleted_at);
       $('b-follow').href = 'suivi.html?q=' + encodeURIComponent(QID);
       $('b-follow').textContent = q.accepted_at ? 'Dossier client' : 'Suivi du devis';
       if (q.accepted_at && q.accepted_terms !== 'v2026-11' && q.accepted_terms !== 'v2026-12' && q.accepted_terms !== 'v2027-01') {
@@ -936,6 +938,18 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   $('b-new').onclick = function(){
     if (QID) { location.href = './'; return; }
     if (confirm('Commencer un nouveau devis ? Le devis en cours sera effacé de cette page.')) fresh();
+  };
+  // Delete a draft (23 Dec 2026, Roland's request): only a quote never sent, shared or signed; it goes to the bin and can be restored.
+  // The state is read again first: another tab may have sent the quote since this page was opened.
+  $('b-delete').onclick = function(){
+    var btn = this;
+    if (!confirm('Supprimer ce brouillon ? Il part à la corbeille : vous pourrez le restaurer.')) return;
+    btn.disabled = true;
+    sb.select('quotes', 'select=id,status,shared,sent_at,accepted_at&id=eq.' + encodeURIComponent(QID)).then(function(rows){
+      var q = rows && rows[0];
+      if (!q || q.shared || q.sent_at || q.accepted_at || q.status === 'envoyé') { btn.hidden = true; showSync('devis déjà envoyé ou signé : non supprimé', false); return; }
+      return sb.update('quotes', QID, { deleted_at: new Date().toISOString() }).then(function(){ location.href = './#/devis'; });
+    }).catch(function(){ btn.disabled = false; showSync('échec : brouillon non supprimé', false); });
   };
   $('b-import').onclick = function(){ $('importbox').classList.add('open'); $('importtext').focus(); };
   $('b-cancel').onclick = function(){ $('importbox').classList.remove('open'); $('importtext').value=''; $('b-import').focus(); };
