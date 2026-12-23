@@ -261,7 +261,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
-<script src="english.js?v=20261223-mk" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
+<script src="english.js?v=20261223-del" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
 <link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
 <link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
@@ -1900,6 +1900,19 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   var MK_EXTRA = { requested: 'Demande du client', approved: 'Signé', in_progress: 'En cours', completed: 'Terminé', declined: 'Refusé par le client', rejected: 'Non retenu', withdrawn: 'Retiré' };
   function mkExtraState(c){ return c.status === 'proposed' ? (c.sent_at ? 'Envoyé au client' : 'Brouillon') : (MK_EXTRA[c.status] || c.status); }
   function mkState(q){ return q.accepted_at ? 'Signé' : q.sent_at || q.status === 'envoyé' ? 'Envoyé au client' : 'Brouillon'; }
+  // Same rule as « Supprimer ce brouillon » in the quote editor: never sent, shared or signed.
+  function mkDraft(q){ return !q.accepted_at && !q.shared && !q.sent_at && q.status !== 'envoyé' && !q.deleted_at; }
+  function mkDelete(id){
+    var q = (mkQuotes || []).filter(function(x){ return x.id === id; })[0];
+    if (!q || !confirm('Supprimer le brouillon ' + q.numero + ' ? Il part à la corbeille : vous pourrez le restaurer.')) return Promise.resolve();
+    // Read again just before: it may have been sent from another tab.
+    return sb.select('quotes', 'select=id,status,shared,sent_at,accepted_at,deleted_at&id=eq.' + encodeURIComponent(id)).then(function(rows){
+      var now = rows && rows[0];
+      if (now && !now.deleted_at && !mkDraft(now)) { toast('Devis déjà envoyé ou signé : non supprimé.'); return loadAll(); }
+      if (!now || now.deleted_at) return loadAll();
+      return sb.update('quotes', id, { deleted_at: new Date().toISOString() }).then(function(){ toast('Devis mis à la corbeille.'); return loadAll(); });
+    });
+  }
   function renderMarketing(){
     var box = $('marketing'); if (!box) return;
     if (mkQuotes === null && !mkLoading) {
@@ -1910,7 +1923,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         var b = rows && rows[0] && rows[0].price_blocks;
         mkPrices = (Array.isArray(b) ? b : []).filter(function(x){ return x && x.label && MK_PRICE.test(x.label); });
       }, function(){ if (turn === mkLoad) mkPrices = []; }).then(function(){ if (turn === mkLoad && !$('v-marketing').hidden) renderMarketing(); });
-      sb.select('quotes', 'select=id,numero,client_id,lead_id,status,sent_at,accepted_at,total,accepted_total,data,accepted_data,source_quote_id&deleted_at=is.null&order=created_at.desc')
+      sb.select('quotes', 'select=id,numero,client_id,lead_id,status,shared,sent_at,accepted_at,total,accepted_total,data,accepted_data,source_quote_id&deleted_at=is.null&order=created_at.desc')
         .then(function(rows){
           rows = rows || [];
           // Extras live in their project: one read per signed project (the server lists them project by project).
@@ -1956,7 +1969,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       var from = q.source_quote_id && number(q.source_quote_id);
       return '<tr><td><b>' + esc(q.numero || '—') + '</b>' + (from ? '<br><a class="mk-from" href="suivi.html?q=' + encodeURIComponent(q.source_quote_id) + '">Lié à ' + esc(from) + '</a>' : '') + '</td><td>' + esc((client(q.client_id) || {}).nom || '—') + '</td><td class="hide-m">' + esc(x.what.join(', ') || 'Demande marketing') + '</td>' +
         '<td>' + esc(mkState(q)) + '</td><td class="num">' + eur(q.accepted_total || q.total) + '</td><td class="num mk-acts"><a class="btn sm line" href="' + href + '">' + (q.accepted_at ? 'Ouvrir le projet' : 'Ouvrir le devis') + '</a>' +
-        (from ? '<button class="btn sm line" type="button" data-a="ideas" data-q="' + esc(q.id) + '">Idées et message</button>' : '') + '</td></tr>';
+        (from ? '<button class="btn sm line" type="button" data-a="ideas" data-q="' + esc(q.id) + '">Idées et message</button>' : '') +
+        (mkDraft(q) ? '<button class="btn sm danger" type="button" data-a="mk-del" data-q="' + esc(q.id) + '" aria-label="Supprimer le brouillon ' + esc(q.numero) + '">Supprimer</button>' : '') + '</td></tr>';
     }).join('') + extras.map(function(x){
       return '<tr><td><b>' + esc(x.c.proposal_number || 'Supplément') + '</b><br><a class="mk-from" href="suivi.html?q=' + encodeURIComponent(x.q.id) + '">Supplément de ' + esc(x.q.numero || '—') + '</a></td><td>' + esc((client(x.q.client_id) || {}).nom || '—') + '</td><td class="hide-m">' + esc(x.what.join(', ')) + '</td>' +
         '<td>' + esc(mkExtraState(x.c)) + '</td><td class="num">' + (x.c.extra_price == null ? '—' : eur(x.c.extra_price)) + '</td><td class="num mk-acts"><a class="btn sm line" href="suivi.html?q=' + encodeURIComponent(x.q.id) + '#billing/c-changes">Ouvrir le supplément</a></td></tr>';
@@ -1965,6 +1979,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }
   document.addEventListener('dzoft:quote-prepared', function(){ loadAll(); });
   $('marketing').onclick = function(e){
+    var del = e.target.closest('button[data-a="mk-del"]');
+    if (del) { del.disabled = true; mkDelete(del.dataset.q).catch(fail).then(function(){ del.disabled = false; }); return; }
     var p = e.target.closest('button[data-a="prepare"],button[data-a="ideas"]');
     if (p) {
       p.disabled = true;
