@@ -60,8 +60,11 @@ test('Admin login and password-recovery screens work without granting access', a
   await expect(page.locator('#auth')).toBeVisible();
   await expect(page.locator('#f-login')).toBeVisible();
   await expect(page.locator('#l-email')).toBeVisible();
-  await expect(page.locator('#l-pass')).toBeVisible();
+  await expect(page.locator('#magic-go')).toBeVisible();
+  await expect(page.locator('#l-pass')).toBeHidden();
   await expect(page.locator('#app')).toBeHidden();
+  await page.locator('#email-signin-summary').click();
+  await expect(page.locator('#l-pass')).toBeVisible();
   await page.locator('#go-forgot').click();
   await expect(page.locator('#f-forgot')).toBeVisible();
   await expect(page.locator('#f-login')).toBeHidden();
@@ -95,42 +98,45 @@ test('Private client project page redirects an unauthenticated visitor to login'
 });
 
 
-test('Unconfigured device sign-in does not repeatedly call unsupported Supabase passkey endpoints', async ({page}) => {
-  const requests=[];
-  await page.route('**/auth/v1/passkeys/authentication/options', async route=>{
-    requests.push(route.request().method());
+test('Admin login offers a magic link first and never probes passkey endpoints', async ({page}) => {
+  const passkeyRequests=[];
+  await page.route('**/auth/v1/passkeys/**', async route=>{
+    passkeyRequests.push(route.request().url());
     await route.fulfill({status:404,contentType:'application/json',body:JSON.stringify({
       code:'not_found',message:'Not Found'
     })});
   });
+  const otpBodies=[];
+  await page.route('**/auth/v1/otp', async route=>{
+    otpBodies.push(route.request().postDataJSON());
+    await route.fulfill({status:200,contentType:'application/json',body:'{}'});
+  });
   await page.goto('admin/', {waitUntil:'domcontentloaded'});
   await expect(page.locator('#f-login')).toBeVisible();
-  await expect(page.locator('#device-signin')).toBeHidden();
-  await expect(page.locator('#email-signin-details')).toHaveAttribute('open','');
-  await expect.poll(() => requests.length).toBe(1);
+  await expect(page.locator('#device-signin')).toHaveCount(0);
+  await expect(page.locator('#email-signin-details')).not.toHaveAttribute('open','');
+  await page.locator('#l-email').fill('owner@example.invalid');
+  await page.locator('#magic-go').click();
+  await expect(page.locator('#magic-sent')).toBeVisible();
+  await expect(page.locator('#magic-resend')).toBeDisabled();
+  expect(otpBodies).toHaveLength(1);
+  expect(otpBodies[0].create_user).toBe(false);
+  expect(otpBodies[0].options.email_redirect_to).toContain('/admin/');
   await page.waitForTimeout(200);
-  expect(requests, 'Capability is probed once and a 404 cannot trigger repeated requests').toEqual(['POST']);
+  expect(passkeyRequests, 'Login screen must not probe passkey endpoints').toEqual([]);
 });
 
-test('Hosted Supabase Passkeys beta enables device login without a passkey sign-in', async ({page}) => {
-  const requests=[];
-  await page.route('**/auth/v1/passkeys/authentication/options', async route=>{
-    requests.push(route.request().method());
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
-      challenge_id:'00000000-0000-4000-8000-000000000001',
-      options:{challenge:'YQ',rpId:'rdzoagbe.github.io',userVerification:'preferred'}
+test('Magic-link refusal looks identical to success (no account enumeration)', async ({page}) => {
+  await page.route('**/auth/v1/otp', async route=>{
+    await route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({
+      code:'otp_disabled',msg:'Signups not allowed for otp'
     })});
   });
   await page.goto('admin/', {waitUntil:'domcontentloaded'});
-  const supported=await page.evaluate(()=>!!(
-    window.isSecureContext && window.PublicKeyCredential &&
-    navigator.credentials && navigator.credentials.create && navigator.credentials.get
-  ));
-  test.skip(!supported,'WebAuthn not supported by this browser');
-  await expect(page.locator('#device-signin')).toBeVisible();
-  await expect(page.locator('#f-login')).toBeVisible();
-  await expect(page.locator('#email-signin-details')).toHaveAttribute('open','');
-  expect(requests).toEqual(['POST']);
+  await page.locator('#l-email').fill('nobody@example.invalid');
+  await page.locator('#magic-go').click();
+  await expect(page.locator('#magic-sent')).toBeVisible();
+  await expect(page.locator('#app')).toBeHidden();
 });
 
 test('Quote page: Marketing asks for the vision and keeps the monthly price apart, in French and English', async ({page}) => {

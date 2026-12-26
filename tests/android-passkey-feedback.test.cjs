@@ -17,7 +17,7 @@ function explain(err){
 test('Android synced/duplicate passkeys tell owner to try existing sign-in instead of re-registering',()=>{
  const local=explain({name:'InvalidStateError',message:'Authenticator excluded the requested credential'});
  assert.match(local,/already registered or available from your password manager/i);
- assert.match(local,/Sign out and try/);
+ assert.match(local,/No need to add it again/);
  const api=explain({name:'Error',code:'webauthn_credential_exists',message:'existing'});
  assert.match(api,/do not need to add it again/i);
  assert.doesNotMatch(api,/remove|delete|revoke/i);
@@ -38,7 +38,8 @@ test('Passkey error classifier distinguishes other common WebAuthn and Supabase 
 
 test('Existing Google Password Manager passkeys are explained and repeated errors reuse one message',()=>{
  assert.match(html,/Passkeys in Google Password Manager can sync between Chrome on a laptop and Android/);
- assert.match(html,/sign out and choose “Unlock with this device”/i);
+ assert.doesNotMatch(html,/Unlock with this device/i,'login screen no longer offers device sign-in');
+ assert.match(html,/Passkeys are managed here in Settings/);
  assert.match(html,/rows\.length \? 'Add another passkey' : 'Add a passkey'/);
  assert.match(html,/var progress = null;/);
  assert.match(html,/if \(!progress\) progress = note\(/);
@@ -55,7 +56,7 @@ test('No change to passkey privacy, server challenges, MFA or removal logic',()=
  assert.match(sb,/navigator\.credentials\.create/);
  assert.match(html,/sb\.devicePasskey\.list\(\)/);
  assert.match(html,/sb\.devicePasskey\.remove\(item\.id\)/);
- assert.match(html,/sb\.devicePasskey\.signIn\(\)/);
+ assert.doesNotMatch(html,/sb\.devicePasskey\.signIn\(\)/);
  assert.match(html,/sb\.mfa\.challenge\(mfaFactor\)/);
  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
  for(const m of scripts)if(m[1].trim())assert.doesNotThrow(()=>new vm.Script(m[1]));

@@ -108,12 +108,13 @@ test('registered device binds discoverable credentials and never changes MFA pol
  assert.equal(list.length,1);
  assert.equal(list[0].friendly_name,'Test device');
 });
-test('UI has device-first login while retaining password, TOTP and owner enforcement',()=>{
+test('UI has magic-link-first login, passkeys in Settings only, TOTP and owner enforcement retained',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../admin/index.html'),'utf8');
- assert.match(html,/id="device-signin"/);
+ assert.doesNotMatch(html,/id="device-signin"/,'no passkey button on the login screen (26 Dec 2026)');
+ assert.doesNotMatch(html,/sb\.devicePasskey\.signIn\(\)/,'device sign-in is not offered at the door');
+ assert.match(html,/id="f-magic"/);
  assert.match(html,/id="email-signin-details"/);
  assert.match(html,/id="device-passkeys"/);
- assert.match(html,/sb\.devicePasskey\.signIn\(\)/);
  assert.match(html,/sb\.devicePasskey\.register\(\)/);
  assert.match(html,/if \(f && !sb\.mfaFresh\(MFA_WINDOW\)\)/);
  assert.match(html,/sb\.rpc\('is_owner', \{\}, true\)/);

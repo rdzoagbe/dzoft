@@ -187,6 +187,15 @@
     recover: function (email, back) {
       return req('/auth/v1/recover?redirect_to=' + encodeURIComponent(back || ADMIN), { method: 'POST', body: { email: email } });
     },
+    /* Magic-link sign-in (26 Dec 2026): e-mail link is the main door, password stays as fallback.
+       create_user:false is essential here: a link must never mint an account, and the admin
+       boot still enforces the TOTP gate and the server is_owner() check on return. */
+    signInWithLink: function (email, back) {
+      return req('/auth/v1/otp', { method: 'POST', body: {
+        email: email, create_user: false,
+        options: { email_redirect_to: back || ADMIN }
+      } });
+    },
     setPassword: function (password) {
       return authenticatedToken().then(function (t) { return req('/auth/v1/user', { method: 'PUT', token: t, body: { password: password } }); });
     },

@@ -278,23 +278,27 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     
     <div class="brand"><img class="logo" src="../assets/dzoft-mark.svg" alt="" width="34" height="34"><div><b>DZOFT · gestion</b><span>Clients, projets et facturation</span></div></div>
 
-    <form id="f-login">
-      <h1>Welcome back</h1>
-      <p class="intro">Your private DZOFT workspace, securely protected.</p>
-      <div id="device-signin-area" class="device-entry" hidden>
-        <button id="device-signin" class="btn main device-button" type="button"><span aria-hidden="true">◈</span> Unlock with this device</button>
-        <p class="device-hint">Windows Hello, fingerprint, face unlock or device PIN. Requires a passkey previously added to your account.</p>
+    <div id="f-login">
+      <h1>Bon retour</h1>
+      <p class="intro">Votre espace privé DZOFT, en toute sécurité. Recevez un lien de connexion par e-mail : aucun mot de passe à retenir.</p>
+      <form id="f-magic">
+        <label for="l-email">Adresse e-mail</label><input id="l-email" type="email" autocomplete="username" required>
+        <button class="btn main" id="magic-go" style="width:100%;margin-top:14px" type="submit">Recevoir mon lien de connexion</button>
+      </form>
+      <div id="magic-sent" hidden>
+        <p class="intro" style="margin-top:14px">Si ce compte existe, un lien de connexion vient d’être envoyé. Ouvrez votre boîte e-mail et cliquez sur le lien pour continuer.</p>
+        <button class="btn" id="magic-resend" type="button" style="width:100%">Renvoyer le lien</button>
       </div>
-      <details id="email-signin-details" class="device-fallback" open>
-        <summary id="email-signin-summary">Use email and password</summary>
-        <div class="device-fallback-fields">
-          <label for="l-email">Email address</label><input id="l-email" type="email" autocomplete="username" required>
-          <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required>
-          <button class="btn main" style="width:100%;margin-top:14px" type="submit">Sign in</button>
-          <div class="row"><a id="go-forgot">Forgot password?</a><a id="go-first" hidden>First sign-in</a></div>
-        </div>
+      <details id="email-signin-details" class="device-fallback">
+        <summary id="email-signin-summary">Utiliser mon mot de passe</summary>
+        <form id="f-password" class="device-fallback-fields">
+          <label for="p-email">Adresse e-mail</label><input id="p-email" type="email" autocomplete="username" required>
+          <label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password" required>
+          <button class="btn main" style="width:100%;margin-top:14px" type="submit">Se connecter</button>
+          <div class="row"><a id="go-forgot">Mot de passe oublié ?</a><a id="go-first" hidden>Première connexion</a></div>
+        </form>
       </details>
-    </form>
+    </div>
 
     <form id="f-first" hidden>
       <h1>Première connexion</h1>
@@ -351,6 +355,11 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <button class="btn sm ghost" style="color:#c4d2e1" id="b-out" type="button">Déconnexion</button>
     </div>
   </header>
+  <div id="passkey-prompt" hidden style="max-width:1180px;margin:14px auto 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#f6f8ff;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span style="flex:1;min-width:220px;font-size:13.5px">Ajouter cet appareil pour une connexion plus rapide ? La clé d’accès se gère dans les Paramètres ; votre code d’authentification reste demandé.</span>
+    <button class="btn sm main" id="passkey-prompt-go" type="button">Ouvrir les Paramètres</button>
+    <button class="btn sm ghost" id="passkey-prompt-no" type="button" aria-label="Masquer">✕</button>
+  </div>
 
   <div class="shell">
   <nav class="side" role="tablist" aria-label="Menu de l’espace privé">
@@ -675,7 +684,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div id="print"></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="sb.js?v=20261217-fnany"></script>
+<script src="sb.js?v=20261226-magiclink"></script>
 <script src="backup.js?v=20261223-wd&en=20261223"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
@@ -751,50 +760,55 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   $('go-forgot').onclick = function(){ showForm('f-forgot'); };
   $('go-first').onclick = function(){ showForm('f-first'); };
   [].forEach.call(document.querySelectorAll('.go-login'), function(a){ a.onclick = function(){ showForm('f-login'); }; });
-  // A local preference only changes the layout; it never grants access.
-  function deviceReady(){ try { return localStorage.getItem('dzoft-device-login-ready') === '1'; } catch(e){ return false; } }
+  // Magic link first (26 Dec 2026): the passkey button left the login screen
+  // (it was registered for the old github.io domain and could not work on
+  // dzoft.com); passkeys are managed in Settings only. Password = fallback.
   function markDeviceReady(){ try { localStorage.setItem('dzoft-device-login-ready','1'); } catch(e){} }
-  (function initDeviceEntry(){
-    // Hide an inoperative device button until the server confirms support.
-    // Browser WebAuthn support alone never means the Supabase project is enabled.
-    var supported = !!(sb.devicePasskey && sb.devicePasskey.supported && sb.devicePasskey.supported());
-    $('device-signin-area').hidden = true;
-    $('email-signin-details').open = true;
-    // Confirm hosted Supabase Auth capability. A shared, cached challenge
-    // probe makes only one request per page even if Settings also checks it.
-    // 404 and passkey_disabled fail closed without biometric prompts.
-    if (!supported) return;
-    sb.devicePasskey.availability().then(function(enabled){
-      $('device-signin-area').hidden = !enabled;
-      $('email-signin-details').open = !enabled || !deviceReady();
-    },function(){
-      $('device-signin-area').hidden = true;
-      $('email-signin-details').open = true;
+  var magicCooldownUntil = 0, magicTimer = null;
+  function magicCooldown(){
+    var left = Math.ceil((magicCooldownUntil - Date.now()) / 1000), b = $('magic-resend');
+    if (left > 0) {
+      b.disabled = true;
+      b.textContent = (document.documentElement.lang === 'en' ? 'Resend the link (' + left + ' s)' : 'Renvoyer le lien (' + left + ' s)');
+      magicTimer = setTimeout(magicCooldown, 500);
+    } else {
+      b.disabled = false;
+      b.textContent = document.documentElement.lang === 'en' ? 'Resend the link' : 'Renvoyer le lien';
+    }
+  }
+  function sendMagicLink(){
+    if (Date.now() < magicCooldownUntil) return;
+    var email = $('l-email').value.trim();
+    if (!email) { $('l-email').focus(); return; }
+    magicCooldownUntil = Date.now() + 60000;
+    $('magic-go').disabled = true; amsg('Envoi du lien…', true);
+    sb.signInWithLink(email).then(function(){
+      $('magic-go').disabled = false; amsg('');
+      $('magic-sent').hidden = false; magicCooldown();
+    }, function(err){
+      $('magic-go').disabled = false;
+      if (err && err.status === 429) {
+        // Rate limited: say so plainly, keep the cooldown running.
+        $('magic-sent').hidden = false; magicCooldown();
+        amsg('Trop de demandes : attendez une minute avant de renvoyer le lien.');
+        return;
+      }
+      // Anti-enumeration: unknown address, disabled signups and other
+      // refusals all get the same "check your inbox" state. The password
+      // fallback below stays available if e-mail delivery is the problem.
+      amsg('');
+      $('magic-sent').hidden = false; magicCooldown();
     });
-    var b = $('device-signin');
-    b.onclick = function(){
-      if (b.disabled) return;
-      b.disabled = true; amsg('Waiting for your device…', true);
-      sb.devicePasskey.signIn().then(function(){
-        markDeviceReady(); b.disabled = false; amsg(''); start();
-      }, function(err){
-        b.disabled = false;
-        var message = String((err && (err.code || err.message)) || '').toLowerCase();
-        var fallback = (err && err.status === 404) ?
-          'Device sign-in is not available on this Supabase Auth server (HTTP 404). Use email, password and your authenticator.' :
-          message.indexOf('passkey_disabled') >= 0 ?
-          'Device sign-in is not enabled in Supabase yet. Use your password for now, then enable Passkeys in Supabase Authentication settings.' :
-          err && err.name === 'NotAllowedError' ? 'Device verification was cancelled or timed out. Try again or use your password.' :
-          'Device sign-in was not completed. Use your password or set up a passkey under Settings.';
-        $('email-signin-details').open = true;
-        amsg(fallback);
-      });
-    };
-  })();
+  }
+  $('f-magic').onsubmit = function(e){ e.preventDefault(); sendMagicLink(); };
+  $('magic-resend').onclick = function(){ sendMagicLink(); };
+  // Keep the two e-mail fields in step so the fallback never re-asks.
+  $('l-email').addEventListener('input', function(){ $('p-email').value = $('l-email').value; });
+  $('p-email').addEventListener('input', function(){ $('l-email').value = $('p-email').value; });
 
-  $('f-login').onsubmit = function(e){
+  $('f-password').onsubmit = function(e){
     e.preventDefault(); amsg('Connexion…', true);
-    sb.signIn($('l-email').value.trim(), $('l-pass').value).then(start, function(err){
+    sb.signIn($('p-email').value.trim(), $('l-pass').value).then(start, function(err){
       amsg(/confirm/i.test(err.message) ? 'Adresse pas encore confirmée : ouvrez l’e-mail de confirmation.' : 'E-mail ou mot de passe incorrect.');
     });
   };
@@ -895,10 +909,23 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         activeOwnerId = u.id;
         $('auth').hidden = true; $('app').hidden = false; $('who').textContent = u.email;
         sb.rpc('register_notification_owner', {}, true).then(function(){ return sb.fn('process-notification-outbox', {}); }).catch(function(){});
-        fromHash(); loadAll(); loadSettings(); renderMfa(u); renderDevicePasskeys(u);
+        fromHash(); loadAll(); loadSettings(); renderMfa(u); renderDevicePasskeys(u); maybePasskeyPrompt();
       }, function(){ startPending = false; hideOwnerForRecheck(); $('auth').hidden = false; showForm('f-login', 'Vérification du compte impossible. Réessayez.'); });
     }, function(){ startPending = false; hideOwnerForRecheck(); $('auth').hidden = false; showForm('f-login', 'Session non vérifiable. Reconnectez-vous ou réessayez.'); });
   }
+  // One-time, dismissible nudge: passkeys live in Settings now.
+  function maybePasskeyPrompt(){
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('dzoft-passkey-prompt-dismissed') === '1'; } catch(e){}
+    var supported = !!(sb.devicePasskey && sb.devicePasskey.supported && sb.devicePasskey.supported());
+    $('passkey-prompt').hidden = dismissed || !supported;
+  }
+  function dismissPasskeyPrompt(){
+    try { localStorage.setItem('dzoft-passkey-prompt-dismissed','1'); } catch(e){}
+    $('passkey-prompt').hidden = true;
+  }
+  $('passkey-prompt-no').onclick = dismissPasskeyPrompt;
+  $('passkey-prompt-go').onclick = function(){ dismissPasskeyPrompt(); location.hash = '#/parametres'; };
   function checkMfaExpiry(){
     if (document.hidden || $('auth').hidden === false || $('app').hidden) return;
     // A downgrade to AAL1 must ALSO lock the view; never treat it as a reason
@@ -1544,7 +1571,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     if (code === 'passkey_disabled' || message.indexOf('passkey_disabled') >= 0)
       return 'Supabase Passkeys are disabled. Enable them in Authentication → Passkeys.';
     if (name === 'InvalidStateError' || code === 'webauthn_credential_exists' || message.indexOf('webauthn_credential_exists') >= 0)
-      return 'This passkey is already registered or available from your password manager. You do not need to add it again. Sign out and try “Unlock with this device” on your phone.';
+      return 'This passkey is already registered or available from your password manager. You do not need to add it again. No need to add it again here.';
     if (code === 'too_many_passkeys')
       return 'Your account has reached its passkey limit. Keep your existing passkeys and contact support before removing one.';
     if (name === 'NotAllowedError')
@@ -1561,7 +1588,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       return 'Complete your six-digit authenticator verification on this phone before adding a new passkey.';
     if (err && err.status === 404)
       return 'The Supabase registration endpoint is unavailable. Your existing sign-in methods still work.';
-    return 'No new passkey was registered. If you already use Google Password Manager on your laptop, try “Unlock with this device” on this phone before creating another passkey.';
+    return 'No new passkey was registered. If you already use Google Password Manager on your laptop, check Settings on that device before creating another passkey.';
   }
   function renderDevicePasskeys(u, refreshCapability) {
     var box = $('device-passkeys');
@@ -1640,7 +1667,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
             list.appendChild(row);
           });
           box.appendChild(list);
-          note('To check whether the existing passkey works on this phone, sign out and choose “Unlock with this device”. Keep your password and authenticator as backup.');
+          note('Passkeys are managed here in Settings. Sign-in itself uses the e-mail link (or your password), and your authenticator code is still asked.');
         } else {
           note('No passkeys registered yet.');
         }
