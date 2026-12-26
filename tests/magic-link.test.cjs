@@ -39,11 +39,11 @@ test('signInWithLink posts to /auth/v1/otp with create_user:false and the admin 
   const ctx = context({});
   await ctx.sb.signInWithLink('owner@example.invalid');
   assert.equal(ctx.requests.length, 1);
-  assert.match(ctx.requests[0].url, /\/auth\/v1\/otp$/);
+  assert.equal(ctx.requests[0].url, 'https://rzghbvmszbjlqkdjzpxc.supabase.co/auth/v1/otp?redirect_to=' + encodeURIComponent('https://dzoft.com/admin/'), 'raw Auth reads redirect_to from the query string, not options in the body');
   const body = JSON.parse(ctx.requests[0].opts.body);
   assert.equal(body.email, 'owner@example.invalid');
   assert.equal(body.create_user, false, 'a magic link must never mint an account');
-  assert.equal(body.options.email_redirect_to, 'https://dzoft.com/admin/');
+  assert.equal(body.options, undefined, 'no options object: destination travels in the URL');
   assert.equal(ctx.sb.session(), null, 'requesting a link grants no session');
 });
 
@@ -51,7 +51,7 @@ test('signInWithLink honours an explicit return address (espace later)', async (
   const ctx = context({});
   await ctx.sb.signInWithLink('client@example.invalid', 'https://dzoft.com/espace/');
   const body = JSON.parse(ctx.requests[0].opts.body);
-  assert.equal(body.options.email_redirect_to, 'https://dzoft.com/espace/');
+  assert.ok(ctx.requests[0].url.endsWith('/auth/v1/otp?redirect_to=' + encodeURIComponent('https://dzoft.com/espace/')));
   assert.equal(body.create_user, false);
 });
 

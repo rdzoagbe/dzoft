@@ -191,10 +191,10 @@
        create_user:false is essential here: a link must never mint an account, and the admin
        boot still enforces the TOTP gate and the server is_owner() check on return. */
     signInWithLink: function (email, back) {
-      return req('/auth/v1/otp', { method: 'POST', body: {
-        email: email, create_user: false,
-        options: { email_redirect_to: back || ADMIN }
-      } });
+      /* Raw Auth reads the destination from the redirect_to query parameter
+         (like recover/signUp above), not from options in the JSON body. */
+      return req('/auth/v1/otp?redirect_to=' + encodeURIComponent(back || ADMIN),
+        { method: 'POST', body: { email: email, create_user: false } });
     },
     setPassword: function (password) {
       return authenticatedToken().then(function (t) { return req('/auth/v1/user', { method: 'PUT', token: t, body: { password: password } }); });

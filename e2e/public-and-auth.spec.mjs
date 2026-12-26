@@ -106,9 +106,9 @@ test('Admin login offers a magic link first and never probes passkey endpoints',
       code:'not_found',message:'Not Found'
     })});
   });
-  const otpBodies=[];
-  await page.route('**/auth/v1/otp', async route=>{
-    otpBodies.push(route.request().postDataJSON());
+  const otpBodies=[]; const otpUrls=[];
+  await page.route('**/auth/v1/otp*', async route=>{
+    otpBodies.push(route.request().postDataJSON()); otpUrls.push(route.request().url());
     await route.fulfill({status:200,contentType:'application/json',body:'{}'});
   });
   await page.goto('admin/', {waitUntil:'domcontentloaded'});
@@ -121,13 +121,14 @@ test('Admin login offers a magic link first and never probes passkey endpoints',
   await expect(page.locator('#magic-resend')).toBeDisabled();
   expect(otpBodies).toHaveLength(1);
   expect(otpBodies[0].create_user).toBe(false);
-  expect(otpBodies[0].options.email_redirect_to).toContain('/admin/');
+  expect(otpBodies[0].options).toBeUndefined();
+  expect(new URL(otpUrls[0]).searchParams.get('redirect_to')).toContain('/admin/');
   await page.waitForTimeout(200);
   expect(passkeyRequests, 'Login screen must not probe passkey endpoints').toEqual([]);
 });
 
 test('Magic-link refusal looks identical to success (no account enumeration)', async ({page}) => {
-  await page.route('**/auth/v1/otp', async route=>{
+  await page.route('**/auth/v1/otp*', async route=>{
     await route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({
       code:'otp_disabled',msg:'Signups not allowed for otp'
     })});
