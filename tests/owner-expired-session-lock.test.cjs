@@ -24,12 +24,12 @@ function ownerHarness(options={}){
  const app={hidden:false},auth={hidden:true},who={textContent:''};
  const modals=[{hidden:false},{hidden:false}],events={};
  const user=options.me||deferred(),owner=options.owner||deferred();
- const messages=[],calls={me:0,isOwner:0};
+ const messages=[],calls={me:0,isOwner:0,notify:0};
  const sb={
   session:()=>options.session===false?null:{user:{id:'synthetic-owner'}},
   me:()=>{calls.me++;return user.promise;},
-  rpc:(name)=>{if(name!=='is_owner')return Promise.resolve(null);calls.isOwner++;return owner.promise;},
-  fn:()=>Promise.resolve(null),
+  rpc:(name)=>{if(name==='register_notification_owner'){calls.notify++;return Promise.resolve(null);}assert.equal(name,'is_owner');calls.isOwner++;return owner.promise;},
+  fn:(name)=>{assert.equal(name,'process-notification-outbox');calls.notify++;return Promise.resolve(null);},
   signOut:()=>Promise.resolve()
  };
  const sandbox={
@@ -103,6 +103,7 @@ test('owner with a verified factor is not asked for a code (26 Dec 2026)',async(
  await tick();
  assert.equal(x.app.hidden,false);
  assert.equal(x.auth.hidden,true);
+ assert.equal(x.calls.notify,2,'post-login notification calls mocked separately');
 });
 test('return target goes straight to the private page',()=>{
  const source=section(admin,'  function safeReturnTarget(){','  function showForm(');
