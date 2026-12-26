@@ -114,3 +114,22 @@ h1,h2{text-wrap:balance}
 }
 /* Client reviews (home page) */
 .reviews .rv-sum{margin-top:12px;font-size:15px}.rv-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}.rv{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;display:flex;flex-direction:column;gap:14px;max-width:640px;overflow-wrap:anywhere}.rv[hidden]{display:none}.rv-stars{color:#a86a08;font-size:20px;letter-spacing:3px;line-height:1}.rv blockquote{margin:0;font-size:15px;white-space:pre-wrap}.rv-reply{background:#f1f3fb;border-radius:6px;padding:12px 14px;font-size:14px}.rv-by{margin-top:auto;font-size:14px}.rv-by b{color:var(--ink)}.rv-by span{display:block;font-size:13px;margin-top:3px}.rv-more{margin-top:22px}.rv-more[hidden]{display:none}.rv-note{margin-top:22px;font-size:14px}.rv-rules{margin-top:10px;font-size:14px;max-width:820px}.rv-rules summary{cursor:pointer;font-weight:600;color:#304bc7;padding:12px 0}.rv-rules ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}.rv-rules li{margin:7px 0}.rv-rules a{text-decoration:underline}
+
+/* YourLoyalty section (home page) */
+.loyalty{padding-top:0}
+.loyalty-steps{list-style:none;padding:0}
+.loyalty-benefits{list-style:none;margin:50px 0 0;padding:26px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.loyalty-benefits li{display:flex;flex-direction:column;gap:6px}
+.loyalty-benefits b{font-size:16px;color:var(--ink)}
+.loyalty-benefits span{font-size:14px;line-height:1.55;color:#4a5361}
+.loyalty-price{margin-top:44px;display:grid;grid-template-columns:1.4fr .6fr;gap:40px;align-items:center;background:#101a30;color:#dfe8ff;border-radius:16px;padding:36px}
+.loyalty-price .eyebrow{color:#9fb2d8;margin-bottom:10px}
+.loyalty-amount{font-size:20px;margin:0 0 12px}
+.loyalty-amount b{font-size:44px;letter-spacing:-.03em;color:#fff}
+.loyalty-amount span{color:#b9c6e2}
+.loyalty-price p{font-size:14px;line-height:1.65;color:#c3cfe6;max-width:620px}
+.loyalty-cta{text-align:center}
+.loyalty-cta .button{width:100%}
+.loyalty-cta p{margin:12px auto 0;font-size:13px}
+@media(max-width:1050px){.loyalty-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.loyalty-benefits{grid-template-columns:1fr;gap:18px}.loyalty-price{grid-template-columns:1fr;padding:26px 22px;gap:22px}.loyalty-amount b{font-size:36px}}
