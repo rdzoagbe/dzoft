@@ -22,5 +22,5 @@ test('outbound client email cannot pair one project with a different customer',(
  assert.match(src,/if \(clientError\) return json\(\{ error: "vérification du client indisponible" \}, 503\)/);
  assert.match(src,/db\.auth\.getUser\(token\)/);
  assert.match(src,/app_metadata\?\.dzoft_owner !== true/);
- assert.doesNotMatch(src,/hasRecentTotp|aal2/,'no authenticator code since 26 Dec 2026: owner marker is the gate');
+ assert.doesNotMatch(src,/hasRecentTotp|aal2/,'no authenticator code since 26 Dec 2026');
 });
