@@ -6,13 +6,14 @@
    the owner's address, clients who accept offers, last visit, offers sent this month, and « Suspendre » / « Rétablir »
    (a suspension needs its reason, kept in yourloyalty's journal; nothing is sent before the confirming button).
    19 Dec 2026, Roland: « Build admin console » → the card on the dashboard is now short (figures, how many things to look at,
-   one way in) and the whole console is its own page, #/yourloyalty, opened from the card (the menu keeps its seven entries):
+   one way in) and the whole console is its own page, #/yourloyalty, opened from the card; 26 Dec 2026 (Phase 1) it also has its own « Fidélité » menu entry:
    six figures with the monthly revenue, what to look at (failed payment, trial ending, no visit), new shops per week,
    the shops table with its filter and search, suspend or restore, the journal, and the sign-up link to share.
    The data comes from the server function « yourloyalty-summary », which checks the owner and his second factor. */
 (function(global){
 'use strict';
-var CONSOLE='https://fidelite.dzoft.com/admin';
+/* Merchant dashboard, not /admin: that page 404s for any account that is not a platform admin (found live 26 Dec 2026). */
+var CONSOLE='https://fidelite.dzoft.com/dashboard';
 /* The page where a shop owner creates their own space (Roland shares this link; he never creates a shop himself). */
 var SIGNUP='https://fidelite.dzoft.com/signup';
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -262,7 +263,7 @@ function render(){
    +(line?' '+esc(line):'')+'</p></div><div class="yl-actions">'
    +'<button type="button" class="btn line" data-yl="refresh"'+(busy?' disabled':'')+'>'+esc(tr('Actualiser','Refresh'))+'</button>'
    +'<button type="button" class="btn line" data-yl="copy">'+esc(tr('Copier le lien d’inscription','Copy the sign-up link'))+'</button>'
-   +'<a class="btn line" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir yourloyalty','Open yourloyalty'))+'</a></div></div>'
+   +'<a class="btn line" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir l’espace commerçant','Open the shop dashboard'))+'</a></div></div>'
    +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
    +(state.status==='ready'?body(state.data):status());
  }

@@ -11,7 +11,7 @@
  aside.id='dzoft-editor-sidebar';
  aside.className='dzoft-editor-sidebar';
  aside.setAttribute('aria-label','Navigation DZOFT');
- /* Same seven entries, same order and same names as the dashboard and the « Dossier client » page (17 Nov 2026).
+ /* Same entries, same order and same names as the dashboard (Fidélité added 26 Dec 2026, Phase 1) and the « Dossier client » page (17 Nov 2026).
     The quote editor shows « Devis » as current; the « Outils du projet » page shows « Projets ». */
  var q=encodeURIComponent(quote);
  var paths=[
@@ -20,6 +20,7 @@
   {route:'./#/devis',fr:'Devis',en:'Quotes',icon:'▤',active:quotePage},
   {route:'./#/projets',fr:'Projets',en:'Projects',icon:'▱',active:!quotePage},
   {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦'},
+  {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡'},
   {route:'./#/comptabilite',fr:'Comptabilité',en:'Accounts',icon:'▧'},
   {route:'./#/messages',fr:'Messages',en:'Messages',icon:'☏'},
   {divider:true},

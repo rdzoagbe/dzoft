@@ -665,7 +665,7 @@ test('Desktop shows sidebar navigation once and keeps direct logout; mobile reta
  if(testInfo.project.name.includes('desktop')){
    await expect(side).toBeVisible();
    await expect(side.locator('[data-route="parametres"]')).toBeVisible();
-   await expect(side.locator('.dzoft-v6-link')).toHaveCount(8);
+   await expect(side.locator('.dzoft-v6-link')).toHaveCount(9);
    await expect(headerMenu).toBeHidden();
    await expect(logout).toBeVisible();
    await expect(page.locator('#dzoft-installed-app-menu')).toBeHidden();
@@ -1048,7 +1048,7 @@ test('The project page has the dashboard menu and a way back to Projets',async({
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
- await expect(side.locator('nav a')).toHaveCount(8);
+ await expect(side.locator('nav a')).toHaveCount(9);
  await expect(side).toContainText('Comptabilité');
  await expect(page.locator('#suivi-back')).toHaveText(/Projets/);
  await expect(page.locator('#ttl')).toHaveText(/^Projet · D-SYNTHETIC-001/);
@@ -1627,7 +1627,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded','true');
   expect(await aside.evaluate(a=>a.inert)).toBe(false);
-  await expect(aside.locator('nav a')).toHaveCount(8);
+  await expect(aside.locator('nav a')).toHaveCount(9);
   await expect(aside.locator('a[href]').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
@@ -2265,11 +2265,11 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(card.locator('[data-yl]')).toHaveCount(0);
  await expect(page.locator('#v-loyalty')).toBeHidden();
  await card.locator('a[href="#/yourloyalty"]').click();
- // The console page: the dashboard is hidden, its menu entry stays the current one, and no eighth entry appears.
+ // The console page: the dashboard is hidden and the Fidélité entry (added Phase 1) is the current one.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
- await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(8);
- await expect(page.locator('#app .side a[data-route="tableau-de-bord"]')).toHaveAttribute('aria-current','page');
+ await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(9);
+ await expect(page.locator('#app .side a[data-route="yourloyalty"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
  // To look at: the invented shop with one client and no visit is not listed (no visit date); the trial far away is not either.
@@ -2291,7 +2291,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
  if(mobile)await fits();
  // The yourloyalty link opens in the same tab (Roland's request).
- await expect(p.locator('a[href="https://fidelite.dzoft.com/admin"]')).not.toHaveAttribute('target','_blank');
+ await expect(p.locator('a[href="https://fidelite.dzoft.com/dashboard"]')).not.toHaveAttribute('target','_blank');
  const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
  expect(await calls('summary')).toBe(1);
  // Filter and search work in the page: nothing more is asked of the server, and the search box keeps the cursor.

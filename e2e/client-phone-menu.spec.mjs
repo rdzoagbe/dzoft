@@ -18,7 +18,7 @@ test('Client area on a phone: four entries and « Plus », which opens every oth
  await expect(panel).toBeHidden();
  await more.click();
  await expect(more).toHaveAttribute('aria-expanded','true');
- expect(await panel.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')).sort())).toEqual(['#/demandes','#/devis','#/documents','#/environnement']);
+ expect(await panel.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')).sort())).toEqual(['#/demandes','#/devis','#/documents','#/environnement','https://fidelite.dzoft.com/dashboard']);
  await page.keyboard.press('Escape');
  await expect(panel).toBeHidden();await expect(more).toBeFocused();
  await more.click();
