@@ -28,7 +28,8 @@ function ownerHarness(options={}){
  const sb={
   session:()=>options.session===false?null:{user:{id:'synthetic-owner'}},
   me:()=>{calls.me++;return user.promise;},
-  rpc:(name)=>{assert.equal(name,'is_owner');calls.isOwner++;return owner.promise;},
+  rpc:(name)=>{if(name!=='is_owner')return Promise.resolve(null);calls.isOwner++;return owner.promise;},
+  fn:()=>Promise.resolve(null),
   signOut:()=>Promise.resolve()
  };
  const sandbox={
