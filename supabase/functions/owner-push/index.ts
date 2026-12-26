@@ -1,6 +1,6 @@
 // DZOFT · notifications on the owner's phone and computer (Web Push to the installed admin app), 15 Dec 2026.
 // Two kinds of callers, so « Verify JWT » is off and each request is checked here:
-//  - the owner's admin page (his session, second factor checked like notify-client): « key » (public key for this device),
+//  - the owner's admin page (his session, owner checked like notify-client): « key » (public key for this device),
 //    « subscribe », « unsubscribe », « test »;
 //  - the database (trigger or scheduled retry), with the Vault secret dzoft_owner_push_token: « deliver ».
 // The key pair is created here once and stored in the private schema (never in Git, never shown). The notification says what
@@ -22,14 +22,6 @@ function claims(token: string) {
     const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4)));
   } catch { return {}; }
-}
-const SECOND_FACTORS = ["totp", "mfa/totp", "mfa/webauthn", "webauthn"];
-function recentSecondFactor(payload: any) {
-  const now = Math.floor(Date.now() / 1000);
-  return Array.isArray(payload?.amr) && payload.amr.some((e: any) => {
-    const at = Number(e?.timestamp);
-    return SECOND_FACTORS.includes(e?.method) && Number.isFinite(at) && at <= now + 120 && now - at <= 7 * 24 * 60 * 60;
-  });
 }
 type Sub = { endpoint: string; p256dh: string; auth: string };
 type Item = { id: number; title: string; body: string; url: string; tag: string | null };
@@ -62,11 +54,7 @@ Deno.serve(async (req) => {
     const { data: who } = await db.auth.getUser(token);
     const me = who?.user;
     if (!me || me.app_metadata?.dzoft_owner !== true) return json({ error: "forbidden" }, 403);
-    const verified = (me.factors || []).some((f: { status: string }) => f.status === "verified");
-    if (verified) {
-      const c = claims(token);
-      if (c.aal !== "aal2" || !recentSecondFactor(c)) return json({ error: "second_factor_required" }, 403);
-    }
+    // No authenticator code (26 Dec 2026): owner marker is the gate.
   }
   if (fromDatabase !== (action === "deliver")) return json({ error: "forbidden" }, 403);
 

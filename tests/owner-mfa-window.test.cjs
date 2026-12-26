@@ -1,20 +1,26 @@
-// 18 Nov 2026 (Roland's choice): the admin second factor is asked again every 7 days, the same everywhere.
+// 26 Dec 2026 (Roland's choice): no authenticator code at admin sign-in.
+// Email magic link or password only; is_owner() is the owner marker alone.
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('pages, shared client, server function and database all use 7 days',()=>{
- for(const page of ['admin/index.html','admin/suivi.html','admin/devis.html'])
-  assert.match(read(page),/var MFA_WINDOW = 7 \* 24 \* 60 \* 60;/,page);
- const sb=read('admin/sb.js');
- assert.equal((sb.match(/mfaFresh\(7 \* 24 \* 60 \* 60\)/g)||[]).length,2);
- assert.match(read('supabase/functions/notify-client/index.ts'),/now - at <= 7 \* 24 \* 60 \* 60/);
- const mig=read('supabase/migrations/20261118080000_owner_mfa_window_7_days.sql');
- assert.match(mig,/between now\(\) - interval '7 days' and now\(\) \+ interval '2 minutes'/);
- // The code is still required: aal2 and a recent second factor, never just the owner marker.
- assert.match(mig,/coalesce\(\(select auth\.jwt\(\) ->> 'aal'\), 'aal1'\) = 'aal2'/);
- assert.match(read('supabase/schema.sql'),/between now\(\) - interval '7 days' and now\(\) \+ interval '2 minutes'/);
+test('no code gate in pages, shared client, edge functions or database',()=>{
+ for(const page of ['admin/index.html','admin/suivi.html','admin/devis.html']){
+  assert.doesNotMatch(read(page),/MFA_WINDOW/,page);
+  assert.doesNotMatch(read(page),/mfaFresh/,page);
+ }
+ assert.doesNotMatch(read('admin/sb.js'),/mfaFresh\(7 \* 24/);
+ for(const fn of ['notify-client','owner-push','yourloyalty-summary','process-notification-outbox']){
+  const src=read('supabase/functions/'+fn+'/index.ts');
+  assert.doesNotMatch(src,/aal2|second_factor_required|hasRecentTotp|recentSecondFactor/,fn);
+ }
+ const mig=read('supabase/migrations/20261226120000_owner_no_authenticator_code.sql');
+ assert.match(mig,/dzoft_owner/);
+ assert.doesNotMatch(mig,/aal2|mfa_factors|interval '7 days'/);
+ const schema=read('supabase/schema.sql');
+ const isOwner=schema.slice(schema.indexOf('create or replace function public.is_owner()'));
+ assert.doesNotMatch(isOwner.slice(0,isOwner.indexOf('$function$;')),/aal2|mfa_factors/);
 });
-test('no 12-hour window is left anywhere',()=>{
- for(const f of ['admin/index.html','admin/suivi.html','admin/devis.html','admin/sb.js','supabase/functions/notify-client/index.ts'])
-  assert.doesNotMatch(read(f),/12 \* 60 \* 60/,f);
- assert.doesNotMatch(read('supabase/schema.sql'),/interval '12 hours' and now\(\) \+ interval '2 minutes'/);
+test('decision and risk are documented',()=>{
+ const doc=read('docs/admin-sign-in.md');
+ assert.match(doc,/inbox is now the master key/i);
+ assert.match(doc,/Rollback/);
 });

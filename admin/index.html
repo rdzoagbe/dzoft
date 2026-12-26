@@ -685,7 +685,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div id="print"></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="sb.js?v=20261226-magiclink"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="backup.js?v=20261223-wd&en=20261223"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
@@ -704,7 +704,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 
   /* ---------------- auth ---------------- */
   var forms = ['f-login', 'f-first', 'f-forgot', 'f-newpass', 'f-mfa'];
-  var MFA_WINDOW = 7 * 24 * 60 * 60; // second factor asked again every 7 days (Roland, 18 Nov 2026)
+  // No authenticator code at sign-in (Roland, 26 Dec 2026): email link or password only.
+  // The server is_owner() gate is the owner marker alone; see docs/admin-sign-in.md.
   // Passkey as second factor: ready in the code, but Supabase hosted projects do not allow it yet
   // (Authentication → Multi-Factor offers only TOTP and phone). Set to true once it does.
   var PASSKEY_MFA = false; // Hosted WebAuthn MFA isn't enabled; passwordless passkeys are separate.
@@ -745,14 +746,6 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   function returnAfterAuth(){
     var target = safeReturnTarget();
     if (!target) return false;
-    // A recovery account with no enrolled factor can reach the owner
-    // dashboard under the existing server policy, but auxiliary pages now
-    // require AAL2. Send that account to MFA setup instead of looping back
-    // endlessly between a private page and the login gate.
-    if (!sb.mfaFresh(MFA_WINDOW)) {
-      location.replace('./#/parametres');
-      return true;
-    }
     location.replace('./' + target);
     return true;
   }
@@ -893,17 +886,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     startPending = true;
     sb.me().then(function(u){
       if (!u) { startPending = false; hideOwnerForRecheck(); $('auth').hidden = false; showForm('f-login'); return; }
-      // A verified factor must be recent before any admin data is shown.
-      var f = factorOf(u, 'totp') || factorOf(u, 'webauthn');
-      if (f && !sb.mfaFresh(MFA_WINDOW)) { startPending = false; askSecondFactor(u); return; }
       sb.rpc('is_owner', {}, true).then(function(isOwner){
         startPending = false;
         if (!isOwner) {
-          // The server is authoritative; if its clock rejects a borderline-old MFA claim,
-          // ask for a fresh code instead of discarding the password session.
-          if (u.app_metadata && u.app_metadata.dzoft_owner === true && f) {
-            askSecondFactor(u, 'Confirmez à nouveau pour continuer.'); return;
-          }
           return sb.signOut().then(function(){ $('app').hidden = true; $('auth').hidden = false; showForm('f-login', 'Ce compte n’a pas accès à cet espace.'); });
         }
         if (returnAfterAuth()) return;
@@ -928,13 +913,13 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   $('passkey-prompt-no').onclick = dismissPasskeyPrompt;
   $('passkey-prompt-go').onclick = function(){ dismissPasskeyPrompt(); location.hash = '#/parametres'; };
   function checkMfaExpiry(){
+    // No code window anymore: only revalidate when the session itself is gone.
+    // Server-side is_owner() remains authoritative.
     if (document.hidden || $('auth').hidden === false || $('app').hidden) return;
-    // A downgrade to AAL1 must ALSO lock the view; never treat it as a reason
-    // to skip revalidation. Server-side is_owner() remains authoritative.
-    if (sb.aal() === 'aal2' && sb.mfaFresh(MFA_WINDOW)) return;
+    if (sb.session()) return;
     hideOwnerForRecheck();
     $('auth').hidden = false;
-    showForm('f-login', 'Votre vérification de sécurité a expiré. Confirmez votre identité pour continuer.');
+    showForm('f-login', 'Votre session a expiré. Reconnectez-vous pour continuer.');
     start();
   }
   document.addEventListener('visibilitychange', checkMfaExpiry);
@@ -1485,7 +1470,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var f = factorOf(u, 'totp'), box = $('mfa-box');
     var keys = (u.factors || []).filter(function(x){ return x.status === 'verified' && x.factor_type === 'webauthn'; });
     if (f || keys.length) {
-      box.innerHTML = (f ? '<p style="font-size:14px;color:var(--ok);font-weight:700">✓ Activée : un code de votre application est demandé à chaque connexion.</p>' +
+      box.innerHTML = (f ? '<p style="font-size:14px;color:var(--ok);font-weight:700">✓ Code enregistré, mais il n’est plus demandé à la connexion (26 déc. 2026) : lien e-mail ou mot de passe seulement.</p>' +
           '<div class="acts" style="display:flex;gap:8px;margin-top:10px"><button class="btn danger sm" id="mfa-off" type="button">Désactiver le code</button></div>' : '') +
         (PASSKEY_MFA || keys.length ? '<h4 style="margin-top:18px;font-size:15px">Clés d’accès</h4>' +
         '<p style="font-size:13.5px;color:var(--mute);margin-top:4px">Validez avec votre empreinte, Face ID ou Windows Hello au lieu de taper le code. Le code reste disponible en secours. Ajoutez une clé sur chaque appareil que vous utilisez.</p>' +

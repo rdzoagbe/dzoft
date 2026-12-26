@@ -23,15 +23,6 @@ function claims(token: string) {
     return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4)));
   } catch { return {}; }
 }
-// Recent second factor: authenticator-app code (TOTP) or a passkey registered as an MFA factor.
-const SECOND_FACTORS = ["totp", "mfa/totp", "mfa/webauthn", "webauthn"];
-function hasRecentTotp(payload: any) {
-  const now = Math.floor(Date.now() / 1000);
-  return Array.isArray(payload?.amr) && payload.amr.some((entry: any) => {
-    const at = Number(entry?.timestamp);
-    return SECOND_FACTORS.includes(entry?.method) && Number.isFinite(at) && at <= now + 120 && now - at <= 7 * 24 * 60 * 60; // asked again every 7 days (18 Nov 2026)
-  });
-}
 function mail(title: string, paras: string[], button: string, link: string) {
   return `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#0B1020">
   <h2 style="color:#0B1020">${esc(title)}</h2>
@@ -51,12 +42,7 @@ Deno.serve(async (req) => {
   const { data: who } = await db.auth.getUser(token);
   const me = who?.user;
   if (!me || me.app_metadata?.dzoft_owner !== true) return json({ error: "non autorisé" }, 403);
-  // with two-step sign-in turned on, the call must come from a session that passed it
-  const verified = (me.factors || []).some((f: { status: string }) => f.status === "verified");
-  const authClaims = claims(token);
-  if (verified && (authClaims.aal !== "aal2" || !hasRecentTotp(authClaims))) {
-    return json({ error: "double authentification requise : reconnectez-vous avec votre code ou votre clé d’accès" }, 403);
-  }
+  // No authenticator code (26 Dec 2026): owner marker is the gate.
 
   const key = Deno.env.get("BREVO_API_KEY");
   if (!key) return json({ error: "clé Brevo absente : ajoutez le secret BREVO_API_KEY" }, 500);

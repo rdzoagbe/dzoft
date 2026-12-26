@@ -216,7 +216,7 @@
     me: function () {
       return token().then(function (t) { return t ? req('/auth/v1/user', { token: t }) : null; });
     },
-    // Navigation only: the admin page and RLS still enforce owner access and MFA.
+    // Navigation only: the admin page and RLS still enforce owner access.
     routeOwner: function () {
       return sb.me().then(function (user) {
         if (!user || !user.app_metadata || user.app_metadata.dzoft_owner !== true) return false;
@@ -314,8 +314,8 @@
       },
       register: function () {
         if (!sb.devicePasskey.supported()) return Promise.reject(new Error('WebAuthn is unavailable on this device.'));
-        if (!getSession() || !mfaFresh(7 * 24 * 60 * 60)) {
-          return Promise.reject(new Error('Complete the account verification step before adding a passkey.'));
+        if (!getSession()) {
+          return Promise.reject(new Error('Sign in before adding a passkey.'));
         }
         return authenticatedToken().then(function (t) {
           return req('/auth/v1/passkeys/registration/options', { method: 'POST', token: t, body: {} });
@@ -342,8 +342,8 @@
         if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(passkeyId || ''))) {
           return Promise.reject(new Error('Invalid device identifier.'));
         }
-        if (!mfaFresh(7 * 24 * 60 * 60)) {
-          return Promise.reject(new Error('Verify your account before removing a device.'));
+        if (!getSession()) {
+          return Promise.reject(new Error('Sign in before removing a device.'));
         }
         return authenticatedToken().then(function (t) {
           return req('/auth/v1/passkeys/' + encodeURIComponent(passkeyId), { method: 'DELETE', token: t });
