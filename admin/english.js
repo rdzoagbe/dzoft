@@ -4,6 +4,13 @@
    here (or its own tr('français','English')); tests/admin-english.test.cjs and the e2e « Admin in English » check it. */
 window.DzoftAdminEnglish={texts:{
 /* sign-in and account */
+"Bon retour":"Welcome back","Votre espace privé DZOFT, en toute sécurité. Recevez un lien de connexion par e-mail : aucun mot de passe à retenir.":"Your private DZOFT workspace, securely protected. Get a sign-in link by email: no password to remember.",
+"Adresse e-mail":"Email address","Recevoir mon lien de connexion":"Email me a sign-in link","Envoi du lien…":"Sending the link…",
+"Si ce compte existe, un lien de connexion vient d’être envoyé. Ouvrez votre boîte e-mail et cliquez sur le lien pour continuer.":"If this account exists, a sign-in link has just been sent. Open your inbox and click the link to continue.",
+"Renvoyer le lien":"Resend the link","Trop de demandes : attendez une minute avant de renvoyer le lien.":"Too many requests: wait a minute before resending the link.",
+"Utiliser mon mot de passe":"Use my password","Mot de passe":"Password","Se connecter":"Sign in","Mot de passe oublié ?":"Forgot password?","Première connexion":"First sign-in",
+"Ajouter cet appareil pour une connexion plus rapide ? La clé d’accès se gère dans les Paramètres ; votre code d’authentification reste demandé.":"Add this device for faster sign-in? Passkeys are managed in Settings; your authenticator code is still asked.",
+"Ouvrir les Paramètres":"Open Settings","Masquer":"Hide","Connexion…":"Signing in…",
 "DZOFT · gestion":"DZOFT · workspace","Clients, projets et facturation":"Clients, projects and invoicing","Gestion":"Workspace",
 "Choisissez votre mot de passe. Vous recevrez un e-mail pour confirmer votre adresse.":"Choose your password. You will receive an email to confirm your address.",
 "Vous recevrez un e-mail avec un lien pour choisir un nouveau mot de passe.":"You will receive an email with a link to choose a new password.",

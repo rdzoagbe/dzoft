@@ -108,12 +108,13 @@ test('registered device binds discoverable credentials and never changes MFA pol
  assert.equal(list.length,1);
  assert.equal(list[0].friendly_name,'Test device');
 });
-test('UI has device-first login while retaining password, TOTP and owner enforcement',()=>{
+test('UI has magic-link-first login, passkeys in Settings only, TOTP and owner enforcement retained',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../admin/index.html'),'utf8');
- assert.match(html,/id="device-signin"/);
+ assert.doesNotMatch(html,/id="device-signin"/,'no passkey button on the login screen (26 Dec 2026)');
+ assert.doesNotMatch(html,/sb\.devicePasskey\.signIn\(\)/,'device sign-in is not offered at the door');
+ assert.match(html,/id="f-magic"/);
  assert.match(html,/id="email-signin-details"/);
  assert.match(html,/id="device-passkeys"/);
- assert.match(html,/sb\.devicePasskey\.signIn\(\)/);
  assert.match(html,/sb\.devicePasskey\.register\(\)/);
  assert.match(html,/if \(f && !sb\.mfaFresh\(MFA_WINDOW\)\)/);
  assert.match(html,/sb\.rpc\('is_owner', \{\}, true\)/);
@@ -139,7 +140,7 @@ test('enabled server capability can be determined without granting an authentica
  assert.equal(ctx.sb.session(),null);
  assert.equal(ctx.events.length,0);
  const h=fs.readFileSync(path.join(__dirname,'../admin/index.html'),'utf8');
- assert.match(h,/sb\.devicePasskey\.availability\(\)/);
+ assert.doesNotMatch(h,/sb\.devicePasskey\.availability\(\)/,'no capability probe on the login screen (26 Dec 2026)');
  assert.match(h,/sb\.devicePasskey\.availability\(refreshCapability === true\)/);
  assert.match(h,/Device sign-in is not enabled yet/);
  assert.match(h,/Open Supabase Passkeys settings/);
@@ -154,9 +155,9 @@ test('hosted Supabase Auth HTTP 404 is classified as unsupported and does not in
  assert.equal(ctx.requests.length,1,'No repeat calls for a cached 404 within the page');
  assert.equal(ctx.events.length,0,'An unsupported endpoint must never open a device prompt');
 });
-test('enabled passkeys are discovered automatically, while HTTP 404 remains a safe fallback',()=>{
+test('passkey capability is checked in Settings, while HTTP 404 remains a safe fallback',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../admin/index.html'),'utf8');
- assert.match(html,/sb\.devicePasskey\.availability\(\)\.then\(function\(enabled\)/);
+ assert.match(html,/sb\.devicePasskey\.availability\(refreshCapability === true\)\.then\(function\(enabled\)/);
  assert.match(html,/sb\.devicePasskey\.availability\(refreshCapability === true\)/);
  assert.match(html,/Check again/);
  assert.match(html,/Passkey endpoint unavailable \(HTTP 404\)/);
