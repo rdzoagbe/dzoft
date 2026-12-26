@@ -36,18 +36,18 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  const js=read('admin/yourloyalty-panel.js'),html=read('admin/index.html');
  assert.match(html,/<section class="sd-yourloyalty" id="sd-yourloyalty"[^>]*data-no-translate hidden><\/section>/);
  assert.match(html,/<script src="yourloyalty-panel\.js\?v=\w+"><\/script>/);
- // The console is a page of its own, reached from the dashboard card: no menu entry of its own (eight entries since Marketing).
+ // The console is a page of its own, reached from the dashboard card and, since 26 Dec 2026 (Phase 1), its own « Fidélité » menu entry (nine entries).
  assert.match(html,/<section id="v-loyalty" aria-labelledby="yl-title" hidden><div class="yl-console" id="yl-console" data-no-translate><\/div><\/section>/);
  assert.match(html,/loyalty:'yourloyalty'\}/);
  assert.match(js,/<a class="btn main" href="#\/yourloyalty">/);
  const nav=read('admin/workspace-nav-v6.js');
- assert.match(nav,/yourloyalty:'tableau-de-bord'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,8);assert.ok(!nav.includes("slug:'yourloyalty'"));
+ assert.match(nav,/\{slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,9);
  assert.ok(html.indexOf('id="sd-stats"')<html.indexOf('id="sd-yourloyalty"'),'under the dashboard figures');
  assert.match(js,/RDsb\.fn\('yourloyalty-summary',\{\}\)/);
  assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|\.insert\(|\.update\(|\.rpc\(|Bearer|secret\s*[:=]/i);
  // Only the yourloyalty link leaves the page, in the same tab (Roland's request), without handing over the opener.
  // and the sign-up link he shares is only copied, never fetched.
- assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/admin','https://fidelite.dzoft.com/signup','https://fidelite.dzoft.com/s/']);
+ assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/dashboard','https://fidelite.dzoft.com/signup','https://fidelite.dzoft.com/s/']);
  assert.doesNotMatch(js,/target="_blank"/);
 });
 test('everything the console has: owner address, offers, last visit, suspend or restore',()=>{

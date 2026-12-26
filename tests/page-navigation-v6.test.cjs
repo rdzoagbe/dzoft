@@ -10,11 +10,12 @@ const nav=file('admin/workspace-nav-v6.js');
 const tabs=file('admin/project-workspace-tabs.js'),editorNav=file('admin/editor-navigation.js');
 // 17 Nov 2026: seven entries; a project's invoices, payments, journal and documents live in the project page.
 // 21 Dec 2026 (Roland's request): an eighth, Marketing, for videos, flyers, marketing plans and social media.
-const routes=['tableau-de-bord','clients','devis','projets','marketing','comptabilite','messages','parametres'];
+// 26 Dec 2026 (Phase 1): a ninth, Fidélité (yourloyalty console), instead of hiding behind the dashboard card.
+const routes=['tableau-de-bord','clients','devis','projets','marketing','yourloyalty','comptabilite','messages','parametres'];
 
-test('one canonical navigation list with eight entries',()=>{
+test('one canonical navigation list with nine entries',()=>{
  routes.forEach(slug=>assert.ok(nav.includes("slug:'"+slug+"'"),'missing '+slug));
- assert.equal((nav.match(/\{slug:'/g)||[]).length,8);
+ assert.equal((nav.match(/\{slug:'/g)||[]).length,9);
  for(const old of ["slug:'factures'","slug:'paiements'","slug:'journal'","slug:'documents'","slug:'catalogue'","slug:'rapports'"])
   assert.ok(!nav.includes(old),'old entry still in the menu: '+old);
  assert.match(nav,/nav\.replaceChildren\(\)/);

@@ -4,7 +4,7 @@
 'use strict';
 // Dashboard only (admin/index.html). The project page and the quote editor draw the same entries with editor-navigation.js.
 var english=function(){return document.documentElement.lang==='en';};
-/* Seven entries (17 Nov 2026, chosen by Roland), plus Marketing (21 Dec 2026, Roland's request): one place per job. A project's own invoices, payments,
+/* Seven entries (17 Nov 2026, chosen by Roland), plus Marketing (21 Dec 2026) and Fidélité (26 Dec 2026, Phase 1: the yourloyalty console gets its own entry instead of hiding behind the dashboard card): one place per job. A project's own invoices, payments,
    journal and documents live in the project page, not in this menu. Old addresses still work:
    factures and paiements open Comptabilité, catalogue opens under Devis, rapports opens the dashboard,
    journal and documents open Projets. */
@@ -14,11 +14,12 @@ var routes=[
  {slug:'devis',fr:'Devis',en:'Quotes',glyph:'▤'},
  {slug:'projets',fr:'Projets',en:'Projects',glyph:'▱'},
  {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
+ {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
  {slug:'comptabilite',fr:'Comptabilité',en:'Accounts',glyph:'▧'},
  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}
 ];
-var ALIAS={'vue-globale':'tableau-de-bord',yourloyalty:'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',
+var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',
  catalogue:'devis',factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',corbeille:'parametres'};
 var home=function(slug){return '#/'+slug;};
 var url=function(item){return home(item.slug);};

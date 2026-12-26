@@ -2291,7 +2291,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
  if(mobile)await fits();
  // The yourloyalty link opens in the same tab (Roland's request).
- await expect(p.locator('a[href="https://fidelite.dzoft.com/admin"]')).not.toHaveAttribute('target','_blank');
+ await expect(p.locator('a[href="https://fidelite.dzoft.com/dashboard"]')).not.toHaveAttribute('target','_blank');
  const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
  expect(await calls('summary')).toBe(1);
  // Filter and search work in the page: nothing more is asked of the server, and the search box keeps the cursor.
