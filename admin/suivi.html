@@ -490,7 +490,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <datalist id="iv-kinds"><option value="Facture d’acompte"><option value="Facture de solde"><option value="Facture intermédiaire"><option value="Facture suivi mensuel"><option value="Facture"></datalist>
 <datalist id="ev-providers"><option value="GitHub"><option value="GitHub Pages"><option value="OVH"><option value="Supabase (Paris)"><option value="Google Play Console"><option value="Apple App Store Connect"><option value="Formspree"><option value="Brevo"></datalist>
 
-<script src="sb.js?v=20261226-magiclink"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
@@ -499,11 +499,10 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
   if (!sb || !sb.session()) { location.replace('./'); return; }
-  var MFA_WINDOW = 7 * 24 * 60 * 60; // second factor asked again every 7 days (Roland, 18 Nov 2026)
   function checkMfaExpiry(){
-    // Expired MFA *or* an AAL1 downgrade must return to the server-verified
-    // owner gate before any private project or quote data is rendered.
-    if (sb.aal() === 'aal2' && sb.mfaFresh(MFA_WINDOW)) return false;
+    // No authenticator code (26 Dec 2026): a live session is enough here;
+    // the server is_owner() gate stays authoritative for the data itself.
+    if (sb.session()) return false;
     // Do not leave an already-rendered project or quote visible while
     // navigation waits for the owner verification screen to load.
     document.documentElement.style.visibility = 'hidden';

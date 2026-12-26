@@ -85,10 +85,9 @@ test('login card: magic link first, password fallback, no device button, resend 
   assert.doesNotMatch(html, /id="device-signin"/, 'no passkey button on the login screen');
   assert.doesNotMatch(html, /initDeviceEntry/, 'no passkey capability probe on the login screen');
   assert.doesNotMatch(html, /sb\.devicePasskey\.signIn\(\)/, 'device sign-in is not offered at the door');
-  // The boot gate is unchanged: TOTP freshness, then server is_owner().
-  assert.match(html, /if \(f && !sb\.mfaFresh\(MFA_WINDOW\)\)/);
+  // No authenticator code (26 Dec 2026): server is_owner() is the only gate.
+  assert.doesNotMatch(html, /MFA_WINDOW|mfaFresh/);
   assert.match(html, /sb\.rpc\('is_owner', \{\}, true\)/);
-  assert.match(html, /var MFA_WINDOW = 7 \* 24 \* 60 \* 60/, 'step 1 keeps the 7-day window');
 });
 
 test('passkeys stay in Settings with a one-time dismissible prompt', () => {
@@ -102,6 +101,6 @@ test('passkeys stay in Settings with a one-time dismissible prompt', () => {
 test('sb.js cache-buster bumped everywhere it is loaded', () => {
   for (const f of ['admin/index.html', 'admin/devis.html', 'admin/suivi.html', 'espace/index.html', 'devis.html', 'en/quote.html']) {
     const page = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    assert.match(page, /sb\.js\?v=20261226-magiclink/, f);
+    assert.match(page, /sb\.js\?v=20261226-nocode/, f);
   }
 });

@@ -164,6 +164,6 @@ test('admin and client screens hide private UI when session disappears in anothe
  assert.match(client,/activeClientUserId = current && current\.user && current\.user\.id/);
  assert.match(client,/D = null; activeClientUserId = null/);
  assert.match(client,/location\.replace\(location\.pathname\)/);
- assert.match(admin,/sb\.js\?v=(?:20261226-magiclink|20261217-fnany|20261118-mfa7d)/);
- assert.match(client,/sb\.js\?v=(?:20261226-magiclink|20261217-fnany|20261118-mfa7d)/);
+ assert.match(admin,/sb\.js\?v=(?:20261226-nocode|20261226-magiclink|20261217-fnany|20261118-mfa7d)/);
+ assert.match(client,/sb\.js\?v=(?:20261226-nocode|20261226-magiclink|20261217-fnany|20261118-mfa7d)/);
 });

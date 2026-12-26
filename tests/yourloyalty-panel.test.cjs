@@ -68,9 +68,9 @@ test('everything the console has: owner address, offers, last visit, suspend or 
 });
 test('the server function checks the owner first and keeps the secret on the server',()=>{
  const f=read('supabase/functions/yourloyalty-summary/index.ts');
- const owner=f.indexOf('dzoft_owner !== true'),factor=f.indexOf('second_factor_required'),secret=f.indexOf('Deno.env.get("YOURLOYALTY_PANEL_SECRET")'),call=f.indexOf('await fetch(');
- assert.ok(owner>0&&factor>owner&&secret>factor&&call>secret,'owner, second factor, then the secret, then any call');
- assert.match(f,/7 \* 24 \* 60 \* 60/);
+ const owner=f.indexOf('dzoft_owner !== true'),secret=f.indexOf('Deno.env.get("YOURLOYALTY_PANEL_SECRET")'),call=f.indexOf('await fetch(');
+ assert.ok(owner>0&&secret>owner&&call>secret,'owner, then the secret, then any call (no code since 26 Dec 2026)');
+ assert.doesNotMatch(f,/second_factor_required|aal2/);
  assert.match(f,/secret\.length < 32\) return json\(\{ error: "not_configured" \}, 503\)/);
  assert.strictEqual((f.match(/redirect: "error"/g)||[]).length,(f.match(/await fetch\(/g)||[]).length,'no call follows a redirect');
  // Five actions; a suspension needs a shop and a reason before anything is sent; a trial is extended by 1 to 365 whole days.

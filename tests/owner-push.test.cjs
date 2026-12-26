@@ -23,9 +23,9 @@ test('the key pair is created and kept on the server, never in Git',()=>{
   assert.match(sql,/create table if not exists private\.owner_push_keys/);
   assert.match(sql,/revoke all on private\.owner_push_keys, private\.owner_push_subscriptions, private\.owner_push_queue from public, anon, authenticated/);
 });
-test('only the owner (second factor) manages devices; only the database delivers',()=>{
+test('only the owner manages devices (no code, 26 Dec 2026); only the database delivers',()=>{
   assert.match(fn,/me\.app_metadata\?\.dzoft_owner !== true/);
-  assert.match(fn,/c\.aal !== "aal2" \|\| !recentSecondFactor\(c\)/);
+  assert.doesNotMatch(fn,/aal2|recentSecondFactor/);
   assert.match(fn,/if \(fromDatabase !== \(action === "deliver"\)\) return json\(\{ error: "forbidden" \}, 403\);/);
   assert.match(fn,/verify_owner_push_token/);
 });

@@ -1,6 +1,6 @@
 // DZOFT · the yourloyalty panel of the admin dashboard (18 Dec 2026, Roland's request: sign in once, see both).
 // yourloyalty is Roland's other product (loyalty cards for local shops), on its own site and its own database.
-// The owner's admin page calls this function; it checks the owner and his second factor like owner-push, then asks
+// The owner's admin page calls this function; it checks the owner like owner-push, then asks
 // yourloyalty's server for its totals with a shared secret kept in this function's secrets (never in Git, never sent
 // to the browser). The owner's DZOFT session never leaves DZOFT. Per shop: totals and the owner's address, never a client record.
 // 18 Dec 2026, Roland: « that is my admin console, I need all to be there » → the same function also suspends or restores a
@@ -20,14 +20,6 @@ function claims(token: string) {
     const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4)));
   } catch { return {}; }
-}
-const SECOND_FACTORS = ["totp", "mfa/totp", "mfa/webauthn", "webauthn"];
-function recentSecondFactor(payload: any) {
-  const now = Math.floor(Date.now() / 1000);
-  return Array.isArray(payload?.amr) && payload.amr.some((e: any) => {
-    const at = Number(e?.timestamp);
-    return SECOND_FACTORS.includes(e?.method) && Number.isFinite(at) && at <= now + 120 && now - at <= 7 * 24 * 60 * 60;
-  });
 }
 
 // Only what the panel shows is passed on, with the expected types: nothing else yourloyalty might answer reaches the page.
@@ -99,17 +91,13 @@ Deno.serve(async (req) => {
   const action = String(b?.action || "summary");
   if (!["summary", "suspend", "restore", "shop", "extend_trial"].includes(action)) return json({ error: "bad_request" }, 400);
 
-  // Who is calling? The owner only, with a recent second factor.
+  // Who is calling? The owner only.
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: who } = await db.auth.getUser(token);
   const me = who?.user;
   if (!me || me.app_metadata?.dzoft_owner !== true) return json({ error: "forbidden" }, 403);
-  const verified = (me.factors || []).some((f: { status: string }) => f.status === "verified");
-  if (verified) {
-    const c = claims(token);
-    if (c.aal !== "aal2" || !recentSecondFactor(c)) return json({ error: "second_factor_required" }, 403);
-  }
+  // No authenticator code (26 Dec 2026): owner marker is the gate.
 
   const secret = (Deno.env.get("YOURLOYALTY_PANEL_SECRET") || "").trim();
   if (secret.length < 32) return json({ error: "not_configured" }, 503);

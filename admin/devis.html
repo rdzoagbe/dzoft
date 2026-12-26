@@ -316,18 +316,17 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <div class="foot">DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · Prix nets, en euros.<br>L’acceptation du devis vaut acceptation des conditions générales de vente : <span id="cgv-ref">dzoft.com/cgv.html</span></div>
 </main>
 
-<script src="sb.js?v=20261226-magiclink"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261223-mk"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
   var sb = window.RDsb;
   if (!sb || !sb.session()) { location.replace('./'); return; }
-  var MFA_WINDOW = 7 * 24 * 60 * 60; // second factor asked again every 7 days (Roland, 18 Nov 2026)
   function checkMfaExpiry(){
-    // Expired MFA *or* an AAL1 downgrade must return to the server-verified
-    // owner gate before any private project or quote data is rendered.
-    if (sb.aal() === 'aal2' && sb.mfaFresh(MFA_WINDOW)) return false;
+    // No authenticator code (26 Dec 2026): a live session is enough here;
+    // the server is_owner() gate stays authoritative for the data itself.
+    if (sb.session()) return false;
     // Do not leave an already-rendered project or quote visible while
     // navigation waits for the owner verification screen to load.
     document.documentElement.style.visibility = 'hidden';

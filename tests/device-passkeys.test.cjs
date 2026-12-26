@@ -89,9 +89,9 @@ test('disabled passkey backend rejects sign-in and does not create a session',as
  assert.equal(ctx.sb.session(),null);
  assert.equal(ctx.events.length,0);
 });
-test('registration is blocked until a fresh, server-issued AAL2 MFA claim is present',async()=>{
- const ctx=context({signedIn:true,aal:'aal1'});
- await assert.rejects(ctx.sb.devicePasskey.register(),/Complete the account verification step/);
+test('registration needs only a signed-in session (no code, 26 Dec 2026)',async()=>{
+ const ctx=context({signedIn:false});
+ await assert.rejects(ctx.sb.devicePasskey.register(),/Sign in before adding a passkey/);
  assert.equal(ctx.requests.length,0);
 });
 test('registered device binds discoverable credentials and never changes MFA policy',async()=>{
@@ -108,7 +108,7 @@ test('registered device binds discoverable credentials and never changes MFA pol
  assert.equal(list.length,1);
  assert.equal(list[0].friendly_name,'Test device');
 });
-test('UI has magic-link-first login, passkeys in Settings only, TOTP and owner enforcement retained',()=>{
+test('UI has magic-link-first login, passkeys in Settings only, owner enforcement retained, no code gate',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../admin/index.html'),'utf8');
  assert.doesNotMatch(html,/id="device-signin"/,'no passkey button on the login screen (26 Dec 2026)');
  assert.doesNotMatch(html,/sb\.devicePasskey\.signIn\(\)/,'device sign-in is not offered at the door');
@@ -116,10 +116,9 @@ test('UI has magic-link-first login, passkeys in Settings only, TOTP and owner e
  assert.match(html,/id="email-signin-details"/);
  assert.match(html,/id="device-passkeys"/);
  assert.match(html,/sb\.devicePasskey\.register\(\)/);
- assert.match(html,/if \(f && !sb\.mfaFresh\(MFA_WINDOW\)\)/);
+ assert.doesNotMatch(html,/MFA_WINDOW|mfaFresh/);
  assert.match(html,/sb\.rpc\('is_owner', \{\}, true\)/);
  assert.match(html,/sb\.mfa\.challenge\(mfaFactor\)/);
- assert.doesNotMatch(html,/MFA_WINDOW\s*=\s*0|mfaFresh\s*=\s*\(\)\s*=>\s*true/);
  const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
  for(const script of inline)if(script[1].trim())assert.doesNotThrow(()=>new vm.Script(script[1]));
 });

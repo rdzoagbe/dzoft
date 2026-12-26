@@ -12,11 +12,11 @@ test('all mail Edge Functions pin a tested Supabase client dependency',()=>{
  }
 });
 
-test('owner e-mail endpoint validates session/MFA and rejects oversized/invalid requests',()=>{
+test('owner e-mail endpoint validates owner session and rejects oversized/invalid requests',()=>{
  const src=read('supabase/functions/notify-client/index.ts');
  assert.match(src,/db\.auth\.getUser\(token\)/);
  assert.match(src,/app_metadata\?\.dzoft_owner !== true/);
- assert.match(src,/authClaims\.aal !== "aal2"/);
+ assert.doesNotMatch(src,/aal2/,'no authenticator code since 26 Dec 2026');
  assert.match(src,/if \(announced > 8192\)/);
  assert.match(src,/if \(raw\.length > 8192\)/);
  assert.match(src,/JSON\.parse\(raw\)/);

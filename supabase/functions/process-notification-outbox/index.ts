@@ -289,8 +289,7 @@ Deno.serve(async (req) => {
     });
     const { data: isOwner, error: ownerError } = await caller.rpc("is_owner");
     if (ownerError || isOwner !== true) return json({ error: "owner access required" }, 403, headers);
-    const verified = (authData.user.factors || []).some((f: { status: string }) => f.status === "verified");
-    if (verified && jwtClaims(bearer).aal !== "aal2") return json({ error: "two-step verification required" }, 403, headers);
+    // No authenticator code (26 Dec 2026): is_owner() above is the gate.
     ownerAuthorized = true;
     ownerClient = caller;
   }

@@ -3001,24 +3001,6 @@ create or replace function public.is_owner()
  SET search_path TO 'public', 'pg_temp'
 AS $function$
   select coalesce((select auth.jwt() -> 'app_metadata' ->> 'dzoft_owner'), '') = 'true'
-    and (
-      not exists (select 1 from auth.mfa_factors f where f.user_id = (select auth.uid()) and f.status = 'verified')
-      or (
-        coalesce((select auth.jwt() ->> 'aal'), 'aal1') = 'aal2'
-        and exists (
-          select 1
-          from jsonb_array_elements(
-            case when jsonb_typeof(auth.jwt() -> 'amr') = 'array'
-              then auth.jwt() -> 'amr' else '[]'::jsonb end
-          ) as amr(entry)
-          where amr.entry ->> 'method' in ('totp', 'mfa/totp', 'mfa/webauthn', 'webauthn')
-            and case when amr.entry ->> 'timestamp' ~ '^[0-9]{10}$' then
-              to_timestamp((amr.entry ->> 'timestamp')::double precision)
-                between now() - interval '7 days' and now() + interval '2 minutes'
-            else false end
-        )
-      )
-    )
 $function$
 ;
 
