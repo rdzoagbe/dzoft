@@ -12,8 +12,9 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   28 déc. 2026 (boîte Zimbra Starter offerte par OVH, créée et testée par Roland) ; avant, dzoft.pro@outlook.com (à garder ouverte : CGV archivées 2026-12, anciens
   documents, contact des services de notification dans `owner-push`) ; les CGV archivées 2026-10 et 2026-11 gardent la leur. Jamais d’adresse personnelle dans un fichier
   public, images et PDF compris (`tests/public-contact-address.test.cjs`). roland.dzoagbe@hotmail.com reste l’identifiant admin
-  (second facteur indispensable), la boîte des boutons « Mon e-mail » et, tant que Roland n’a pas changé `SENDER_EMAIL` et
-  l’expéditeur Brevo dans ses comptes, l’expéditeur des e-mails automatiques.
+  (second facteur indispensable), la boîte des boutons « Mon e-mail » et celle qui reçoit les alertes de Roland. Expéditeur des e-mails automatiques depuis le
+  28 déc. 2026 : contact@dzoft.com (`SENDER_EMAIL`, domaine authentifié dans Brevo : DKIM et DMARC dans la zone OVH, envoi vérifié) ; même adresse saisie par Roland
+  dans Supabase Auth › SMTP. Réponses des clients et copie cachée des factures arrivent donc dans la boîte OVH.
 - Offres (prix relevés le 13 déc. 2026, choix de Roland) : page de présentation dès 300 €, site vitrine dès 600 €, PWA dès 1 000 €,
   application mobile dès 2 000 €, suivi mensuel dès 25 €/mois pour un site et dès 50 €/mois pour une application.
 - Paiement des nouveaux devis (13 déc. 2026, choix de Roland) : moins de 500 €, tout est réglé avant le démarrage ; à partir de 500 €,
@@ -586,8 +587,8 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 
 ## En attente côté Roland
 - Domaine dzoft.com (acheté le 17 déc. 2026, seul ; dzoft.fr non pris) : restent côté Roland l’adresse dans Supabase Auth
-  (Site URL + redirections, avant la mise en ligne), « Enforce HTTPS » dans GitHub, l’origine Google Drive, Search Console,
-  et l’expéditeur Brevo sur le domaine (boîte contact@dzoft.com faite le 28 déc. 2026) (SPF/DKIM/DMARC dans la zone OVH).
+  (Site URL + redirections, avant la mise en ligne), « Enforce HTTPS » dans GitHub, l’origine Google Drive, Search Console
+  (boîte contact@dzoft.com et expéditeur Brevo faits le 28 déc. 2026).
 - Médiateur de la consommation (CM2C) : adhésion, puis compléter l'article 16 de `cgv.html`
   (nom, site et adresse du médiateur, actuellement « à compléter »).
 - Prospection locale : kit + liste de départ (Bondy : boulangeries, coiffeurs, plombiers,
