@@ -351,7 +351,7 @@ footer{max-width:1180px}
   <nav class="side" id="nav" aria-label="Menu de l’espace client"></nav>
   <main class="content" id="view" tabindex="-1"></main>
 </div>
-<footer>DZOFT · Roland Dzoagbe, entrepreneur individuel · 89 avenue Carnot, 93140 Bondy · <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> · <a href="../cgv.html">CGV</a> · <a href="../confidentialite.html">Confidentialité</a> · <a href="#/renoncer">Renoncer à un contrat</a> · Cet espace est personnel : ne partagez ni son lien ni votre mot de passe.</footer>
+<footer>DZOFT · Roland Dzoagbe, entrepreneur individuel · 89 avenue Carnot, 93140 Bondy · <a href="mailto:contact@dzoft.com">contact@dzoft.com</a> · <a href="../cgv.html">CGV</a> · <a href="../confidentialite.html">Confidentialité</a> · <a href="#/renoncer">Renoncer à un contrat</a> · Cet espace est personnel : ne partagez ni son lien ni votre mot de passe.</footer>
 
 <script>window.RD_STORE = 'rd-client-session';</script>
 <script src="../admin/sb.js?v=20261226-nocode"></script>
@@ -359,7 +359,7 @@ footer{max-width:1180px}
 <script src="../assets/dzoft-estimate.js?v=8"></script>
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261221-link&en=20261223"></script>
-<script src="../assets/dzoft-documents.js?v=20261121-excl"></script>
+<script src="../assets/dzoft-documents.js?v=20261121-excl&mail=20261228"></script>
 <link rel="stylesheet" href="simplified-client.css?v=20261221-offers">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script>
@@ -1138,7 +1138,7 @@ footer{max-width:1180px}
   }
   VIEWS.renoncer = function(id, sub){
     var h = head(L('Renoncer au contrat', 'Withdraw from the contract'), L('C’est gratuit et vous n’avez pas de motif à donner.', 'It is free and you do not have to give a reason.'));
-    if (D.withdrawalsFailed) return h + empty(L('Vos contrats n’ont pas pu être lus. Réessayez, ou envoyez votre décision à <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a> : elle a la même valeur.', 'Your contracts could not be read. Try again, or send your decision to <a href="mailto:dzoft.pro@outlook.com">dzoft.pro@outlook.com</a>: it has the same effect.'), '<button class="btn main" type="button" id="wd-retry">' + L('Réessayer', 'Try again') + '</button>');
+    if (D.withdrawalsFailed) return h + empty(L('Vos contrats n’ont pas pu être lus. Réessayez, ou envoyez votre décision à <a href="mailto:contact@dzoft.com">contact@dzoft.com</a> : elle a la même valeur.', 'Your contracts could not be read. Try again, or send your decision to <a href="mailto:contact@dzoft.com">contact@dzoft.com</a>: it has the same effect.'), '<button class="btn main" type="button" id="wd-retry">' + L('Réessayer', 'Try again') + '</button>');
     if (!D.withdrawals) return h + '<section class="card"><p class="muted">' + L('Chargement…', 'Loading…') + '</p></section>';
     var open = contracts().filter(function(c){ return !c.declared; }), done = contracts().filter(function(c){ return c.declared; });
     h += done.map(function(c){ return '<div class="okbox" role="status" data-no-translate><b>' + contractName(c) + '</b> ' + declaredText(c) + '</div>'; }).join('');
@@ -1264,7 +1264,7 @@ footer{max-width:1180px}
         location.hash = '#/renoncer'; return loadWithdrawals();
       }, function(e){
         b.disabled = false;
-        say(/délai/.test(e && e.message || '') ? L('Le délai de rétractation de ce contrat est terminé.', 'The cancellation period of this contract is over.') : L('Votre déclaration n’est pas partie. Réessayez, ou écrivez à dzoft.pro@outlook.com : cela a la même valeur.', 'Your declaration was not sent. Try again, or write to dzoft.pro@outlook.com: it has the same effect.'));
+        say(/délai/.test(e && e.message || '') ? L('Le délai de rétractation de ce contrat est terminé.', 'The cancellation period of this contract is over.') : L('Votre déclaration n’est pas partie. Réessayez, ou écrivez à contact@dzoft.com : cela a la même valeur.', 'Your declaration was not sent. Try again, or write to contact@dzoft.com: it has the same effect.'));
       });
     };
   };
@@ -1532,7 +1532,7 @@ footer{max-width:1180px}
     h += '<div class="qtop"><div class="qbrand"><div><img class="wordmark" src="../assets/dzoft-logo-light.svg" alt="DZOFT" width="164" height="36"><span>Roland Dzoagbe · sites web, applications et solutions numériques</span></div></div>' +
       '<div class="qmeta"><h3>DEVIS</h3><div><span>N°</span>' + esc(f.num || q.numero) + '</div>' + (f.date ? '<div><span>Date</span>' + day(isoDay(f.date)) + '</div>' : '') +
       (f.valid ? '<div><span>Valable jusqu’au</span>' + day(isoDay(f.valid)) + '</div>' : '') + '</div></div>';
-    h += '<div class="parties"><div class="party"><h4>Prestataire</h4><b>Roland Dzoagbe</b>, entrepreneur individuel<br>SIRET 104 838 727 00014<br>07 82 88 46 46 · dzoft.pro@outlook.com' + (f.myaddr ? '<br>' + esc(f.myaddr) : '') +
+    h += '<div class="parties"><div class="party"><h4>Prestataire</h4><b>Roland Dzoagbe</b>, entrepreneur individuel<br>SIRET 104 838 727 00014<br>07 82 88 46 46 · contact@dzoft.com' + (f.myaddr ? '<br>' + esc(f.myaddr) : '') +
       '</div><div class="party"><h4>Client</h4><b>' + esc(f.cname) + '</b>' + (f.corg ? '<br>' + esc(f.corg) : '') +
       (f.caddr ? '<br>' + esc(f.caddr) : '') + (f.ccontact ? '<br>' + esc(f.ccontact) : '') + '</div></div>';
     if (f.desc) h += '<h4>Le projet</h4><div class="desc">' + esc(f.desc) + '</div>';

@@ -8,8 +8,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 ## L'entreprise
 - **DZOFT** est le nom commercial de **Roland Dzoagbe, entrepreneur individuel** (micro-entreprise),
   93140 Bondy. SIREN 104 838 727, SIRET 104 838 727 00014. TVA non applicable, art. 293 B du CGI.
-- Contact public : dzoft.pro@outlook.com · 07 82 88 46 46 (WhatsApp), la même adresse partout (site, mentions, PDF) depuis le
-  13 déc. 2026 ; les CGV archivées 2026-10 et 2026-11 gardent l’ancienne. roland.dzoagbe@hotmail.com reste l’identifiant admin
+- Contact public : contact@dzoft.com · 07 82 88 46 46 (WhatsApp), la même adresse partout (site, mentions, CGV, PDF, carte, fiche de remise) depuis le
+  28 déc. 2026 (boîte Zimbra Starter offerte par OVH, créée et testée par Roland) ; avant, dzoft.pro@outlook.com (à garder ouverte : CGV archivées 2026-12, anciens
+  documents, contact des services de notification dans `owner-push`) ; les CGV archivées 2026-10 et 2026-11 gardent la leur. Jamais d’adresse personnelle dans un fichier
+  public, images et PDF compris (`tests/public-contact-address.test.cjs`). roland.dzoagbe@hotmail.com reste l’identifiant admin
   (second facteur indispensable), la boîte des boutons « Mon e-mail » et, tant que Roland n’a pas changé `SENDER_EMAIL` et
   l’expéditeur Brevo dans ses comptes, l’expéditeur des e-mails automatiques.
 - Offres (prix relevés le 13 déc. 2026, choix de Roland) : page de présentation dès 300 €, site vitrine dès 600 €, PWA dès 1 000 €,
@@ -585,7 +587,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
 ## En attente côté Roland
 - Domaine dzoft.com (acheté le 17 déc. 2026, seul ; dzoft.fr non pris) : restent côté Roland l’adresse dans Supabase Auth
   (Site URL + redirections, avant la mise en ligne), « Enforce HTTPS » dans GitHub, l’origine Google Drive, Search Console,
-  la boîte contact@dzoft.com (Zimbra Starter offert) et l’expéditeur Brevo sur le domaine (SPF/DKIM/DMARC dans la zone OVH).
+  et l’expéditeur Brevo sur le domaine (boîte contact@dzoft.com faite le 28 déc. 2026) (SPF/DKIM/DMARC dans la zone OVH).
 - Médiateur de la consommation (CM2C) : adhésion, puis compléter l'article 16 de `cgv.html`
   (nom, site et adresse du médiateur, actuellement « à compléter »).
 - Prospection locale : kit + liste de départ (Bondy : boulangeries, coiffeurs, plombiers,

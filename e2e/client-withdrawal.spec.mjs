@@ -49,7 +49,7 @@ test('Online withdrawal: too late, unreadable list, and no contract in the perio
  await page.locator('#wd-mail').fill('a@exemple.invalid');await page.locator('#wd-go').click();
  await expect(page.locator('#wd-msg')).toContainText('terminé');await expect(page.locator('#wd-go')).toBeEnabled();
  state.down=true;await page.reload({waitUntil:'domcontentloaded'});
- await expect(page.locator('#view')).toContainText('dzoft.pro@outlook.com');
+ await expect(page.locator('#view')).toContainText('contact@dzoft.com');
  state.down=false;state.items=[];await page.locator('#wd-retry').click();
  await expect(page.locator('#view')).toContainText('Aucun contrat');
  await page.goto('espace/index.html#/accueil');await expect(page.locator('#withdraw-card')).toHaveCount(0);
