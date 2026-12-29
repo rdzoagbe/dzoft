@@ -397,6 +397,11 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   window.addEventListener('focus', checkMfaExpiry);
   setInterval(checkMfaExpiry, 60000);
   var QID = new URLSearchParams(location.search).get('q'), QSHARED = false, remoteTimer = null, lastTotal = 0;
+  /* Explicit new-quote-from-brief flow (BK3 link): brief=1 without a quote
+     id starts fresh for that client — never restores an unrelated local
+     draft — and opens the calculator once the editor is ready. */
+  var BRIEF_NEW = !QID && new URLSearchParams(location.search).get('brief') === '1';
+  var BRIEF_CLIENT = BRIEF_NEW ? (new URLSearchParams(location.search).get('client') || '') : '';
   var quoteRow = null, quoteLocked = false; /* sent version lock (29 Dec 2026) */
   // A saved quote must finish loading before it can be edited; a signed quote is never repriced.
   var quoteLoaded = !QID, quoteAccepted = false;
@@ -1162,10 +1167,22 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if(new URLSearchParams(location.search).get('brief')==='1'&&!quoteAccepted&&briefQuote)briefQuote.open();
     }, function(){ $('sync').textContent = 'connexion expirée : reconnectez-vous'; });
   } else {
-    var saved = load();
+    var saved = BRIEF_NEW ? null : load();
     if (saved) apply(saved); else fresh();
     quoteLocked = !!(state.qw&&state.qw.lockedAt);
     applyLock();
+    if (BRIEF_NEW) {
+      if (BRIEF_CLIENT) sb.select('clients', 'select=*&id=eq.' + encodeURIComponent(BRIEF_CLIENT)).then(function(rows){
+        var c = rows && rows[0]; if (!c) return;
+        if (!$('c-name').value) $('c-name').value = c.nom || '';
+        if (!$('c-org').value) $('c-org').value = c.entreprise || '';
+        var addr = document.querySelector('[data-k="caddr"]');
+        if (addr && !addr.value) addr.value = c.adresse || '';
+        if (!$('c-contact').value) $('c-contact').value = c.email || c.contact || c.phone || '';
+        totals();
+      }).catch(function(){});
+      if (briefQuote) briefQuote.open();
+    }
   }
 
   [].forEach.call(document.querySelectorAll('[data-k]'), function(el){ el.addEventListener('input', totals); el.addEventListener('change', totals); });

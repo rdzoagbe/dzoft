@@ -281,6 +281,60 @@ function uploadClient(file,kind,variant){
  });
 }
 
+/* BK3 used-in tracking: append the use to the asset (device cache now,
+   brand_assets.used_in / brand_asset_uses after the held migrations).
+   Best effort: a failed tracking write never blocks the template draft. */
+function recordUse(client,assets,use){
+ var target=(assets||[]).filter(function(a){
+  return a&&a.kind==='logo'&&!a.archived_at&&
+   (!use.assetId||a.id===use.assetId||a.storage_path===use.assetId);})[0];
+ var list=(assets||[]).map(function(a){
+  if(!target||a!==target)return a;
+  var used=(a.used_in||[]).slice();
+  if(!used.some(function(u){return u&&u.label===use.label&&u.date===use.date;}))
+   used.push({kind:use.kind||'template',template:use.template||'',
+    label:use.label||'',date:use.date||new Date().toISOString()});
+  return Object.assign({},a,{used_in:used.slice(-100)});
+ });
+ var local=readLocal(client.id)||{kit:null,assets:[]};
+ local.assets=list;writeLocal(client.id,local);
+ var logo=target?list.filter(function(a){
+  return a.storage_path===target.storage_path;})[0]:null;
+ if(logo&&logo.id&&/^[0-9a-f-]{36}$/i.test(logo.id)&&sb()&&sb().update)
+  sb().update('brand_assets',logo.id,{used_in:logo.used_in}).catch(function(){return null;});
+ return Promise.resolve({assets:list});
+}
+
+/* BK3 bridge provenance: what the owner confirmed from which shop. Kept in
+   the device cache now and in brand_bridge_proposals once the held BK3
+   migration is applied; a missing table is a fallback, never a failure of
+   the kit save itself. */
+function recordBridgeProposal(client,provenance,kitId){
+ if(!client||!provenance||!(provenance.fields||[]).length)
+  return Promise.resolve({mode:'local'});
+ var entry={source:provenance.source||'yourloyalty',shopId:provenance.shopId||'',
+  shopName:provenance.shopName||'',fields:(provenance.fields||[]).slice(0,50),
+  date:provenance.date||new Date().toISOString(),status:'confirmed'};
+ var local=readLocal(client.id)||{kit:null,assets:[]};
+ local.bridgeProposals=(local.bridgeProposals||[]).concat([entry]).slice(-50);
+ writeLocal(client.id,local);
+ if(!sb()||!sb().insert)return Promise.resolve({mode:'local'});
+ var row={client_id:client.id,
+  kit_id:kitId&&/^[0-9a-f-]{36}$/i.test(kitId)?kitId:null,
+  shop_id:/^[0-9a-f-]{36}$/i.test(entry.shopId)?entry.shopId:null,
+  shop_name:String(entry.shopName).slice(0,200),
+  fields:entry.fields,applied_fields:entry.fields,
+  status:'confirmed',confirmed_at:entry.date};
+ return sb().insert('brand_bridge_proposals',row).then(function(){
+  return {mode:'db'};
+ },function(err){
+  if(P.isMissingSchema(err)||/brand_bridge_proposals/i.test(String((err&&err.message)||err)))
+   return {mode:'local'};
+  throw err;
+ });
+}
+
 global.DzoftBrandKitStore={loadOwner:loadOwner,saveOwner:saveOwner,uploadOwner:uploadOwner,restoreOwner:restoreOwner,
- loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal};
+ loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal,recordUse:recordUse,
+ recordBridgeProposal:recordBridgeProposal};
 })(window);

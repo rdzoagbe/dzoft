@@ -405,5 +405,5 @@ document.addEventListener('input',function(ev){
 document.addEventListener('dzoft:locale-change',function(){if(started)render();});
 try{if(global.RDsb&&global.RDsb.session&&global.RDsb.session())start();}catch(e){}
 global.DzoftYourloyalty={load:load,attentionItems:function(){return state.status==='ready'?attention(state.data.shops):[];},
- shops:function(){return state.status==='ready'?(state.data.shops||[]).map(function(s){return {id:s.id,name:s.name,owner_email:s.owner_email};}):[];},body:body,shopPage:shopPage,received:received,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
+ shops:function(){return state.status==='ready'?(state.data.shops||[]).map(function(s){return {id:s.id,name:s.name,owner_email:s.owner_email,slug:s.slug||'',brand_ink:s.brand_ink||'',brand_accent:s.brand_accent||'',logo_url:s.logo_url||'',address_line:s.address_line||'',opening_hours:s.opening_hours||''};}):[];},body:body,shopPage:shopPage,received:received,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
 })(window);
