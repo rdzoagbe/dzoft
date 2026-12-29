@@ -133,3 +133,6 @@ h1,h2{text-wrap:balance}
 .loyalty-cta p{margin:12px auto 0;font-size:13px}
 @media(max-width:1050px){.loyalty-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.loyalty-benefits{grid-template-columns:1fr;gap:18px}.loyalty-price{grid-template-columns:1fr;padding:26px 22px;gap:22px}.loyalty-amount b{font-size:36px}}
+
+/* Phone auto-fit (29 Dec 2026): no sideways scrolling, no focus zoom. */
+@media(max-width:760px){html,body{max-width:100%;overflow-x:clip}img,svg,video,iframe{max-width:100%}input,select,textarea{font-size:16px}}

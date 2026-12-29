@@ -1,0 +1,85 @@
+import {test,expect} from '@playwright/test';
+import {mount} from './client-fixture.mjs';
+
+// Phone auto-fit (29 Dec 2026): no page may scroll sideways at
+// 360/390/430px, installed-app mode included. Regression: the
+// Catalogue price table measured 767px on a 360px phone.
+const WIDTHS=[360,390,430];
+async function expectFits(page,width,label){
+ const m=await page.evaluate(()=>({
+  scroll:document.documentElement.scrollWidth,
+  client:document.documentElement.clientWidth}));
+ expect(m.scroll,label+' at '+width+'px extends beyond the viewport')
+  .toBeLessThanOrEqual(Math.max(m.client,width)+1);
+}
+const stub=`
+(function(){
+ const user={id:'owner-synthetic',email:'owner@example.invalid',app_metadata:{dzoft_owner:true},factors:[]};
+ const client={id:'fictional-client',nom:'Synthetic Test Customer',entreprise:'Example Ltd',email:'demo@example.invalid',contact:'demo@example.invalid',user_id:null};
+ const quote={id:'0f1e2d3c-4b5a-4697-8877-665544332211',numero:'D-SYNTHETIC-001',client_id:'fictional-client',
+  status:'accepté',shared:true,accepted_at:new Date().toISOString(),accepted_total:1500,total:1500,
+  invoices:[],steps:[],journal:[],care:{},env:{},data:{f:{},lines:[{l:'Application web installable',q:1,p:1500}]}};
+ window.RDsb={ADMIN:location.origin+'/admin/',PORTAL:location.origin+'/espace/',
+  session:()=>({access_token:'synthetic-test-only',user}),me:()=>Promise.resolve(user),
+  fromUrl:()=>null,aal:()=>'aal2',mfaFresh:()=>true,
+  mfa:{passkey:{supported:()=>false},challenge:()=>Promise.reject('disabled'),verify:()=>Promise.reject('disabled')},
+  select:async(table)=>{
+   if(table==='quotes')return [quote];
+   if(table==='clients')return [client];
+   if(table==='settings')return [{id:1,payment:{},price_tiers:[],price_blocks:[
+    {label:'Flyer recto',price:150,scope:'extra',words:['flyer'],description:'Flyer une face, fichier prêt à imprimer, livraison rapide.'},
+    {label:'Gestion des réseaux sociaux',price:300,unit:'mois',scope:'extra',words:['reseaux sociaux'],description:'Huit publications, quatre stories et un reel chaque mois.'},
+    {label:'Vidéo de présentation',price:450,scope:'extra',words:['video'],description:'Vidéo animée jusqu’à 30 secondes avec voix off.'}]}];
+   return [];},
+  rpc:async(name)=>name==='is_owner'?true:name==='owner_backup_status'?{last_backup_at:null,last_change_at:null}:null,
+  insert:()=>Promise.reject(Error('Read-only fixture')),
+  update:()=>Promise.reject(Error('Read-only fixture')),
+  remove:()=>Promise.reject(Error('Read-only fixture')),signOut:async()=>{}};
+})();`;
+async function syntheticOwner(page){
+ const ctx=page.context();
+ await ctx.route(url=>url.pathname.endsWith('/admin/sb.js'),
+  route=>route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:stub}));
+ await ctx.route('https://*.supabase.co/**',route=>route.abort('blockedbyclient'));
+ await ctx.route('**/admin/sw.js',route=>route.abort('blockedbyclient'));
+ // Installed-app mode, as on Oheneba's phone home screen.
+ await page.addInitScript(()=>{
+  const real=window.matchMedia.bind(window);
+  window.matchMedia=q=>q.includes('display-mode: standalone')
+   ?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}
+   :real(q);
+ });
+}
+for(const width of WIDTHS)test('Admin pages fit '+width+'px in installed-app mode',async({page},testInfo)=>{
+ test.skip(!testInfo.project.name.includes('mobile'),'Mobile-only fit check');
+ await syntheticOwner(page);
+ {
+  await page.setViewportSize({width,height:800});
+  for(const route of ['tableau-de-bord','clients','dossier/fictional-client','devis','projets','messages','comptabilite','marketing','yourloyalty','parametres','catalogue','corbeille']){
+   await page.goto('admin/#/'+route,{waitUntil:'domcontentloaded'});
+   await page.waitForTimeout(450);
+   await expectFits(page,width,'admin/'+route);
+  }
+  await page.goto('admin/devis.html',{waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(600);
+  await expectFits(page,width,'admin/devis editor');
+  await page.goto('admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',{waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(600);
+  await expectFits(page,width,'admin/suivi');
+ }
+});
+for(const width of WIDTHS)test('Client espace and public pages fit '+width+'px',async({page},testInfo)=>{
+ test.skip(!testInfo.project.name.includes('mobile'),'Mobile-only fit check');
+ await mount(page.context());
+ {
+  await page.setViewportSize({width,height:800});
+  await page.goto('espace/',{waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(700);
+  await expectFits(page,width,'espace');
+  for(const path of ['','devis.html','services.html','marketing.html','faq.html','realisations.html','en/','en/quote.html']){
+   await page.goto(path,{waitUntil:'domcontentloaded'});
+   await page.waitForTimeout(300);
+   await expectFits(page,width,'public/'+(path||'home'));
+  }
+ }
+});
