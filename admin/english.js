@@ -161,7 +161,7 @@ window.DzoftAdminEnglish={texts:{
 "Accepté ce mois":"Accepted this month","brouillon(s) à finaliser":"draft(s) to finish",
 "Prochaine action :":"Next action:","Aucun devis ne correspond":"No quote matches",
 "Essayez un autre statut ou une autre recherche.":"Try another status or search.",
-"Envoyé":"Sent","Vu":"Seen","Accepté":"Accepted","Refusé":"Declined","Expiré":"Expired","Tous":"All",
+"Envoyé":"Sent","Vu":"Seen","Accepté":"Accepted","Refusé":"Declined","Expiré":"Expired","Tous":"All","Aperçu client en direct":"Live client preview","Client, brief et questions":"Client, brief and questions","version envoyée, verrouillée":"sent version, locked",
 },sentences:[
 ["Lié à {}","Linked to {}"],["Supplément de {}","Extra of {}"],
 ["Nouvelle demande de {} · {}","New request from {} · {}"],["Relancer {} (prévu le {})","Follow up with {} (planned for {})"],["{} messages de {}","{} messages from {}"],["{} message de {}","{} message from {}"],

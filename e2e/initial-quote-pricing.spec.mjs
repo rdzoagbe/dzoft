@@ -109,13 +109,14 @@ test('initial quote editor adds one base preset, included zero-euro scope and a 
  await expect(page.locator('#quote-estimator')).toBeHidden();
  await expect(page.locator('#lines tr.grp')).toHaveCount(3);
  await expect(page.locator('#t-ttc')).toContainText(/1\s?100,00/); // PWA package 1 000 € + 100 € extra
- await expect(page.locator('#lines tr:not(.grp)')).toHaveCount(6);
+ await expect(page.locator('#lines tr:not(.grp)')).toHaveCount(7); // preset parts + included accounts/connexion + paid gallery
  // Input values are not DOM text, so inspect the actual editable line model and computed totals.
  const lines=await page.locator('#lines tr:not(.grp)').evaluateAll(rows=>rows.map(row=>({
   label:row.querySelector('input.label')?.value,
   total:row.querySelector('.tot')?.textContent
  })));
  expect(lines.some(x=>x.label==='Connexion'&&x.total?.includes('0,00'))).toBe(true);
+ expect(lines.some(x=>x.label==='Comptes utilisateurs'&&x.total?.includes('0,00'))).toBe(true);
  expect(lines.some(x=>x.label==='Galerie photo'&&x.total?.includes('100,00'))).toBe(true);
  // Applying the same suggestion twice must not add another paid line.
  await page.locator('#b-estimate').click();
@@ -155,7 +156,7 @@ test('legacy quote with a one-line negotiated package price never gets a duplica
  // Paid extras are always unchecked until the owner explicitly opts in.
  await expect(page.locator('[data-qpc-select="catalogue-galerie-photo"]')).not.toBeChecked();
  await expect(page.locator('[data-qpc-total]')).toContainText('650,00');
- await page.locator('[data-qpc-select="catalogue-connexion"]').check();
+ await page.locator('[data-qpc-select="catalogue-galerie-photo"]').check();
  await expect(page.locator('[data-qpc-total]')).toContainText('750,00');
  await page.locator('[data-qpc-apply]').click();
  await expect(page.locator('#t-ttc')).toContainText('750,00');

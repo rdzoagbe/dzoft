@@ -85,6 +85,7 @@ test('send locks the version; revising duplicates to v2, history untouched',()=>
  assert.equal(data.qw.lockedAt,undefined,'original object not mutated');
  assert.ok(W.isLocked({status:'envoyé',sent_at:'2026-12-01',data:{}}),'legacy sent quote is locked v1');
  assert.ok(!W.isLocked({status:'brouillon',data:{}}));
+ assert.ok(!W.isLocked(launch),'accepted snapshot is frozen; editor edits stay possible as before');
  const v2=W.duplicateData(locked,{supersedesId:'q1',now:NOW});
  assert.equal(v2.qw.version,2);assert.equal(v2.qw.supersedes,'q1');
  assert.equal(v2.qw.lockedAt,undefined,'the copy starts unsent and editable');

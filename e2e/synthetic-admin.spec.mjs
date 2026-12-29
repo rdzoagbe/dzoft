@@ -875,6 +875,10 @@ test('« + Nouveau devis ou supplément » asks first: new project, or extra on 
  await page.locator('#sd-new-quote').click();
  await page.locator('#sd-new-quote-choice').click();
  await expect(page).toHaveURL(/#\/devis/);
+ // The three create entries open (brief / template / manual); cancelling creates nothing.
+ await expect(page.locator('#q-new-choice')).toBeVisible();
+ await page.locator('#q-new-choice button[value="cancel"]').click();
+ await expect(page.locator('#q-new-choice')).toBeHidden();
  // Extra: choose the project, then its calculator opens (nothing created yet).
  await page.goto('admin/?twoProjects=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const before=await page.evaluate(()=>(window.__syntheticCalls||[]).filter(c=>/create_priced|price_change|change_proposal/.test(c)).length);

@@ -41,7 +41,9 @@
     Legacy sent/shared quotes count as locked v1; revising means duplicating to v+1. */
  function isLocked(q){
   if(!q)return false;
-  if(q.accepted_at)return true;
+  /* Accepted: the signed snapshot is already frozen and the editor banner says edits
+     do not alter it (existing behaviour); the lock protects a sent, unsigned version. */
+  if(q.accepted_at||q.status==='accepté')return false;
   return !!(qw(q).lockedAt||q.sent_at||q.shared||q.status==='envoyé');
  }
  function amountOf(q){return Number(q&&(q.accepted_total!=null?q.accepted_total:q.total))||0;}
