@@ -285,8 +285,11 @@ function uploadClient(file,kind,variant){
    brand_assets.used_in / brand_asset_uses after the held migrations).
    Best effort: a failed tracking write never blocks the template draft. */
 function recordUse(client,assets,use){
+ var target=(assets||[]).filter(function(a){
+  return a&&a.kind==='logo'&&!a.archived_at&&
+   (!use.assetId||a.id===use.assetId||a.storage_path===use.assetId);})[0];
  var list=(assets||[]).map(function(a){
-  if(!a||a.kind!=='logo'||a.archived_at)return a;
+  if(!target||a!==target)return a;
   var used=(a.used_in||[]).slice();
   if(!used.some(function(u){return u&&u.label===use.label&&u.date===use.date;}))
    used.push({kind:use.kind||'template',template:use.template||'',
@@ -295,7 +298,8 @@ function recordUse(client,assets,use){
  });
  var local=readLocal(client.id)||{kit:null,assets:[]};
  local.assets=list;writeLocal(client.id,local);
- var logo=list.filter(function(a){return a.kind==='logo'&&!a.archived_at;})[0];
+ var logo=target?list.filter(function(a){
+  return a.storage_path===target.storage_path;})[0]:null;
  if(logo&&logo.id&&/^[0-9a-f-]{36}$/i.test(logo.id)&&sb()&&sb().update)
   sb().update('brand_assets',logo.id,{used_in:logo.used_in}).catch(function(){return null;});
  return Promise.resolve({assets:list});

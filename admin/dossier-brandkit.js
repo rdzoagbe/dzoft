@@ -350,26 +350,30 @@ function wireBrand(client){
    return (s.owner_email&&emails.indexOf(P.emailOf(s.owner_email))>=0)||
     (company&&P.fold(s.name)===company);})[0]||null;
   global.DzoftBrandKitBk3Ui.render(bk3Host,{
-   client:client,kit:readKitForm(client),assets:kitState.assets,shop:shop,
+   client:client,kit:function(){return readKitForm(client);},assets:kitState.assets,shop:shop,
    en:en,tr:tr,eur:eur,
    onSaveKit:function(kit,provenance){
-    return Store.saveOwner(client,kit,kitState.kitId).then(function(r){
-     kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;
+    var originKitId=kitState.kitId;
+    return Store.saveOwner(client,kit,originKitId).then(function(r){
+     if(kitState.clientId===client.id){
+      kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;}
      return r;});
    },
    onImportLogo:function(url,shopInfo){
+    var originKitId=kitState.kitId,originAssets=kitState.assets.slice();
+    var stillHere=function(){return kitState.clientId===client.id;};
     return global.fetch(url).then(function(r){
      if(!r.ok)throw new Error(tr('Logo YourLoyalty inaccessible.','YourLoyalty logo unreachable.'));
      return r.blob();
     }).then(function(blob){
      var ext=/svg/.test(blob.type)?'svg':/jpe?g/.test(blob.type)?'jpg':/webp/.test(blob.type)?'webp':'png';
      var file=new File([blob],'yourloyalty-logo.'+ext,{type:blob.type||'image/png'});
-     return Store.uploadOwner(client,file,'logo','principal',kitState.kitId,{
-      assets:kitState.assets,source:'yourloyalty',
+     return Store.uploadOwner(client,file,'logo','principal',originKitId,{
+      assets:originAssets,source:'yourloyalty',
       provenance:{source:'yourloyalty',shopId:shopInfo&&shopInfo.id||'',
        shopName:shopInfo&&shopInfo.name||'',date:new Date().toISOString()}
      }).then(function(up){
-      kitState.assets=up.assets||kitState.assets;kitState.mode=up.mode;});
+      if(stillHere()){kitState.assets=up.assets||kitState.assets;kitState.mode=up.mode;}});
     });
    },
    onRecordUse:function(use){

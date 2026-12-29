@@ -140,3 +140,17 @@ test('BK3 wiring: Marque tab, scripts, migration held, no auto-send',()=>{
  assert.match(migration,/create table if not exists public\.brand_bridge_proposals/);
  assert.match(migration,/enable row level security/);
 });
+
+test('negated template service is never reintroduced by the fallback',()=>{
+ const r=B.composePrompt('pas de flyer pour le moment',kit,client,assets);
+ assert.ok(!r.lines.some(l=>l.include&&l.id.startsWith('mkt.print.flyer')));
+ assert.equal(r.totals.once,0);
+});
+
+test('compound questions keep their unanswered parts',()=>{
+ const qs=B.filterQuestions([
+  'Quelles plateformes, qui fournit photos/vidéos, et qui valide les publications ?',
+  'Textes, logo et photos : déjà prêts ?'],kit,assets);
+ assert.ok(qs.some(q=>/Qui fournit photos/.test(q)));
+ assert.ok(!qs.some(q=>/Quelles plateformes/.test(q)));
+});

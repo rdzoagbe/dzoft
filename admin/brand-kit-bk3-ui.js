@@ -22,7 +22,8 @@ function render(host,ctx){
  if(state.clientId!==ctx.client.id)
   state={clientId:ctx.client.id,templateId:'flyer-recto',prompt:'',draft:null,msg:'',
    bridgeSelected:{},bridgeMsg:''};
- var proposal=ctx.shop?B.bridgeProposal(ctx.kit,ctx.client,ctx.assets,ctx.shop):null;
+ var freshKit=function(){return typeof ctx.kit==='function'?ctx.kit():ctx.kit;};
+ var proposal=ctx.shop?B.bridgeProposal(freshKit(),ctx.client,ctx.assets,ctx.shop):null;
  var draft=state.draft;
  var preview='';
  if(draft){
@@ -120,7 +121,7 @@ function render(host,ctx){
    state.msg=tr('Écrivez d’abord la demande.','Write the request first.');
    render(host,ctx);return;
   }
-  state.draft=B.composePrompt(state.prompt,ctx.kit,ctx.client,ctx.assets,
+  state.draft=B.composePrompt(state.prompt,freshKit(),ctx.client,ctx.assets,
    {templateId:B.detectTemplate(state.prompt)||state.templateId});
   state.msg=tr('Brouillon composé — rien n’est créé ni envoyé.','Draft composed — nothing created or sent.');
   if(ctx.onRecordUse&&state.draft.template)
@@ -149,7 +150,8 @@ function render(host,ctx){
    state.bridgeMsg=tr('Cochez au moins un champ à appliquer.','Tick at least one field to apply.');
    render(host,ctx);return;
   }
-  var result=B.applyBridgeToKit(ctx.kit,ctx.client,proposal,selected);
+  proposal=B.bridgeProposal(freshKit(),ctx.client,ctx.assets,ctx.shop);
+  var result=B.applyBridgeToKit(freshKit(),ctx.client,proposal,selected);
   var logoField=proposal.fields.filter(function(f){return f.key==='logo';})[0];
   var chain=Promise.resolve();
   if(result.applied.length&&ctx.onSaveKit)

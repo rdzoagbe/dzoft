@@ -183,14 +183,29 @@
     Oheneba writes the request, the kit supplies the rest. */
  function filterQuestions(questions,kit,assets){
   var a=kitAnswers(kit,assets);
-  return (questions||[]).filter(function(q){
+  var hasPhoto=currentAssets(assets,'photo').length>0;
+  var id=(normaliseKit(kit).identity)||{};
+  var hasText=!!(id.descriptionFr||id.services||id.baseline);
+  var out=[];
+  (questions||[]).forEach(function(q){
    var n=fold(q);
-   if(a.logo&&/logo.*(pret|fourni|fournir)|textes logo/.test(n))return false;
-   if(a.colours&&/couleurs.*(aimez|utiliser|marque)/.test(n))return false;
-   if(a.contact&&/quel contact|telephone.*figurer/.test(n))return false;
-   if(a.socials&&/quel compte|quelles plateformes/.test(n))return false;
-   return true;
+   /* Compound questions: keep the parts the kit does not answer. */
+   if(/quelles plateformes/.test(n)){
+    out.push(a.socials?'Qui fournit photos/vidéos, et qui valide les publications ?':q);
+    return;
+   }
+   if(/textes logo et photos/.test(n)){
+    if(a.logo&&hasPhoto&&hasText)return;
+    out.push('Textes et photos : déjà prêts ?'+(a.logo?' (logo du kit ✓)':''));
+    return;
+   }
+   if(a.logo&&/logo.*(pret|fourni|fournir)/.test(n))return;
+   if(a.colours&&/couleurs.*(aimez|utiliser|marque)/.test(n))return;
+   if(a.contact&&/quel contact|telephone.*figurer/.test(n))return;
+   if(a.socials&&/quel compte/.test(n))return;
+   out.push(q);
   });
+  return out;
  }
  function catalogueLine(id){
   var cat=deps().cat,item=cat&&cat.byId(id);
@@ -214,7 +229,9 @@
   }
   /* Template chosen but the analyser priced nothing (e.g. « story promo »):
      price the template's catalogue line, never an invented amount. */
-  if(template&&!lines.some(function(l){return l.include&&!l.surDevis;})){
+  var templateExcluded=analysis&&(analysis.excluded||[]).some(function(x){
+   return template&&x.id===template.catalogueId;});
+  if(template&&!templateExcluded&&!lines.some(function(l){return l.include&&!l.surDevis;})){
    var line=catalogueLine(template.catalogueId);
    if(line){lines=[line].concat(lines);
     totals=d.analyser&&d.analyser.totalsFor?d.analyser.totalsFor(lines):null;
