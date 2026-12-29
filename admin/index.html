@@ -729,7 +729,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div id="print"></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="sb.js?v=20261229-phase1"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="backup.js?v=20261223-wd&en=20261223"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
@@ -1917,7 +1917,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       var patch = { status: el.value };
       if (el.value === 'archivée' && l.status !== 'archivée') { patch.archived_at = new Date().toISOString(); patch.archive_previous_status = l.status; }
       else if (l.status === 'archivée' && el.value !== 'archivée') { patch.archived_at = null; patch.archive_previous_status = null; }
-      return sb.updateVersioned('leads', l.id, patch, l.row_version).then(function(){ toast('Statut : ' + el.value + '.'); loadAll(); }, fail);
+      return (sb.updateVersioned?sb.updateVersioned('leads', l.id, patch, l.row_version):sb.update('leads', l.id, patch)).then(function(){ toast('Statut : ' + el.value + '.'); loadAll(); }, fail);
     }
     if (el.dataset.a === 'next') return sb.update('leads', l.id, { next_at: el.value || null })
       .then(function(){ toast(el.value ? 'Relance notée pour le ' + day(el.value + 'T12:00:00') + '.' : 'Relance retirée.'); loadAll(); }, fail);
@@ -2261,7 +2261,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast(msg); }, function(){ prompt('Lien de l’espace client :', u); });
   };
   $('mc-save').onclick = function(){
-    var p = editing ? sb.updateVersioned('clients', editing.id, clientRow(), editing.row_version) : sb.insert('clients', clientRow());
+    var p = editing ? (sb.updateVersioned?sb.updateVersioned('clients', editing.id, clientRow(), editing.row_version):sb.update('clients', editing.id, clientRow())) : sb.insert('clients', clientRow());
     p.then(function(){ $('m-client').hidden = true; toast('Client enregistré.'); loadAll(); }, fail);
   };
   $('mc-del').onclick = function(){

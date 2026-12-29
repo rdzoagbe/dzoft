@@ -369,7 +369,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <p style="font-size:12.5px;color:#5d6f83;margin-top:10px">Après envoi, cette version se verrouille : toute révision passera par une nouvelle version, jamais par une modification en douce.</p>
 </dialog>
 
-<script src="sb.js?v=20261229-phase1"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
 <script src="../assets/brief-analyser.js?v=20261229"></script>
 <script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
@@ -1255,7 +1255,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       espace?'espace':channel,locked.qw.lockedAt);
     var row=Object.assign({},patch,{numero:locked.f.num||'',total:lastTotal});
     clearTimeout(remoteTimer);remotePending=null;
-    sb.updateVersioned('quotes',QID,row,quoteRowVersion).then(function(saved){
+    (sb.updateVersioned?sb.updateVersioned('quotes',QID,row,quoteRowVersion):sb.update('quotes',QID,row)).then(function(saved){
       if(saved&&saved.row_version!=null)quoteRowVersion=saved.row_version;
       if(!espace)return null;
       var leadId=quoteRow&&quoteRow.lead_id;

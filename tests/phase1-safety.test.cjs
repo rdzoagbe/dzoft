@@ -120,6 +120,7 @@ test('versioned writes are wired where safe, field autosaves stay plain',()=>{
  assert.match(devis,/version_conflict/,'stale editor tab is told, not overwritten');
  assert.match(suivi,/'shared' in row \|\| 'data' in row/,'suivi checks quote-defining writes only');
  assert.match(index,/updateVersioned\('clients', editing\.id, clientRow\(\), editing\.row_version\)/);
+ assert.match(index,/sb\.js\?v=20261226-nocode/,'cache-buster contract kept; updateVersioned is guarded');
  assert.match(index,/updateVersioned\('leads', l\.id, patch, l\.row_version\)/);
 });
 

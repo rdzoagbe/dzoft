@@ -490,7 +490,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <datalist id="iv-kinds"><option value="Facture d’acompte"><option value="Facture de solde"><option value="Facture intermédiaire"><option value="Facture suivi mensuel"><option value="Facture"></datalist>
 <datalist id="ev-providers"><option value="GitHub"><option value="GitHub Pages"><option value="OVH"><option value="Supabase (Paris)"><option value="Google Play Console"><option value="Apple App Store Connect"><option value="Formspree"><option value="Brevo"></datalist>
 
-<script src="sb.js?v=20261229-phase1"></script>
+<script src="sb.js?v=20261226-nocode"></script>
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
@@ -710,7 +710,8 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
        quick edits never spuriously conflict. */
     var defining = row && ('shared' in row || 'data' in row || 'status' in row || 'sent_at' in row);
     var write = defining && sb.updateVersioned ? sb.updateVersioned('quotes', QID, row, Q && Q.row_version) : sb.update('quotes', QID, row);
-    return write.then(function(saved){ if (saved && saved.row_version != null && Q) Q.row_version = saved.row_version; if (counted) { invoiceSavesInFlight--; invoicesLoaded = sentInvoices; } $('sync').textContent = 'enregistré ✓'; if (reload) load(); return true; }, function(e){ if (counted) invoiceSavesInFlight--; $('sync').textContent = 'non enregistré'; fail(e); return false; });
+    var savedRow = null;
+    return write.then(function(saved){ savedRow = saved; }).then(function(){ if (counted) { invoiceSavesInFlight--; invoicesLoaded = sentInvoices; } if (savedRow && savedRow.row_version != null && typeof Q !== 'undefined' && Q) Q.row_version = savedRow.row_version; $('sync').textContent = 'enregistré ✓'; if (reload) load(); return true; }, function(e){ if (counted) invoiceSavesInFlight--; $('sync').textContent = 'non enregistré'; fail(e); return false; });
   }
   // Private recipient used only to prepare a manual e-mail draft.
   function mailTo(){ return [C && C.email, C && C.contact].map(function(x){ return (x || '').trim(); }).filter(function(x){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); })[0] || ''; }
