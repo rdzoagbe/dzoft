@@ -59,16 +59,28 @@ function shopActions(s){
  if(s.plan==='suspended')return '<button type="button" class="btn line yl-act" data-yl="restore" data-id="'+esc(s.id)+'"'+(ui.sending?' disabled':'')+'>'+esc(tr('Rétablir','Restore'))+'</button>';
  return '<button type="button" class="btn line yl-act" data-yl="suspend" data-id="'+esc(s.id)+'" aria-expanded="'+(ui.open===s.id)+'">'+esc(tr('Suspendre…','Suspend…'))+'</button>';
 }
-function tile(n,fr,en,note){return '<div class="yl-tile"><strong>'+esc(n)+'</strong><span>'+esc(tr(fr,en))+'</span>'+(note?'<small>'+esc(note)+'</small>':'')+'</div>';}
+/* Every figure is a way in (29 Dec 2026, Roland: the cards looked clickable but were not):
+   on the console a button that filters the shops list and goes to it; on the dashboard card a link
+   to the console carrying the same filter. Native button/link = keyboard and touch for free. */
+var TILE_GO={shops:['all','Voir tous les commerces','See all the shops'],subscribed:['subscribed','Voir les commerces abonnés','See the subscribed shops'],
+ trial:['trial','Voir les commerces en essai','See the shops on trial'],revenue:['subscribed','Voir les abonnements en cours','See the current subscriptions'],
+ clients:['all','Voir les commerces et leurs clients','See the shops and their clients'],visits:['all','Voir les passages par commerce','See the visits per shop']};
+function tile(n,fr,en,note,key,link){
+ var go=TILE_GO[key],inner='<strong>'+esc(n)+'</strong><span>'+esc(tr(fr,en))+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
+ if(!go)return '<div class="yl-tile">'+inner+'</div>';
+ var label=esc(n+' '+tr(fr,en)+' — '+tr(go[1],go[2]));
+ return link?'<a class="yl-tile yl-tile-go" href="#/yourloyalty" data-yl-goto="'+go[0]+'" aria-label="'+label+'">'+inner+'</a>'
+  :'<button type="button" class="yl-tile yl-tile-go" data-yl="tile" data-id="'+go[0]+'" aria-label="'+label+'">'+inner+'</button>';
+}
 /* Money: yourloyalty sends cents, or nothing when it could not read the subscriptions. Never a guessed amount. */
 function euros(cents){
  if(typeof cents!=='number'||!isFinite(cents)||cents<0)return '—';
  return (cents/100).toLocaleString(adminEn()?'en-GB':'fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:cents%100?2:0,maximumFractionDigits:2});
 }
-function tiles(t){
- return '<div class="yl-tiles">'+tile(t.shops||0,'Commerces','Shops')+tile(t.subscribed||0,'Abonnés','Subscribed')+tile(t.trial||0,'En essai','On trial')
-  +tile(euros(t.monthly_cents),'Revenu mensuel','Monthly revenue',tr('Prix des abonnements en cours, pas les encaissements','Price of current subscriptions, not money received'))
-  +tile(t.clients||0,'Clients des commerces','Shops’ clients')+tile(t.visits_30d||0,'Passages sur 30 jours','Visits over 30 days')+'</div>';
+function tiles(t,link){
+ return '<div class="yl-tiles">'+tile(t.shops||0,'Commerces','Shops','', 'shops',link)+tile(t.subscribed||0,'Abonnés','Subscribed','', 'subscribed',link)+tile(t.trial||0,'En essai','On trial','', 'trial',link)
+  +tile(euros(t.monthly_cents),'Revenu mensuel','Monthly revenue',tr('Prix des abonnements en cours, pas les encaissements','Price of current subscriptions, not money received'),'revenue',link)
+  +tile(t.clients||0,'Clients des commerces','Shops’ clients','', 'clients',link)+tile(t.visits_30d||0,'Passages sur 30 jours','Visits over 30 days','', 'visits',link)+'</div>';
 }
 /* What deserves a look, worst first: a failed payment, a trial that ends within three days or has ended, a shop with clients and no visit for two weeks. */
 var DAY=86400000,QUIET_DAYS=14,TRIAL_SOON_DAYS=3;
@@ -139,7 +151,7 @@ function rows(shops){
 }
 function table(data){
  var th=function(fr,en){return '<th scope="col">'+esc(tr(fr,en))+'</th>';};
- return '<section class="yl-block" aria-labelledby="yl-shops-title"><div class="yl-block-head"><h3 id="yl-shops-title">'+esc(tr('Commerces','Shops'))+'</h3>'
+ return '<section class="yl-block" id="yl-shops" aria-labelledby="yl-shops-title"><div class="yl-block-head"><h3 id="yl-shops-title" tabindex="-1">'+esc(tr('Commerces','Shops'))+'</h3>'
   +'<div class="yl-filters" role="group" aria-label="'+esc(tr('Filtrer les commerces','Filter the shops'))+'">'+FILTERS.map(function(f){
    return '<button type="button" class="yl-chip" data-yl="filter" data-id="'+f[0]+'" aria-pressed="'+(ui.filter===f[0])+'">'+esc(tr(f[1],f[2]))+'</button>';}).join('')+'</div>'
   +'<label class="yl-search"><span class="sr-only">'+esc(tr('Chercher un commerce','Search for a shop'))+'</span><input type="search" id="yl-search" autocomplete="off" placeholder="'
@@ -152,9 +164,9 @@ function table(data){
 function body(data,now){
  var t=data.totals||{},events=data.events||[];
  var h=tiles(t);
- if(t.suspended)h+='<p class="yl-note">'+esc(t.suspended+tr(t.suspended>1?' commerces suspendus.':' commerce suspendu.',t.suspended>1?' shops suspended.':' shop suspended.'))+'</p>';
+ if(t.suspended)h+='<p class="yl-note"><button type="button" class="yl-note-go" data-yl="tile" data-id="suspended">'+esc(t.suspended+tr(t.suspended>1?' commerces suspendus.':' commerce suspendu.',t.suspended>1?' shops suspended.':' shop suspended.'))+'</button></p>';
  h+='<div class="yl-two">'+attentionList(data,now)+chart(data,now)+'</div>'+table(data);
- h+='<section class="yl-block" aria-labelledby="yl-journal-title"><h3 id="yl-journal-title">'+esc(tr('Journal','Journal'))+'</h3>';
+ h+='<section class="yl-block" id="yl-journal" aria-labelledby="yl-journal-title"><h3 id="yl-journal-title" tabindex="-1">'+esc(tr('Journal','Journal'))+'</h3>';
  if(!events.length)h+='<p class="yl-empty">'+esc(tr('Aucune ligne pour le moment.','No line yet.'))+'</p>';
  else h+='<ul class="yl-journal">'+events.map(function(e){
   return '<li><span>'+esc(day(e.created_at))+'</span> '+esc(action(e))+(e.shop_name?' · '+esc(e.shop_name):'')+'</li>';
@@ -214,7 +226,7 @@ function shopPage(s){
   +facts(tr('Abonnement','Subscription'),'yl-sub-title',[[tr('Offre','Plan'),'<span class="yl-plan yl-'+esc(String(s.plan).replace(/[^a-z]/g,''))+'">'+esc(plan(s))+'</span>',true],
    [tr('Situation','Standing'),standing(s)],[tr('Prix par mois','Price a month'),typeof s.monthly_cents==='number'?euros(s.monthly_cents):'—']])
   +payments(s)+'</div>';
- h+='<section class="yl-block" aria-labelledby="yl-journal-title"><h3 id="yl-journal-title">'+esc(tr('Journal du commerce','The shop’s journal'))+'</h3>';
+ h+='<section class="yl-block" id="yl-journal" aria-labelledby="yl-journal-title"><h3 id="yl-journal-title" tabindex="-1">'+esc(tr('Journal du commerce','The shop’s journal'))+'</h3>';
  if(!events.length)h+='<p class="yl-empty">'+esc(tr('Aucune ligne pour le moment.','No line yet.'))+'</p>';
  else h+='<ul class="yl-journal">'+events.map(function(e){return '<li><span>'+esc(day(e.created_at))+'</span> '+esc(action(e))+'</li>';}).join('')+'</ul>';
  return h+'</section><p class="yl-privacy">'+esc(tr('Les noms et les numéros des clients n’apparaissent jamais ici : ils restent chez chaque commerce.','Clients’ names and numbers never appear here: they stay with each shop.'))+'</p>';
@@ -222,7 +234,7 @@ function shopPage(s){
 /* The short card on the dashboard: the figures, how many things to look at, one way in. */
 function summary(data,now){
  var n=attention(data.shops,now).length;
- return tiles(data.totals||{})+'<p class="yl-look'+(n?' yl-look-on':'')+'">'+esc(n?n+tr(n>1?' choses à regarder.':' chose à regarder.',n>1?' things to look at.':' thing to look at.'):tr('Rien à signaler pour le moment.','Nothing to report right now.'))+'</p>';
+ return tiles(data.totals||{},true)+'<p class="yl-look'+(n?' yl-look-on':'')+'">'+esc(n?n+tr(n>1?' choses à regarder.':' chose à regarder.',n>1?' things to look at.':' thing to look at.'):tr('Rien à signaler pour le moment.','Nothing to report right now.'))+'</p>';
 }
 /* Why nothing can be shown, in plain words. */
 function problem(code){
@@ -261,11 +273,12 @@ function render(){
   p.innerHTML='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Aujourd’hui','Today'))+'</a> <span aria-hidden="true">›</span> yourloyalty</p>'
    +'<div class="yl-head"><div><h2 id="yl-title">yourloyalty</h2><p>'+esc(tr('Tous les commerces inscrits, leurs abonnements et le journal.','Every shop signed up, their subscriptions and the journal.'))
    +(line?' '+esc(line):'')+'</p></div><div class="yl-actions">'
+   +'<a class="btn main yl-dashboard-link" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir le dashboard YourLoyalty ↗','Open the YourLoyalty dashboard ↗'))+'</a>'
    +'<button type="button" class="btn line" data-yl="refresh"'+(busy?' disabled':'')+'>'+esc(tr('Actualiser','Refresh'))+'</button>'
-   +'<button type="button" class="btn line" data-yl="copy">'+esc(tr('Copier le lien d’inscription','Copy the sign-up link'))+'</button>'
-   +'<a class="btn line" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir l’espace commerçant','Open the shop dashboard'))+'</a></div></div>'
+   +'<button type="button" class="btn line" data-yl="copy">'+esc(tr('Copier le lien d’inscription','Copy the sign-up link'))+'</button></div></div>'
    +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
    +(state.status==='ready'?body(state.data):status());
+  if(pendingShops&&state.status==='ready'&&!shopInAddress()){pendingShops=false;goShops(ui.filter);}
  }
 }
 function renderShop(p){
@@ -345,7 +358,16 @@ function copyLink(){
  var done=function(ok){ui.notice=ok?tr('Lien d’inscription copié : ','Sign-up link copied: ')+SIGNUP:tr('Le lien d’inscription : ','The sign-up link: ')+SIGNUP;render();};
  try{global.navigator.clipboard.writeText(SIGNUP).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}
 }
+/* A figure takes you to the shops it counts: filter applied, list scrolled into view, heading focused for the keyboard. */
+var pendingShops=false;
+function goShops(filter){
+ ui.filter=filter||'all';ui.open='';render();
+ var t=document.getElementById('yl-shops-title');
+ if(t){t.scrollIntoView({block:'start'});try{t.focus({preventScroll:true});}catch(e){t.focus();}}
+}
 document.addEventListener('click',function(ev){
+ var g=ev.target.closest&&ev.target.closest('[data-yl-goto]');
+ if(g&&g.closest('#sd-yourloyalty')){ui.filter=g.getAttribute('data-yl-goto')||'all';ui.open='';pendingShops=true;return;} // the link itself opens the console; render() lands on the list
  var b=ev.target.closest&&ev.target.closest('[data-yl]');if(!b||!b.closest('#yl-console'))return;
  var what=b.getAttribute('data-yl'),id=b.getAttribute('data-id')||'';
  if(what==='refresh'){ui.notice='';load();loadShop();}
@@ -353,6 +375,7 @@ document.addEventListener('click',function(ev){
  else if(what==='trial'){ui.trial=!ui.trial;ui.open='';ui.error='';ui.notice='';render();if(ui.trial)try{page().querySelector('#yl-days').focus();}catch(e){}}
  else if(what==='close'){ui.open='';ui.trial=false;ui.error='';render();}
  else if(what==='copy')copyLink();
+ else if(what==='tile')goShops(id);
  else if(what==='filter'){ui.filter=id||'all';ui.open='';render();try{page().querySelector('.yl-chip[aria-pressed="true"]').focus();}catch(e){}} // the keyboard stays on the chosen filter
  else if(what==='restore'){
   var name=((state.data&&state.data.shops)||[]).concat(one.data?[one.data]:[]).filter(function(s){return s.id===id;}).map(function(s){return s.name;})[0]||'';

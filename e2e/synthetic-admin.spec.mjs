@@ -2275,8 +2275,9 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(card.locator('.yl-tile').nth(3)).toContainText(/29\s€/);
  await expect(card.locator('.yl-look')).toHaveText('1 chose à regarder.');
  await expect(card.locator('[data-yl]')).toHaveCount(0);
+ await expect(card.locator('a.yl-tile-go[data-yl-goto]')).toHaveCount(6);
  await expect(page.locator('#v-loyalty')).toBeHidden();
- await card.locator('a[href="#/yourloyalty"]').click();
+ await card.locator('a.btn.main[href="#/yourloyalty"]').click();
  // The console page: the dashboard is hidden and the Fidélité entry (added Phase 1) is the current one.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
@@ -2284,6 +2285,17 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(page.locator('#app .side a[data-route="yourloyalty"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
+ // Every figure card is clickable (29 Dec 2026): On trial filters the list and lands on it; Shops resets.
+ await expect(p.locator('button.yl-tile-go')).toHaveCount(6);
+ await p.locator('button.yl-tile-go[data-id="trial"]').click();
+ await expect(p.locator('#yl-rows>tr')).toHaveCount(1);await expect(p.locator('#yl-rows')).toContainText('Salon Inventé');
+ await expect(p.locator('[data-yl="filter"][data-id="trial"]')).toHaveAttribute('aria-pressed','true');
+ await expect(p.locator('#yl-shops-title')).toBeFocused();
+ await p.locator('button.yl-tile-go[data-id="subscribed"]').first().focus();
+ await page.keyboard.press('Enter');
+ await expect(p.locator('#yl-rows>tr')).toHaveCount(1);await expect(p.locator('#yl-rows')).toContainText('Barbier');
+ await p.locator('button.yl-tile-go[data-id="all"]').first().click();
+ await expect(p.locator('#yl-rows>tr')).toHaveCount(3);
  // To look at: the invented shop with one client and no visit is not listed (no visit date); the trial far away is not either.
  await expect(p.locator('.yl-watch li')).toHaveCount(1);
  await expect(p.locator('.yl-watch li')).toContainText('Aucun passage depuis');
@@ -2302,8 +2314,13 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(rows.nth(2)).not.toContainText('Invalid Date');
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
  if(mobile)await fits();
- // The yourloyalty link opens in the same tab (Roland's request).
- await expect(p.locator('a[href="https://fidelite.dzoft.com/dashboard"]')).not.toHaveAttribute('target','_blank');
+ // The yourloyalty link opens in the same tab (Roland's request): one clear, prominent link, first in the panel header.
+ const dashLink=p.locator('.yl-head a[href="https://fidelite.dzoft.com/dashboard"]');
+ await expect(dashLink).toHaveCount(1);
+ await expect(dashLink).toHaveText('Ouvrir le dashboard YourLoyalty ↗');
+ await expect(dashLink).toHaveClass(/btn main/);
+ await expect(p.locator('.yl-actions > *').first()).toHaveText('Ouvrir le dashboard YourLoyalty ↗');
+ await expect(dashLink).not.toHaveAttribute('target','_blank');
  const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
  expect(await calls('summary')).toBe(1);
  // Filter and search work in the page: nothing more is asked of the server, and the search box keeps the cursor.
@@ -2359,8 +2376,10 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(rows.first()).toContainText('Subscribed, next payment on 1 Jan 2027');
  await expect(rows.first().locator('[data-yl="suspend"]')).toHaveText('Suspend…');
  await expect(p.locator('.yl-watch a.yl-mail')).toHaveText('Write to the owner');
- await expect(card.locator('a[href="#/yourloyalty"]')).toHaveText('Manage the shops');
+ await expect(card.locator('a.btn.main[href="#/yourloyalty"]')).toHaveText('Manage the shops');
+ await expect(p.locator('.yl-head a[href="https://fidelite.dzoft.com/dashboard"]')).toHaveText('Open the YourLoyalty dashboard ↗');
  // The breadcrumb goes back to the dashboard.
+ await expect(p.locator('.yl-crumb a').first()).toHaveAttribute('href','#/tableau-de-bord');
  await p.locator('.yl-crumb a').click();
  await expect(page.locator('#v-dash')).toBeVisible();await expect(page.locator('#v-loyalty')).toBeHidden();
  // Opened straight at its address, and reloaded: still the console. Revenue not known = a dash, never a figure.
