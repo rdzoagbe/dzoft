@@ -55,6 +55,8 @@ test('one Créer entry in admin header and dossier, linking existing flows only'
  /* Creates/saves/sends nothing itself. */
  assert.doesNotMatch(js,/\.insert\(|\.update\(|\.rpc\(|fetch\(/);
  assert.match(js,/tr\('Créer','Create'\)/);
+ assert.match(js,/window\.addEventListener\('dzoft:dossier-rendered'/); // dispatched on window, not document
+ assert.match(read('admin/create-menu.css'),/dzoft-installed-mobile #app \.top \.in>\.dz-create-admin\{display:block!important/);
  const css=read('admin/create-menu.css');
  assert.match(css,/min-height:48px/); // touch targets
  assert.match(css,/100vw - 24px/); // menu fits a phone
@@ -96,6 +98,8 @@ test('Argent KPI tiles are buttons that filter or scroll',()=>{
  assert.match(html,/id="finance-book"/);
  assert.match(html,/financeFilter==='remaining'&&d&&d\.remaining>0\.005/);
  assert.match(html,/No project matches this filter|Aucun projet ne correspond/);
+ assert.match(html,/financeScrollTarget=financeFilter==='received'/);
+ assert.doesNotMatch(html,/setTimeout\(function\(\)\{var t=document\.getElementById\(targetId\)/); // no fixed-delay scroll
  const css=read('admin/simplified-ui.css');
  assert.match(css,/button\.finance-kpi\[aria-pressed="true"\]/);
  assert.match(css,/\.finance-line\[hidden\]\{display:none\}/);

@@ -650,8 +650,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 
         <h3 class="settings-group" id="settings-group-equipe" tabindex="-1" data-fr="Équipe" data-en="Team">Équipe</h3>
         <div class="settings-fold settings-link-card">
-          <p data-fr="L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé." data-en="A second person’s access is prepared from Today (Team preview, on this device): invite by e-mail, role and scope chosen before sending, never a shared password.">L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé.</p>
-          <a class="btn sm line" href="#/tableau-de-bord" data-fr="Ouvrir Aujourd’hui" data-en="Open Today">Ouvrir Aujourd’hui</a>
+          <p data-fr="L’accès d’une deuxième personne se prépare dans l’aperçu Équipe (sur cet appareil seulement, rien n’est envoyé ni enregistré dans la base) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé. L’aperçu est éteint par défaut." data-en="A second person’s access is prepared in the Team preview (this device only, nothing is sent or saved to the database): invite by e-mail, role and scope chosen before sending, never a shared password. The preview is off by default.">L’accès d’une deuxième personne se prépare dans l’aperçu Équipe (sur cet appareil seulement, rien n’est envoyé ni enregistré dans la base) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé. L’aperçu est éteint par défaut.</p>
+          <a class="btn sm line" href="?collab=1#/tableau-de-bord" data-fr="Activer l’aperçu Équipe sur cet appareil" data-en="Enable the Team preview on this device">Activer l’aperçu Équipe sur cet appareil</a>
         </div>
 
         <h3 class="settings-group" id="settings-group-sauvegarde" tabindex="-1" data-fr="Sauvegarde" data-en="Backup">Sauvegarde</h3>
@@ -1209,14 +1209,14 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     a.href=URL.createObjectURL(blob);a.download='livre-des-recettes-'+bookYear+'.csv';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   }
-  var financeFilter='all';
+  var financeFilter='all',financeScrollTarget='';
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-finance-filter]');if(!b)return;
     financeFilter=b.dataset.financeFilter;
+    /* Scroll to the detail the tile names once this render completes
+       (renderFinance consumes financeScrollTarget; no fixed delay). */
+    financeScrollTarget=financeFilter==='received'?'finance-book-title':'finance-balances';
     renderFinance();
-    /* Scroll to the detail the tile names, once the re-render lands. */
-    var targetId=financeFilter==='received'?'finance-book-title':'finance-balances';
-    setTimeout(function(){var t=document.getElementById(targetId);if(t)t.scrollIntoView({block:'start'});},450);
   });
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='finance-book-year'){bookYear=e.target.value;renderFinance();}});
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='finance-book-csv')bookCsv();});
@@ -1260,6 +1260,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
          (d?'<div class="finance-numbers"><strong>'+eur(d.received)+'</strong><small>'+(en?'received':'reçu')+'</small></div><div class="finance-numbers"><strong>'+eur(d.remaining)+'</strong><small>'+(en?'remaining':'restant')+'</small></div>':'<p>'+(en?'Unavailable':'Indisponible')+'</p>')+
          '<a class="btn sm main" href="suivi.html?q='+encodeURIComponent(q.id)+'#billing">'+(en?'Open the project':'Ouvrir le projet')+'</a></article>';
       }).join('')+'</div>'+(rows.some(function(item){var d=item.summary;return financeFilter==='remaining'?d&&d.remaining>0.005:financeFilter==='pending'?(d&&d.payment_statuses||[]).some(function(c){return c.status==='pending'||c.status==='sent_by_client';}):true;})?'':'<p class="empty">'+(en?'No project matches this filter.':'Aucun projet ne correspond à ce filtre.')+'</p>');
+      if(financeScrollTarget){var target=document.getElementById(financeScrollTarget);financeScrollTarget='';if(target)target.scrollIntoView({block:'start'});}
     }).catch(function(){if(current===financeGeneration)box.innerHTML='<div class="empty">Paiements indisponibles pour le moment.</div>';});
   }
 

@@ -16,3 +16,8 @@
  .dz-create-admin .dz-create-btn{min-height:40px;padding:8px 13px}
  .dz-create-menu{right:-4px}
 }
+/* Installed mobile app: the header hides everything except the ☰ menu;
+   « Créer » stays visible next to it. */
+@media(max-width:980px){
+ body.dzoft-admin.dzoft-installed-mobile #app .top .in>.dz-create-admin{display:block!important;margin-right:10px}
+}

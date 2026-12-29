@@ -108,7 +108,7 @@ function dossierMenu(){
  actions.insertBefore(m,actions.firstChild);
  menus.push(m);
 }
-document.addEventListener('dzoft:dossier-rendered',dossierMenu);
+window.addEventListener('dzoft:dossier-rendered',dossierMenu); // dossier-brandkit dispatches on window
 dossierMenu();
 document.addEventListener('pointerdown',function(e){
  menus.forEach(function(m){if(m.open&&!m.contains(e.target))m.open=false;});

@@ -61,8 +61,8 @@ window.DzoftAdminEnglish={texts:{
 "Argent":"Accounts","Compte":"Account","Entreprise":"Business","Prix":"Prices","Équipe":"Team","Sauvegarde":"Backup","Groupes de réglages":"Settings groups",
 "Vos tarifs vivent dans le Catalogue : une seule source de prix pour les devis, le calculateur et Marketing.":"Your prices live in the Catalogue: one price source for quotes, the calculator and Marketing.",
 "Ouvrir le Catalogue et les tarifs":"Open the Catalogue & prices",
-"L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé.":"A second person’s access is prepared from Today (Team preview, on this device): invite by e-mail, role and scope chosen before sending, never a shared password.",
-"Ouvrir Aujourd’hui":"Open Today",
+"L’accès d’une deuxième personne se prépare dans l’aperçu Équipe (sur cet appareil seulement, rien n’est envoyé ni enregistré dans la base) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé. L’aperçu est éteint par défaut.":"A second person’s access is prepared in the Team preview (this device only, nothing is sent or saved to the database): invite by e-mail, role and scope chosen before sending, never a shared password. The preview is off by default.",
+"Activer l’aperçu Équipe sur cet appareil":"Enable the Team preview on this device",
 /* requests */
 "nouvelle":"new","contactée":"contacted","devis envoyé":"quote sent","gagnée":"won","perdue":"lost","archivée":"archived","traitée":"handled","brouillon":"draft","envoyé":"sent","accepté":"accepted","refusé":"declined",
 "Aucune demande pour le moment. Les demandes envoyées depuis votre site arrivent ici automatiquement.":"No request yet. Requests sent from your website arrive here automatically.",
