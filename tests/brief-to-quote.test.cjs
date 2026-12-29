@@ -78,7 +78,7 @@ test('dedupe: preset + pack + keyword can never double-charge; flyer recto XOR r
 test('monthly is always separate: never in the total, never in the deposit',()=>{
  const only=A.analyse('Je veux la gestion des réseaux sociaux, des publications régulières chaque mois.');
  assert.equal(only.totals.once,0);assert.equal(only.totals.monthly,300);assert.equal(only.totals.deposit,0);
- assert.match(only.payment,/mensuel uniquement/);
+ assert.match(only.payment,/mensuel uniquement/i);
  const mixed=A.totalsFor([
   {id:'x',qty:1,price:400,low:400,high:400,unit:'forfait',include:true},
   {id:'y',qty:1,price:300,low:300,high:300,unit:'mois',include:true}]);
@@ -156,4 +156,20 @@ test('catalogue page: label and unit editable, stable id kept',()=>{
  assert.match(src,/data-block-label/);assert.match(src,/data-block-unit/);assert.match(src,/data-new-block-unit/);
  assert.match(src,/mergeOverrides\(stored\)/,'seeded from the versioned catalogue');
  assert.match(src,/Object\.assign\(\{\},bl,\{/,'saving keeps the stable id');
+});
+
+test('review fixes: clause guards, overrides, explicit pack, priced sur-devis, English questions',()=>{
+ const a=A.analyse("J'ai déjà un logo, je veux un site vitrine.");
+ assert.ok(a.totals.once>0,'site priced despite provided logo');
+ const b=A.analyse('Je veux un site vitrine, le paiement en ligne viendra plus tard.');
+ assert.ok(b.lines.some(l=>l.id.indexOf('base.site')===0&&l.include),'site kept, payment deferred');
+ const flyer=A.analyse('Je veux un flyer recto.',{overrides:{'mkt.print.flyer-recto':{price:175}}});
+ assert.equal(flyer.totals.once,175,'owner override reconciles component lines');
+ const pack=A.analyse('Je veux un pack lancement.');
+ assert.ok(pack.lines.some(l=>l.id==='mkt.pack.lancement'&&l.include));assert.equal(pack.totals.once,890);
+ const monthlyPack=A.analyse('Je veux le marketing mensuel tout-en-un.');
+ assert.ok(monthlyPack.totals.monthly>0,'monthly pack priced monthly');
+ assert.equal(A.totalsFor([{id:'photo',qty:1,price:1000,low:1000,high:1000,unit:'forfait',include:true,surDevis:true}]).once,1000);
+ const en=A.questionsText(A.analyse('I want a showcase website.'),'en','');
+ assert.doesNotMatch(en,/Combien de pages/);assert.match(en,/How many pages/);
 });

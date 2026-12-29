@@ -115,8 +115,8 @@ function attach(root,options){
   return true;
  }
  function openReview(){
-  var t=totals(),included=lines.filter(function(l){return l.include&&!l.surDevis;});
-  var surDevis=lines.filter(function(l){return l.surDevis;});
+  var t=totals(),included=lines.filter(function(l){return l.include&&(!l.surDevis||Number(l.price)>0);});
+  var surDevis=lines.filter(function(l){return l.surDevis&&!(l.include&&Number(l.price)>0);});
   $('[data-bq-review-body]').innerHTML='<ul class="bq-checks">'+
    '<li>'+included.length+' '+esc(tr('ligne(s) incluse(s), total client fixe : ','included line(s), fixed client total: '))+eur(t.once)+
    (t.monthly?esc(tr(', plus ',' , plus '))+eur(t.monthly)+esc(tr(' / mois en mensuel séparé.', ' / month as separate monthly.')):esc(tr(', sans mensuel.',', no monthly.')))+'</li>'+

@@ -23,28 +23,33 @@
  var NEG_BEFORE=/\b(pas de|pas d|sans|aucun|aucune|non|jamais|no|not|without|never)\b[^,;]{0,40}$/;
  var DEFER=/\b(pas pour le lancement|pas tout de suite|plus tard|un jour|dans un second temps|not for the launch|not yet|later|one day|maybe later)\b/;
  var HAVE=/\b(j ai deja|nous avons deja|on a deja|deja un|deja une|existe deja|already have|already has|we have the|nous avons le|nous avons la)\b/;
- function matchState(sentenceNorm,matchIndex){
-  var before=sentenceNorm.slice(0,matchIndex);
-  if(DEFER.test(sentenceNorm))return 'deferred';
-  if(HAVE.test(sentenceNorm))return 'provided';
+ function matchState(clauseNorm,matchIndex){
+  var before=clauseNorm.slice(0,matchIndex);
+  if(DEFER.test(clauseNorm))return 'deferred';
+  if(HAVE.test(clauseNorm))return 'provided';
   if(NEG_BEFORE.test(before))return 'negated';
   return 'wanted';
  }
+ function clauses(sentence){
+  /* Clause boundaries are read on the raw sentence: normalize() drops commas. */
+  return sentence.split(/[,;]|\b(?:mais|but)\b/i).map(function(c){return c.trim();}).filter(Boolean);
+ }
  function findMatches(text){
-  var found={}; // id -> {item, evidence, state, sentence}
+  var found={};
   sentences(text).forEach(function(sentence){
-   var norm=' '+normalize(sentence)+' ';
-   C.ITEMS.forEach(function(item){
-    (item.words||[]).forEach(function(word){
-     var w=normalize(word.replace(/\*$/,''));
-     if(w.length<3)return;
-     var stem=/\*$/.test(word),needle=' '+w+(stem?'':' '),at=norm.indexOf(needle);
-     if(at<0)return;
-     var state=matchState(norm,at);
-     var prev=found[item.id];
-     /* A wanted mention wins over a negated/deferred one; the first evidence is kept. */
-     if(!prev||(prev.state!=='wanted'&&state==='wanted'))
-      found[item.id]={item:item,evidence:sentence.replace(/\s+/g,' ').slice(0,240),state:state};
+   clauses(sentence).forEach(function(clause){
+    var norm=' '+normalize(clause)+' ';
+    C.ITEMS.forEach(function(item){
+     (item.words||[]).forEach(function(word){
+      var w=normalize(word.replace(/\*$/,''));
+      if(w.length<3)return;
+      var stem=/\*$/.test(word),needle=' '+w+(stem?'':' '),at=norm.indexOf(needle);
+      if(at<0)return;
+      var state=matchState(norm,at);
+      var prev=found[item.id];
+      if(!prev||(prev.state!=='wanted'&&state==='wanted'))
+       found[item.id]={item:item,evidence:sentence.replace(/\s+/g,' ').slice(0,240),state:state};
+     });
     });
    });
   });
@@ -60,8 +65,13 @@
    absorbedBy:opts.absorbedBy||null,tag:opts.tag||''};
  }
  function partLines(item,evidence,overrides){
-  return (item.parts||[]).map(function(p,i){
-   return {id:item.id+'.part'+(i+1),label:p[0],desc:p[1],qty:1,price:p[2],low:p[2],high:p[2],
+  var parts=item.parts||[],sum=parts.reduce(function(n,p){return n+p[2];},0);
+  var effective=C.priceOf(item.id,overrides);
+  var scale=sum&&effective!=null?effective/sum:1,allocated=0;
+  return parts.map(function(p,i){
+   var price=i===parts.length-1?Math.round((effective-allocated)*100)/100:Math.round(p[2]*scale*100)/100;
+   allocated+=price;
+   return {id:item.id+'.part'+(i+1),label:p[0],desc:p[1],qty:1,price:price,low:price,high:price,
     unit:'forfait',include:true,evidence:evidence||'',confidence:'high',steps:[],family:item.family,
     surDevis:false,proposed:false,absorbedBy:null,tag:item.fr};
   });
@@ -95,7 +105,7 @@
  function totalsFor(lines){
   var once=0,low=0,high=0,monthly=0;
   (lines||[]).forEach(function(l){
-   if(!l.include||l.surDevis)return;
+   if(!l.include||(l.surDevis&&!(Number(l.price)>0)))return;
    var q=Number(l.qty)||0;
    if(l.unit==='mois'){monthly+=q*(Number(l.price)||0);return;}
    once+=q*(Number(l.price)||0);low+=q*(Number(l.low!=null?l.low:l.price)||0);high+=q*(Number(l.high!=null?l.high:l.price)||0);
@@ -233,13 +243,13 @@
   /* Packs: proposed when at least three components are wanted (launch pack also on
      logo + flyer + Google), absorbing them — never pack + components together. */
   var wantedIds=Object.keys(wanted);
-  ['mkt.pack.lancement','mkt.pack.identite','mkt.pack.print','mkt.pack.social-start','mkt.pack.video','mkt.pack.fidelite']
+  ['mkt.pack.lancement','mkt.pack.identite','mkt.pack.print','mkt.pack.social-start','mkt.pack.video','mkt.pack.fidelite','mkt.pack.mensuel']
    .forEach(function(packId){
     var pack=C.byId(packId);
     var present=pack.absorbs.filter(function(cid){return wantedIds.indexOf(cid)>=0;});
     var launchCore=packId==='mkt.pack.lancement'&&has('mkt.identite.logo')&&has('mkt.seo.google-business')&&
      (has('mkt.print.flyer-recto-verso')||has('mkt.print.flyer-recto'));
-    if(present.length>=3||launchCore){
+    if(present.length>=3||launchCore||has(packId)){
      if(!lines.some(function(l){return l.id===packId;}))push(pack,{tag:'Pack — composants absorbés',confidence:'medium'});
     }
    });
@@ -285,15 +295,56 @@
    lines.filter(function(l){return l.surDevis;}).length*8));
   var totals=totalsFor(lines);
   return {types:types,type:types.join(' + ')||'À préciser',lines:lines,excluded:excluded,
-   unmatched:unmatched,questions:questions.slice(0,8),exclusions:excl,confidence:confidence,
+   unmatched:unmatched,questions:questions.slice(0,8),questionsEn:questions.slice(0,8).map(function(q){return QUESTION_EN[q]||q;}),exclusions:excl,confidence:confidence,
    vague:vague,totals:totals,seconds:seconds,
    payment:paymentTerms(totals,{social:lines.some(function(l){return l.id==='mkt.social.gestion'&&l.include;})})};
  }
+ var QUESTION_EN={
+  "Quels textes, horaires et tarifs doivent figurer sur la page ?":"What text, opening hours and prices should appear on the page?",
+  "Combien de pages, et les textes/photos sont-ils déjà prêts ?":"How many pages, and are the text/photos already ready?",
+  "Avez-vous déjà un nom de domaine et un hébergement ?":"Do you already have a domain name and hosting?",
+  "Qui utilisera l’application, et pour faire quoi en priorité ?":"Who will use the app, and for what first?",
+  "Android, iPhone, ou les deux ?":"Android, iPhone, or both?",
+  "Quelle date de lancement visez-vous, et est-elle ferme ?":"What launch date are you aiming for, and is it firm?",
+  "Un seul agenda, ou un agenda par personne ?":"One calendar, or one per person?",
+  "Un seul agenda pour l’activité, ou un agenda par employé ?":"One calendar for the business, or one per employee?",
+  "Quelles sont les règles d’annulation ?":"What are the cancellation rules?",
+  "Quels textes et photos fournissez-vous, et lesquels faut-il produire ?":"Which text and photos will you supply, and which need producing?",
+  "Que vendez-vous en ligne, et la livraison est-elle prévue ?":"What will you sell online, and is delivery planned?",
+  "Connexion par e-mail, téléphone, ou boutons Apple / Google ?":"Sign-in by e-mail, phone, or Apple / Google buttons?",
+  "Quelles notifications, et à quel moment ?":"Which notifications, and when?",
+  "Combien de temps avant le rendez-vous le rappel doit-il partir ?":"How long before the appointment should the reminder go out?",
+  "Qui d’autre doit avoir accès à la gestion ?":"Who else needs management access?",
+  "Le montant est-il fixe ou un pourcentage ? Que se passe-t-il en cas d’annulation ?":"Is the amount fixed or a percentage? What happens on cancellation?",
+  "Quelle durée, et où la vidéo sera-t-elle diffusée ?":"What length, and where will the video be shown?",
+  "Textes, logo et photos : déjà prêts ?":"Text, logo and photos: already ready?",
+  "Combien d’images ou de rushes, et quelle durée finale ?":"How many images or rushes, and what final length?",
+  "Pouvez-vous fournir photos, plans ou dimensions du produit ?":"Can you supply product photos, plans or dimensions?",
+  "Quel niveau de réalisme attendez-vous ?":"What level of realism do you expect?",
+  "La durée est-elle ferme, et qui valide le script ?":"Is the length firm, and who approves the script?",
+  "Où aura lieu le tournage, et qui sera filmé (autorisations d’image) ?":"Where will filming take place, and who will be filmed (image releases)?",
+  "Voix femme ou homme, quel ton ? Le texte est-il déjà écrit ?":"Female or male voice, what tone? Is the script already written?",
+  "Quel est l’objectif principal, et pour quelle échéance ?":"What is the main goal, and by when?",
+  "Le nom exact est-il définitif ? Quelles couleurs aimez-vous ou détestez-vous ?":"Is the exact name final? Which colours do you like or dislike?",
+  "Quel format, combien d’exemplaires imprimés, et qui distribue ?":"What format, how many printed copies, and who distributes them?",
+  "Combien de plats ou produits, et les photos sont-elles prêtes ?":"How many dishes or products, and are the photos ready?",
+  "Quelles plateformes, qui fournit photos/vidéos, et qui valide les publications ?":"Which platforms, who supplies photos/videos, and who approves posts?",
+  "Les comptes existent-ils déjà, et avez-vous les accès ?":"Do the accounts already exist, and do you have access?",
+  "Adresse et horaires définitifs ? La fiche existe-t-elle déjà ?":"Final address and hours? Does the listing already exist?",
+  "Quelle récompense fidélité (ex. 8 achats = 1 produit offert) ?":"What loyalty reward (e.g. 8 purchases = 1 free product)?",
+  'Quelle durée exacte pour la vidéo 3D (30, 45, 60 secondes…) ?':'What exact length for the 3D video (30, 45, 60 seconds…)?',
+  'Durée au-delà de 90 secondes : quel est le contenu exact, minute par minute ?':'Length beyond 90 seconds: what is the exact content, minute by minute?',
+  'Quelle durée pour la vidéo (30, 60, 90 secondes) ?':'What length for the video (30, 60, 90 seconds)?',
+  'Quantité imprimée : l’impression est exclue (fichier prêt à imprimer fourni) — faut-il estimer le coût imprimeur séparément ?':'Printed quantity: printing is excluded (print-ready file supplied) — should the printer cost be estimated separately?',
+  'Gestion impression (+15 %) : quel est le coût d’impression estimé chez l’imprimeur ?':'Print management (+15%): what is the estimated printer cost?',
+  'Quelle est la date exacte visée, et est-elle ferme ?':'What is the exact target date, and is it firm?',
+  'Le brief est vague : quel est le livrable principal (site, application, vidéo, marketing) ?':'The brief is vague: what is the main deliverable (website, app, video, marketing)?'};
  function questionsText(result,lang,client){
   var en=lang==='en';
+  var qs=en?(result.questionsEn&&result.questionsEn.length?result.questionsEn:result.questions.map(function(q){return QUESTION_EN[q]||q;})):result.questions;
   var head=en?'Hello'+(client?' '+client:'')+',\n\nTo prepare an accurate quote, I need a few details:\n\n'
              :'Bonjour'+(client?' '+client:'')+',\n\nPour vous préparer un devis précis, j’aurais besoin de quelques précisions :\n\n';
-  return head+result.questions.map(function(q,i){return (i+1)+'. '+q;}).join('\n')+
+  return head+qs.map(function(q,i){return (i+1)+'. '+q;}).join('\n')+
    (en?'\n\nThank you,\nRoland — DZOFT':'\n\nMerci d’avance,\nRoland — DZOFT');
  }
  return {analyse:analyse,analyze:analyse,totalsFor:totalsFor,dedupe:dedupe,

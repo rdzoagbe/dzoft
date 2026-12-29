@@ -706,15 +706,18 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         next.splice.apply(next,[end,0].concat(additions));
       }
     }
-    /* Pack absorption: components of a chosen pack become options, never billed with the pack. */
+    addItems(plan.included,'included');
+    addItems(plan.extras,'extra');
+    /* Pack absorption AFTER extras are added, incl. component .part lines:
+       components of a chosen pack become options, never billed with the pack. */
     plan.extras.forEach(function(item){
       var pack=window.DzoftPricingCatalogue.byId(item.id);
       if(pack&&pack.absorbs)next.forEach(function(l){
-        if(!l.h&&pack.absorbs.indexOf(l.qpId)>=0)l.o=true;
+        if(l.h||!l.qpId)return;
+        var base=String(l.qpId).replace(/\.part\d+$/,'');
+        if(pack.absorbs.indexOf(l.qpId)>=0||pack.absorbs.indexOf(base)>=0)l.o=true;
       });
     });
-    addItems(plan.included,'included');
-    addItems(plan.extras,'extra');
     if(addedBase||count){state.lines=next;renderLines();return true;}
     throw new Error('Ces prestations figurent déjà dans le devis.');
   }
@@ -762,7 +765,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       var normal=window.DzoftQuotePricing.normalize(l.label);
       if(next.some(function(x){return (l.id&&x.qpId===l.id)||(!x.h&&window.DzoftQuotePricing.normalize(x.l)===normal);})||
          additions.some(function(x){return x.qpId===l.id;})){skipped++;return;}
-      additions.push({l:String(l.label).slice(0,140),s:String(l.desc||'').slice(0,400),q:Number(l.qty)||1,
+      additions.push({l:String(l.label).slice(0,140),s:String(l.desc||'').slice(0,400),q:(l.qty==null||isNaN(Number(l.qty))?1:Number(l.qty)),
         u:l.unit==='mois'?'mois':'forfait',p:Number(l.price)||0,qpId:l.id||undefined});
       added++;
     });
