@@ -1507,12 +1507,15 @@ footer{max-width:1180px}
         var file = input.files && input.files[0]; input.value = '';
         if (!file) return;
         msg.textContent = L('Envoi en cours…', 'Uploading…');
+        var label = input.closest('label');
+        if (label) { label.setAttribute('aria-busy', 'true'); label.style.pointerEvents = 'none'; label.style.opacity = '.6'; }
         window.DzoftBrandKitStore.uploadClient(file, kind, kind === 'logo' ? 'principal' : 'photo')
           .then(function(r){
             brandKitState.assets = [r.asset].concat(brandKitState.assets || []);
             brandKitState.mode = r.mode; route();
             var m = $('brand-msg'); if (m) m.textContent = L('Fichier envoyé ✓ Roland le voit dans votre dossier.', 'File uploaded ✓ Roland sees it in your dossier.');
           }, function(err){
+            if (label) { label.removeAttribute('aria-busy'); label.style.pointerEvents = ''; label.style.opacity = ''; }
             msg.textContent = (document.documentElement.lang === 'en' && err.en) ? err.en
               : err.code === 'account-required' ? L('Connectez-vous à votre compte pour déposer un fichier.', 'Sign in to your account to upload a file.')
               : (err.fr || err.message || String(err));
@@ -1532,7 +1535,7 @@ footer{max-width:1180px}
     h += '<section class="card" id="myfiles"><h2>' + L('Fichiers que vous m’avez envoyés', 'Files you sent me') + '</h2>' + (token ?
       '<p class="muted">' + L('Pour m’envoyer vos fichiers (logo, photos, textes), connectez-vous à votre compte. En attendant, écrivez-moi depuis Messages.', 'To send me your files (logo, photos, texts), sign in to your account. Meanwhile, message me from Messages.') + '</p>' :
       '<p class="muted">' + L('Logo, photos, textes, anciens documents : envoyez-les ici, je les reçois directement. 20 Mo maximum par fichier (images, PDF, Word, Excel, ZIP).', 'Logo, photos, texts, old documents: upload them here and I receive them directly. 20 MB maximum per file (images, PDF, Word, Excel, ZIP).') + '</p>' +
-      '<div class="qacts"><label class="btn main" style="cursor:pointer">' + L('Envoyer des fichiers', 'Upload files') + '<input type="file" id="up" multiple hidden accept="image/*,.pdf,.zip,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div>' +
+      '<div class="qacts"><label class="btn main" id="up-label" style="cursor:pointer">' + L('Envoyer des fichiers', 'Upload files') + '<input type="file" id="up" multiple hidden accept="image/*,.pdf,.zip,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div>' +
       '<p class="msgline" id="up-msg" role="status" aria-live="polite"></p><ul class="docs" id="flist"><li class="muted">' + L('Chargement…', 'Loading…') + '</li></ul>') + '</section>';
     // The handover sheet is shared in « Fichiers du projet » at delivery, filled in for the client (no blank template here).
     return h;
@@ -1562,6 +1565,9 @@ footer{max-width:1180px}
       this.value = '';
       if (!list.length) return;
       m.className = 'msgline ok'; m.textContent = L('Envoi en cours…', 'Uploading…');
+      var upLabel = $('up-label');
+      if (upLabel) { upLabel.setAttribute('aria-busy', 'true'); upLabel.style.pointerEvents = 'none'; upLabel.style.opacity = '.6'; }
+      var upDone = function(){ if (upLabel) { upLabel.removeAttribute('aria-busy'); upLabel.style.pointerEvents = ''; upLabel.style.opacity = ''; } };
       myId().then(function(uid){
         return list.reduce(function(p, f){
           return p.then(function(){
@@ -1572,9 +1578,11 @@ footer{max-width:1180px}
           });
         }, Promise.resolve());
       }).then(function(){
+        upDone();
         m.textContent = sent.length + L(' fichier' + (sent.length > 1 ? 's envoyés' : ' envoyé'), ' file' + (sent.length > 1 ? 's uploaded' : ' uploaded')) + ' ✓';
         listFiles();
       }, function(err){
+        upDone();
         m.className = 'msgline err';
         m.textContent = (sent.length ? sent.length + L(' fichier(s) envoyé(s). ', ' file(s) uploaded. ') : '') + (/mime|type/i.test(err.message) ? L('Ce type de fichier n’est pas accepté.', 'This file type is not accepted.') : /size|large|dépasse|over 20/i.test(err.message) ? L('Fichier trop lourd (20 Mo maximum).', 'File too large (20 MB maximum).') : sent.length ? L('Le fichier est dans votre espace, mais la notification e-mail n’a pas pu être mise en file. Prévenez Roland depuis Messages.', 'The file is in your area, but the email notification could not be queued. Let Roland know from Messages.') : L('L’envoi n’a pas abouti : ', 'Upload failed: ') + err.message);
         listFiles();
@@ -1678,7 +1686,7 @@ footer{max-width:1180px}
   function quoteView(q){ forceFr = true; try { return quoteViewFr(q); } finally { forceFr = false; } }
   function quoteViewFr(q){
     var d = q.data, f = d.f || {}, a = amounts(q), h = '<div class="qv" lang="fr" data-no-translate>';
-    h += '<div class="qtop"><div class="qbrand"><div><img class="wordmark" src="../assets/dzoft-logo-light.svg" alt="DZOFT" width="164" height="36"><span>Roland Dzoagbe · sites web, applications et solutions numériques</span></div></div>' +
+    h += '<div class="qtop"><div class="qbrand"><div><a href="../" aria-label="DZOFT — retour au site"><img class="wordmark" src="../assets/dzoft-logo-light.svg" alt="DZOFT" width="164" height="36"></a><span>Roland Dzoagbe · sites web, applications et solutions numériques</span></div></div>' +
       '<div class="qmeta"><h3>DEVIS</h3><div><span>N°</span>' + esc(f.num || q.numero) + '</div>' + (f.date ? '<div><span>Date</span>' + day(isoDay(f.date)) + '</div>' : '') +
       (f.valid ? '<div><span>Valable jusqu’au</span>' + day(isoDay(f.valid)) + '</div>' : '') + '</div></div>';
     h += '<div class="parties"><div class="party"><h4>Prestataire</h4><b>Roland Dzoagbe</b>, entrepreneur individuel<br>SIRET 104 838 727 00014<br>07 82 88 46 46 · contact@dzoft.com' + (f.myaddr ? '<br>' + esc(f.myaddr) : '') +

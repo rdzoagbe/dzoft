@@ -25,7 +25,7 @@ function scope(){
 }
 function tile(label,value,tone,sub){return '<div class="ps-tile'+(tone?' '+tone:'')+'"><span>'+label+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
 
-function row(label,value,tone,sub){return '<div class="ps-row'+(tone?' '+tone:'')+'"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><strong>'+value+'</strong></div>';}
+function row(label,value,tone,sub){return '<button type="button" class="ps-row ps-row-go'+(tone?' '+tone:'')+'" data-ps-go="billing" data-ps-part="invoices"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span><strong>'+value+'</strong></button>';}
 /* Steps as the client sees them: done, the one in progress (first not done), then to do. Three lines at most here. */
 function stepRows(){
  var all=(Array.isArray(state.quote.steps)?state.quote.steps:[]).filter(function(x){return x&&String(x.t||'').trim();});

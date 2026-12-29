@@ -4,7 +4,7 @@
    here (or its own tr('français','English')); tests/admin-english.test.cjs and the e2e « Admin in English » check it. */
 window.DzoftAdminEnglish={texts:{
 /* sign-in and account */
-"Bon retour":"Welcome back","Votre espace privé DZOFT, en toute sécurité. Recevez un lien de connexion par e-mail : aucun mot de passe à retenir.":"Your private DZOFT workspace, securely protected. Get a sign-in link by email: no password to remember.",
+"Bon retour":"Welcome back","+ Ajouter un fichier":"+ Add a file","Voir le détail ↓":"See the detail ↓","Factures émises ↓":"Issued invoices ↓","Créer une facture ↓":"Create an invoice ↓","Déjà facturé":"Already invoiced","Reste à facturer":"Still to invoice","(pas à encaisser)":"(not to collect)","Envoi en cours…":"Uploading…","Votre espace privé DZOFT, en toute sécurité. Recevez un lien de connexion par e-mail : aucun mot de passe à retenir.":"Your private DZOFT workspace, securely protected. Get a sign-in link by email: no password to remember.",
 "Adresse e-mail":"Email address","Recevoir mon lien de connexion":"Email me a sign-in link","Envoi du lien…":"Sending the link…",
 "Si ce compte existe, un lien de connexion vient d’être envoyé. Ouvrez votre boîte e-mail et cliquez sur le lien pour continuer.":"If this account exists, a sign-in link has just been sent. Open your inbox and click the link to continue.",
 "Renvoyer le lien":"Resend the link","Trop de demandes : attendez une minute avant de renvoyer le lien.":"Too many requests: wait a minute before resending the link.",

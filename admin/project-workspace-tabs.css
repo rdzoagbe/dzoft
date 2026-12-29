@@ -119,6 +119,9 @@
 .ps-row.green strong{color:#0f7a57}
 .ps-row.orange strong{color:#a35a00}
 .ps-row.muted strong,.ps-row.muted span{color:#647089;font-weight:500}
+button.ps-row{width:100%;background:none;border:0;border-top:1px solid #eef1f6;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.ps-row:hover{background:#f7f9ff}
+button.ps-row:focus-visible{outline:3px solid #4361ee;outline-offset:-3px}
 .ps-pill{flex:none;font-style:normal;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px}
 .ps-pill.green{background:#e2f6ec;color:#0f6b4b}
 .ps-pill.blue{background:#e9edff;color:#3448D6}
