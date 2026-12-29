@@ -30,6 +30,10 @@ const cents = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v 
 const day = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v.slice(0, 40) : null;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const uuid = (v: unknown) => typeof v === "string" && UUID.test(v) ? v : null;
+// BK3 bridge: shop brand colours/logo, only when YourLoyalty sends them and
+// only in the exact expected shape (hex colour, https logo URL).
+const hexColour = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+const httpsUrl = (v: unknown) => typeof v === "string" && /^https:\/\/[a-z0-9.-]+(?::\d+)?\/[^\s"'<>]*$/i.test(v) ? v.slice(0, 500) : null;
 const shopFields = (s: any) => ({
   id: uuid(s?.id), name: text(s?.name, 120) ?? "", city: text(s?.city, 80), plan: text(s?.plan, 20) ?? "",
   created_at: day(s?.created_at), trial_ends_at: day(s?.trial_ends_at),
@@ -38,6 +42,8 @@ const shopFields = (s: any) => ({
   owner_email: text(s?.owner_email, 200), clients: count(s?.clients), clients_offers: count(s?.clients_offers),
   visits_30d: count(s?.visits_30d), last_visit_at: day(s?.last_visit_at), offers_month: count(s?.offers_month),
   monthly_cents: cents(s?.monthly_cents),
+  brand_ink: hexColour(s?.brand_ink), brand_accent: hexColour(s?.brand_accent),
+  logo_url: httpsUrl(s?.logo_url),
 });
 const journal = (list: unknown) => (Array.isArray(list) ? list : []).slice(0, 30).map((e: any) => ({
   created_at: day(e?.created_at), action: text(e?.action, 40) ?? "", shop_name: text(e?.shop_name, 120), reason: text(e?.reason, 200),

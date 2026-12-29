@@ -55,3 +55,14 @@
 .dz-swatch{width:34px;height:34px;border-radius:9px;border:1px solid #dbe4ee;flex:none}
 .dz-gh-row select{font:inherit;padding:8px;border:1px solid #dbe4ee;border-radius:9px}
 @media(max-width:650px){.dz-gh-row{flex-direction:row;flex-wrap:wrap}.dz-gh-repo{flex:1 1 100%}}
+
+/* BK3 templates / prompt-to-draft / bridge */
+.dz-bk3{margin-top:8px}
+.dz-bk3 h4{margin:16px 0 8px;font-size:14px}
+.dz-bk3-preview{display:grid;gap:4px;border-radius:14px;padding:18px;margin:12px 0;
+ background:var(--bk3-primary,#4361ee);color:var(--bk3-ink,#fff);max-width:520px}
+.dz-bk3-preview b{font-size:20px}
+.dz-bk3-headline{font-size:28px;font-weight:850}
+.dz-bk3-preview small{opacity:.88}
+.dz-bk3-result textarea{width:100%;font:inherit}
+@media(max-width:650px){.dz-bk3-preview{max-width:100%}.dz-bk3-headline{font-size:24px}}

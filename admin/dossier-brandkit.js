@@ -64,6 +64,7 @@ function ghReset(clientId){
 }
 function sourceLabel(a){
  if(a.source==='github')return tr('importé de GitHub','imported from GitHub');
+ if(a.source==='yourloyalty')return tr('repris de YourLoyalty','brought from YourLoyalty');
  if(a.source==='client')return tr('fourni par le client','provided by the client');
  return tr('ajouté par DZOFT','added by DZOFT');
 }
@@ -244,6 +245,7 @@ function brandPanel(client,rec){
   '<h3>'+esc(tr('Réseaux','Socials'))+'</h3><div class="dz-grid">'+
    social('instagram','Instagram')+social('tiktok','TikTok')+social('facebook','Facebook')+
    social('google','Google Business')+social('linkedin','LinkedIn')+'</div>'+
+  '<div id="dz-bk3-host"></div>'+
   githubPanel(client,rec||{quotes:[]})+historyPanel()+
   '<div class="dz-actions"><a class="btn line" href="#/dossier/'+esc(client.id)+'">'+esc(tr('Retour au dossier','Back to the dossier'))+'</a>'+
    '<button type="button" class="btn line" id="dz-brand-cancel">'+esc(tr('Annuler','Cancel'))+'</button>'+
@@ -335,6 +337,48 @@ function wireBrand(client){
    },function(){box.textContent=tr('Aperçu indisponible.','Preview unavailable.');});
   };
  });
+
+ /* BK3 templates / prompt-to-draft / YourLoyalty bridge. The matched shop
+    uses the same e-mail/company matching as the Fidélité tab; the bridge
+    only proposes, confirmation applies to the kit, never to the shop. */
+ var bk3Host=document.getElementById('dz-bk3-host');
+ if(bk3Host&&global.DzoftBrandKitBk3Ui){
+  var shops=(global.DzoftYourloyalty&&global.DzoftYourloyalty.shops&&global.DzoftYourloyalty.shops())||[];
+  var emails=[P.emailOf(client.email),P.emailOf(client.contact)].filter(Boolean);
+  var company=P.fold(client.entreprise);
+  var shop=shops.filter(function(s){
+   return (s.owner_email&&emails.indexOf(P.emailOf(s.owner_email))>=0)||
+    (company&&P.fold(s.name)===company);})[0]||null;
+  global.DzoftBrandKitBk3Ui.render(bk3Host,{
+   client:client,kit:readKitForm(client),assets:kitState.assets,shop:shop,
+   en:en,tr:tr,eur:eur,
+   onSaveKit:function(kit,provenance){
+    return Store.saveOwner(client,kit,kitState.kitId).then(function(r){
+     kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;
+     return r;});
+   },
+   onImportLogo:function(url,shopInfo){
+    return global.fetch(url).then(function(r){
+     if(!r.ok)throw new Error(tr('Logo YourLoyalty inaccessible.','YourLoyalty logo unreachable.'));
+     return r.blob();
+    }).then(function(blob){
+     var ext=/svg/.test(blob.type)?'svg':/jpe?g/.test(blob.type)?'jpg':/webp/.test(blob.type)?'webp':'png';
+     var file=new File([blob],'yourloyalty-logo.'+ext,{type:blob.type||'image/png'});
+     return Store.uploadOwner(client,file,'logo','principal',kitState.kitId,{
+      assets:kitState.assets,source:'yourloyalty',
+      provenance:{source:'yourloyalty',shopId:shopInfo&&shopInfo.id||'',
+       shopName:shopInfo&&shopInfo.name||'',date:new Date().toISOString()}
+     }).then(function(up){
+      kitState.assets=up.assets||kitState.assets;kitState.mode=up.mode;});
+    });
+   },
+   onRecordUse:function(use){
+    if(Store.recordUse)Store.recordUse(client,kitState.assets,use)
+     .then(function(r){kitState.assets=r.assets;});
+   },
+   onApplied:function(){renderDossier();}
+  });
+ }
 }
 
 function dominantFromCandidate(c){

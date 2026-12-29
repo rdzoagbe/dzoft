@@ -281,6 +281,26 @@ function uploadClient(file,kind,variant){
  });
 }
 
+/* BK3 used-in tracking: append the use to the asset (device cache now,
+   brand_assets.used_in / brand_asset_uses after the held migrations).
+   Best effort: a failed tracking write never blocks the template draft. */
+function recordUse(client,assets,use){
+ var list=(assets||[]).map(function(a){
+  if(!a||a.kind!=='logo'||a.archived_at)return a;
+  var used=(a.used_in||[]).slice();
+  if(!used.some(function(u){return u&&u.label===use.label&&u.date===use.date;}))
+   used.push({kind:use.kind||'template',template:use.template||'',
+    label:use.label||'',date:use.date||new Date().toISOString()});
+  return Object.assign({},a,{used_in:used.slice(-100)});
+ });
+ var local=readLocal(client.id)||{kit:null,assets:[]};
+ local.assets=list;writeLocal(client.id,local);
+ var logo=list.filter(function(a){return a.kind==='logo'&&!a.archived_at;})[0];
+ if(logo&&logo.id&&/^[0-9a-f-]{36}$/i.test(logo.id)&&sb()&&sb().update)
+  sb().update('brand_assets',logo.id,{used_in:logo.used_in}).catch(function(){return null;});
+ return Promise.resolve({assets:list});
+}
+
 global.DzoftBrandKitStore={loadOwner:loadOwner,saveOwner:saveOwner,uploadOwner:uploadOwner,restoreOwner:restoreOwner,
- loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal};
+ loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal,recordUse:recordUse};
 })(window);
