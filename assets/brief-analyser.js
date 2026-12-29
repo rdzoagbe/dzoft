@@ -22,11 +22,20 @@
  /* Negation / deferral / already-have guard, looked at inside the same sentence as the match. */
  var NEG_BEFORE=/\b(pas de|pas d|sans|aucun|aucune|non|jamais|no|not|without|never)\b[^,;]{0,40}$/;
  var DEFER=/\b(pas pour le lancement|pas tout de suite|plus tard|un jour|dans un second temps|not for the launch|not yet|later|one day|maybe later)\b/;
- var HAVE=/\b(j ai deja|nous avons deja|on a deja|deja un|deja une|existe deja|already have|already has|we have the|nous avons le|nous avons la)\b/;
- function matchState(clauseNorm,matchIndex){
+ var HAVE=/\b(j ai deja|nous avons deja|on a deja|deja un|deja une|deja fourni|deja fournie|deja fournis|existe deja|already have|already has|already provided|we have the|nous avons le|nous avons la)\b/;
+ function matchState(clauseNorm,matchIndex,matchLength){
   var before=clauseNorm.slice(0,matchIndex);
   if(DEFER.test(clauseNorm))return 'deferred';
-  if(HAVE.test(clauseNorm))return 'provided';
+  /* « déjà fourni » only covers the item it sits next to (« Logo déjà
+     fourni » in a composed kit brief), never the flyer asked for in the
+     same pasted text; « j'ai déjà un logo » sits just before its item. */
+  var haveRe=new RegExp(HAVE.source,'g'),have;
+  while((have=haveRe.exec(clauseNorm))){
+   var haveEnd=have.index+have[0].length;
+   if((have.index<=matchIndex&&matchIndex-haveEnd<=12)||
+      (have.index>=matchIndex&&have.index-(matchIndex+(matchLength||0))<=4))
+    return 'provided';
+  }
   if(NEG_BEFORE.test(before))return 'negated';
   return 'wanted';
  }
@@ -45,7 +54,7 @@
       if(w.length<3)return;
       var stem=/\*$/.test(word),needle=' '+w+(stem?'':' '),at=norm.indexOf(needle);
       if(at<0)return;
-      var state=matchState(norm,at);
+      var state=matchState(norm,at,w.length);
       var prev=found[item.id];
       if(!prev||(prev.state!=='wanted'&&state==='wanted'))
        found[item.id]={item:item,evidence:sentence.replace(/\s+/g,' ').slice(0,240),state:state};
@@ -347,6 +356,8 @@
   return head+qs.map(function(q,i){return (i+1)+'. '+q;}).join('\n')+
    (en?'\n\nThank you,\nRoland — DZOFT':'\n\nMerci d’avance,\nRoland — DZOFT');
  }
+ function questionEn(q){return QUESTION_EN[q]||q;}
  return {analyse:analyse,analyze:analyse,totalsFor:totalsFor,dedupe:dedupe,
-  paymentTerms:paymentTerms,questionsText:questionsText,findMatches:findMatches,esc:esc};
+  paymentTerms:paymentTerms,questionsText:questionsText,findMatches:findMatches,esc:esc,
+  questionEn:questionEn};
 });

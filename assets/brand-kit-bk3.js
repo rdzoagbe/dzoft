@@ -39,9 +39,13 @@
   return Math.round(((hi+0.05)/(lo+0.05))*100)/100;
  }
  function readableOn(bg){
-  var w=contrast(bg,'#ffffff'),b=contrast(bg,'#111111');
+  var w=contrast(bg,'#ffffff'),b=contrast(bg,'#111111'),k=contrast(bg,'#000000');
   if(w==null)return {ink:'#111111',ratio:null,ok:false};
-  return w>=b?{ink:'#ffffff',ratio:w,ok:w>=4.5}:{ink:'#111111',ratio:b,ok:b>=4.5};
+  /* Keep the soft white / near-black ink where either is readable; only
+     when both miss 4.5:1 (e.g. #777777) fall back to pure black. */
+  if(w>=4.5||b>=4.5)
+   return w>=b?{ink:'#ffffff',ratio:w,ok:w>=4.5}:{ink:'#111111',ratio:b,ok:b>=4.5};
+  return {ink:'#000000',ratio:k,ok:k>=4.5};
  }
  function normaliseKit(kit,client){
   var p=deps().phase3;
@@ -97,8 +101,10 @@
   return TEMPLATES.filter(function(t){return t.id===id;})[0]||TEMPLATES[0];
  }
  function offerFromPrompt(prompt){
-  var m=String(prompt||'').match(/-?\s?\d{1,2}\s?%/);
-  return m?m[0].replace(/\s+/g,''):'';
+  /* Boundary before the number: « 100% bio » is 100%, never its last two
+     digits; a longer digit run is not an offer at all. */
+  var m=String(prompt||'').match(/(?:^|[^\d])(-?\s?\d{1,3}\s?%)/);
+  return m?m[1].replace(/\s+/g,''):'';
  }
  function headlineFromPrompt(prompt,kit){
   var text=String(prompt||'').trim();
@@ -162,18 +168,18 @@
  /* ---------- prompt-to-draft ---------- */
  function detectTemplate(prompt){
   var n=' '+fold(prompt)+' ';
-  if(/\bstory\b|stories/.test(n))return 'story';
-  if(/\bpost\b|publication instagram|visuel instagram/.test(n))return 'post';
-  if(/carte de visite|business card/.test(n))return 'carte-visite';
+  if(/\bstory\b|\bstories\b/.test(n))return 'story';
+  if(/\bposts?\b|publications? instagram|visuels? instagram/.test(n))return 'post';
+  if(/cartes? de visite|business cards?/.test(n))return 'carte-visite';
   if(/recto verso|double sided|two sided/.test(n))return 'flyer-recto-verso';
-  if(/\bflyer\b|\btract\b|prospectus|leaflet/.test(n))return 'flyer-recto';
+  if(/\bflyers?\b|\btracts?\b|prospectus|leaflets?/.test(n))return 'flyer-recto';
   return null;
  }
  function kitAnswers(kit,assets){
   kit=normaliseKit(kit);
   return {
    logo:currentAssets(assets,'logo').length>0,
-   colours:Object.keys(kit.colours||{}).length>=2,
+   colours:!!hex((kit.colours||{}).primary),
    contact:!!((kit.identity||{}).phone||(kit.identity||{}).website),
    socials:Object.keys(kit.socials||{}).length>0,
    name:!!(kit.identity||{}).displayName
@@ -195,8 +201,12 @@
     return;
    }
    if(/textes logo et photos/.test(n)){
-    if(a.logo&&hasPhoto&&hasText)return;
-    out.push('Textes et photos : déjà prêts ?'+(a.logo?' (logo du kit ✓)':''));
+    var parts=[];
+    if(!hasText)parts.push('Textes');
+    if(!a.logo)parts.push('logo');
+    if(!hasPhoto)parts.push('photos');
+    if(!parts.length)return;
+    out.push(parts.join(', ')+' : déjà prêts ?'+(a.logo?' (logo du kit ✓)':''));
     return;
    }
    if(a.logo&&/logo.*(pret|fourni|fournir)/.test(n))return;
@@ -207,11 +217,41 @@
   });
   return out;
  }
- function catalogueLine(id){
+ function catalogueLine(id,overrides){
   var cat=deps().cat,item=cat&&cat.byId(id);
   if(!item)return null;
-  return {id:item.id,label:item.fr,desc:item.desc||'',qty:1,price:item.price,
-   low:item.low,high:item.high,unit:item.unit,include:true,surDevis:!!item.surDevis};
+  var o=overrides&&overrides[id];
+  var price=cat.priceOf?cat.priceOf(id,overrides):item.price;
+  return {id:item.id,label:(o&&o.label)||item.fr,desc:item.desc||'',qty:1,price:price,
+   low:o&&o.price!=null?price:item.low,high:o&&o.price!=null?price:item.high,
+   unit:(o&&o.unit)||item.unit,include:true,surDevis:!!item.surDevis};
+ }
+ /* EN wording for the questions this module (or its filters) generates;
+    catalogue/analyser questions go through the analyser's own dictionary. */
+ var QUESTION_EN={
+  'Quel est le message principal (offre, événement, date) ?':'What is the main message (offer, event, date)?',
+  'Aucun logo dans le kit : le client peut-il le fournir, ou faut-il le créer ?':'No logo in the kit: can the client supply it, or should it be created?',
+  'Quelles couleurs de marque utiliser ?':'Which brand colours should be used?',
+  'Quel contact doit figurer sur le flyer (téléphone, site, QR) ?':'Which contact should appear on the flyer (phone, website, QR)?',
+  'Quelle mention légale / « Ne pas jeter sur la voie publique » faut-il imprimer ?':'Which legal line / “do not litter” notice should be printed?',
+  'Sur quel compte le visuel sera-t-il publié ?':'On which account will the visual be published?',
+  'Quel format imprimé et combien d’exemplaires (impression exclue du prix) ?':'Which print format and how many copies (printing excluded from the price)?',
+  'Qui fournit photos/vidéos, et qui valide les publications ?':'Who supplies photos/videos, and who approves posts?',
+  'Textes, logo et photos : déjà prêts ?':'Text, logo and photos: already ready?',
+  'Textes, photos : déjà prêts ? (logo du kit ✓)':'Text, photos: already ready? (kit logo ✓)',
+  'Textes, logo : déjà prêts ?':'Text, logo: already ready?',
+  'logo, photos : déjà prêts ?':'Logo, photos: already ready?',
+  'Textes : déjà prêts ? (logo du kit ✓)':'Text: already ready? (kit logo ✓)',
+  'photos : déjà prêts ? (logo du kit ✓)':'Photos: already ready? (kit logo ✓)',
+  'logo : déjà prêts ?':'Logo: already ready?'
+ };
+ function questionEn(q){
+  var d=deps();
+  if(d.analyser&&d.analyser.questionEn){
+   var t=d.analyser.questionEn(q);
+   if(t&&t!==q)return t;
+  }
+  return QUESTION_EN[q]||q;
  }
  function composePrompt(prompt,kit,client,assets,opts){
   opts=opts||{};
@@ -227,18 +267,40 @@
    exclusions=analysis.exclusions||[];
    totals=analysis.totals||null;
   }
-  /* Template chosen but the analyser priced nothing (e.g. « story promo »):
-     price the template's catalogue line, never an invented amount. */
-  var templateExcluded=analysis&&(analysis.excluded||[]).some(function(x){
-   return template&&x.id===template.catalogueId;});
-  if(template&&!templateExcluded&&!lines.some(function(l){return l.include&&!l.surDevis;})){
-   var line=catalogueLine(template.catalogueId);
-   if(line){lines=[line].concat(lines);
-    totals=d.analyser&&d.analyser.totalsFor?d.analyser.totalsFor(lines):null;
-    var item=d.cat&&d.cat.byId(template.catalogueId);
-    if(item){questions=questions.concat(item.questions||[]);
-     exclusions=exclusions.concat(item.excl||[]);}}
+  /* The chosen/detected template must be represented in the priced lines
+     (« story et affiche » prices both), unless the brief excluded it
+     (« pas de flyer ») or a pack already absorbs it. A conflicting flyer
+     variant priced by the analyser (« flyer promo » with recto-verso
+     picked) is replaced, unrelated services stay. opts.ensureTemplate
+     false means the picker merely shows its default: no line is forced. */
+  var ensure=template&&opts.ensureTemplate!==false;
+  if(ensure){
+   var flyerIds=['mkt.print.flyer-recto','mkt.print.flyer-recto-verso'];
+   var templateExcluded=analysis&&(analysis.excluded||[]).some(function(x){
+    return x.id===template.catalogueId||
+     (flyerIds.indexOf(template.catalogueId)>=0&&flyerIds.indexOf(x.id)>=0);});
+   if(!templateExcluded){
+    if(flyerIds.indexOf(template.catalogueId)>=0)
+     lines=lines.filter(function(l){
+      return flyerIds.every(function(id){
+       return id===template.catalogueId||(l.id!==id&&l.id.indexOf(id+'.part')!==0);});});
+    var represented=lines.some(function(l){
+     return l.include&&(l.id===template.catalogueId||
+      l.id.indexOf(template.catalogueId+'.part')===0);});
+    var absorbed=lines.some(function(l){
+     var it=l.include&&d.cat&&d.cat.byId(l.id);
+     return it&&it.absorbs&&it.absorbs.indexOf(template.catalogueId)>=0;});
+    if(!represented&&!absorbed){
+     var line=catalogueLine(template.catalogueId,opts.overrides||null);
+     if(line){lines=[line].concat(lines);
+      var item=d.cat&&d.cat.byId(template.catalogueId);
+      if(item){questions=questions.concat(item.questions||[]);
+       exclusions=exclusions.concat(item.excl||[]);}}
+    }
+   }
   }
+  /* Totals always follow the final lines (fallback/replacement included). */
+  if(d.analyser&&d.analyser.totalsFor)totals=d.analyser.totalsFor(lines);
   if(template)questions=questions.concat(template.questions);
   questions=filterQuestions(
    questions.filter(function(q,i){return questions.indexOf(q)===i;}),kit,assets).slice(0,8);
@@ -260,7 +322,8 @@
    template&&template.qrTarget?'QR / lien : '+template.qrTarget:''
   ].filter(Boolean).join('\n');
   return {prompt:text,template:template,brief:brief,lines:lines,
-   questions:questions,exclusions:exclusions,totals:totals,
+   questions:questions,questionsEn:questions.map(questionEn),
+   exclusions:exclusions,totals:totals,
    confidence:analysis?analysis.confidence:(template?70:35),
    excluded:analysis?analysis.excluded:[],unmatched:analysis?analysis.unmatched:[],
    kitContext:pre?pre.briefContext:'',needsConfirmation:true};
@@ -372,5 +435,6 @@
   filterQuestions:filterQuestions,kitAnswers:kitAnswers,
   bridgeProposal:bridgeProposal,applyBridgeToKit:applyBridgeToKit,
   shopPayload:shopPayload,shopBrand:shopBrand,useRecord:useRecord,
-  contrast:contrast,readableOn:readableOn,pickLogo:pickLogo,fold:fold};
+  contrast:contrast,readableOn:readableOn,pickLogo:pickLogo,fold:fold,
+  questionEn:questionEn};
 });

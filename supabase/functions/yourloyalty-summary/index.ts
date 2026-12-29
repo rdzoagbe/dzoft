@@ -44,6 +44,10 @@ const shopFields = (s: any) => ({
   monthly_cents: cents(s?.monthly_cents),
   brand_ink: hexColour(s?.brand_ink), brand_accent: hexColour(s?.brand_accent),
   logo_url: httpsUrl(s?.logo_url),
+  // BK3 bridge compares/imports these from the summary list too: same
+  // bounded strings cleanShop already forwards for one shop's page.
+  address_line: text(s?.address_line, 120), opening_hours: text(s?.opening_hours, 300),
+  slug: typeof s?.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.slug) ? s.slug.slice(0, 60) : null,
 });
 const journal = (list: unknown) => (Array.isArray(list) ? list : []).slice(0, 30).map((e: any) => ({
   created_at: day(e?.created_at), action: text(e?.action, 40) ?? "", shop_name: text(e?.shop_name, 120), reason: text(e?.reason, 200),

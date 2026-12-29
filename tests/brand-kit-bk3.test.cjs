@@ -154,3 +154,113 @@ test('compound questions keep their unanswered parts',()=>{
  assert.ok(qs.some(q=>/Qui fournit photos/.test(q)));
  assert.ok(!qs.some(q=>/Quelles plateformes/.test(q)));
 });
+
+const Analyser=require('../assets/brief-analyser.js');
+
+test('explicit template choice reconciles analyser lines, unrelated services stay',()=>{
+ const r=B.composePrompt('flyer promo et affiche',kit,client,assets,
+  {templateId:'flyer-recto-verso'});
+ assert.ok(r.lines.some(l=>l.id==='mkt.print.flyer-recto-verso'&&l.price===250));
+ assert.ok(!r.lines.some(l=>l.id.startsWith('mkt.print.flyer-recto.')||
+  l.id==='mkt.print.flyer-recto'));
+ assert.ok(r.lines.some(l=>l.id==='mkt.print.affiche'));
+ assert.equal(r.totals.once,450);
+});
+
+test('selected template is priced alongside other services unless excluded/absorbed',()=>{
+ const r=B.composePrompt('story et affiche',kit,client,assets);
+ assert.ok(r.lines.some(l=>l.id==='mkt.social.pack-posts'));
+ assert.ok(r.lines.some(l=>l.id==='mkt.print.affiche'));
+ assert.equal(r.totals.once,350);
+ const pack=B.composePrompt('flyer et logo et fiche google business',kit,client,assets);
+ assert.ok(pack.lines.some(l=>l.id==='mkt.pack.lancement'));
+ assert.ok(!pack.lines.some(l=>l.id.startsWith('mkt.print.flyer')));
+ const def=B.composePrompt('affiche',kit,client,assets,
+  {templateId:'flyer-recto',ensureTemplate:false});
+ assert.ok(!def.lines.some(l=>l.id.startsWith('mkt.print.flyer')));
+});
+
+test('plural template names are recognised',()=>{
+ assert.equal(B.detectTemplate('3 posts pour la rentrée'),'post');
+ assert.equal(B.detectTemplate('cartes de visite'),'carte-visite');
+ assert.equal(B.detectTemplate('stories promo'),'story');
+ assert.equal(B.detectTemplate('flyers promo'),'flyer-recto');
+ const r=B.composePrompt('cartes de visite',kit,client,assets);
+ assert.ok(r.lines.some(l=>l.id==='mkt.print.carte-visite'&&l.price===100));
+});
+
+test('owner price overrides reach the template fallback line',()=>{
+ const r=B.composePrompt('story promo',kit,client,assets,
+  {overrides:{'mkt.social.pack-posts':{price:99,label:'Pack maison',unit:'forfait'}}});
+ const line=r.lines.find(l=>l.id==='mkt.social.pack-posts');
+ assert.equal(line.price,99);assert.equal(line.label,'Pack maison');
+ assert.equal(r.totals.once,99);
+});
+
+test('composed brief pasted into the calculator never re-bills the kit logo',()=>{
+ const r=B.composePrompt('flyer promo',kit,client,assets);
+ const pasted=Analyser.analyse(r.brief);
+ assert.ok(pasted.lines.some(l=>l.id.startsWith('mkt.print.flyer-recto')));
+ assert.ok(!pasted.lines.some(l=>l.include&&l.id==='mkt.identite.logo'));
+ assert.ok(pasted.excluded.some(x=>x.id==='mkt.identite.logo'&&x.state==='provided'));
+ /* …but an actual logo request in the prompt is still priced. */
+ const wanted=Analyser.analyse('flyer et nouveau logo\n'+
+  'Kit de marque : Logo déjà fourni (principal)');
+ assert.ok(wanted.lines.some(l=>l.include&&l.id==='mkt.identite.logo'));
+});
+
+test('contrast fallback, full percentage, primary colour requirement',()=>{
+ assert.deepEqual(B.readableOn('#777777'),{ink:'#000000',ratio:4.69,ok:true});
+ assert.equal(B.readableOn('#7a3b12').ink,'#ffffff');
+ const d=B.templateDraft('flyer-recto',kit,client,assets,'flyer 100% bio');
+ assert.equal(d.offer,'100%');assert.match(d.headline,/^100%/);
+ assert.equal(B.kitAnswers({colours:{accent:'#111111',background:'#ffffff'}},[]).colours,false);
+ assert.equal(B.kitAnswers({colours:{primary:'#111111'}},[]).colours,true);
+ const qs=B.filterQuestions(['Quelles couleurs de marque utiliser ?'],
+  {identity:{},colours:{accent:'#111111',background:'#ffffff'}},[]);
+ assert.equal(qs.length,1);
+});
+
+test('compound questions keep exactly their unanswered parts',()=>{
+ const logoOnly=B.filterQuestions(['Textes, logo et photos : déjà prêts ?'],
+  {identity:{}},[{kind:'logo',storage_path:'x/logo.png'}]);
+ assert.deepEqual(logoOnly,['Textes, photos : déjà prêts ? (logo du kit ✓)']);
+ const textPhoto=B.filterQuestions(['Textes, logo et photos : déjà prêts ?'],
+  {identity:{services:'Pain'}},[{kind:'photo',storage_path:'x/p.jpg'}]);
+ assert.deepEqual(textPhoto,['logo : déjà prêts ?']);
+ const socials=B.filterQuestions(
+  ['Quelles plateformes, qui fournit photos/vidéos, et qui valide les publications ?'],
+  {identity:{},socials:{instagram:'https://instagram.com/x'}},[]);
+ assert.deepEqual(socials,['Qui fournit photos/vidéos, et qui valide les publications ?']);
+});
+
+test('remaining questions have English wording',()=>{
+ const r=B.composePrompt('flyer promo',{identity:{}},{nom:'X'},[]);
+ assert.equal(r.questionsEn.length,r.questions.length);
+ assert.ok(r.questionsEn.every(q=>!/[éèêàç]|Quel|Quelle|Aucun/.test(q)),r.questionsEn.join(' | '));
+});
+
+test('BK3 review wiring: prices, explicit picker, bridge guards, provenance, summary',()=>{
+ const ui=read('admin/brand-kit-bk3-ui.js');
+ const dossier=read('admin/dossier-brandkit.js');
+ const store=read('admin/brand-kit-store.js');
+ const devis=read('admin/devis.html');
+ const summary=read('supabase/functions/yourloyalty-summary/index.ts');
+ assert.match(ui,/price_blocks/);assert.match(ui,/mergeOverrides/);
+ assert.match(ui,/templateExplicit/);assert.match(ui,/ensureTemplate/);
+ assert.match(ui,/!f\.shopValue\?' disabled'/);
+ assert.match(ui,/FIELD_EN/);assert.match(ui,/questionsEn/);
+ assert.match(ui,/devis\.html\?brief=1&new=1&client=/);
+ assert.match(ui,/Champs appliqués au kit/);
+ assert.match(ui,/onBridgeConfirmed/);
+ assert.match(dossier,/u\.label\|\|u\.template/);
+ assert.match(dossier,/origin=\{kitId:kitState\.kitId/);
+ assert.match(dossier,/matchedShop/);
+ assert.match(dossier,/dzoft:loyalty-attention/);
+ assert.match(store,/recordBridgeProposal/);
+ assert.match(store,/brand_bridge_proposals/);
+ assert.match(store,/!use\.assetId\|\|a\.id===use\.assetId/);
+ assert.match(devis,/BRIEF_NEW/);
+ assert.match(summary,/address_line: text\(s\?\.\address_line, 120\)/);
+ assert.match(summary,/opening_hours: text\(s\?\.\opening_hours, 300\)/);
+});

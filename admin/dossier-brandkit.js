@@ -141,7 +141,10 @@ function historyPanel(){
    'Replacing a logo archives the previous version: it stays restorable, nothing is deleted.'))+'</p>'+
   '<ul class="dz-rows">'+assets.map(function(a){
    var current=!a.archived_at;
-   var used=(a.used_in&&a.used_in.length)?a.used_in.join(', ')
+   var used=(a.used_in&&a.used_in.length)?a.used_in.map(function(u){
+     if(!u||typeof u==='string')return u||'';
+     return (u.label||u.template||u.kind||'')+(u.date?' · '+day(u.date):'');
+    }).filter(Boolean).join(', ')
     :tr('— (suivi des utilisations : BK3)','— (used-in tracking: BK3)');
    return '<li class="dz-row"><div><b>'+esc(a.kind)+' · '+esc(a.variant||'principal')+
     ' · v'+(a.version||1)+' · '+(current?esc(tr('version actuelle','current version'))
@@ -268,6 +271,15 @@ function readKitForm(client){
  }).filter(function(f){return f.name;});
  return P.normaliseKit(kit,client);
 }
+var bk3ShopId=null;
+function matchedShop(client){
+ var shops=(global.DzoftYourloyalty&&global.DzoftYourloyalty.shops&&global.DzoftYourloyalty.shops())||[];
+ var emails=[P.emailOf(client.email),P.emailOf(client.contact)].filter(Boolean);
+ var company=P.fold(client.entreprise);
+ return shops.filter(function(s){
+  return (s.owner_email&&emails.indexOf(P.emailOf(s.owner_email))>=0)||
+   (company&&P.fold(s.name)===company);})[0]||null;
+}
 function wireBrand(client){
  var form=document.getElementById('dz-brand-form');
  if(!form)return;
@@ -343,44 +355,50 @@ function wireBrand(client){
     only proposes, confirmation applies to the kit, never to the shop. */
  var bk3Host=document.getElementById('dz-bk3-host');
  if(bk3Host&&global.DzoftBrandKitBk3Ui){
-  var shops=(global.DzoftYourloyalty&&global.DzoftYourloyalty.shops&&global.DzoftYourloyalty.shops())||[];
-  var emails=[P.emailOf(client.email),P.emailOf(client.contact)].filter(Boolean);
-  var company=P.fold(client.entreprise);
-  var shop=shops.filter(function(s){
-   return (s.owner_email&&emails.indexOf(P.emailOf(s.owner_email))>=0)||
-    (company&&P.fold(s.name)===company);})[0]||null;
+  var shop=matchedShop(client);
+  bk3ShopId=shop?shop.id:'';
+  /* Origin captured while this client is on screen: an async save/import
+     finishing after another client's Marque tab opened must still write to
+     this client/kit/assets, and must not touch the new client's state. */
+  var origin={kitId:kitState.kitId,assets:kitState.assets.slice()};
+  var stillHere=function(){return kitState.clientId===client.id;};
   global.DzoftBrandKitBk3Ui.render(bk3Host,{
-   client:client,kit:function(){return readKitForm(client);},assets:kitState.assets,shop:shop,
+   client:client,kit:function(){return readKitForm(client);},assets:origin.assets,shop:shop,
    en:en,tr:tr,eur:eur,
    onSaveKit:function(kit,provenance){
-    var originKitId=kitState.kitId;
-    return Store.saveOwner(client,kit,originKitId).then(function(r){
-     if(kitState.clientId===client.id){
+    return Store.saveOwner(client,kit,origin.kitId).then(function(r){
+     if(r.kitId)origin.kitId=r.kitId;
+     if(stillHere()){
       kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;}
      return r;});
    },
-   onImportLogo:function(url,shopInfo){
-    var originKitId=kitState.kitId,originAssets=kitState.assets.slice();
-    var stillHere=function(){return kitState.clientId===client.id;};
+   onImportLogo:function(url,shopInfo,kitId){
+    var targetKitId=kitId||origin.kitId,targetAssets=origin.assets;
     return global.fetch(url).then(function(r){
      if(!r.ok)throw new Error(tr('Logo YourLoyalty inaccessible.','YourLoyalty logo unreachable.'));
      return r.blob();
     }).then(function(blob){
      var ext=/svg/.test(blob.type)?'svg':/jpe?g/.test(blob.type)?'jpg':/webp/.test(blob.type)?'webp':'png';
      var file=new File([blob],'yourloyalty-logo.'+ext,{type:blob.type||'image/png'});
-     return Store.uploadOwner(client,file,'logo','principal',originKitId,{
-      assets:originAssets,source:'yourloyalty',
+     return Store.uploadOwner(client,file,'logo','principal',targetKitId,{
+      assets:targetAssets,source:'yourloyalty',
       provenance:{source:'yourloyalty',shopId:shopInfo&&shopInfo.id||'',
        shopName:shopInfo&&shopInfo.name||'',date:new Date().toISOString()}
      }).then(function(up){
+      origin.assets=up.assets||origin.assets;
       if(stillHere()){kitState.assets=up.assets||kitState.assets;kitState.mode=up.mode;}});
     });
    },
    onRecordUse:function(use){
-    if(Store.recordUse)Store.recordUse(client,kitState.assets,use)
-     .then(function(r){kitState.assets=r.assets;});
+    if(Store.recordUse)Store.recordUse(client,stillHere()?kitState.assets:origin.assets,use)
+     .then(function(r){origin.assets=r.assets;if(stillHere())kitState.assets=r.assets;});
    },
-   onApplied:function(){renderDossier();}
+   onBridgeConfirmed:function(provenance){
+    if(Store.recordBridgeProposal)
+     Store.recordBridgeProposal(client,provenance,origin.kitId)
+      .catch(function(){return null;});
+   },
+   onApplied:function(){if(stillHere())renderDossier();}
   });
  }
 }
@@ -682,7 +700,19 @@ function renderToday(){
 function refresh(){renderToday();if(route())renderDossier();}
 global.addEventListener('hashchange',function(){if(route())renderDossier();});
 global.addEventListener('dzoft:data-refreshed',refresh);
-global.addEventListener('dzoft:loyalty-attention',renderToday);
+global.addEventListener('dzoft:loyalty-attention',function(){
+ renderToday();
+ /* The Marque bridge may have rendered before the summary loaded: refresh
+    it when the matched shop changes, keeping unsaved brand-form edits. */
+ var r=route();
+ if(!r||r.tab!=='marque'||!document.getElementById('dz-bk3-host'))return;
+ var d=data(),client=d&&(d.clients||[]).filter(function(c){return c.id===r.id;})[0];
+ if(!client||kitState.clientId!==client.id)return;
+ var shop=matchedShop(client),id=shop?shop.id:'';
+ if(id===bk3ShopId)return;
+ if(document.getElementById('dz-brand-form'))kitState.kit=readKitForm(client);
+ renderDossier();
+});
 document.addEventListener('dzoft:locale-change',refresh);
 global.DzoftDossier={render:renderDossier,renderToday:renderToday,route:route};
 refresh();
