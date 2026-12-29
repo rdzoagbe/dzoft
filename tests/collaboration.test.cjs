@@ -89,6 +89,30 @@ test('migration is additive and grants a second person nothing by itself',()=>{
  // activity_log append-only: no update/delete policy
  assert.doesNotMatch(sql,/create policy[^;]*on public\.activity_log[^;]*for (update|delete)/i);
 });
+test('SQL member reads are subject-scoped, not capability-only',()=>{
+ assert.match(sql,/create or replace function public\.team_scope_allows/);
+ assert.match(sql,/a\.member_id = m\.id/);
+ // assignments, comments and activity reads all gate on the subject
+ for(const pol of ['assignments_member_read','comments_member_read','activity_owner_read']){
+  const m=sql.match(new RegExp('create policy '+pol+'[\\s\\S]*?;'));
+  assert.ok(m,pol+' exists');
+  assert.match(m[0],/team_scope_allows\(subject_type, subject_id\)/,pol+' scoped');
+ }
+ const append=sql.match(/create policy activity_append[\s\S]*?;/);
+ assert.match(append[0],/team_scope_allows\(subject_type, subject_id\)/);
+});
+test('queue filter really narrows Aujourd’hui rows; controls survive re-renders',()=>{
+ const ui=fs.readFileSync(path.join(root,'admin/collaboration.js'),'utf8');
+ const dossier=fs.readFileSync(path.join(root,'admin/dossier-brandkit.js'),'utf8');
+ assert.match(ui,/DzoftCollabQueueFilter=function\(items\)\{\s*return C\.filterQueue\(items,[^,]+,state\.queueMode\);/);
+ assert.match(dossier,/DzoftCollabQueueFilter\(items\)/);
+ assert.match(ui,/applyQueue\(\)/);
+ // every dossier render announces itself; collaboration restores + draft
+ assert.match(dossier,/dispatchEvent\(new Event\('dzoft:dossier-rendered'\)\)/);
+ assert.match(ui,/addEventListener\('dzoft:dossier-rendered'/);
+ assert.match(ui,/captureDraft/);
+ assert.match(ui,/draft\.subjectId===clientId\?draft\.body/);
+});
 test('UI is flag-gated, labelled preview, wired after the dossier',()=>{
  const ui=fs.readFileSync(path.join(root,'admin/collaboration.js'),'utf8');
  assert.match(ui,/flagEnabled/);

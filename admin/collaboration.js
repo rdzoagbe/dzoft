@@ -30,6 +30,9 @@ function load(){try{return JSON.parse(global.localStorage.getItem(KEY))||{};}cat
 function save(s){try{global.localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 var state=load();state.invites=state.invites||[];state.comments=state.comments||[];
 state.queueMode=state.queueMode||'mine+unassigned';
+/* In-progress comment, kept across dossier re-renders (async docs/brand
+   loads replace the dossier DOM) so typing is never lost. */
+var draft=state.draft||null;
 
 var ROLE_LABEL={owner:['Propriétaire','Owner'],pm:['Chef de projet','Project manager'],
  viewer:['Lecture seule','Viewer']};
@@ -110,6 +113,17 @@ function drawTeam(host){
 }
 
 /* ---------- queue filter on Aujourd'hui ---------- */
+/* The dossier renderer consults this hook, so the selected mode really
+   narrows the displayed rows (preview items carry no assignee yet, so
+   they count as unassigned: « Mine » is honestly empty, not everything). */
+global.DzoftCollabQueueFilter=function(items){
+ return C.filterQueue(items,state.meId||'me',state.queueMode);
+};
+function applyQueue(){
+ if(global.DzoftDossier&&global.DzoftDossier.renderToday)
+  global.DzoftDossier.renderToday();
+ renderQueueFilter();
+}
 function renderQueueFilter(){
  var today=document.getElementById('dz-today');
  if(!today||document.getElementById('dz-collab-queue'))return;
@@ -125,9 +139,7 @@ function renderQueueFilter(){
   b.setAttribute('aria-pressed',state.queueMode===m[0]?'true':'false');
   b.addEventListener('click',function(){
    state.queueMode=m[0];save(state);
-   bar.querySelectorAll('button').forEach(function(x){
-    x.classList.add('line');x.setAttribute('aria-pressed','false');});
-   b.classList.remove('line');b.setAttribute('aria-pressed','true');
+   applyQueue(); /* re-renders Aujourd'hui rows + this bar, pressed state included */
   });
   bar.appendChild(b);
  });
@@ -154,16 +166,30 @@ function renderDossierCollab(){
    :'<p class="dz-empty">'+esc(tr('Aucun commentaire pour le moment.','No comment yet.'))+'</p>')+
   '<form id="dz-collab-comment"><label class="dz-field dz-wide"><span>'+
   esc(tr('Commentaire','Comment'))+'</span>'+
-  '<textarea id="dz-collab-body" rows="2" maxlength="4000"></textarea></label>'+
+  '<textarea id="dz-collab-body" rows="2" maxlength="4000">'+
+  esc(draft&&draft.subjectId===clientId?draft.body:'')+'</textarea></label>'+
   '<label class="dz-field"><span>'+esc(tr('Visibilité','Visibility'))+'</span>'+
-  '<select id="dz-collab-vis"><option value="internal">'+
+  '<select id="dz-collab-vis"><option value="internal"'+
+  (draft&&draft.subjectId===clientId&&draft.visibility==='internal'?' selected':'')+'>'+
   esc(tr('Interne (équipe seulement)','Internal (team only)'))+'</option>'+
-  '<option value="client">'+esc(tr('Visible par le client','Client-visible'))+'</option>'+
+  '<option value="client"'+
+  (draft&&draft.subjectId===clientId&&draft.visibility==='client'?' selected':'')+'>'+
+  esc(tr('Visible par le client','Client-visible'))+'</option>'+
   '</select></label><div class="dz-actions">'+
   '<button type="submit" class="btn sm">'+esc(tr('Ajouter','Add'))+'</button>'+
   '<button type="reset" class="btn sm line">'+esc(tr('Annuler','Cancel'))+'</button>'+
   '<span id="dz-collab-cmsg" role="status" aria-live="polite"></span></div></form>';
  panel.appendChild(box);
+ var captureDraft=function(){
+  draft={subjectId:clientId,body:box.querySelector('#dz-collab-body').value,
+   visibility:box.querySelector('#dz-collab-vis').value};
+  state.draft=draft;save(state);
+ };
+ box.querySelector('#dz-collab-body').addEventListener('input',captureDraft);
+ box.querySelector('#dz-collab-vis').addEventListener('change',captureDraft);
+ box.querySelector('#dz-collab-comment').addEventListener('reset',function(){
+  draft=null;delete state.draft;save(state);
+ });
  box.querySelector('#dz-collab-comment').addEventListener('submit',function(ev){
   ev.preventDefault();
   var r=C.validateComment({subjectType:'client',subjectId:clientId,
@@ -171,14 +197,19 @@ function renderDossierCollab(){
    visibility:box.querySelector('#dz-collab-vis').value});
   if(!r.ok){box.querySelector('#dz-collab-cmsg').textContent=
    tr('Écrivez un commentaire.','Write a comment.');return;}
-  state.comments.push(r.comment);save(state);
+  state.comments.push(r.comment);
+  draft=null;delete state.draft;save(state);
   box.remove();renderDossierCollab();
  });
 }
 
-function refresh(){renderTeam();renderQueueFilter();renderDossierCollab();}
+function refresh(){renderTeam();applyQueue();renderDossierCollab();}
 global.addEventListener('hashchange',function(){setTimeout(refresh,0);});
 global.addEventListener('dzoft:data-refreshed',function(){setTimeout(refresh,0);});
+/* Async dossier renders (loadDocs, brand-kit load/save) replace the
+   dossier DOM without hashchange/data events: restore controls, with
+   the in-progress draft, after every render. */
+global.addEventListener('dzoft:dossier-rendered',function(){renderDossierCollab();});
 document.addEventListener('dzoft:locale-change',function(){
  var t=document.getElementById('dz-collab-team');if(t)t.remove();
  var q=document.getElementById('dz-collab-queue');if(q)q.remove();

@@ -125,6 +125,30 @@ begin
     else false end;
 end $$;
 
+-- Subject-level scope: capability alone is never enough. A member with
+-- scope='assigned' may only touch rows whose subject is assigned to
+-- them; scope='all' and the owner pass. 'team'/null subjects (invite,
+-- role events) are scope='all'/owner only. Security definer so the
+-- assignments lookup does not recurse into assignments RLS.
+create or replace function public.team_scope_allows(p_subject_type text, p_subject_id uuid)
+returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare m public.team_members;
+begin
+  if public.is_owner() then return true; end if;
+  m := public.my_team_member();
+  if m.id is null then return false; end if;
+  if m.scope = 'all' then return true; end if;
+  if p_subject_type is null or p_subject_id is null
+     or p_subject_type not in ('client','quote','lead') then
+    return false;
+  end if;
+  return exists (select 1 from public.assignments a
+    where a.subject_type = p_subject_type
+      and a.subject_id = p_subject_id
+      and a.member_id = m.id);
+end $$;
+
 -- Sensitive actions (team, finance writes, backup, legal, prices) need a
 -- fresh step-up on top of the capability. The step-up itself (re-auth via
 -- magic link / passkey, 10-minute window) is enforced by the edge layer
@@ -139,6 +163,9 @@ $$;
 -- ---------- RLS: owner-only until each surface is migrated ----------
 -- Team tables themselves: owner full access; a member may read their own
 -- row and the roster (names/roles only matter for assignment pickers).
+-- Member reads of assignments/comments/activity additionally require
+-- team_scope_allows(subject): an assigned-scope member never reads
+-- another dossier's internal comments or activity.
 -- activity_log gets no update/delete policy for anyone: append-only.
 alter table public.team_members enable row level security;
 alter table public.team_invitations enable row level security;
@@ -162,22 +189,29 @@ create policy assignments_owner on public.assignments
   using (public.is_owner()) with check (public.is_owner());
 drop policy if exists assignments_member_read on public.assignments;
 create policy assignments_member_read on public.assignments
-  for select using (public.team_can('dossier.read'));
+  for select using (public.team_can('dossier.read')
+    and public.team_scope_allows(subject_type, subject_id));
 
 drop policy if exists comments_owner on public.comments;
 create policy comments_owner on public.comments
   using (public.is_owner()) with check (public.is_owner());
 drop policy if exists comments_member_read on public.comments;
 create policy comments_member_read on public.comments
-  for select using (public.team_can('activity.read'));
+  for select using (public.team_can('activity.read')
+    and (author_id = (public.my_team_member()).id
+      or public.team_scope_allows(subject_type, subject_id)));
 
 drop policy if exists activity_owner_read on public.activity_log;
 create policy activity_owner_read on public.activity_log
-  for select using (public.is_owner() or public.team_can('activity.read'));
+  for select using (public.is_owner()
+    or (public.team_can('activity.read')
+      and (actor_id = (public.my_team_member()).id
+        or public.team_scope_allows(subject_type, subject_id))));
 drop policy if exists activity_append on public.activity_log;
 create policy activity_append on public.activity_log
   for insert with check (public.is_owner()
-    or actor_id = (public.my_team_member()).id);
+    or (actor_id = (public.my_team_member()).id
+      and public.team_scope_allows(subject_type, subject_id)));
 -- No update/delete policies on activity_log, by design.
 
 revoke all on public.team_members, public.team_invitations,

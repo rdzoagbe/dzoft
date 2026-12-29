@@ -342,6 +342,9 @@ function renderDossier(){
  var edit=document.getElementById('dz-edit');
  if(edit)edit.onclick=function(){if(b&&b.editClient)b.editClient(client);};
  if(tab==='marque')wireBrand(client);
+ /* Every render replaces the dossier DOM (incl. async loadDocs/brand
+    saves): let add-on modules restore their controls afterwards. */
+ try{global.dispatchEvent(new Event('dzoft:dossier-rendered'));}catch(e){}
 }
 
 /* ---------- Aujourd'hui inbox on the dashboard ---------- */
@@ -362,6 +365,10 @@ function renderToday(){
   &&global.DzoftYourloyalty.attentionItems())||[];
  var items=P.rankToday({clients:d.clients,leads:d.leads,quotes:d.quotes,
   messages:d.messages,credited:d.credited,loyaltyAttention:attention});
+ /* Phase 4 preview hook: when the collaboration flag is on, its queue
+    filter (mine/unassigned/all) narrows the displayed rows and count. */
+ if(typeof global.DzoftCollabQueueFilter==='function')
+  items=global.DzoftCollabQueueFilter(items);
  host.innerHTML='<div class="dz-today-head"><div><h2 id="dz-today-title">'+
   esc(tr('Aujourd’hui','Today'))+'</h2><p>'+
   esc(tr('Classé par échéance, puis par montant. Chaque ligne ouvre le bon endroit.',
