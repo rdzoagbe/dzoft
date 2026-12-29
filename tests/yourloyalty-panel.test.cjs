@@ -162,3 +162,20 @@ test('the alert door: the shared key first, a known kind only, never an amount',
  assert.doesNotMatch(m.split('$$')[1],/amount|cents|€|\d+,\d\d/i);
  assert.match(read('supabase/schema.sql'),/function public\.yourloyalty_alert\(p_kind text, p_shop text\)/i);
 });
+
+test('every figure card is clickable: console buttons filter, dashboard links carry the filter',()=>{
+ const y=load(),data={totals:{shops:3,subscribed:1,trial:1,suspended:1,monthly_cents:2900,clients:4,visits_30d:5},shops:[],events:[]};
+ const h=y.body(data);
+ assert.strictEqual((h.match(/<button type="button" class="yl-tile yl-tile-go" data-yl="tile"/g)||[]).length,6,'six console cards are native buttons (keyboard accessible)');
+ for(const f of ['all','subscribed','trial'])assert.match(h,new RegExp('data-yl="tile" data-id="'+f+'"'));
+ assert.match(h,/aria-label="Voir les commerces en essai"/);assert.match(h,/aria-label="Voir les abonnements en cours"/);
+ assert.match(h,/data-yl="tile" data-id="suspended"/,'suspended note filters too');
+ assert.match(h,/id="yl-shops"/);assert.match(h,/id="yl-journal"/);assert.match(h,/id="yl-shops-title" tabindex="-1"/);
+ const card=y.summary(data);
+ assert.strictEqual((card.match(/<a class="yl-tile yl-tile-go" href="#\/yourloyalty" data-yl-goto=/g)||[]).length,6,'dashboard cards link to the console');
+ assert.match(load('en').body(data),/aria-label="See the shops on trial"/);
+ const js=read('admin/yourloyalty-panel.js'),css=read('admin/dashboard-v3.css');
+ assert.match(js,/what==='tile'\)goShops\(id\)/);assert.match(js,/pendingShops/);
+ assert.match(js,/<a href="#\/tableau-de-bord">/,'breadcrumb Today is a link');
+ assert.match(css,/\.yl-tile-go:hover/);assert.match(css,/\.yl-tile-go:focus-visible/);assert.match(css,/\.yl-crumb a:hover/);
+});
