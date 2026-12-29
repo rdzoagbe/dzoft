@@ -193,7 +193,9 @@ function wireBrand(client){
    var msg=document.getElementById('dz-upload-msg');
    if(msg)msg.textContent=tr('Envoi en cours…','Uploading…');
    /* Save the kit first so the asset can attach to it when the table exists. */
-   Store.saveOwner(client,readKitForm(client),kitState.kitId).then(function(r){
+   var submitted=readKitForm(client);
+   Store.saveOwner(client,submitted,kitState.kitId).then(function(r){
+    kitState.kit=submitted; /* implicit save: keep state in sync with the form */
     if(r.kitId)kitState.kitId=r.kitId;kitState.mode=r.mode;
     return Store.uploadOwner(client,file,kind,variantOf(),kitState.kitId);
    }).then(function(r){
@@ -221,6 +223,20 @@ function wireBrand(client){
  });
 }
 
+var docsState={clientId:'',loaded:false,loading:false};
+function loadDocs(client,quotes){
+ /* loadAll() projections omit docs/deliverables; fetch that metadata for
+    this client's quotes so the Documents tab lists project files too. */
+ if(docsState.clientId===client.id&&(docsState.loaded||docsState.loading))return;
+ var b=bridge();if(!b||!b.loadQuoteDocs)return;
+ docsState={clientId:client.id,loaded:false,loading:true};
+ b.loadQuoteDocs(quotes.map(function(q){return q.id;})).then(function(rows){
+  var byId={};(rows||[]).forEach(function(r){byId[r.id]=r;});
+  quotes.forEach(function(q){var r=byId[q.id];
+   if(r){q.docs=r.docs||[];q.deliverables=r.deliverables||[];}});
+  docsState.loaded=true;docsState.loading=false;renderDossier();
+ },function(){docsState.loaded=true;docsState.loading=false;});
+}
 function loyaltyPanel(client){
  var shops=(global.DzoftYourloyalty&&global.DzoftYourloyalty.shops&&global.DzoftYourloyalty.shops())||[];
  var emails=[P.emailOf(client.email),P.emailOf(client.contact)].filter(Boolean);
@@ -250,6 +266,7 @@ function renderDossier(){
  var next=P.dossierNextAction(client,rec);
  var tab=TABS.some(function(t){return t[0]===r.tab;})?r.tab:'apercu';
  if(tab==='marque')loadKit(client);
+ if(tab==='documents'||tab==='apercu')loadDocs(client,rec.quotes);
  var docs=P.documentsOf(rec.quotes);
  var panel='';
  if(tab==='apercu'){
@@ -288,7 +305,7 @@ function renderDossier(){
  }else if(tab==='documents'){
   panel=docs.length?'<ul class="dz-rows">'+docs.map(function(x){
    var label=x.kind==='invoice'?(x.doc.num||x.doc.n||tr('Facture','Invoice'))
-    :(x.doc.name||x.doc.n||x.doc.title||tr('Document','Document'));
+    :(x.doc.name||x.doc.n||x.doc.t||x.doc.title||tr('Document','Document'));
    return row(label,x.quote.numero+' · '+(x.kind==='invoice'
      ?(x.doc.paid?tr('payée','paid'):tr('à payer','to pay'))+' · '+eur(x.doc.amt)
      :tr('dans le projet','in the project')),
@@ -344,7 +361,7 @@ function renderToday(){
  var attention=(global.DzoftYourloyalty&&global.DzoftYourloyalty.attentionItems
   &&global.DzoftYourloyalty.attentionItems())||[];
  var items=P.rankToday({clients:d.clients,leads:d.leads,quotes:d.quotes,
-  messages:d.messages,loyaltyAttention:attention});
+  messages:d.messages,credited:d.credited,loyaltyAttention:attention});
  host.innerHTML='<div class="dz-today-head"><div><h2 id="dz-today-title">'+
   esc(tr('Aujourd’hui','Today'))+'</h2><p>'+
   esc(tr('Classé par échéance, puis par montant. Chaque ligne ouvre le bon endroit.',

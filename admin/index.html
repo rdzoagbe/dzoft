@@ -1097,7 +1097,13 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
      DzoftBrandKitStore. Nothing before sign-in (data stays empty). */
   window.DzoftAdminData = {
     data: function(){ return loadReady ? data : null; },
-    client: client, editClient: editClient, openThread: openThread
+    client: client, editClient: editClient, openThread: openThread,
+    /* Dossier Documents tab: docs/deliverables metadata for one client's
+       quotes (loadAll projections omit them). Owner session + RLS as usual. */
+    loadQuoteDocs: function(ids){
+      if(!ids||!ids.length)return Promise.resolve([]);
+      return sb.select('quotes','select=id,docs,deliverables&id=in.('+ids.map(encodeURIComponent).join(',')+')');
+    }
   };
   // A backup made in Paramètres updates the « À faire » reminder at once (17 Dec 2026: it stayed until the page was reloaded).
   window.addEventListener('dzoft:backup-status', function(e){
@@ -2517,7 +2523,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="unified-app-shell.js?v=20261226phase1"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
-<script src="../assets/phase3-shell.js?v=20261229-phase3"></script><script src="brand-kit-store.js?v=20261229-phase3"></script><script src="dossier-brandkit.js?v=20261229-phase3"></script><script src="workspace-nav-v6.js?v=20261229-phase3"></script>
+<script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="brand-kit-store.js?v=20261229-phase3c"></script><script src="dossier-brandkit.js?v=20261229-phase3c"></script><script src="workspace-nav-v6.js?v=20261229-phase3"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>
 </body>
 </html>

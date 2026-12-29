@@ -172,3 +172,27 @@ test('dossier hub is wired from Clients with every tab and a back path',()=>{
  assert.match(dossier,/dz-brand-cancel/);
  assert.match(dossier,/rankToday/);
 });
+
+test('review fixes: assigned leads, credited invoices, explicit empty texts',()=>{
+ const client={id:'c1',nom:'A',entreprise:'Acme',email:'a@acme.fr'};
+ const rec=P.matchClientRecords(client,{leads:[
+  {id:'l1',client_id:'c2',email:'a@acme.fr',activite:'Acme'},
+  {id:'l2',email:'a@acme.fr'}],quotes:[],messages:[]});
+ assert.deepEqual(rec.leads.map(l=>l.id),['l2']);
+ const q={id:'q1',client_id:'c1',numero:'D-1',accepted_at:'2026-12-01',invoices:[
+  {id:'i1',num:'F-1',amt:500,paid:false,date:'2026-12-10'},
+  {id:'i2',num:'F-2',amt:300,paid:false,date:'2026-12-10'}]};
+ const today=P.rankToday({clients:[client],quotes:[q],credited:{i1:50000,i2:10000}},NOW);
+ const pays=today.filter(i=>i.kind.startsWith('payment'));
+ assert.equal(pays.length,1);assert.equal(pays[0].amount,200);
+ const sum=P.paymentsSummary([q],{q1:{i1:500,i2:100}});
+ assert.equal(sum.open.length,1);assert.equal(sum.openTotal,200);
+ const kit=P.normaliseKit({identity:{baseline:''},texts:{baseline:'Old slogan'}});
+ assert.equal(kit.identity.baseline,'');assert.equal(kit.texts.baseline,'');
+ const store=read('admin/brand-kit-store.js');
+ assert.match(store,/me:'\+uid/);assert.doesNotMatch(store,/readLocal\('me'\)/);
+ assert.match(read('supabase/migrations/20261229190000_brand_kit.sql'),/image\/svg\+xml/);
+ assert.match(read('espace/index.html'),/kit\.fonts\.slice\(1\)/);
+ assert.match(read('admin/dossier-brandkit.js'),/kitState\.kit=submitted/);
+ assert.match(read('admin/index.html'),/loadQuoteDocs/);
+});

@@ -363,7 +363,7 @@ footer{max-width:1180px}
 <script src="../assets/dzoft-documents.js?v=20261121-excl&mail=20261228"></script>
 <link rel="stylesheet" href="simplified-client.css?v=20261229-phase3b">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script><script src="../assets/phase3-shell.js?v=20261229-phase3"></script><script src="../admin/brand-kit-store.js?v=20261229-phase3"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script><script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="../admin/brand-kit-store.js?v=20261229-phase3c"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -613,7 +613,7 @@ footer{max-width:1180px}
     var pend = quotes().filter(pending).length, un = unseen();
     var primaryNav = ['accueil','projets','paiements','messages','compte']; // Phase 3: 4 + Paiements
     function navigationLink(n){
-      var badge=n[0]==='devis'&&pend?pend:n[0]==='messages'&&un?un:n[0]==='paiements'&&window.DzoftPhase3?window.DzoftPhase3.paymentsSummary(quotes()).open.length:0;
+      var badge=n[0]==='devis'&&pend?pend:n[0]==='messages'&&un?un:n[0]==='paiements'&&window.DzoftPhase3?window.DzoftPhase3.paymentsSummary(quotes(),CREDITED).open.length:0;
       return '<a href="'+(n[3]||'#/'+n[0])+'"'+(n[3]?' rel="noopener"':n[0]===page?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n[2]+'</svg><span>'+navLabel(n)+'</span>'+(badge?'<i>'+badge+'</i>':'')+'</a>';
     }
     $('nav').innerHTML='<div class="who"><b>'+esc(D.client.nom||'')+'</b>'+(D.client.entreprise?'<span>'+esc(D.client.entreprise)+'</span>':'')+'</div>'+
@@ -1410,7 +1410,7 @@ footer{max-width:1180px}
   /* Phase 3: one Paiements entry — every invoice/deposit across projects,
      each project keeping its existing payment block and links. Read-only. */
   VIEWS.paiements = function(){
-    var sum = window.DzoftPhase3 ? window.DzoftPhase3.paymentsSummary(quotes()) : {open:[],paid:[],openTotal:0,paidTotal:0};
+    var sum = window.DzoftPhase3 ? window.DzoftPhase3.paymentsSummary(quotes(),CREDITED) : {open:[],paid:[],openTotal:0,paidTotal:0};
     var h = head(L('Paiements', 'Payments'), L('Vos factures, acomptes et liens de paiement, tous projets confondus.', 'Your invoices, deposits and payment links across every project.'));
     h += '<section class="card"><div class="due"><span>' + L('Reste à régler', 'Still to pay') + '</span><b>' + eur(sum.openTotal) + '</b></div>' +
       '<p class="muted">' + L('Déjà réglé et confirmé : ', 'Already paid and confirmed: ') + eur(sum.paidTotal) + '</p></section>';
@@ -1485,7 +1485,10 @@ footer{max-width:1180px}
       var c = document.querySelector('[data-brand-colour="primary"]');
       if (c && /^#[0-9a-f]{6}$/i.test(c.value.trim())) kit.colours.primary = c.value.trim().toLowerCase();
       var f = document.querySelector('[data-brand-font]');
-      kit.fonts = f && f.value.trim() ? [{name:f.value.trim(),note:''}] : kit.fonts;
+      if (f && f.value.trim()) { /* update only the exposed primary font; keep
+        secondary fonts and licence notes the owner configured */
+        kit.fonts = [{name:f.value.trim(),note:(kit.fonts[0]||{}).note||''}].concat(kit.fonts.slice(1));
+      } else if (f) { kit.fonts = kit.fonts.slice(1); }
       return window.DzoftPhase3.normaliseKit(kit, D.client);
     };
     var save = $('brand-save');

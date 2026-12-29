@@ -53,14 +53,14 @@
   var emails=clientEmails(client),company=fold(client&&client.entreprise);
   var leads=(data.leads||[]).filter(function(l){
    if(!l||l.deleted_at)return false;
-   if(l.client_id&&client&&l.client_id===client.id)return true;
+   if(l.client_id)return !!client&&l.client_id===client.id;
    var le=emailOf(l.email)||emailOf(l.contact);
    if(le&&emails.indexOf(le)>=0)return true;
    return !!company&&fold(l.activite)===company;
   });
   var quotes=(data.quotes||[]).filter(function(q){return q&&!q.deleted_at&&client&&q.client_id===client.id;});
   var messages=(data.messages||[]).filter(function(m){return m&&client&&m.client_id===client.id;});
-  return {leads:leads,quotes:quotes,
+  return {leads:leads,quotes:quotes,credited:data.credited||{},
    projects:quotes.filter(function(q){return !!q.accepted_at;}),
    messages:messages,
    unread:messages.filter(function(m){return m.author==='client'&&!m.read_at;})};
@@ -73,6 +73,11 @@
    (q.deliverables||[]).forEach(function(d){out.push({quote:q,doc:d,kind:'deliverable'});});
   });
   return out;
+ }
+ /* Credit notes (avoirs): admin map is invoice_id -> credited cents. */
+ function outstanding(x,credited){
+  var credit=x&&x.id&&credited?(Number(credited[x.id])||0)/100:0;
+  return Math.round(((Number(x&&x.amt)||0)-credit)*100)/100;
  }
  /* The single next action for a dossier, most urgent first. */
  function dossierNextAction(client,rec,now){
@@ -93,9 +98,9 @@
   }
   var unpaid=null;
   rec.projects.forEach(function(q){(q.invoices||[]).forEach(function(x){
-   if(x&&(x.n||x.num)&&!x.paid&&!unpaid)unpaid={q:q,x:x};});});
+   if(x&&(x.n||x.num)&&!x.paid&&!unpaid&&outstanding(x,rec.credited)>0.005)unpaid={q:q,x:x};});});
   if(unpaid)return {kind:'payment',target:'suivi.html?q='+encodeURIComponent(unpaid.q.id)+'#billing',
-   amount:Number(unpaid.x.amt)||0,
+   amount:outstanding(unpaid.x,rec.credited),
    fr:'Paiement à suivre : '+(unpaid.x.num||unpaid.x.n)+' · '+unpaid.q.numero,
    en:'Payment to follow up: '+(unpaid.x.num||unpaid.x.n)+' · '+unpaid.q.numero};
   var running=rec.projects.filter(function(q){
@@ -169,8 +174,8 @@
      'suivi.html?q='+encodeURIComponent(q.id),q.sent_at||q.created_at);
    }
    if(q.accepted_at){
-    (q.invoices||[]).filter(function(x){return x&&(x.n||x.num)&&!x.paid;}).forEach(function(x){
-     push(x.payment_reported_at?'payment-reported':'payment-due',x.due||x.date||null,x.amt,
+    (q.invoices||[]).filter(function(x){return x&&(x.n||x.num)&&!x.paid&&outstanding(x,input.credited)>0.005;}).forEach(function(x){
+     push(x.payment_reported_at?'payment-reported':'payment-due',x.due||x.date||null,outstanding(x,input.credited),
       (x.payment_reported_at?'Paiement déclaré, à confirmer : ':'Paiement à suivre : ')+(x.num||x.n)+' · '+who,
       (x.payment_reported_at?'Payment reported, to confirm: ':'Payment to follow up: ')+(x.num||x.n)+' · '+who,
       'suivi.html?q='+encodeURIComponent(q.id)+'#billing',x.date||q.accepted_at);
@@ -215,8 +220,11 @@
   var kit=emptyKit(client);raw=raw||{};
   var id=raw.identity||raw;
   KIT_FIELDS.forEach(function(k){
-   var v=(raw.identity&&raw.identity[k])||(raw.texts&&raw.texts[k])||id[k];
-   if(v)kit.identity[k]=String(v).slice(0,2000);
+   /* An explicitly present empty field is a deletion, not a missing value:
+      it must not fall back to the old texts copy. */
+   var v=raw.identity&&k in raw.identity?raw.identity[k]
+    :raw.texts&&k in raw.texts?raw.texts[k]:id[k];
+   if(v!==undefined&&v!==null)kit.identity[k]=String(v).slice(0,2000);
   });
   KIT_COLOURS.forEach(function(k){
    var v=raw.colours&&raw.colours[k];
@@ -312,13 +320,18 @@
  }
 
  /* ---------- client espace: payments across every project ---------- */
- function paymentsSummary(quotes){
+ function paymentsSummary(quotes,creditedByQuote){
   var open=[],paid=[];
   (quotes||[]).forEach(function(q){
    (q.invoices||[]).filter(function(x){return x&&(x.n||x.num);}).forEach(function(x){
-    var row={quoteId:q.id,numero:q.numero||'',invoice:x,amount:Number(x.amt)||0,
+    var credit=x.id&&creditedByQuote&&creditedByQuote[q.id]
+     ?Number(creditedByQuote[q.id][x.id])||0:0;
+    var due=Math.round(((Number(x.amt)||0)-credit)*100)/100;
+    var row={quoteId:q.id,numero:q.numero||'',invoice:x,
+     amount:x.paid?Number(x.amt)||0:due,
      target:'#/projets/'+q.id+'/paiements'};
-    if(x.paid)paid.push(row);else open.push(row);
+    if(x.paid)paid.push(row);
+    else if(due>0.005)open.push(row); /* fully credited: cancelled, not due */
    });
   });
   return {open:open,paid:paid,
@@ -332,6 +345,6 @@
   matchClientRecords:matchClientRecords,documentsOf:documentsOf,dossierNextAction:dossierNextAction,
   rankToday:rankToday,emptyKit:emptyKit,normaliseKit:normaliseKit,completeness:completeness,
   sniff:sniff,validateUpload:validateUpload,brandPath:brandPath,prefillFromKit:prefillFromKit,
-  isMissingSchema:isMissingSchema,paymentsSummary:paymentsSummary,
+  isMissingSchema:isMissingSchema,paymentsSummary:paymentsSummary,outstanding:outstanding,
   KIT_FIELDS:KIT_FIELDS,KIT_COLOURS:KIT_COLOURS,KIT_SOCIALS:KIT_SOCIALS};
 });

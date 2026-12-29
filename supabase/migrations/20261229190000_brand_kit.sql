@@ -14,6 +14,13 @@
 -- auth.uid() via my_client(), never from a parameter). No anon access.
 -- YourLoyalty bridge and GitHub import are BK2/BK3, deliberately absent here.
 
+-- SVG logos: the bucket allowlist must include image/svg+xml, otherwise a
+-- validated SVG upload is rejected by storage. Scripted SVGs are refused in
+-- the pages before upload; the bucket stays private (own-or-owner reads).
+update storage.buckets
+   set allowed_mime_types = (select array_agg(distinct m) from unnest(coalesce(allowed_mime_types, '{}'::text[]) || array['image/svg+xml']) m)
+ where id = 'client-files';
+
 create table if not exists public.brand_kits (
   id uuid primary key default gen_random_uuid(),
   client_id uuid not null unique references public.clients(id) on delete cascade,
