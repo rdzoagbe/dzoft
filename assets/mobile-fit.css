@@ -1,0 +1,49 @@
+/* DZOFT phone auto-fit (29 Dec 2026): installed app + mobile browser.
+   Loaded last on admin/espace pages. Goal: no page ever needs sideways
+   scrolling at 360/390/430px; wide tables scroll inside their own box
+   or stack, dialogs and sticky bars stay inside the screen, and form
+   fields are 16px so iOS/Android do not auto-zoom on focus. */
+@media (max-width:760px){
+  html,body{max-width:100%;overflow-x:clip}
+  body.dzoft-admin,body.dzoft-client{overflow-x:clip}
+  img,svg,video,iframe,canvas{max-width:100%}
+  /* Grid/flex children must be allowed to shrink below content size. */
+  body.dzoft-admin #app main,body.dzoft-admin #app section,
+  body.dzoft-admin #app .shell,body.dzoft-client main,
+  body.dzoft-admin .sheet,body.dzoft-admin .panel,
+  body.dzoft-client .panel,body.dzoft-client .card{min-width:0;max-width:100%}
+  /* Long e-mails, URLs and references wrap instead of pushing the page. */
+  body.dzoft-admin #app :is(p,li,td,th,strong,small,a,button),
+  body.dzoft-client :is(p,li,td,th,strong,small,a,button){overflow-wrap:anywhere}
+  /* Scrollable table boxes: contain absolutely-positioned helpers
+     (sr-only spans inside wide tables escaped and widened the page:
+     Catalogue measured 767px on a 360px phone). */
+  .dzoft-change-table,.finance-book-table,.yl-table-wrap,
+  .dzoft-prices-admin .dzoft-change-table{position:relative;max-width:100%;overflow-x:auto}
+  .sr-only{clip-path:inset(50%)}
+  /* Catalogue price rows stack as cards on the phone: every field
+     full width, no sideways table scrolling to edit a price. */
+  .dzoft-price-list .dzoft-change-table{overflow-x:visible}
+  .dzoft-price-list table,.dzoft-price-list tbody,
+  .dzoft-price-list tr,.dzoft-price-list td{display:block;width:100%}
+  .dzoft-price-list thead{display:none}
+  .dzoft-price-list tr{border:1px solid #e2e5f1;border-radius:12px;padding:10px;margin:0 0 10px;background:#fbfcff}
+  .dzoft-price-list td{border:0;padding:4px 0}
+  /* Stacked cards keep visible field labels (thead is hidden):
+     each cell carries data-label from priceList(). */
+  .dzoft-price-list td[data-label]::before{content:attr(data-label);
+    display:block;font-size:12px;font-weight:600;letter-spacing:.02em;
+    color:#5b6285;margin:6px 0 2px}
+  .dzoft-price-list td input,.dzoft-price-list td select{
+    width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  .dzoft-price-list [data-block-description],
+  .dzoft-price-list [data-block-scope]{min-width:0;max-width:100%}
+  /* Dialogs, sheets and sticky bars stay inside the screen. */
+  dialog,.pf-dialog,[role="dialog"]{max-width:calc(100vw - 24px);box-sizing:border-box}
+  .qw-sticky,.quote-sticky,.sticky-bar{left:8px;right:8px;max-width:calc(100vw - 16px);flex-wrap:wrap}
+  /* 16px fields stop focus auto-zoom (the page then looks not fitted). */
+  body.dzoft-admin input,body.dzoft-admin select,body.dzoft-admin textarea,
+  body.dzoft-client input,body.dzoft-client select,body.dzoft-client textarea{font-size:16px!important}
+  /* Bottom phone navigation never exceeds the screen. */
+  body.dzoft-admin #app .side.dzoft-v6-nav{max-width:calc(100vw - 16px);box-sizing:border-box}
+}
