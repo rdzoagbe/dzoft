@@ -258,6 +258,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 .backup-full-title{font-size:15px;margin:0 0 8px}
 .backup-drive-state{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
 #backup-drive-client{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.q-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;border-bottom:1px solid #e5eaf2;padding-bottom:10px}
+.q-tab{background:none;border:1px solid transparent;color:#60728c;font-weight:700;padding:9px 14px;border-radius:10px;text-decoration:none;cursor:pointer;font:inherit}
+.q-tab:hover{color:#14233f}.q-tab.active{background:#faf6ea;border-color:#e3d9bd;color:#8a6a1d}
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
@@ -397,6 +400,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         <div class="sd-quick" id="sd-quick" role="group" aria-label="Actions rapides" data-no-translate>
           <button type="button" class="sd-quick-btn" data-quick="pay"><span aria-hidden="true">€</span><b>Enregistrer un paiement</b></button>
           <button type="button" class="sd-quick-btn" data-quick="publish"><span aria-hidden="true">↗</span><b>Publier une avancée</b></button>
+          <button type="button" class="sd-quick-btn" id="sd-quick-brief"><span aria-hidden="true">✎</span><b>Nouveau devis depuis un brief</b></button>
         </div>
         <dialog class="sd-pick sd-new" id="sd-new" aria-labelledby="sd-new-title" data-no-translate>
           <form method="dialog">
@@ -451,6 +455,21 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     </section>
 
     <section id="v-quotes" hidden>
+      <nav class="q-tabs" aria-label="Sections Devis">
+        <a class="q-tab active" href="#/devis" aria-current="page">Liste des devis</a>
+        <button class="q-tab" type="button" id="q-tab-new">＋ Nouveau devis</button>
+        <a class="q-tab" href="#/catalogue">Catalogue de prix</a>
+      </nav>
+      <dialog class="sd-pick sd-new" id="q-new-choice" aria-labelledby="q-new-choice-title">
+        <form method="dialog">
+          <h2 id="q-new-choice-title">Nouveau devis</h2>
+          <div class="sd-new-choices">
+            <button type="submit" value="brief" class="sd-new-choice" id="q-new-brief-choice"><b>Calculer depuis un brief</b><span>Collez la demande du client : exigences détectées, étapes chiffrées depuis le Catalogue, relecture avant création.</span></button>
+            <button type="submit" value="manual" class="sd-new-choice" id="q-new-manual-choice"><b>Créer manuellement</b><span>Éditeur de devis habituel, lignes ajoutées à la main.</span></button>
+          </div>
+          <div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>Annuler</button></div>
+        </form>
+      </dialog>
       <div class="bar">
         <h2>Devis</h2>
         <input type="search" id="q-search" placeholder="Rechercher…" hidden aria-hidden="true" tabindex="-1">
@@ -1891,10 +1910,23 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var latest = data.quotes.filter(function(x){ return x.client_id === q.client_id; })[0];
     return data.unread.filter(function(m){ return m.quote_id === q.id || (!m.quote_id && latest && latest.id === q.id); }).length;
   }
-  function createQuote(c, lead, data0){
+  function createQuote(c, lead, data0, brief){
     return sb.insert('quotes', { numero: data0.f.num, client_id: c ? c.id : null, lead_id: lead ? lead.id : null, data: data0, total: 0 })
-      .then(function(q){ openQuote(q.id); }, fail);
+      .then(function(q){ if(brief)location.href='devis.html?q='+encodeURIComponent(q.id)+'&brief=1'; else openQuote(q.id); }, fail);
   }
+  /* « Nouveau devis » asks first (29 Dec 2026): brief calculator or manual editor. Cancel creates nothing. */
+  function openNewQuoteChoice(){
+    var d=$('q-new-choice');
+    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+  }
+  $('q-new-choice').addEventListener('close',function(){
+    var v=$('q-new-choice').returnValue;$('q-new-choice').returnValue='';
+    if(v==='brief')createQuote(null,null,blankQuote(null),true);
+    else if(v==='manual')createQuote(null,null,blankQuote(null));
+  });
+  $('q-tab-new').onclick=openNewQuoteChoice;
+  var quickBrief=$('sd-quick-brief');
+  if(quickBrief)quickBrief.onclick=function(){ createQuote(null,null,blankQuote(null),true); };
   /* ---------------- marketing (21 Dec 2026, Roland: one place for videos, flyers, marketing plans and social media) ----------------
      Read only: requests whose project type is Marketing or a video, and quotes that hold a marketing or video line from the
      quote editor's buttons. Every action opens the usual place (quote editor, project page, Clients); nothing is saved here. */
@@ -2022,7 +2054,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       return createQuote(c, l, q);
     }, fail);
   }
-  $('b-qnew').onclick = function(){ createQuote(null, null, blankQuote(null)); };
+  $('b-qnew').onclick = openNewQuoteChoice;
   $('q-search').oninput = renderQuotes;
   var STS = ['brouillon', 'envoyé', 'accepté', 'refusé'];
   function renderQuotes(){
@@ -2363,10 +2395,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first&wd=20261223"></script>
 <script src="project-form-link.js?v=202612231"></script>
-<script src="marketing-prepare.js?v=20261223-save"></script>
+<script src="../assets/pricing-catalogue.js?v=20261229"></script>
+<script src="../assets/brief-analyser.js?v=20261229"></script>
+<script src="marketing-prepare.js?v=20261229"></script>
 <script src="yourloyalty-panel.js?v=20261226phase1"></script>
 <script src="unified-app-shell.js?v=20261226phase1"></script>
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223-mk"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261226phase1"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

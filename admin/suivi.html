@@ -494,7 +494,8 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/rd-steps.js"></script>
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223-mk"></script>
+<script src="../assets/pricing-catalogue.js?v=20261229"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -1749,7 +1750,10 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     var c = Q.care || {};
     if (this.checked) {
       var start = c.since && !c.end ? c.since : iso(new Date());
-      Q.care = { on: true, price: parseFloat($('cr-price').value) || quoteMonthly() || 15, since: start, next: c.next && !c.end ? c.next : start, end: null };
+      var careLines=((Q.accepted_data||Q.data||{}).lines||[]);
+      var careDefault=window.DzoftPricingCatalogue?window.DzoftPricingCatalogue.byId(
+        careLines.some(function(l){return l.h&&(l.pf||/application/i.test(l.l||''));})?'care.app':'care.site').price:25;
+      Q.care = { on: true, price: parseFloat($('cr-price').value) || quoteMonthly() || careDefault, since: start, next: c.next && !c.end ? c.next : start, end: null };
     } else {
       if (!confirm('Arrêter le suivi mensuel ? Il s’arrête à la fin du mois en cours (article 12 des CGV).')) { this.checked = true; return; }
       var d = new Date(); Q.care = Object.assign({}, c, { on: false, end: iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)), next: null });

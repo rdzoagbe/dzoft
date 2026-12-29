@@ -178,6 +178,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing&link=20261223">
 <link rel="stylesheet" href="../assets/quote-pricing.css?v=20261119-initial1">
+<link rel="stylesheet" href="brief-quote.css?v=20261229">
 <script src="linked-quotes.js?v=20261223"></script><script src="english.js?v=20261223-rv" defer></script><script src="../assets/dzoft-language.js?v=20261223-admin&reactive=20261215" defer></script>
 </head>
 <body class="dzoft-admin dzoft-editor" data-own-title>
@@ -186,6 +187,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <b>Devis <span id="sync" role="status" aria-live="polite" style="font-weight:400;font-size:12.5px;color:#9fb3c8;margin-left:6px"></span></b>
   <button class="tb sync-retry" type="button" id="b-retry" hidden>Réessayer l’enregistrement</button>
   <button class="tb" type="button" id="b-import">Importer une demande</button>
+  <button class="tb" type="button" id="b-brief">Calculer depuis un brief</button>
   <button class="tb" type="button" id="b-estimate">Calculer un devis</button>
   <button class="tb" type="button" id="b-new">Nouveau devis</button>
   <a class="tb" id="b-follow" href="#" hidden>Fiche projet</a>
@@ -202,6 +204,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 </div>
 
 <section class="quote-estimator noprint" id="quote-estimator" aria-label="Calculateur du devis initial" hidden></section>
+<section class="brief-quote noprint" id="brief-quote" aria-label="Calculer depuis un brief" hidden></section>
 <div class="accbanner noprint" id="accbanner" hidden></div>
 <p class="linked-quotes noprint" id="linked-quotes" data-no-translate hidden></p>
 <!-- The quote itself stays in French (it is what the client signs); only the owner’s controls are translated. -->
@@ -265,7 +268,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         <tr><td>Total des prestations</td><td class="num" id="t-ht">0,00 €</td></tr>
         <tr id="r-vat" hidden><td>TVA 20 %</td><td class="num" id="t-vat">0,00 €</td></tr>
         <tr class="grand"><td id="t-label">Net à payer</td><td class="num" id="t-ttc">0,00 €</td></tr>
-        <tr id="r-month" hidden><td>Puis, suivi mensuel (optionnel)</td><td class="num" id="t-month">0,00 € / mois</td></tr>
+        <tr id="r-month" hidden><td>Puis, chaque mois</td><td class="num" id="t-month">0,00 € / mois</td></tr>
         <tr id="r-opt" hidden><td>Options proposées, non comprises</td><td class="num" id="t-opt">0,00 €</td></tr>
         <tr><td><span id="t-deplabel">Acompte à la signature</span> (<span id="t-deppct">50</span> %)</td><td class="num" id="t-dep">0,00 €</td></tr>
       </table>
@@ -317,7 +320,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 </main>
 
 <script src="sb.js?v=20261226-nocode"></script>
-<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261223-mk"></script>
+<script src="../assets/pricing-catalogue.js?v=20261229"></script>
+<script src="../assets/brief-analyser.js?v=20261229"></script>
+<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
+<script src="brief-quote.js?v=20261229"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -342,53 +348,20 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   // A saved quote must finish loading before it can be edited; a signed quote is never repriced.
   var quoteLoaded = !QID, quoteAccepted = false;
   document.getElementById('b-estimate').disabled = !!QID;
+  document.getElementById('b-brief').disabled = !!QID;
   // Payment rule for new quotes: under 500 € everything is paid before the start; from 500 €, half before and half at delivery.
   window.DzoftPaymentRule = function(total){
     return Number(total) > 0 && Number(total) < 500
       ? {pct: 100, pay: 'Virement bancaire ; paiement intégral avant le démarrage'}
       : {pct: 50, pay: 'Virement bancaire ; 50 % avant le démarrage, solde à la livraison'};
   };
-  var PRESETS = [
-    {l:'Page de présentation', s:'Une page : activité, horaires, tarifs, contacts ; adaptée au téléphone.', parts:[
-      ['Conception de la page', 'Structure, textes et mise en forme', 90],
-      ['Réalisation de la page', 'Adaptée au téléphone et à l’ordinateur', 150],
-      ['Mise en ligne et référencement de base', 'Pour être trouvé sur Google', 60]]},
-    {l:'Site vitrine', s:'Trois à cinq pages, formulaire de contact, adapté au téléphone, bases du référencement Google.', parts:[
-      ['Conception et maquette des pages', 'Organisation du site, style et contenus', 120],
-      ['Réalisation de 3 à 5 pages', 'Adaptées au téléphone et à l’ordinateur', 330],
-      ['Formulaire de contact', 'Les messages arrivent dans votre boîte e-mail', 60],
-      ['Référencement de base', 'Titres, descriptions et fiche pour Google', 60],
-      ['Mise en ligne', 'Sur votre nom de domaine', 30]]},
-    {l:'Application web installable (PWA)', s:'S’installe depuis le navigateur, sur téléphone et ordinateur, sans passer par les stores.', parts:[
-      ['Conception et maquettes des écrans', 'Parcours de l’utilisateur et style', 200],
-      ['Développement de l’application web', 'Fonctionnalités prévues au projet', 600],
-      ['Installation sur téléphone et ordinateur', 'Icône sur l’écran d’accueil, fonctionnement hors ligne', 130],
-      ['Mise en ligne', 'Sur votre nom de domaine', 70]]},
-    {l:'Application mobile iPhone et Android', s:'Publiée sur l’App Store et Google Play, sous votre propre compte.', pf:'both', parts:[
-      ['Conception : parcours et maquettes des écrans', 'Ce que voit et fait l’utilisateur, écran par écran', 400],
-      ['Développement de l’application', 'Une seule application pour iPhone et Android', 1200, 'dev'],
-      ['Comptes utilisateurs et base de données', 'Inscription, connexion, données sécurisées', 200],
-      ['Publication sur l’App Store et Google Play', 'Sous votre propre compte développeur', 200, 'pub']]},
-    {l:'Suivi mensuel', s:'Gestion de l’hébergement, mises à jour, sécurité et petites modifications. Frais d’hébergement et de nom de domaine non compris. Optionnel, sans engagement.', u:'mois', p:25},
-    {l:'', s:'', u:'forfait', p:0},
-    // Video (21 Dec 2026): the 30-second animated base; length, voice-over, subtitles and versions are added as free lines.
-    {l:'Vidéo de présentation', s:'Vidéo animée jusqu’à 30 secondes, format horizontal (16:9), fichier MP4 en haute définition.', parts:[
-      ['Script', 'Écrit avec vous et validé avant la production', 100],
-      ['Animation et montage', 'Textes, photos et écrans, à vos couleurs, avec votre logo', 300],
-      ['Musique libre de droits et deux séries de corrections', 'Corrections demandées avant le fichier final', 50]]},
-    // Marketing (21 Dec 2026, Roland's prices: plan 300 €, flyer 150 € / 250 €, social media from 300 € a month).
-    {l:'Plan marketing', s:'Document écrit : objectifs, public visé, canaux, messages et calendrier des actions.', parts:[
-      ['Échange de cadrage', 'Votre activité, vos objectifs et votre public', 50],
-      ['Analyse et recommandations', 'Canaux, messages et concurrence locale', 150],
-      ['Plan écrit et calendrier des actions', 'Document PDF remis et présenté', 100]]},
-    {l:'Flyer recto', s:'Une face, format au choix (A5, A6…), à vos couleurs.', excl:'print', parts:[
-      ['Conception et mise en page', 'Textes, images et logo, propositions à valider', 120],
-      ['Fichier prêt à imprimer', 'PDF haute définition, aux réglages de votre imprimeur', 30]]},
-    {l:'Flyer recto verso', s:'Deux faces, format au choix (A5, A6…), à vos couleurs.', excl:'print', parts:[
-      ['Conception et mise en page des deux faces', 'Textes, images et logo, propositions à valider', 220],
-      ['Fichier prêt à imprimer', 'PDF haute définition, aux réglages de votre imprimeur', 30]]},
-    {l:'Gestion des réseaux sociaux', s:'Publications et réponses selon le rythme fixé dans ce devis. Budget publicitaire non compris.', u:'mois', p:300, excl:'ads'}
-  ];
+  /* Presets come from the single pricing catalogue (29 Dec 2026): same parts, same prices
+     as the public estimator, the brief analyser and marketing-prepare. */
+  var PRESETS = window.DzoftPricingCatalogue.presets().map(function(p){
+    var out={id:p.id,l:p.l,s:p.s,u:p.u,p:p.p,pf:p.pf,excl:p.excl};
+    if(p.parts)out.parts=p.parts.map(function(x){return [x.l,x.s,x.p,x.id];});
+    return out;
+  });
   // Which stores the mobile app goes to: heading, development detail, publication line.
   var PLATFORMS = {
     both: {t:'iPhone et Android', h:'Application mobile iPhone et Android', s:'Publiée sur l’App Store et Google Play, sous votre propre compte.',
@@ -547,14 +520,22 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var novat = $('novat').checked, vat = novat ? 0 : once * 0.2;
     // New quotes follow the payment rule (13 Dec 2026): everything before the start under 500 €, half above.
     // Typing a percentage or payment terms by hand switches the rule off for that quote; older quotes never have it on.
-    if ($('depauto').checked) { var rule = window.DzoftPaymentRule(once + vat); $('deppct').value = rule.pct; $('payterms').value = rule.pay; }
+    if ($('depauto').checked) {
+      var rule = window.DzoftPaymentRule(once + vat);
+      var hasSocial = state.lines.some(function(l){ return !l.h && !l.o && (l.qpId === 'mkt.social.gestion' || /réseaux sociaux/i.test(l.l || '')); });
+      var monthlySentence = hasSocial
+        ? 'Gestion des réseaux sociaux : facturée chaque mois, engagement minimum 3 mois, ensuite résiliable chaque mois'
+        : 'Suivi mensuel : facturé chaque mois, sans engagement';
+      if (!(once + vat) && month) { $('deppct').value = 0; $('payterms').value = 'Virement bancaire ; mensuel uniquement, premier mois à la commande. ' + monthlySentence; }
+      else { $('deppct').value = rule.pct; $('payterms').value = rule.pay + (month ? ' ; ' + monthlySentence : ''); }
+    }
     var pct = Math.min(100, Math.max(0, parseFloat($('deppct').value) || 0));
     $('t-ht').textContent = eur(once);
     $('r-vat').hidden = novat; $('t-vat').textContent = eur(vat);
     $('t-label').textContent = novat ? 'Net à payer' : 'Total TTC';
     $('t-ttc').textContent = eur(once + vat); lastTotal = Math.round((once + vat) * 100) / 100;
     $('r-month').hidden = !month; $('t-month').textContent = eur(month * (novat ? 1 : 1.2)) + ' / mois';
-    $('t-deplabel').textContent = pct >= 100 ? 'Paiement intégral à la signature' : 'Acompte à la signature';
+    $('t-deplabel').textContent = pct >= 100 ? 'Paiement intégral à la signature' : pct > 0 ? 'Acompte à la signature' : 'Aucun acompte (mensuel uniquement)';
     $('t-deppct').textContent = pct; $('t-dep').textContent = eur((once + vat) * pct / 100);
     $('vatline').textContent = novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.';
     save();
@@ -609,8 +590,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     hd.pf = pf; hd.l = P.h; hd.s = P.s;
     for (var j = i + 1; j < state.lines.length && !state.lines[j].h; j++) {
       var ln = state.lines[j];
-      if (ln.k === 'dev') ln.s = P.dev;
-      if (ln.k === 'pub') { ln.l = P.pub; ln.p = P.pp; }
+      if (ln.k === 'dev' || ln.k === 'base.mobile.part2') ln.s = P.dev;
+      if (ln.k === 'pub' || ln.k === 'base.mobile.part4') { ln.l = P.pub; ln.p = P.pp; }
     }
     if (state.host.some(function(h){ return /^Compte (App Store|Google Play)$/.test(h.l); })) { storeHost(pf); renderHost(); }
     renderLines();
@@ -629,16 +610,42 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var lines = exclLines();
     if (lines.indexOf(line) < 0) { lines.push(line); $('excl').innerText = lines.join('\n'); $('excl').dispatchEvent(new Event('input', { bubbles: true })); }
   }
+  function presetAlreadyThere(p){
+    return state.lines.some(function(l){
+      return (p.id && (l.qpBase === p.id || l.qpId === p.id)) ||
+        (p.l && l.l === p.l && (l.h || !p.parts));
+    });
+  }
+  function removePresetSection(id){
+    var at = state.lines.findIndex(function(l){ return l.h && l.qpBase === id; });
+    if (at < 0) { state.lines = state.lines.filter(function(l){ return l.qpId !== id; }); return; }
+    var end = at + 1; while (end < state.lines.length && !state.lines[end].h) end++;
+    state.lines.splice(at, end - at);
+  }
   function addPreset(k, pf){
     var p = PRESETS[k];
+    /* Dedupe (29 Dec 2026): a preset, pack or keyword line can never be billed twice. */
+    if (p.id && p.id !== 'free' && presetAlreadyThere(p)) {
+      showSync('« ' + p.l + ' » figure déjà dans le devis : rien ajouté en double', false);
+      return;
+    }
+    /* Flyer recto XOR recto-verso: choosing one replaces the other. */
+    if (p.id === 'mkt.print.flyer-recto') removePresetSection('mkt.print.flyer-recto-verso');
+    if (p.id === 'mkt.print.flyer-recto-verso') removePresetSection('mkt.print.flyer-recto');
     if (p.l === 'Vidéo de présentation') videoTerms();
     if (p.excl) addExcl(MARKETING_EXCL[p.excl]);
     if (p.parts) {
       var at = state.lines.length;
-      state.lines.push({h: 1, l: p.l, s: p.s, pf: p.pf});
-      p.parts.forEach(function(x){ state.lines.push({l: x[0], s: x[1], q: 1, u: 'forfait', p: x[2], k: x[3]}); });
+      state.lines.push({h: 1, l: p.l, s: p.s, pf: p.pf, qpBase: p.id});
+      p.parts.forEach(function(x){ state.lines.push({l: x[0], s: x[1], q: 1, u: 'forfait', p: x[2], k: x[3], qpId: x[3]}); });
       if (p.pf && pf && pf !== p.pf) { setPlatform(at, pf); return; }
-    } else state.lines.push({l: p.l, s: p.s, q: 1, u: p.u, p: p.p});
+    } else {
+      /* Care price follows the project: 50 €/month for an app, 25 € for a site (catalogue rule). */
+      var price = p.p;
+      if (p.id === 'care.site' && state.lines.some(function(l){ return l.h && (l.pf || /application/i.test(l.l || '')); }))
+        price = window.DzoftPricingCatalogue.byId('care.app').price;
+      state.lines.push({l: p.l, s: p.s, q: 1, u: p.u, p: price, qpId: p.id});
+    }
     renderLines();
   }
   // This advisor fills only current draft lines, not accepted_data, invoices or receipts.
@@ -648,12 +655,16 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   // Never silently replace a negotiated legacy price with today's preset price.
   function quoteBaseKey(row){
     if(!row)return '';
-    if(row.qpBase)return row.qpBase;
+    if(row.qpBase)return {'base.page':'page','base.site':'site','base.pwa':'pwa','base.mobile':'mobile',
+      'video.anim':'video','mkt.strategie.plan':'marketing','mkt.print.flyer-recto':'marketing',
+      'mkt.print.flyer-recto-verso':'marketing','mkt.social.gestion':'marketing'}[row.qpBase]||row.qpBase;
     if(/^Application mobile/.test(row.l||''))return 'mobile';
     if(row.l===PRESETS[2].l)return 'pwa';
     if(row.l===PRESETS[1].l)return 'site';
     if(row.l===PRESETS[0].l)return 'page';
     if(row.h&&row.l===PRESETS[6].l)return 'video';
+    /* Marketing/flyer/social bases are recognised too (double-charge fix, 29 Dec 2026). */
+    if(/^(Plan marketing|Flyer recto|Flyer recto verso|Gestion des réseaux sociaux|Marketing)$/.test(row.l||''))return 'marketing';
     return '';
   }
   function applyPricingPlan(plan){
@@ -680,9 +691,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         var label=String(item.label||'').trim().slice(0,140),normal=window.DzoftQuotePricing.normalize(label);
         if(!normal)return;
         var id='quote-'+section+'-'+normal;
-        if(next.some(function(l){return l.qpKey===id||(!l.h&&window.DzoftQuotePricing.normalize(l.l)===normal);}))return;
+        if(next.some(function(l){return l.qpKey===id||(item.id&&l.qpId===item.id)||(!l.h&&window.DzoftQuotePricing.normalize(l.l)===normal);}))return;
         additions.push({l:label,s:(section==='included'?'Inclus dans le forfait. ':'Prestation complémentaire. ')+String(item.description||'').slice(0,300),
-          q:1,u:item.unit==='mois'?'mois':'forfait',p:section==='included'?0:item.price,qpKey:id});
+          q:1,u:item.unit==='mois'?'mois':'forfait',p:section==='included'?0:item.price,qpKey:id,qpId:item.id||undefined});
         count++;
       });
       if(!additions.length)return;
@@ -695,6 +706,13 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         next.splice.apply(next,[end,0].concat(additions));
       }
     }
+    /* Pack absorption: components of a chosen pack become options, never billed with the pack. */
+    plan.extras.forEach(function(item){
+      var pack=window.DzoftPricingCatalogue.byId(item.id);
+      if(pack&&pack.absorbs)next.forEach(function(l){
+        if(!l.h&&pack.absorbs.indexOf(l.qpId)>=0)l.o=true;
+      });
+    });
     addItems(plan.included,'included');
     addItems(plan.extras,'extra');
     if(addedBase||count){state.lines=next;renderLines();return true;}
@@ -712,7 +730,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       {key:'marketing',kind:'marketing',presetIndex:-1,label:'Marketing (prestations au choix dans le Catalogue)',price:0}
     ],
     loadCatalog:function(){return sb.select('settings','select=price_blocks&id=eq.1')
-      .then(function(rows){return rows&&rows[0]&&rows[0].price_blocks||[];});},
+      .then(function(rows){return window.DzoftQuotePricing.catalogueBlocks(rows&&rows[0]&&rows[0].price_blocks||[]);});},
     initialKind:function(){
       var base=state.lines.map(quoteBaseKey).filter(Boolean);
       return base[0]||'pwa';
@@ -720,7 +738,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     initialRequest:function(){return $('desc').innerText.trim().slice(0,4000);},
     isAlreadyQuoted:function(item){
       var n=window.DzoftQuotePricing.normalize(item.label);
-      return state.lines.some(function(l){return !l.h&&window.DzoftQuotePricing.normalize(l.l)===n;});
+      return state.lines.some(function(l){return (item.id&&l.qpId===item.id)||(!l.h&&window.DzoftQuotePricing.normalize(l.l)===n);});
     },
     currentTotal:function(key){
       var base=state.lines.map(quoteBaseKey).filter(Boolean);
@@ -734,6 +752,42 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     apply:applyPricingPlan
   });
   $('b-estimate').onclick=function(){if(quoteEstimator)quoteEstimator.open();};
+  /* « Calculer depuis un brief » (29 Dec 2026): reviewed lines join this quote; sending stays
+     on the existing e-mail / WhatsApp / client-space path. Nothing is auto-sent. */
+  function applyBriefPlan(plan){
+    if(!quoteLoaded||quoteAccepted)throw new Error('Devis signé ou en chargement : modification impossible.');
+    var next=state.lines.map(function(l){return Object.assign({},l);}),added=0,skipped=0;
+    var additions=[];
+    plan.lines.forEach(function(l){
+      var normal=window.DzoftQuotePricing.normalize(l.label);
+      if(next.some(function(x){return (l.id&&x.qpId===l.id)||(!x.h&&window.DzoftQuotePricing.normalize(x.l)===normal);})||
+         additions.some(function(x){return x.qpId===l.id;})){skipped++;return;}
+      additions.push({l:String(l.label).slice(0,140),s:String(l.desc||'').slice(0,400),q:Number(l.qty)||1,
+        u:l.unit==='mois'?'mois':'forfait',p:Number(l.price)||0,qpId:l.id||undefined});
+      added++;
+    });
+    if(!added)throw new Error('Ces prestations figurent déjà dans le devis : rien n’a été ajouté en double.');
+    next.push({h:1,l:plan.type||'Prestations du brief',s:'Décomposition relue et ajustée par DZOFT depuis le brief du client.'});
+    next.push.apply(next,additions);
+    state.lines=next;
+    (plan.exclusions||[]).forEach(addExcl);
+    if(plan.lines.some(function(l){return /^video\./.test(l.id||'');}))videoTerms();
+    if(plan.brief&&!$('desc').innerText.trim())$('desc').innerText=plan.brief;
+    renderLines();
+    if(skipped)showSync(skipped+' ligne(s) déjà présente(s) : non ajoutée(s) en double', false);
+    return true;
+  }
+  var briefQuote=window.DzoftBriefQuote&&window.DzoftBriefQuote.attach($('brief-quote'),{
+    loadCatalog:function(){return sb.select('settings','select=price_blocks&id=eq.1')
+      .then(function(rows){return rows&&rows[0]&&rows[0].price_blocks||[];});},
+    initialBrief:function(){return $('desc').innerText.trim().slice(0,8000);},
+    clientName:function(){return $('c-name').value.trim();},
+    isLocked:function(){return !quoteLoaded||quoteAccepted;},
+    onClose:function(){$('b-brief').focus();},
+    apply:applyBriefPlan
+  });
+  $('b-brief').onclick=function(){if(briefQuote)briefQuote.open();};
+  window.DzoftOpenBriefQuote=function(){return briefQuote&&briefQuote.open();};
   /* « Ce devis ne comprend pas » : one line per item, typed or added with a button. Nothing is sent by these buttons. */
   var EXCL_PRESETS = [
     'Les demandes ajoutées après la signature (chiffrées à part, avec votre accord écrit)',
@@ -854,7 +908,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     // older mobile quotes: recognise the heading and its lines so the store selector works
     state.lines.forEach(function(l){
       if (l.h && !l.pf && /^Application mobile/.test(l.l)) l.pf = /Android/.test(l.l) ? (/iPhone/.test(l.l) ? 'both' : 'android') : 'ios';
-      if (!l.h && !l.k && /^Développement de l’application$/.test(l.l)) l.k = 'dev';
+      if (!l.h && !l.k && /^Développement/.test(l.l)) l.k = 'dev';
       if (!l.h && !l.k && /^Publication sur/.test(l.l)) l.k = 'pub';
     });
     $('depauto').checked = false;
@@ -876,6 +930,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       quoteAccepted = !!q.accepted_at;
       quoteLoaded = true;
       $('b-estimate').disabled = quoteAccepted;
+      $('b-brief').disabled = quoteAccepted;
       if(quoteAccepted)$('b-estimate').title = 'Devis signé : utilisez un supplément depuis le dossier client.';
       $('b-print').disabled = $('b-mail').disabled = $('b-wa').disabled = false;
       var d = q.data || {};
@@ -911,6 +966,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       }
       $('importbox').classList.remove('open');
       $('sync').textContent = 'enregistré ✓';
+      if(new URLSearchParams(location.search).get('brief')==='1'&&!quoteAccepted&&briefQuote)briefQuote.open();
     }, function(){ $('sync').textContent = 'connexion expirée : reconnectez-vous'; });
   } else {
     var saved = load();

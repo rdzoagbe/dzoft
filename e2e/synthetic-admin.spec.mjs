@@ -1028,7 +1028,8 @@ test('Price list lives on the Catalogue page; the project calculator links to it
  const box=page.locator('#dzoft-prices');
  await expect(box).toBeVisible();
  await expect(box.locator('[data-tier-price]')).toHaveCount(2);
- await expect(box.locator('[data-block-price]')).toHaveCount(1);
+ await expect(box.locator('[data-block-price]').first()).toBeVisible(); // seeded from the versioned catalogue + owner items
+ await expect(box.locator('[data-block-label]').first()).toBeVisible();
  await expect(box.locator('[data-default-price]')).toHaveValue('25');
  // Read-only fixture: saving reports an error instead of pretending it worked.
  await box.locator('[data-tier-save]').click();
