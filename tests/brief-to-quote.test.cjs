@@ -135,7 +135,7 @@ test('sur devis families are flagged, never auto-priced; vague brief asks questi
 
 test('admin wiring: tabs, choice dialog, quick action, review modal, cancel paths, no auto-send',()=>{
  const index=read('admin/index.html'),devis=read('admin/devis.html'),panel=read('admin/brief-quote.js');
- for(const s of ['Liste des devis','Nouveau devis','Catalogue de prix','Calculer depuis un brief','Créer manuellement',
+ for(const s of ['Liste des devis','Nouveau devis','Catalogue de prix','Depuis un brief','Depuis un modèle','Manuel',
    'Nouveau devis depuis un brief','id="q-new-choice"','id="sd-quick-brief"'])
   assert.ok(index.includes(s),s);
  assert.match(index,/value="cancel"[^>]*formnovalidate>Annuler/,'cancel creates nothing (#59)');

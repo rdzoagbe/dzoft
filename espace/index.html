@@ -1176,9 +1176,18 @@ footer{max-width:1180px}
   function quoteDetail(q){
     if (!q) return back('devis', L('Mes devis', 'My quotes')) + empty(L('Ce devis n’est pas disponible.', 'This quote is not available.'));
     var f = q.data.f || {}, st = state(q), h = back('devis', L('Mes devis', 'My quotes'));
-    h += '<div class="phead"><h1 data-no-translate>' + esc(title(q)) + '</h1><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span><span class="num">' + L('Devis ', 'Quote ') + esc(q.numero) + '</span></div>';
+    var qw=(q.data&&q.data.qw)||{},version=Number(qw.version)>0?Math.floor(qw.version):1;
+    h += '<div class="phead"><h1 data-no-translate>' + esc(title(q)) + '</h1><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span><span class="num">' + L('Devis ', 'Quote ') + esc(q.numero) + (version>1?' · v'+version+' · '+L('version révisée','revised version'):'') + '</span></div>';
+    if (version>1 && !q.accepted_at) h += '<div class="infobox">' + L('Ceci est la <b>version révisée (v'+version+')</b> de votre devis : elle remplace la précédente, qui reste consultable auprès de DZOFT. Rien n’a été modifié en douce.', 'This is the <b>revised version (v'+version+')</b> of your quote: it replaces the previous one, which DZOFT keeps on file. Nothing was changed quietly.') + '</div>';
+    if (qw.questions && qw.questions.length && !q.accepted_at) h += '<section class="card"><h2>' + L('Questions pour finaliser', 'Questions to finalise') + '</h2><ol style="padding-left:20px">' + qw.questions.map(function(x){ return '<li data-no-translate>' + esc(x) + '</li>'; }).join('') + '</ol><p class="muted">' + L('Répondez ci-dessous ou dans Messages : le prix ne change pas sans votre accord.', 'Reply below or in Messages: the price never changes without your agreement.') + '</p></section>';
     if (q.accepted_at) h += '<div class="okbox"><b>' + L('Devis accepté ✓', 'Quote accepted ✓') + '</b>' + L('Le ' + day(q.accepted_at) + ', par ' + esc(q.accepted_name) + '.', 'On ' + day(q.accepted_at) + ', by ' + esc(q.accepted_name) + '.') + ' <a href="#/projets/' + q.id + '">' + L('Suivre le projet →', 'Follow the project →') + '</a></div>';
     if (q.accepted_at) h += withdrawText(q);
+    if (q.accepted_at) { var depA=amounts(q);
+      h += '<section class="card pay"><h2>' + L('Devis accepté — merci !', 'Quote accepted — thank you!') + '</h2>' +
+        (depA.dep>0 && !invoices(q).some(function(x){ return x.paid; })
+          ? '<p>' + L('Dernière étape pour démarrer : l’acompte de <b>'+eur(depA.dep)+'</b> ('+depA.pct+' %). La facture d’acompte arrive dans votre espace dès réception du paiement.', 'Last step to start: the deposit of <b>'+eur(depA.dep)+'</b> ('+depA.pct+'%). The deposit invoice appears in your space as soon as the payment is received.') + '</p>' +
+            '<div class="qacts"><a class="btn main" href="#/projets/' + q.id + '/paiements">' + L('Payer l’acompte de '+eur(depA.dep), 'Pay the '+eur(depA.dep)+' deposit') + '</a><a class="btn line" href="#/projets/' + q.id + '">' + L('Suivre le projet', 'Follow the project') + '</a></div>'
+          : '<div class="qacts"><a class="btn main" href="#/projets/' + q.id + '">' + L('Suivre le projet', 'Follow the project') + '</a></div>') + '</section>'; }
     else if (expired(q)) h += '<div class="warnbox">' + L('Ce devis a expiré le ' + day(isoDay(f.valid)) + '. <a href="#/messages">Écrivez-moi</a> : je vous en envoie un à jour.', 'This quote expired on ' + day(isoDay(f.valid)) + '. <a href="#/messages">Message me</a> and I’ll send you an updated one.') + '</div>';
     // Legal wording: in English the French text stays available, and it is the binding version.
     function binding(fr){ return EN() ? '<details class="fr-binding"><summary>Texte français (fait foi) · French text (binding)</summary><p lang="fr">' + fr + '</p></details>' : ''; }
@@ -1204,11 +1213,34 @@ footer{max-width:1180px}
       '<p class="legal">' + L(tSign, 'Entering the code is your electronic signature of the quote (“bon pour accord”) and your acceptance of the terms and conditions of sale (version ' + TERMS.slice(1) + '). Your name, the date and time, your connection address, how you received the code and your choice about the cancellation period are recorded as proof of your agreement.') + '</p>' + binding(tSign) + '</section>';
     h += '<section class="card quote">' + (EN() ? '<p class="muted quote-lang">The quote below is the official document, in French. A line you’d like explained? <a href="#/messages">Message me</a>.</p>' : '') + quoteView(q) + '<div class="qacts"><button class="btn line" id="q-print" type="button">' + L('Imprimer ou enregistrer en PDF', 'Print or save as PDF') + '</button>' +
       (/^https:\/\//i.test(q.ext_link || '') ? '<a class="btn line" href="' + esc(q.ext_link) + '" target="_blank" rel="noopener noreferrer">' + L('Ouvrir le lien externe ↗', 'Open the external link ↗') + '</a>' : '') + '</div></section>';
+    if (!q.accepted_at) h += '<section class="card"><h2>' + L('Poser une question sur ce devis', 'Ask a question about this quote') + '</h2>' +
+      '<label for="q-question">' + L('Votre question pour DZOFT', 'Your question for DZOFT') + '</label>' +
+      '<textarea id="q-question" maxlength="2000" placeholder="' + L('Pouvez-vous aussi gérer l’impression des flyers ?', 'Could you also handle printing the flyers?') + '"></textarea>' +
+      '<div class="qacts"><button class="btn main" id="q-question-send" type="button">' + L('Envoyer la question', 'Send the question') + '</button>' +
+      '<button class="btn line" id="q-question-cancel" type="button">' + L('Annuler', 'Cancel') + '</button></div>' +
+      '<p class="msgline" id="q-question-msg" role="status" aria-live="polite"></p>' +
+      '<p class="muted">' + L('La réponse arrive dans votre espace client, dans Messages.', 'The reply arrives in your client space, under Messages.') + '</p></section>';
     return h;
   }
   WIRE.devis = function(id){
     var q = id && byId(id); if (!q) return;
     $('q-print').onclick = function(){ document.body.classList.add('printing'); window.print(); };
+    /* « Vu » (29 Dec 2026): opening the quote marks it seen for DZOFT, best effort —
+       before the additive migration the call simply fails and nothing else changes. */
+    if (!q.accepted_at) { try { call('mark_quote_viewed', { p_quote: q.id }).catch(function(){}); } catch(e){} }
+    if ($('q-question-send')) {
+      $('q-question-cancel').onclick = function(){ $('q-question').value=''; $('q-question-msg').textContent=''; $('q-question').focus(); };
+      $('q-question-send').onclick = function(){
+        var body=$('q-question').value.trim(),b=this,m=$('q-question-msg');
+        if(!body){$('q-question').focus();return;}
+        b.disabled=true;m.className='msgline ok';m.textContent=L('Envoi…','Sending…');
+        call('message', { p_quote: q.id, p_body: body }).then(function(){
+          $('q-question').value='';b.disabled=false;
+          m.textContent=L('Question envoyée ✓ La réponse arrivera dans Messages.','Question sent ✓ The reply will arrive under Messages.');
+        },function(){b.disabled=false;m.className='msgline err';
+          m.textContent=L('L’envoi n’a pas abouti. Réessayez, ou écrivez depuis Messages.','Sending failed. Try again, or write from Messages.');});
+      };
+    }
     if (!$('acc')) return;
     var ok = $('a-ok'), gob = $('a-go'), nm = $('a-name'), mailB = $('a-mail'), code = $('a-code');
     function ready(){ return ok.checked && nm.value.trim().length >= 2; }
@@ -1548,7 +1580,9 @@ footer{max-width:1180px}
     h += '<table class="tot"><tr><td>Total des prestations</td><td class="r">' + eur(a.once) + '</td></tr>' +
       (a.novat ? '' : '<tr><td>TVA 20 %</td><td class="r">' + eur(a.vat) + '</td></tr>') +
       '<tr class="grand"><td>' + (a.novat ? 'Net à payer' : 'Total TTC') + '</td><td class="r">' + eur(a.ttc) + '</td></tr>' +
-      (a.month ? '<tr><td>Puis, suivi mensuel (optionnel)</td><td class="r">' + eur(a.month) + ' / mois</td></tr>' : '') +
+      (a.month ? '<tr><td>' + ((d.lines||[]).some(function(l){ return l.qpId==='mkt.social.gestion'||/réseaux sociaux/i.test(l.l||''); })
+        ? 'Puis, gestion des réseaux sociaux (8 posts + 4 stories + 1 reel + rapport mensuel, engagement minimum 3 mois)'
+        : 'Puis, suivi mensuel (optionnel)') + '</td><td class="r">' + eur(a.month) + ' / mois</td></tr>' : '') +
       (a.opt ? '<tr><td>Options proposées, non comprises</td><td class="r">' + eur(a.opt) + '</td></tr>' : '') +
       '<tr><td>' + (a.pct >= 100 ? 'Paiement intégral à la signature' : 'Acompte à la signature') + ' (' + a.pct + ' %)</td><td class="r">' + eur(a.dep) + '</td></tr></table>' +
       '<div class="vat">' + (a.novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.') + '</div>';

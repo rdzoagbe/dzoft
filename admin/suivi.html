@@ -495,6 +495,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <script src="../assets/delivery-status.js?v=20261114-brevo-events"></script>
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
+<script src="../assets/quote-workspace.js?v=20261229"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script>
 (function(){
@@ -633,11 +634,40 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
           (Q.accepted_early_start ? 'Le client a demandé un <b>démarrage immédiat</b> : vous pouvez commencer dès réception de l’acompte.' :
             'Pas de démarrage anticipé demandé : si le client est un particulier (ou un petit professionnel hors de son activité), attendez la fin du délai de rétractation, le <b>' +
             new Date(new Date(Q.accepted_at).getTime() + 14 * 864e5).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '</b>, avant de commencer.') + '</div>' : '') +
+        (window.DzoftQuoteWorkspace?'<div class="ok" style="margin-top:8px"><b>'+il('Accepté. Et maintenant ?','Accepted. What now?')+'</b><br>'+
+          il('Un seul clic reprend les lignes acceptées : étapes du projet dans le suivi, mensuel séparé, mot de bienvenue, et l’acompte prêt à demander. La facture d’acompte est émise à réception du paiement, comme aujourd’hui. Rien n’est envoyé sans vous.',
+             'One click reuses the accepted lines: project stages in the follow-up, monthly kept separate, welcome note, and the deposit ready to ask for. The deposit invoice is issued when the deposit is received, as today. Nothing is sent without you.')+
+          '<div class="row" style="margin-top:8px"><button class="btn sm main" id="b-start-project" type="button">'+il('Créer projet + suivi + préparer l’acompte','Create project + follow-up + prepare the deposit')+'</button></div>'+
+          '<p class="muted" id="start-project-state" role="status" aria-live="polite"></p></div>':'')+
         '<div class="row" style="margin-top:8px"><button class="btn sm ghost" id="b-unaccept" type="button">Annuler l’acceptation</button></div>' :
       '<p class="muted">' + (Q.shared ? 'En attente : le client peut accepter le devis depuis son espace (bouton « J’accepte le devis »). Vous recevrez un e-mail.' : 'Rendez le devis visible dans l’espace client pour qu’il puisse l’accepter en ligne.') + '</p>';
     if ($('b-unaccept')) $('b-unaccept').onclick = function(){
       if (!confirm('Annuler l’acceptation ? Le client devra accepter de nouveau le devis.')) return;
       save({ accepted_at: null, accepted_name: null, accepted_ip: null, accepted_data: null, accepted_total: null, accepted_terms: null, accepted_early_start: null, accepted_method: null, accepted_target: null, status: 'envoyé' }, true);
+    };
+    if ($('b-start-project')) $('b-start-project').onclick = function(){
+      var btn=this,W=window.DzoftQuoteWorkspace;if(!W)return;
+      var out=W.acceptancePatch(Q),plan=out.plan;
+      var ask=il('Créer le projet et le suivi depuis les lignes acceptées ?\n\nÉtapes reprises : '+plan.steps.length+
+          '\nAcompte à demander : '+eur(plan.deposit)+' ('+plan.depositPct+' %)'+
+          (plan.monthly?'\nMensuel séparé : '+eur(plan.monthly)+' / mois':'')+
+          '\n\nRien n’est envoyé au client et aucune facture n’est émise ici : la facture d’acompte partira à réception du paiement.',
+        'Create the project and follow-up from the accepted lines?\n\nStages reused: '+plan.steps.length+
+          '\nDeposit to ask for: '+eur(plan.deposit)+' ('+plan.depositPct+'%)'+
+          (plan.monthly?'\nMonthly, separate: '+eur(plan.monthly)+' / month':'')+
+          '\n\nNothing is sent to the client and no invoice is issued here: the deposit invoice follows when the deposit is received.');
+      if(!confirm(ask))return;
+      btn.disabled=true;
+      var patch=out.patch;
+      /* Mark the project as started in the quote metadata so the list shows the right next action. */
+      var data=JSON.parse(JSON.stringify(Q.data||{}));data.qw=data.qw||{};
+      data.qw.projectStartedAt=new Date().toISOString();patch.data=data;
+      save(patch,true).then(function(ok){
+        btn.disabled=false;
+        if(!ok)return;
+        toast(il('Projet et suivi créés. Demandez l’acompte quand vous êtes prêt.','Project and follow-up created. Ask for the deposit when ready.'));
+        if(window.DzoftReminder)window.DzoftReminder.open(QID);
+      });
     };
     $('note').value = Q.client_note || '';
     renderSteps(); renderJournal(); renderDocs(); renderEnv(); renderInv(); renderCare(); renderReview(); renderThread(); renderFiles(); renderActivity();

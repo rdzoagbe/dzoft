@@ -145,6 +145,34 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   #lines td.noprint{grid-column:4;grid-row:1;align-self:start}
   #lines tr:not(.grp) td.noprint{grid-row:auto;grid-column:4}
 }
+/* 3-zone editor (29 Dec 2026, approved mockup): client & brief | editable quote | live client preview */
+.qw-layout{display:block}
+.qw-rail{display:none}
+.qw-sticky{position:sticky;bottom:0;z-index:6;background:#0B1020;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px}
+.qw-sticky .qw-fig{font-size:13px}.qw-sticky .qw-fig b{display:block;font-size:16px}
+.qw-sticky .sp{flex:1}
+.qw-locked{max-width:820px;margin:12px auto 0;background:#fff4db;border:1px solid #edcb86;color:#402b0c;border-radius:12px;padding:12px 16px;font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qw-locked[hidden]{display:none!important}
+.qw-send{border:0;border-radius:16px;padding:22px;max-width:560px;width:calc(100% - 32px)}
+.qw-send::backdrop{background:rgba(11,16,32,.55)}
+.qw-send h2{margin-bottom:8px}.qw-send .qw-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #e5eaf2;font-size:14px}
+.qw-send label.chk2{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.qw-send select{font:inherit;padding:7px;border:1px solid #dbe4ee;border-radius:8px}
+.qw-warn{background:#fff4db;border:1px solid #edcb86;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-top:12px}
+@media screen and (min-width:1240px){
+ .qw-layout{display:grid;grid-template-columns:290px minmax(0,820px) 320px;gap:16px;justify-content:center;align-items:start;padding:16px 16px 0}
+ .qw-layout .sheet{margin:0 auto 40px;width:100%}
+ .qw-rail{display:block;position:sticky;top:64px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(8,22,38,.10);padding:16px;font-size:13.5px}
+ .qw-rail h3{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#4361EE;margin:14px 0 6px}
+ .qw-rail h3:first-child{margin-top:0}
+ .qw-rail .qw-zone{font-size:11px;color:#5d6f83;text-transform:uppercase;letter-spacing:.08em}
+ .qw-rail blockquote{border-left:3px solid #22d3ee;padding-left:10px;color:#3b4d63;white-space:pre-wrap;max-height:220px;overflow:auto}
+ .qw-rail ol{padding-left:18px}.qw-rail li{margin:4px 0}
+ .qw-preview-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eef2f7}
+ .qw-preview-total{font-size:20px;font-weight:800}
+ .accbanner,.linked-quotes,.qw-locked{max-width:1470px}
+}
+@media print{.qw-rail,.qw-sticky,.qw-locked,.qw-send{display:none!important}}
 @media print{
   @page{size:A4;margin:9mm}
   body,body.dzoft-admin{background:#fff!important;color:#0B1020!important}
@@ -194,7 +222,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <button class="tb" type="button" id="b-delete" hidden>Supprimer ce brouillon</button>
   <button class="tb" type="button" id="b-mail">Préparer l’e-mail</button>
   <button class="tb" type="button" id="b-wa">WhatsApp</button>
-  <button class="tb main" type="button" id="b-print">Imprimer / PDF</button>
+  <button class="tb" type="button" id="b-print">Imprimer / PDF</button>
+  <button class="tb main" type="button" id="b-send-review">Relire &amp; envoyer →</button>
 </div>
 
 <div class="importbox" id="importbox">
@@ -206,7 +235,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 <section class="quote-estimator noprint" id="quote-estimator" aria-label="Calculateur du devis initial" hidden></section>
 <section class="brief-quote noprint" id="brief-quote" aria-label="Calculer depuis un brief" hidden></section>
 <div class="accbanner noprint" id="accbanner" hidden></div>
+<div class="qw-locked noprint" id="qw-locked" hidden><span id="qw-locked-text"></span><span style="flex:1"></span><button class="ibtn go" type="button" id="b-duplicate-version">Dupliquer en nouvelle version</button></div>
 <p class="linked-quotes noprint" id="linked-quotes" data-no-translate hidden></p>
+<div class="qw-layout">
+<aside class="qw-rail noprint" id="qw-left" aria-label="Client et brief"></aside>
 <!-- The quote itself stays in French (it is what the client signs); only the owner’s controls are translated. -->
 <main class="sheet" id="sheet" data-no-translate>
   <div class="top">
@@ -318,12 +350,26 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
   <div class="foot">DZOFT · Roland Dzoagbe, entrepreneur individuel · SIRET 104 838 727 00014 · Prix nets, en euros.<br>L’acceptation du devis vaut acceptation des conditions générales de vente : <span id="cgv-ref">dzoft.com/cgv.html</span></div>
 </main>
+<aside class="qw-rail noprint" id="qw-preview" aria-label="Aperçu client en direct"></aside>
+</div>
+<div class="qw-sticky noprint" id="qw-sticky"></div>
+<dialog class="qw-send" id="qw-send-dialog" aria-labelledby="qw-send-title">
+  <h2 id="qw-send-title">Relire avant envoi</h2>
+  <div id="qw-send-body"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+    <button class="ibtn" type="button" id="qw-send-back">Retour à l’éditeur</button>
+    <span style="flex:1"></span>
+    <button class="ibtn go" type="button" id="qw-send-confirm">Envoyer au client</button>
+  </div>
+  <p style="font-size:12.5px;color:#5d6f83;margin-top:10px">Après envoi, cette version se verrouille : toute révision passera par une nouvelle version, jamais par une modification en douce.</p>
+</dialog>
 
 <script src="sb.js?v=20261226-nocode"></script>
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
 <script src="../assets/brief-analyser.js?v=20261229"></script>
 <script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
 <script src="brief-quote.js?v=20261229"></script>
+<script src="../assets/quote-workspace.js?v=20261229"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -345,6 +391,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   window.addEventListener('focus', checkMfaExpiry);
   setInterval(checkMfaExpiry, 60000);
   var QID = new URLSearchParams(location.search).get('q'), QSHARED = false, remoteTimer = null, lastTotal = 0;
+  var quoteRow = null, quoteLocked = false; /* sent version lock (29 Dec 2026) */
   // A saved quote must finish loading before it can be edited; a signed quote is never repriced.
   var quoteLoaded = !QID, quoteAccepted = false;
   document.getElementById('b-estimate').disabled = !!QID;
@@ -383,7 +430,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     'Code du site (GitHub)':['Code source', 'GitHub'], 'Messagerie professionnelle':['Messagerie professionnelle', 'OVH (messagerie)'],
     'Application iPhone':['Compte App Store', 'Apple Developer'], 'Application Android':['Compte Google Play', 'Google Play Console']
   };
-  var KEY = 'rd-devis-v1', state = {lines: [], host: []};
+  var KEY = 'rd-devis-v1', state = {lines: [], host: [], qw: {version: 1, source: 'manuel'}};
   var $ = function(id){ return document.getElementById(id); };
   var eur = function(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; };
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -416,11 +463,16 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if(remotePending && !remoteSaveFailed)flushRemote();
     });
   }
-  function save(){
-    var d={lines:state.lines,host:state.host,f:{}};
+  function currentData(){
+    var d={lines:state.lines,host:state.host,f:{},qw:state.qw||{version:1}};
     [].forEach.call(document.querySelectorAll('[data-k]'),function(el){
       d.f[el.dataset.k]=el.type==='checkbox'?el.checked:(el.isContentEditable?el.innerText:el.value);
     });
+    return d;
+  }
+  function save(){
+    if(typeof quoteLocked!=='undefined'&&quoteLocked)return; /* a sent version never changes under the client */
+    var d=currentData();
     if(!QID){
       try{localStorage.setItem(KEY,JSON.stringify(d));}
       catch(e){showSync('brouillon local non enregistré',false);}
@@ -538,7 +590,74 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     $('t-deplabel').textContent = pct >= 100 ? 'Paiement intégral à la signature' : pct > 0 ? 'Acompte à la signature' : 'Aucun acompte (mensuel uniquement)';
     $('t-deppct').textContent = pct; $('t-dep').textContent = eur((once + vat) * pct / 100);
     $('vatline').textContent = novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.';
+    renderWorkspace(once + vat, month * (novat ? 1 : 1.2), pct);
     save();
+  }
+  /* 3-zone editor rails + sticky totals (29 Dec 2026): left = client, brief, questions;
+     centre = this editable sheet; right = what the client will see, live. */
+  function qwEn(){return document.documentElement.lang==='en';}
+  function renderWorkspace(ttc, monthly, pct){
+    var en=qwEn(),W=window.DzoftQuoteWorkspace;
+    var version=(state.qw&&state.qw.version)||1;
+    var dep=ttc*pct/100;
+    var sticky=$('qw-sticky');
+    if(sticky)sticky.innerHTML=
+      '<span class="qw-fig">'+(en?'One-off total':'Total unique')+'<b>'+eur(ttc)+'</b></span>'+
+      '<span class="qw-fig">'+(en?'Deposit':'Acompte')+' '+pct+' %<b>'+eur(dep)+'</b></span>'+
+      (monthly?'<span class="qw-fig">'+(en?'Monthly (separate)':'Mensuel séparé')+'<b>'+eur(monthly)+' / '+(en?'month':'mois')+'</b></span>':'')+
+      '<span class="sp"></span><span class="qw-fig">'+(quoteLocked?(en?'Version ':'Version ')+version+(en?' sent and locked':' envoyée et verrouillée'):(en?'Version ':'Version ')+version+(en?' · draft':' · brouillon'))+'</span>';
+    var left=$('qw-left');
+    if(left){
+      var questions=(state.qw&&state.qw.questions)||[],sur=(state.qw&&state.qw.surDevis)||[];
+      left.innerHTML='<p class="qw-zone">Zone 1 · '+(en?'Client & brief':'Client & brief')+'</p>'+
+       '<h3>'+(en?'Client':'Client')+'</h3><p><b>'+esc($('c-name').value||'—')+'</b>'+($('c-org').value?'<br>'+esc($('c-org').value):'')+
+       ($('c-contact').value?'<br>'+esc($('c-contact').value):'')+'</p>'+
+       '<p style="color:#5d6f83">'+(en?'Source: ':'Source : ')+esc({brief:en?'pasted brief':'brief collé',modele:en?'template':'modèle',manuel:en?'manual':'manuel'}[(state.qw&&state.qw.source)||'manuel']||'manuel')+
+       ' · '+(en?'version ':'version ')+version+'</p>'+
+       '<h3>'+(en?'Brief':'Brief')+'</h3>'+($('desc').innerText.trim()?'<blockquote>'+esc($('desc').innerText.trim().slice(0,1200))+'</blockquote>':'<p style="color:#5d6f83">'+(en?'No brief text yet.':'Pas encore de texte de brief.')+'</p>')+
+       '<h3>'+(en?'Questions before sending':'Questions avant envoi')+'</h3>'+
+       (questions.length?'<ol>'+questions.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ol>'+
+         '<button class="ibtn" type="button" id="qw-copy-questions">'+(en?'Copy the questions':'Copier les questions')+'</button>'
+        :'<p style="color:#5d6f83">'+(en?'No open question.':'Aucune question ouverte.')+'</p>')+
+       (sur.length?'<h3>'+(en?'Priced on request, not charged':'Sur devis, non chiffré')+'</h3><p>'+sur.map(esc).join('<br>')+'</p>':'');
+      var copy=$('qw-copy-questions');
+      if(copy)copy.onclick=function(){
+        var text=questions.map(function(q,i){return (i+1)+'. '+q;}).join('\n');
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){showSync(en?'Questions copied':'Questions copiées',false);});
+      };
+    }
+    var prev=$('qw-preview');
+    if(prev){
+      var priced=state.lines.filter(function(l){return !l.h&&String(l.l||'').trim()&&(Number(l.p)>0||l.o);});
+      prev.innerHTML='<p class="qw-zone">Zone 3 · '+(en?'Live client preview':'Aperçu client en direct')+'</p>'+
+       '<h3>DZOFT · '+(en?'Quote':'Devis')+' '+esc($('num').value||'')+(version>1?' · v'+version+' ('+(en?'revised version':'version révisée')+')':'')+'</h3>'+
+       '<p>'+(en?'For ':'Pour ')+'<b>'+esc($('c-name').value||'—')+'</b>'+($('valid').value?' · '+(en?'valid until ':'valable jusqu’au ')+esc(new Date($('valid').value+'T12:00:00').toLocaleDateString(en?'en-GB':'fr-FR')):'')+'</p>'+
+       priced.slice(0,14).map(function(l){
+         var t=(Number(l.q)||0)*(Number(l.p)||0);
+         return '<div class="qw-preview-line"><span>'+esc(l.l)+(l.o?' ('+(en?'option':'option')+')':'')+'</span><b>'+eur(t)+(l.u==='mois'?' / '+(en?'month':'mois'):'')+'</b></div>';
+       }).join('')+
+       '<div class="qw-preview-line"><span>'+(en?'One-off total':'Total unique')+'</span><span class="qw-preview-total">'+eur(ttc)+'</span></div>'+
+       '<div class="qw-preview-line"><span>'+(en?'Deposit':'Acompte')+' ('+pct+' %)</span><b>'+eur(dep)+'</b></div>'+
+       '<div class="qw-preview-line"><span>'+(en?'Balance on delivery':'Solde à la livraison')+'</span><b>'+eur(ttc-dep)+'</b></div>'+
+       (monthly?'<div class="qw-preview-line"><span>'+(en?'Monthly, separate from the deposit':'Mensuel, séparé de l’acompte')+'</span><b>'+eur(monthly)+' / '+(en?'month':'mois')+'</b></div>':'')+
+       '<p style="color:#5d6f83;margin-top:8px">'+(en?'The client accepts, asks a question and pays the deposit from their client space.':'Le client accepte, pose une question et paie l’acompte depuis son espace client.')+'</p>';
+    }
+  }
+  /* Sent = locked (29 Dec 2026). Editing a sent quote means duplicating it to v+1;
+     the version the client saw is never rewritten. */
+  function applyLock(){
+    var en=qwEn(),version=(state.qw&&state.qw.version)||1;
+    $('qw-locked').hidden=!quoteLocked;
+    if(quoteLocked)$('qw-locked-text').innerHTML='<b>'+(en?'Version ':'Version ')+version+(en?' sent and locked.':' envoyée et verrouillée.')+'</b> '+
+      (en?'History is not rewritten: duplicate it to revise.':'L’historique ne se réécrit pas : dupliquez pour réviser.');
+    $('b-duplicate-version').textContent=(en?'Duplicate as version ':'Dupliquer en version ')+(version+1);
+    $('b-send-review').disabled=quoteLocked||quoteAccepted;
+    ['b-import','b-estimate','b-brief'].forEach(function(id){$(id).disabled=quoteLocked||quoteAccepted;});
+    if(quoteLocked){
+      [].forEach.call(document.querySelectorAll('#sheet input,#sheet select,#sheet .ed'),function(el){
+        if(el.isContentEditable)el.contentEditable='false';else el.disabled=true;});
+      [].forEach.call(document.querySelectorAll('#sheet .adders .add,#sheet .rm,#sheet .opt,#b-host,#b-hostline'),function(el){el.disabled=true;el.hidden=true;});
+    }
   }
   function renderHost(){
     var tb = $('hostlist'); tb.innerHTML = '';
@@ -776,6 +895,8 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     (plan.exclusions||[]).forEach(addExcl);
     if(plan.lines.some(function(l){return /^video\./.test(l.id||'');}))videoTerms();
     if(plan.brief&&!$('desc').innerText.trim())$('desc').innerText=plan.brief;
+    state.qw=Object.assign({},state.qw,{source:'brief',questions:plan.questions||[],
+      surDevis:(plan.lines||[]).filter(function(l){return l.surDevis;}).map(function(l){return l.label;})});
     renderLines();
     if(skipped)showSync(skipped+' ligne(s) déjà présente(s) : non ajoutée(s) en double', false);
     return true;
@@ -845,7 +966,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     syncExcl();
     var d = new Date(), v = new Date(); v.setDate(v.getDate() + 30);
     $('num').value = nextNum(); $('date').value = iso(d); $('valid').value = iso(v);
-    state.lines = []; state.host = [];
+    state.lines = []; state.host = []; state.qw = {version: 1, source: 'manuel'}; quoteLocked = false;
     renderLines(); renderHost();
     $('importbox').classList.add('open');
   }
@@ -906,6 +1027,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   // init
   function apply(saved){
     state.lines = saved.lines || []; state.host = saved.host || [];
+    state.qw = saved.qw || {version: 1, source: 'manuel'};
     // quotes saved before the hosting table: old ticked accounts become hosting lines
     (saved.acc || []).forEach(function(a){ if (ACCOUNTS[a]) addHost(ACCOUNTS[a][0], ACCOUNTS[a][1]); });
     // older mobile quotes: recognise the heading and its lines so the store selector works
@@ -930,7 +1052,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       var q = rows && rows[0];
       if (!q) { $('sync').textContent = 'devis introuvable'; return; }
       QSHARED = !!q.shared;
+      quoteRow = q;
       quoteAccepted = !!q.accepted_at;
+      quoteLocked = !!(window.DzoftQuoteWorkspace&&window.DzoftQuoteWorkspace.isLocked(q));
       quoteLoaded = true;
       $('b-estimate').disabled = quoteAccepted;
       $('b-brief').disabled = quoteAccepted;
@@ -968,12 +1092,15 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
         doImport();
       }
       $('importbox').classList.remove('open');
-      $('sync').textContent = 'enregistré ✓';
+      applyLock();
+      $('sync').textContent = quoteLocked ? 'version envoyée, verrouillée' : 'enregistré ✓';
       if(new URLSearchParams(location.search).get('brief')==='1'&&!quoteAccepted&&briefQuote)briefQuote.open();
     }, function(){ $('sync').textContent = 'connexion expirée : reconnectez-vous'; });
   } else {
     var saved = load();
     if (saved) apply(saved); else fresh();
+    quoteLocked = !!(state.qw&&state.qw.lockedAt);
+    applyLock();
   }
 
   [].forEach.call(document.querySelectorAll('[data-k]'), function(el){ el.addEventListener('input', totals); el.addEventListener('change', totals); });
@@ -1051,6 +1178,95 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   };
   $('b-wa').onclick = function(){
     window.open('https://wa.me/' + window.DzoftQuoteContact($('c-contact').value).phone + '?text=' + encodeURIComponent(summary()), '_blank', 'noopener');
+  };
+  /* « Relire & envoyer » (29 Dec 2026): one review modal, then the existing send paths
+     only (client space / e-mail prepared / WhatsApp prepared). Nothing auto-sends, and
+     confirming locks this version. Cancel/Back change nothing (#59). */
+  function openSendReview(){
+    var en=qwEn();
+    if(quoteLocked||quoteAccepted)return;
+    var t=window.DzoftQuoteWorkspace?window.DzoftQuoteWorkspace.totals(state.lines,parseFloat($('deppct').value)||0,$('novat').checked)
+      :{ttc:lastTotal,monthly:0,deposit:0,depositPct:0,balance:lastTotal};
+    var questions=(state.qw&&state.qw.questions)||[];
+    var linked=!!(quoteRow&&quoteRow.client_id);
+    $('qw-send-body').innerHTML=
+      '<p style="font-size:14px;color:#3b4d63">'+(en?'Exactly what ':'Exactement ce que ')+esc($('c-name').value||(en?'the client':'le client'))+(en?' will see.':' verra.')+'</p>'+
+      '<div class="qw-row"><span>'+(en?'One-off total':'Total unique')+'</span><b>'+eur(t.ttc)+'</b></div>'+
+      '<div class="qw-row"><span>'+(en?'Deposit':'Acompte')+' '+t.depositPct+' % · '+(en?'balance on delivery':'solde à la livraison')+'</span><b>'+eur(t.deposit)+' / '+eur(t.balance)+'</b></div>'+
+      (t.monthly?'<div class="qw-row"><span>'+(en?'Monthly (separate)':'Mensuel séparé')+'</span><b>'+eur(t.monthly)+' / '+(en?'month':'mois')+'</b></div>':'')+
+      '<label class="chk2"><span>'+(en?'Quote validity':'Validité du devis')+'</span><select id="qw-validity">'+
+        [15,30,60].map(function(d){return '<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+(en?' days':' jours')+'</option>';}).join('')+'</select></label>'+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-espace" '+(linked?'checked':'disabled')+'> '+(en?'Client space':'Espace client')+
+        (linked?'':' <span style="color:#8a5a00">('+(en?'link a client first, in Suivi':'reliez d’abord un client, dans le Suivi')+')</span>')+'</label>'+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-mail"> '+(en?'Prepare the e-mail (you press Send)':'Préparer l’e-mail (vous appuyez sur Envoyer)')+'</label>'+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-wa"> WhatsApp ('+(en?'message prepared, you press Send':'message préparé, vous appuyez sur Envoyer')+')</label>'+
+      (questions.length?'<div class="qw-warn">⚠ '+questions.length+(en?' question(s) still open — you can send anyway; they stay on the quote.':' question(s) restent sans réponse — vous pouvez envoyer quand même, elles restent sur le devis.')+'</div>':'')+
+      (!t.ttc&&!t.monthly?'<div class="qw-warn">⚠ '+(en?'This quote has no priced line yet.':'Ce devis n’a encore aucune ligne chiffrée.')+'</div>':'');
+    var d=$('qw-send-dialog');
+    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+  }
+  function closeSendReview(){
+    var d=$('qw-send-dialog');if(d.close)d.close();else d.removeAttribute('open');
+    $('b-send-review').focus();
+  }
+  $('b-send-review').onclick=openSendReview;
+  $('qw-send-back').onclick=closeSendReview;
+  $('qw-send-confirm').onclick=function(){
+    var en=qwEn(),btn=this;
+    var espace=$('qw-ch-espace').checked,mail=$('qw-ch-mail').checked,wa=$('qw-ch-wa').checked;
+    if(!espace&&!mail&&!wa){alert(en?'Choose at least one way to send.':'Choisissez au moins un moyen d’envoi.');return;}
+    var days=parseInt($('qw-validity').value,10)||30,v=new Date();v.setDate(v.getDate()+days);
+    $('valid').value=iso(v);
+    var channel=espace?'espace':mail?'email':'whatsapp';
+    var locked=window.DzoftQuoteWorkspace.lockData(currentData(),new Date().toISOString(),channel);
+    btn.disabled=true;
+    var finish=function(){
+      state.qw=locked.qw;quoteLocked=true;QSHARED=QSHARED||espace;
+      if(quoteRow){quoteRow.shared=QSHARED;quoteRow.status='envoyé';quoteRow.sent_at=quoteRow.sent_at||locked.qw.lockedAt;}
+      closeSendReview();applyLock();totals();
+      showSync(en?'Version sent and locked':'Version envoyée et verrouillée',false);
+      if(mail)$('b-mail').click();
+      if(wa)$('b-wa').click();
+      btn.disabled=false;
+    };
+    if(!QID){
+      try{localStorage.setItem(KEY,JSON.stringify(locked));}catch(e){}
+      finish();return;
+    }
+    var row={data:locked,numero:locked.f.num||'',total:lastTotal,status:'envoyé',
+      sent_at:(quoteRow&&quoteRow.sent_at)||locked.qw.lockedAt};
+    if(espace)row.shared=true;
+    clearTimeout(remoteTimer);remotePending=null;
+    sb.update('quotes',QID,row).then(function(){
+      if(!espace)return null;
+      var leadId=quoteRow&&quoteRow.lead_id;
+      var leadUpdate=!leadId?Promise.resolve():sb.select('leads','select=id,status&id=eq.'+encodeURIComponent(leadId))
+        .then(function(rows){var lead=rows&&rows[0];
+          if(!lead||['gagnée','perdue','archivée'].indexOf(lead.status)>-1)return null;
+          return sb.update('leads',leadId,{status:'devis envoyé'});}).catch(function(){return null;});
+      return leadUpdate.then(function(){return sb.fn('process-notification-outbox',{}).catch(function(){return null;});});
+    }).then(finish,function(e){
+      btn.disabled=false;
+      alert((en?'Sending failed, nothing was locked: ':'Envoi impossible, rien n’a été verrouillé : ')+(e&&e.message||''));
+    });
+  };
+  /* Duplicate a locked version into an editable v+1 (same number). The sent version
+     stays exactly as the client saw it; the copy starts as a draft, unsent. */
+  $('b-duplicate-version').onclick=function(){
+    var en=qwEn(),version=(state.qw&&state.qw.version)||1,btn=this;
+    if(!confirm(en?'Duplicate version '+version+' as an editable version '+(version+1)+'? The sent version stays unchanged.'
+                   :'Dupliquer la version '+version+' en version '+(version+1)+' modifiable ? La version envoyée reste inchangée.'))return;
+    var data=window.DzoftQuoteWorkspace.duplicateData(currentData(),{supersedesId:QID||null});
+    if(!QID){
+      state.qw=data.qw;quoteLocked=false;
+      try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+      location.reload();return;
+    }
+    btn.disabled=true;
+    sb.insert('quotes',{numero:$('num').value,client_id:quoteRow?quoteRow.client_id:null,
+      lead_id:quoteRow?quoteRow.lead_id:null,data:data,total:lastTotal,status:'brouillon'})
+      .then(function(q){location.href='devis.html?q='+encodeURIComponent(q.id);},
+        function(e){btn.disabled=false;alert((en?'Duplication failed: ':'Duplication impossible : ')+(e&&e.message||''));});
   };
 })();
 </script>
