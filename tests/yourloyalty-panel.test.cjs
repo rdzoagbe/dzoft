@@ -49,6 +49,12 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  // and the sign-up link he shares is only copied, never fetched.
  assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/dashboard','https://fidelite.dzoft.com/signup','https://fidelite.dzoft.com/s/']);
  assert.doesNotMatch(js,/target="_blank"/);
+ // One clear, prominent way into the YourLoyalty dashboard, first in the Fidélité panel header, in both languages;
+ // the old, vaguer label is gone so there is no second, confusing link to the same place.
+ assert.strictEqual((js.match(/yl-dashboard-link/g)||[]).length,1);
+ assert.match(js,/<a class="btn main yl-dashboard-link" href="'\+CONSOLE\+'" rel="noopener noreferrer">'\+esc\(tr\('Ouvrir le dashboard YourLoyalty ↗','Open the YourLoyalty dashboard ↗'\)\)/);
+ assert.doesNotMatch(js,/Ouvrir l’espace commerçant|Open the shop dashboard/);
+ assert.ok(js.indexOf('yl-dashboard-link')<js.indexOf('data-yl="refresh"'),'the dashboard link leads the header actions');
 });
 test('everything the console has: owner address, offers, last visit, suspend or restore',()=>{
  const y=load();

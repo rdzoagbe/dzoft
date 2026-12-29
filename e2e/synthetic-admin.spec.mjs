@@ -2302,8 +2302,13 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(rows.nth(2)).not.toContainText('Invalid Date');
  await expect(p.locator('.yl-note')).toHaveText('1 commerce suspendu.');
  if(mobile)await fits();
- // The yourloyalty link opens in the same tab (Roland's request).
- await expect(p.locator('a[href="https://fidelite.dzoft.com/dashboard"]')).not.toHaveAttribute('target','_blank');
+ // The yourloyalty link opens in the same tab (Roland's request): one clear, prominent link, first in the panel header.
+ const dashLink=p.locator('.yl-head a[href="https://fidelite.dzoft.com/dashboard"]');
+ await expect(dashLink).toHaveCount(1);
+ await expect(dashLink).toHaveText('Ouvrir le dashboard YourLoyalty ↗');
+ await expect(dashLink).toHaveClass(/btn main/);
+ await expect(p.locator('.yl-actions > *').first()).toHaveText('Ouvrir le dashboard YourLoyalty ↗');
+ await expect(dashLink).not.toHaveAttribute('target','_blank');
  const calls=k=>page.evaluate(k=>(window.__fnCalls||[]).filter(c=>c.name==='yourloyalty-summary'&&(c.body.action||'summary')===k).length,k);
  expect(await calls('summary')).toBe(1);
  // Filter and search work in the page: nothing more is asked of the server, and the search box keeps the cursor.
@@ -2360,6 +2365,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  await expect(rows.first().locator('[data-yl="suspend"]')).toHaveText('Suspend…');
  await expect(p.locator('.yl-watch a.yl-mail')).toHaveText('Write to the owner');
  await expect(card.locator('a[href="#/yourloyalty"]')).toHaveText('Manage the shops');
+ await expect(p.locator('.yl-head a[href="https://fidelite.dzoft.com/dashboard"]')).toHaveText('Open the YourLoyalty dashboard ↗');
  // The breadcrumb goes back to the dashboard.
  await p.locator('.yl-crumb a').click();
  await expect(page.locator('#v-dash')).toBeVisible();await expect(page.locator('#v-loyalty')).toBeHidden();
