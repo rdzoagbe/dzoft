@@ -5,10 +5,15 @@
    rules apply unchanged. Before that migration every page still works: the kit
    is kept on this device (localStorage, clearly labelled in the UI) and uploads
    still land in the bucket; nothing crashes and nothing pretends to be saved
-   server-side. Fonts are name-only in BK1 (licence risk, approved decision). */
+   server-side. Fonts are name-only in BK1 (licence risk, approved decision).
+   BK2: GitHub-imported assets carry provenance, and replacing a logo/photo
+   archives the previous version (restore, never hard-delete). Provenance /
+   version / used_in columns arrive with migration 20261229210000 (also not
+   applied yet); until then they live in the device cache and every db write
+   retries without them, so BK1-only and pre-migration pages keep working. */
 (function(global){
 'use strict';
-var P=global.DzoftPhase3;
+var P=global.DzoftPhase3,G=global.DzoftBrandKitGithub;
 function sb(){return global.RDsb;}
 function localKey(id){return 'dzoft-brandkit-v1:'+(id||'me');}
 function readLocal(id){
@@ -33,10 +38,47 @@ function mergeAssets(dbAssets,localAssets){
  return out;
 }
 function svgBucketError(err,ext){
- if(ext!=='svg')return err;
- var e=new Error('SVG pas encore accepté par le stockage : envoyez le logo en PNG, ou réessayez après la migration « brand kit ».');
- e.fr=e.message;e.en='SVG is not accepted by storage yet: send the logo as PNG, or retry after the brand-kit migration.';
+ if(ext!=='svg'&&ext!=='ico')return err;
+ var e=new Error(ext==='ico'
+  ?'Favicon ICO pas encore accepté par le stockage : importez le logo en PNG, ou réessayez après la migration BK2.'
+  :'SVG pas encore accepté par le stockage : envoyez le logo en PNG, ou réessayez après la migration « brand kit ».');
+ e.fr=e.message;e.en=ext==='ico'
+  ?'ICO favicon is not accepted by storage yet: import the logo as PNG, or retry after the BK2 migration.'
+  :'SVG is not accepted by storage yet: send the logo as PNG, or retry after the brand-kit migration.';
  return e;
+}
+/* BK2 columns may not exist yet (BK1 applied alone): a missing-column error
+   retries the write without provenance/version/used_in instead of failing. */
+function isMissingBk2Column(err){
+ var t=String((err&&err.code)||'')+' '+String((err&&err.message)||err||'');
+ return /provenance|used_in|version|42703|PGRST204/i.test(t)&&!/brand_kits|brand_assets.*does not exist/i.test(t);
+}
+function assetRow(kitId,a,full){
+ var row={kit_id:kitId,kind:a.kind||'logo',variant:a.variant||'principal',
+  storage_path:a.storage_path,mime:a.mime||null,bytes:a.bytes||null,
+  source:a.source||'owner'};
+ if(a.supersedes_id&&/^[0-9a-f-]{36}$/i.test(a.supersedes_id))row.supersedes_id=a.supersedes_id;
+ if(a.archived_at)row.archived_at=a.archived_at;
+ if(full){row.provenance=a.provenance||null;row.version=a.version||1;
+  row.used_in=a.used_in||[];}
+ return row;
+}
+function insertAsset(kitId,a){
+ return sb().insert('brand_assets',assetRow(kitId,a,true)).catch(function(err){
+  if(isMissingBk2Column(err))return sb().insert('brand_assets',assetRow(kitId,a,false));
+  throw err;});
+}
+/* Archive the previous current version in the database too (best effort:
+   the local list already shows it archived, bytes are never deleted). */
+function archiveInDb(prev){
+ if(!prev||!prev.id||!/^[0-9a-f-]{36}$/i.test(prev.id)||!sb()||!sb().update)
+  return Promise.resolve();
+ return sb().update('brand_assets',prev.id,{archived_at:prev.archived_at||new Date().toISOString()})
+  .catch(function(){return null;});
+}
+function versioned(existing,asset){
+ if(G&&G.withNewVersion)return G.withNewVersion(existing||[],asset);
+ return {assets:[asset].concat(existing||[]),asset:asset,archived:null};
 }
 function assetId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function bytesOf(file){
@@ -52,8 +94,21 @@ function loadOwner(client){
   .then(function(rows){
    var row=rows&&rows[0];
    if(!row)return {kit:P.normaliseKit(local&&local.kit,client),assets:(local&&local.assets)||[],mode:'db',kitId:null};
-   return sb().select('brand_assets','select=id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at&kit_id=eq.'+encodeURIComponent(row.id)+'&order=created_at.desc')
+   var cols='id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id,provenance,version,used_in';
+   var loadAssets=function(c){
+    return sb().select('brand_assets','select='+c+'&kit_id=eq.'+encodeURIComponent(row.id)+'&order=created_at.desc');};
+   return loadAssets(cols).catch(function(err){
+     if(isMissingBk2Column(err))
+      return loadAssets('id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id');
+     throw err;})
     .then(function(assets){
+     /* Local copies carry provenance/version before BK2 columns exist. */
+     var localByPath={};((local&&local.assets)||[]).forEach(function(a){
+      if(a&&a.storage_path)localByPath[a.storage_path]=a;});
+     assets=(assets||[]).map(function(a){
+      var l=localByPath[a.storage_path];
+      return l?Object.assign({},l,a,{provenance:a.provenance||l.provenance||null,
+       version:a.version||l.version||1,used_in:a.used_in||l.used_in||[]}):a;});
      return {kit:P.normaliseKit(row,client),assets:mergeAssets(assets,local&&local.assets),mode:'db',kitId:row.id};
     });
   },function(err){
@@ -83,10 +138,7 @@ function saveOwner(client,kit,kitId){
      var have={};(rows||[]).forEach(function(r){have[r.storage_path]=1;});
      var missing=pending.filter(function(a){return !have[a.storage_path];});
      return Promise.all(missing.map(function(a){
-      return sb().insert('brand_assets',{kit_id:id,kind:a.kind||'logo',
-       variant:a.variant||'principal',storage_path:a.storage_path,
-       mime:a.mime||null,bytes:a.bytes||null,source:a.source||'owner'})
-       .catch(function(){return null;});
+      return insertAsset(id,a).catch(function(){return null;});
      })).then(function(){return {mode:'db',kitId:id};});
     },function(){return {mode:'db',kitId:id};});
   },
@@ -95,9 +147,16 @@ function saveOwner(client,kit,kitId){
    throw err;
   });
 }
-function uploadOwner(client,file,kind,variant,kitId){
+function uploadOwner(client,file,kind,variant,kitId,opts){
+ opts=opts||{};
  return bytesOf(file).then(function(bytes){
   var check=P.validateUpload(file,bytes,kind);
+  /* GitHub imports arrive pre-validated/sanitised by the BK2 module (ICO
+     favicons and sanitised SVG with embedded raster data included). */
+  if(!check.ok&&opts.preValidated&&G){
+   var g=G.validateAssetBytes(bytes);
+   if(g.ok)check=g;
+  }
   if(!check.ok){var e=new Error(check.fr);e.fr=check.fr;e.en=check.en;throw e;}
   var uidReady=client.user_id?Promise.resolve(client.user_id)
    :sb().me().then(function(u){return u&&u.id;});
@@ -106,21 +165,47 @@ function uploadOwner(client,file,kind,variant,kitId){
    var id=assetId(),path=P.brandPath(uid,client.id,id,check.ext);
    return sb().files.upload(path,file).catch(function(err){throw svgBucketError(err,check.ext);}).then(function(){
     var asset={id:id,kind:kind,variant:variant||'principal',storage_path:path,
-     mime:check.mime,bytes:file.size,source:'owner',created_at:new Date().toISOString()};
+     mime:check.mime,bytes:file.size,source:opts.source||'owner',
+     provenance:opts.provenance||null,created_at:new Date().toISOString()};
     var local=readLocal(client.id)||{kit:null,assets:[]};
-    local.assets=[asset].concat(local.assets||[]);
+    var existing=opts.assets&&opts.assets.length?opts.assets:(local.assets||[]);
+    var v=versioned(existing,asset);asset=v.asset;
+    local.assets=v.assets;
     writeLocal(client.id,local);
-    if(!kitId)return {asset:asset,mode:'local'};
-    return sb().insert('brand_assets',{kit_id:kitId,kind:kind,variant:asset.variant,
-     storage_path:path,mime:check.mime,bytes:file.size,source:'owner'})
-     .then(function(saved){return {asset:Object.assign({},asset,saved||{}),mode:'db'};},
+    if(!kitId)return {asset:asset,assets:v.assets,archived:v.archived,mode:'local'};
+    return archiveInDb(v.archived).then(function(){
+     return insertAsset(kitId,asset);
+    }).then(function(saved){
+      var savedAsset=Object.assign({},asset,saved||{});
+      return {asset:savedAsset,assets:v.assets.map(function(a){
+       return a.storage_path===path?savedAsset:a;}),archived:v.archived,mode:'db'};},
       function(err){
-       if(P.isMissingSchema(err))return {asset:asset,mode:'local'};
+       if(P.isMissingSchema(err))return {asset:asset,assets:v.assets,archived:v.archived,mode:'local'};
        throw err;
       });
    });
   });
  });
+}
+
+/* Restore a previous version: it becomes current again, the version it
+   replaces is archived (kept, with its provenance). Nothing is deleted. */
+function restoreOwner(client,assets,assetId,kitId){
+ var result=G&&G.restoreVersion?G.restoreVersion(assets||[],assetId)
+  :{assets:assets||[],restored:null};
+ if(!result.restored)return Promise.resolve({assets:result.assets,restored:null,mode:kitId?'db':'local'});
+ var local=readLocal(client.id)||{kit:null,assets:[]};
+ local.assets=result.assets;writeLocal(client.id,local);
+ if(!kitId||!sb()||!sb().update)
+  return Promise.resolve({assets:result.assets,restored:result.restored,mode:'local'});
+ var updates=result.assets.filter(function(a){
+  return a&&a.id&&/^[0-9a-f-]{36}$/i.test(a.id)&&
+   a.kind===result.restored.kind&&(a.variant||'principal')===(result.restored.variant||'principal');});
+ return Promise.all(updates.map(function(a){
+   return sb().update('brand_assets',a.id,{archived_at:a.archived_at||null})
+    .catch(function(){return null;});
+  })).then(function(){
+   return {assets:result.assets,restored:result.restored,mode:'db'};});
 }
 
 /* Client side (espace « Ma marque »): own kit only, via RPCs that resolve the
@@ -174,7 +259,8 @@ function uploadClient(file,kind,variant){
     var asset={id:id,kind:kind,variant:variant||'principal',storage_path:path,
      mime:check.mime,bytes:file.size,source:'client',created_at:new Date().toISOString()};
     var key='me:'+u.id,local=readLocal(key)||{kit:null,assets:[]};
-    local.assets=[asset].concat(local.assets||[]);
+    var v=versioned(local.assets||[],asset);asset=v.asset;
+    local.assets=v.assets;
     writeLocal(key,local);
     return sb().rpc('register_brand_asset',{p_kind:kind,p_variant:asset.variant,
      p_path:path,p_mime:check.mime,p_bytes:file.size},true)
@@ -192,6 +278,6 @@ function uploadClient(file,kind,variant){
  });
 }
 
-global.DzoftBrandKitStore={loadOwner:loadOwner,saveOwner:saveOwner,uploadOwner:uploadOwner,
+global.DzoftBrandKitStore={loadOwner:loadOwner,saveOwner:saveOwner,uploadOwner:uploadOwner,restoreOwner:restoreOwner,
  loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal};
 })(window);

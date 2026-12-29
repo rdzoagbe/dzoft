@@ -43,3 +43,15 @@
 .dz-preview img{max-width:280px;max-height:180px;border:1px solid #e7eaf6;border-radius:12px;padding:8px;background:#fff}
 .dz-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
 @media(max-width:650px){.dz-wide{grid-column:span 1}.dz-row{align-items:flex-start;flex-direction:column}}
+/* BK2: GitHub import review + version history. */
+.dz-gh-repo{min-width:min(320px,100%)}
+.dz-gh-repo input{font:inherit;padding:9px 11px;border:1px solid #dbe4ee;border-radius:9px;font-weight:400}
+.dz-gh-row{align-items:center}
+.dz-gh-check{display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0}
+.dz-gh-check input{width:20px;height:20px;flex:none}
+.dz-gh-check b{display:block;font-size:14px;overflow-wrap:anywhere}
+.dz-gh-check small{display:block;color:#5d6f83;font-size:12.5px;overflow-wrap:anywhere}
+.dz-gh-thumb{width:52px;height:52px;object-fit:contain;border:1px solid #e7eaf6;border-radius:10px;background:#fff;padding:4px;flex:none}
+.dz-swatch{width:34px;height:34px;border-radius:9px;border:1px solid #dbe4ee;flex:none}
+.dz-gh-row select{font:inherit;padding:8px;border:1px solid #dbe4ee;border-radius:9px}
+@media(max-width:650px){.dz-gh-row{flex-direction:row;flex-wrap:wrap}.dz-gh-repo{flex:1 1 100%}}
