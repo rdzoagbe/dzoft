@@ -24,17 +24,22 @@ test('all existing private-workspace destinations remain available',()=>{
  assert.match(follow,/project-workspace\.js\?v=(?:20261115-update4|20261117-onepage|20261214-simple2?)/);
 });
 
-test('search across four already rendered datasets, without calls or caching',()=>{
- for(const route of ['demandes','clients','devis','projets'])
-   assert.match(finder,new RegExp("slug:'"+route+"'"));
+test('search across already loaded datasets, without calls or caching',()=>{
+ // Phase 1 (29 Dec 2026): global search over the owner session's loaded data
+ // only (clients/devis/projets/demandes/documents/messages); a result opens
+ // the record instead of scrolling to a row. Same guarantees as before:
+ // no request, no cache, textContent only, Escape closes.
+ for(const kind of ['client','quote','project','lead','document','message'])
+   assert.match(finder,new RegExp(kind+":\\["));
+ assert.match(finder,/DzoftAdminSearch/);
  assert.match(finder,/field\.addEventListener\('input',render\)/);
- assert.match(finder,/found\.slice\(0,24\)/);
- assert.match(finder,/b\.dataset\.group/);
- assert.match(finder,/field\.value\.trim\(\)\.toLocaleLowerCase\(\)/);
- assert.match(finder,/title\.textContent=/);
- assert.match(finder,/description\.textContent=/);
- assert.match(finder,/location\.hash='#\/'\+GROUPS\[group\]\.slug/);
+ assert.match(finder,/out\.slice\(0,limit\|\|24\)/);
+ assert.match(finder,/title\.textContent=r\.title/);
+ assert.match(finder,/description\.textContent=r\.desc/);
+ assert.match(finder,/location\.href='devis\.html\?q='/);
+ assert.match(finder,/location\.href='suivi\.html\?q='[^;]*'#billing'/);
  assert.match(finder,/e\.key==='Escape'/);
+ assert.match(finder,/\(e\.metaKey\|\|e\.ctrlKey\)/);
  assert.doesNotMatch(finder,/innerHTML\s*=|fetch\(|sb\.rpc|sb\.select|localStorage|sessionStorage|XMLHttpRequest/);
  new vm.Script(finder,{filename:'admin/case-finder.js'});
 });
