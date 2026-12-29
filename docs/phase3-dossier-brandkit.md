@@ -55,3 +55,6 @@ GitHub import + versioning/used-in (BK2), flyer templates / prompt-to-draft /
 YourLoyalty logo bridge (BK3), rights enforcement + kit export (BK4).
 Fidélité tab matches a shop by owner e-mail/company when the summary is
 loaded; the durable client↔shop link is Phase 5.
+
+Local verification (29 Dec 2026): unit 578 pass, routes 18 pass,
+Playwright 316 pass / 20 skipped (desktop+mobile).
