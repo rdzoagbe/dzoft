@@ -139,7 +139,7 @@ test('accepted quote links open the project page, drafts remain editable', () =>
 test('new project cards are searchable from the shared dossiers search', () => {
   const simplified=readFileSync(new URL('../admin/simplified-ui.js',import.meta.url),'utf8');
   assert.match(simplified, /#projects \.v4-project-card/);
-  assert.match(admin, /simplified-ui\.js\?v=(?:20261116-nav-audit1|20261117-nav7)/);
+  assert.match(admin, /simplified-ui\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261229-accent-search)/);
 });
 test('installed mobile app exposes global overview and closes on project links', () => {
   const mobile=readFileSync(new URL('../admin/installed-app-menu.js',import.meta.url),'utf8');

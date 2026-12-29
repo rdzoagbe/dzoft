@@ -709,6 +709,14 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
        plain field autosaves (steps, notes…) keep their existing behaviour so two
        quick edits never spuriously conflict. */
     var defining = row && ('shared' in row || 'data' in row || 'status' in row || 'sent_at' in row);
+    /* Pre-migration there is no row_version to compare-and-swap on, so a full
+       data blob built from this page's (possibly stale) copy would silently
+       overwrite newer editor work (Codex P2). Drop the blob until the
+       migration lands; scalar fields (shared/status/sent_at) still save, and
+       the editor lock already follows sent_at/shared/status. */
+    if (row && 'data' in row && !(Q && Number(Q.row_version) > 0)) {
+      row = Object.assign({}, row); delete row.data;
+    }
     var write = defining && sb.updateVersioned ? sb.updateVersioned('quotes', QID, row, Q && Q.row_version) : sb.update('quotes', QID, row);
     var savedRow = null;
     return write.then(function(saved){ savedRow = saved; }).then(function(){ if (counted) { invoiceSavesInFlight--; invoicesLoaded = sentInvoices; } if (savedRow && savedRow.row_version != null && typeof Q !== 'undefined' && Q) Q.row_version = savedRow.row_version; $('sync').textContent = 'enregistré ✓'; if (reload) load(); return true; }, function(e){ if (counted) invoiceSavesInFlight--; $('sync').textContent = 'non enregistré'; fail(e); return false; });
@@ -782,16 +790,29 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
        review (status envoyé + sent_at + locked version), whatever the previous
        status was. Unsharing hides it again but never un-sends or unlocks the
        version the client may already have seen. */
+    var lockedData = null;
     if (on && window.DzoftQuoteWorkspace) {
       var patch = window.DzoftQuoteWorkspace.sendPatch(Q, 'espace');
       row = Object.assign({}, patch, row, { shared: true });
-      Q.data = patch.data;
+      if (Number(Q.row_version) > 0) {
+        /* Migration applied: the version check makes this write atomic — a
+           stale page conflicts instead of overwriting the newer data blob. */
+        lockedData = patch.data;
+      } else {
+        /* Pre-migration: share + mark sent with scalar fields only. Never
+           submit this page's stale data/steps blob unprotected. */
+        delete row.data; delete row.steps;
+      }
     } else if (on) {
       if (!Q.sent_at) row.sent_at = new Date().toISOString();
       if (!Q.accepted_at && Q.status !== 'refusé') row.status = 'envoyé';
     }
+    /* Same gate for unsharing / the no-workspace fallback: no stale steps
+       blob rides along while there is no version to check against. */
+    if (!(Number(Q.row_version) > 0)) delete row.steps;
     save(row, true).then(function(ok){
       if (!ok) return;
+      if (lockedData) Q.data = lockedData;
       var updateLead = !on || !leadId ? Promise.resolve() :
         sb.select('leads', 'select=id,status&id=eq.' + encodeURIComponent(leadId)).then(function(rows){
           var lead = rows && rows[0];

@@ -899,6 +899,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   };
   function logoutPrivateWorkspace(){
     // Hide owner and financial data before waiting on a potentially failing network logout.
+    if (typeof window !== 'undefined' && window.DzoftGlobalSearch) window.DzoftGlobalSearch.closeAndClear();
     $('app').hidden = true;
     document.querySelectorAll('.modal').forEach(function(box){ box.hidden = true; });
     activeOwnerId = null;
@@ -915,6 +916,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   // owner RPC. Revoke in-flight load generations so old responses cannot
   // repopulate financial views after the assurance level expires.
   function hideOwnerForRecheck(){
+    // The global-search dialog sits outside #app: close and clear it first,
+    // even if #app is already hidden, so no result stays visible on lock.
+    if (typeof window !== 'undefined' && window.DzoftGlobalSearch) window.DzoftGlobalSearch.closeAndClear();
     if ($('app').hidden) return;
     $('app').hidden = true;
     document.querySelectorAll('.modal').forEach(function(box){ box.hidden = true; });
@@ -1071,10 +1075,15 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     openClient: function(id){ var c = client(id); if (c) editClient(c); },
     openLead: function(id){
       location.hash = '#/demandes';
-      var f = $('lead-filter'); if (f && f.value !== 'all') { f.value = 'all'; renderLeads(); }
+      // Always re-render with the filter cleared: the dossier search may have
+      // hidden this card (accent-sensitive match), and when the filter was
+      // already 'all' nothing re-rendered, so scroll/focus hit a hidden card.
+      var f = $('lead-filter'); if (f) f.value = 'all';
+      renderLeads();
       setTimeout(function(){
         var card = document.querySelector('#leads .lead[data-id="' + id + '"]');
         if (!card) return;
+        card.hidden = false; /* explicitly reveal before scroll/focus */
         card.classList.add('open');
         var b = card.querySelector('button[data-a="quote"]');
         card.scrollIntoView({ block: 'center' });
@@ -2487,9 +2496,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });
 </script>
-<script src="simplified-ui.js?v=20261117-nav7"></script>
+<script src="simplified-ui.js?v=20261229-accent-search"></script>
 <script src="feature-told.js?v=20261215"></script>
-<script src="case-finder.js?v=20261229-global-search"></script>
+<script src="case-finder.js?v=20261229-global-search-lock"></script>
 <script src="installed-app-menu.js?v=20261119-audit-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>

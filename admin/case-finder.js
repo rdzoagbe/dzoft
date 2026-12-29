@@ -83,6 +83,11 @@
   out.sort(function(a,b){return order[a.kind]-order[b.kind];});
   return out.slice(0,limit||24);
  }
+ var closeImpl=null;
+ /* Lock hook (Codex P2): the Cmd-K dialog lives on <body>, OUTSIDE #app, so
+    hiding #app alone left private results on screen. Whoever locks the owner
+    session calls this; attach() also watches #app[hidden] itself. */
+ function closeAndClear(){if(closeImpl)closeImpl();}
  function attach(){
   var app=document.getElementById('app');
   var cases=document.getElementById('v-dossiers');
@@ -133,6 +138,7 @@
    found.forEach(function(r){box.appendChild(resultButton(r));});
    return found;
   }
+  var panelEl=null,panelResults=null;
   /* ---- door 1: the dossiers search box (existing) ---- */
   if(cases&&field){
    var panel=document.createElement('section');
@@ -144,7 +150,7 @@
    heading.append(label,clear);
    var results=document.createElement('div');results.className='dzoft-case-results';
    results.setAttribute('role','listbox');
-   panel.append(heading,results);
+   panel.append(heading,results);panelEl=panel;panelResults=results;
    var headingElement=cases.querySelector('.simplified-heading');
    if(headingElement)headingElement.insertAdjacentElement('afterend',panel);
    else cases.insertBefore(panel,cases.firstChild);
@@ -212,6 +218,19 @@
    if(dlg.close&&dlg.open)dlg.close();else dlg.removeAttribute('open');
    if(lastFocus&&lastFocus.focus)lastFocus.focus();
   }
+  /* Session locked/hidden: close the dialog AND wipe every search surface
+     (dialog input + results, dossiers box + panel). No focus restore: the
+     element that had focus is inside the now-hidden #app. */
+  closeImpl=function(){
+   if(dlg.close&&dlg.open)dlg.close();else dlg.removeAttribute('open');
+   input.value='';box.replaceChildren();lastFocus=null;
+   if(field)field.value='';
+   if(panelResults)panelResults.replaceChildren();
+   if(panelEl)panelEl.hidden=true;
+  };
+  if(typeof MutationObserver!=='undefined')
+   new MutationObserver(function(){if(app.hidden)closeImpl();})
+    .observe(app,{attributes:true,attributeFilter:['hidden']});
   closeBtn.addEventListener('click',closeDialog);
   input.addEventListener('input',function(){fill(box,input.value);});
   dlg.addEventListener('keydown',function(e){
@@ -235,5 +254,5 @@
    window.setTimeout(function(){if(field)field.focus();},60);
   });
  }
- return {search:search,norm:norm,attach:attach};
+ return {search:search,norm:norm,attach:attach,closeAndClear:closeAndClear};
 });

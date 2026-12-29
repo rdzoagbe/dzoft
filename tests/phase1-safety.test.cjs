@@ -93,7 +93,7 @@ test('global search wiring: Cmd-K, escape, arrows, opens records not scrolls',()
  assert.match(index,/window\.DzoftAdminSearch = \{/,'bridge over already-loaded data');
  assert.match(index,/data: function\(\)\{ return loadReady \? data : null; \}/,'nothing before load/sign-in');
  assert.match(index,/openLead: function/);assert.match(index,/openClient: function/);
- assert.match(index,/case-finder\.js\?v=20261229-global-search/);
+ assert.match(index,/case-finder\.js\?v=20261229-global-search-lock/);
 });
 
 test('updateVersioned: plain update before migration, conflict after',async()=>{
@@ -135,10 +135,80 @@ test('migration is additive, trigger-stamped, RLS untouched',()=>{
  assert.doesNotMatch(sql,/create policy|drop policy|drop table|delete from|truncate/i,'no RLS or destructive change');
 });
 
+test('P2 lock: global search dialog closes and clears when the session hides',()=>{
+ const finder=read('admin/case-finder.js'),index=read('admin/index.html');
+ assert.match(finder,/closeAndClear:closeAndClear/,'lock hook is exported');
+ assert.match(finder,/input\.value='';box\.replaceChildren\(\)/,'dialog input + results wiped');
+ assert.match(finder,/if\(field\)field\.value=''/,'dossiers box wiped too');
+ assert.match(finder,/panelEl\.hidden=true/,'results panel hidden');
+ assert.match(finder,/new MutationObserver\(function\(\)\{if\(app\.hidden\)closeImpl\(\);\}\)/,
+  'every #app hide path (recheck, logout, MFA, other tab) closes the dialog');
+ assert.match(index,/function hideOwnerForRecheck\(\)\{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*if \(typeof window !== 'undefined' && window\.DzoftGlobalSearch\) window\.DzoftGlobalSearch\.closeAndClear\(\);/,
+  'hideOwnerForRecheck closes search before hiding #app');
+ assert.match(index,/function logoutPrivateWorkspace\(\)\{[^}]*closeAndClear\(\)/s,'logout closes search too');
+});
+
+test('P2 send: confirmation is serialized behind a running autosave',()=>{
+ const devis=read('admin/devis.html');
+ assert.match(devis,/remoteFlight = Promise\.resolve\(\)/,'autosave flight is tracked');
+ assert.match(devis,/function drainRemote\(\)\{/);
+ assert.match(devis,/if\(remoteInFlight && remoteFlight\)return remoteFlight\.then\(drainRemote\)/,
+  'send queues behind the in-flight autosave');
+ assert.match(devis,/return Promise\.resolve\(!remoteSaveFailed\)/,'a failed autosave blocks the send');
+ const confirm=devis.slice(devis.indexOf("$('qw-send-confirm').onclick"));
+ assert.ok(confirm.indexOf('drainRemote().then')>-1 &&
+  confirm.indexOf('drainRemote().then')<confirm.indexOf('DzoftQuoteWorkspace.sendPatch('),
+  'patch is built only after the autosave queue drains');
+ assert.ok(confirm.indexOf('drainRemote().then')<confirm.indexOf('lockData(currentData()'),
+  'version is locked from post-autosave state');
+ assert.match(confirm,/updateVersioned\('quotes',QID,row,quoteRowVersion\)/,
+  'send expects the version the autosave returned');
+ assert.match(devis,/if\(saved&&saved\.row_version!=null\)quoteRowVersion=saved\.row_version;/,
+  'autosave return updates the expected version');
+});
+
+test('P2 lead reveal: dossier filter cannot keep the opened lead hidden',()=>{
+ const index=read('admin/index.html'),simplified=read('admin/simplified-ui.js');
+ const openLead=index.slice(index.indexOf('openLead: function'),index.indexOf('openThread: function'));
+ assert.match(openLead,/if \(f\) f\.value = 'all';\s*\n\s*renderLeads\(\);/,
+  'filter cleared and list re-rendered even when it was already all');
+ assert.match(openLead,/card\.hidden = false;/,'selected card explicitly revealed');
+ assert.ok(openLead.indexOf('card.hidden = false')<openLead.indexOf('card.scrollIntoView'),
+  'reveal happens before scroll/focus');
+ assert.match(simplified,/function foldSearch\(s\)\{[^}]*normalize\('NFD'\)/,
+  'dossier filter folds accents like the global search');
+ assert.match(simplified,/foldSearch\(el\.textContent\)\.includes\(term\)/,
+  '« lea » keeps Léa visible in the lead list');
+ assert.equal(G.norm('Léa'),'lea','global search already matched her');
+});
+
+test('P2 suivi sharing: no stale full-data blob before the migration',()=>{
+ const suivi=read('admin/suivi.html');
+ assert.match(suivi,/if \(row && 'data' in row && !\(Q && Number\(Q\.row_version\) > 0\)\) \{\s*\n\s*row = Object\.assign\(\{\}, row\); delete row\.data;/,
+  'save() drops the data blob while unversioned');
+ const share=suivi.slice(suivi.indexOf("$('shared').onchange"),suivi.indexOf("$('b-copy').onclick"));
+ assert.match(share,/if \(Number\(Q\.row_version\) > 0\) \{[^}]*lockedData = patch\.data;/s,
+  'post-migration the locked blob rides the version-checked write');
+ assert.match(share,/delete row\.data; delete row\.steps;/,
+  'pre-migration sharing sends scalar fields only');
+ assert.match(share,/if \(!\(Number\(Q\.row_version\) > 0\)\) delete row\.steps;/,
+  'unshare/fallback also drop the stale steps blob');
+ assert.doesNotMatch(share,/Q\.data = patch\.data;/,'local copy not locked before the write lands');
+ assert.match(share,/if \(lockedData\) Q\.data = lockedData;/,'local copy updated only on success');
+ /* Scalar send state still applies pre-migration, and the editor lock
+    follows it even without qw.lockedAt in the blob. */
+ const p=W.sendPatch({status:'brouillon',data:{f:{num:'D-1'}}},'espace',AT);
+ delete p.data;
+ assert.equal(p.status,'envoyé');assert.equal(p.sent_at,AT);assert.equal(p.shared,true);
+ assert.ok(W.isLocked({status:p.status,sent_at:p.sent_at,shared:true,data:{}}),
+  'editor stays locked from scalar send state alone');
+});
+
 test('changed pages still parse',()=>{
  for(const f of ['admin/index.html','admin/devis.html','admin/suivi.html'])
   for(const m of read(f).matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
    if(m[1].trim())new vm.Script(m[1]);
  new vm.Script(read('admin/case-finder.js'));
+ new vm.Script(read('admin/simplified-ui.js'));
  new vm.Script(read('admin/sb.js'));
 });
