@@ -37,16 +37,16 @@ test('English homepage embeds the YourLoyalty section with pricing and CTA',()=>
  assert.match(html,/href="https:\/\/fidelite\.dzoft\.com\/" rel="noopener">YourLoyalty — loyalty cards</);
 });
 
-test('Phase A outcome copy: hero, quiet moment, 0.65/day and 30-day framing',()=>{
+test('Phase A outcome copy: hero, quiet moment, 0.63/day and 30-day framing',()=>{
  const fr=read('index.html');
  assert.match(fr,/Faites revenir vos clients, sans carte en papier à perdre/);
  assert.match(fr,/Un mardi calme/);
- assert.match(fr,/environ 0,65&nbsp;€ par jour/);
+ assert.match(fr,/environ 0,63&nbsp;€ par jour/);
  assert.match(fr,/30 jours d’essai gratuit, sans carte bancaire, le temps de voir vos vrais clients/);
  const en=read('en/index.html');
  assert.match(en,/Bring your customers back, with no paper card to lose/);
  assert.match(en,/A quiet Tuesday\? Let your regulars know/);
- assert.match(en,/about €0\.65 a day/);
+ assert.match(en,/about €0\.63 a day/);
  assert.match(en,/30-day free trial, no card required, time to see your real customers/);
  // No invented proof and no employee-PIN promise on either homepage.
  for(const html of [fr,en]){
