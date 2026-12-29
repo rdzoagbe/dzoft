@@ -369,12 +369,12 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   <p style="font-size:12.5px;color:#5d6f83;margin-top:10px">Après envoi, cette version se verrouille : toute révision passera par une nouvelle version, jamais par une modification en douce.</p>
 </dialog>
 
-<script src="sb.js?v=20261226-nocode"></script>
+<script src="sb.js?v=20261229-phase1"></script>
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
 <script src="../assets/brief-analyser.js?v=20261229"></script>
 <script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
 <script src="brief-quote.js?v=20261229"></script>
-<script src="../assets/quote-workspace.js?v=20261229"></script>
+<script src="../assets/quote-workspace.js?v=20261229-phase1"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -443,6 +443,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   // Serialize owner quote saves. A slower previous response must never
   // overwrite a newer edit or falsely mark the editor as saved.
   var remoteInFlight = false, remotePending = null, remoteSaveFailed = false;
+  /* row_version read with the quote (Phase 1 safety): autosave only lands if no
+     other tab saved since; absent before the migration, then plain update. */
+  var quoteRowVersion = null;
   function showSync(text, retry){
     $('sync').textContent = text;
     $('b-retry').hidden = !retry;
@@ -454,15 +457,19 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     remoteInFlight = true;
     showSync('enregistrement…',false);
     Promise.resolve().then(function(){
-      return sb.update('quotes',QID,{data:snapshot.data,numero:snapshot.data.f.num||'',total:snapshot.total});
-    }).then(function(){
+      var row={data:snapshot.data,numero:snapshot.data.f.num||'',total:snapshot.total};
+      return sb.updateVersioned?sb.updateVersioned('quotes',QID,row,quoteRowVersion):sb.update('quotes',QID,row);
+    }).then(function(saved){
+      if(saved&&saved.row_version!=null)quoteRowVersion=saved.row_version;
       if(remotePending)showSync('modifications non enregistrées…',false);
       else showSync('enregistré ✓',false);
-    },function(){
+    },function(e){
       // Keep the newest unsaved snapshot: never silently lose a failed write.
       if(!remotePending)remotePending=snapshot;
       remoteSaveFailed=true;
-      showSync('échec : modifications non enregistrées',true);
+      showSync(e&&e.code==='version_conflict'
+        ?'modifié ailleurs : modifications non enregistrées, rechargez la page'
+        :'échec : modifications non enregistrées',true);
     }).finally(function(){
       remoteInFlight=false;
       if(remotePending && !remoteSaveFailed)flushRemote();
@@ -1021,9 +1028,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var who = ($('c-name').value || '').trim();
     var access = QID && QSHARED
       ? '\n\nConsulter et accepter le devis en ligne :\n' + sb.PORTAL + '?inscription=1&devis=' + encodeURIComponent(QID) + '\nCréez votre espace avec la même adresse e-mail que celle indiquée sur ce devis. Après confirmation, le devis s’ouvrira automatiquement ; si vous confirmez sur un autre appareil, rouvrez ce lien après connexion.'
-      : QID
-        ? '\n\nAvant d’envoyer ce lien au client, rendez le devis visible depuis sa fiche projet dans l’espace privé DZOFT. Il pourra ensuite créer son espace avec la même adresse e-mail et accepter le devis en ligne.'
-        : '\n\nPour accepter le devis en ligne et suivre le projet, créez votre espace client avec la même adresse e-mail que celle indiquée sur ce devis.';
+      : '\n\nPour accepter le devis en ligne et suivre le projet, créez votre espace client avec la même adresse e-mail que celle indiquée sur ce devis.';
     return 'Bonjour' + (who ? ' ' + who : '') + ',\n\nVeuillez trouver ci-joint le devis ' + $('num').value + ' pour votre projet, d’un montant de ' +
       $('t-ttc').textContent + '. Il est valable jusqu’au ' + new Date($('valid').value).toLocaleDateString('fr-FR') +
       '.' + access + '\n\nPour accepter le devis, utilisez l’espace client (ou datez et signez le PDF avec la mention « Bon pour accord »). La facture sera disponible ensuite dans l’espace client pour le règlement. Je reste à votre disposition pour toute question.\n\nBien cordialement,\nRoland Dzoagbe\n07 82 88 46 46';
@@ -1058,6 +1063,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       if (!q) { $('sync').textContent = 'devis introuvable'; return; }
       QSHARED = !!q.shared;
       quoteRow = q;
+      quoteRowVersion = q.row_version!=null?q.row_version:null;
       quoteAccepted = !!q.accepted_at;
       quoteLocked = !!(window.DzoftQuoteWorkspace&&window.DzoftQuoteWorkspace.isLocked(q));
       quoteLoaded = true;
@@ -1178,16 +1184,22 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     phone = phone.replace(/^00/, '').replace(/^\+/, '');
     return {email: mail, phone: /^[1-9]\d{7,14}$/.test(phone) ? phone : ''};
   };
+  /* Phase 1 safety: « Préparer l’e-mail » / WhatsApp are send paths too. On a quote
+     not sent yet they open the same send review (channel pre-ticked) so confirming
+     marks it sent (status + sent_at) and locks the version BEFORE anything reaches
+     the client. Already sent/locked/accepted: direct re-send, state already true. */
   $('b-mail').onclick = function(){
+    if(!quoteLocked&&!quoteAccepted){openSendReview('email');return;}
     openHotmail(window.DzoftQuoteContact($('c-contact').value).email, 'Votre devis ' + $('num').value, summary());
   };
   $('b-wa').onclick = function(){
+    if(!quoteLocked&&!quoteAccepted){openSendReview('whatsapp');return;}
     window.open('https://wa.me/' + window.DzoftQuoteContact($('c-contact').value).phone + '?text=' + encodeURIComponent(summary()), '_blank', 'noopener');
   };
   /* « Relire & envoyer » (29 Dec 2026): one review modal, then the existing send paths
      only (client space / e-mail prepared / WhatsApp prepared). Nothing auto-sends, and
      confirming locks this version. Cancel/Back change nothing (#59). */
-  function openSendReview(){
+  function openSendReview(channel){
     var en=qwEn();
     if(quoteLocked||quoteAccepted)return;
     var t=window.DzoftQuoteWorkspace?window.DzoftQuoteWorkspace.totals(state.lines,parseFloat($('deppct').value)||0,$('novat').checked)
@@ -1201,10 +1213,10 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       (t.monthly?'<div class="qw-row"><span>'+(en?'Monthly (separate)':'Mensuel séparé')+'</span><b>'+eur(t.monthly)+' / '+(en?'month':'mois')+'</b></div>':'')+
       '<label class="chk2"><span>'+(en?'Quote validity':'Validité du devis')+'</span><select id="qw-validity">'+
         [15,30,60].map(function(d){return '<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+(en?' days':' jours')+'</option>';}).join('')+'</select></label>'+
-      '<label class="chk2"><input type="checkbox" id="qw-ch-espace" '+(linked?'checked':'disabled')+'> '+(en?'Client space':'Espace client')+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-espace" '+(linked?(channel&&channel!=='espace'?'':'checked'):'disabled')+'> '+(en?'Client space':'Espace client')+
         (linked?'':' <span style="color:#8a5a00">('+(en?'link a client first, in Suivi':'reliez d’abord un client, dans le Suivi')+')</span>')+'</label>'+
-      '<label class="chk2"><input type="checkbox" id="qw-ch-mail"> '+(en?'Prepare the e-mail (you press Send)':'Préparer l’e-mail (vous appuyez sur Envoyer)')+'</label>'+
-      '<label class="chk2"><input type="checkbox" id="qw-ch-wa"> WhatsApp ('+(en?'message prepared, you press Send':'message préparé, vous appuyez sur Envoyer')+')</label>'+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-mail"'+(channel==='email'?' checked':'')+'> '+(en?'Prepare the e-mail (you press Send)':'Préparer l’e-mail (vous appuyez sur Envoyer)')+'</label>'+
+      '<label class="chk2"><input type="checkbox" id="qw-ch-wa"'+(channel==='whatsapp'?' checked':'')+'> WhatsApp ('+(en?'message prepared, you press Send':'message préparé, vous appuyez sur Envoyer')+')</label>'+
       (questions.length?'<div class="qw-warn">⚠ '+questions.length+(en?' question(s) still open — you can send anyway; they stay on the quote.':' question(s) restent sans réponse — vous pouvez envoyer quand même, elles restent sur le devis.')+'</div>':'')+
       (!t.ttc&&!t.monthly?'<div class="qw-warn">⚠ '+(en?'This quote has no priced line yet.':'Ce devis n’a encore aucune ligne chiffrée.')+'</div>':'');
     var d=$('qw-send-dialog');
@@ -1238,11 +1250,13 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       try{localStorage.setItem(KEY,JSON.stringify(locked));}catch(e){}
       finish();return;
     }
-    var row={data:locked,numero:locked.f.num||'',total:lastTotal,status:'envoyé',
-      sent_at:(quoteRow&&quoteRow.sent_at)||locked.qw.lockedAt};
-    if(espace)row.shared=true;
+    var patch=window.DzoftQuoteWorkspace.sendPatch(
+      {status:quoteRow&&quoteRow.status,sent_at:quoteRow&&quoteRow.sent_at,data:locked},
+      espace?'espace':channel,locked.qw.lockedAt);
+    var row=Object.assign({},patch,{numero:locked.f.num||'',total:lastTotal});
     clearTimeout(remoteTimer);remotePending=null;
-    sb.update('quotes',QID,row).then(function(){
+    sb.updateVersioned('quotes',QID,row,quoteRowVersion).then(function(saved){
+      if(saved&&saved.row_version!=null)quoteRowVersion=saved.row_version;
       if(!espace)return null;
       var leadId=quoteRow&&quoteRow.lead_id;
       var leadUpdate=!leadId?Promise.resolve():sb.select('leads','select=id,status&id=eq.'+encodeURIComponent(leadId))

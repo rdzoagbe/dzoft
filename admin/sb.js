@@ -243,6 +243,26 @@
         return req('/rest/v1/' + table + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', token: t, body: row, prefer: 'return=representation' });
       }).then(function (d) { return d && d[0]; });
     },
+    /* Optimistic concurrency (Phase 1 safety, 29 Dec 2026): when the row was read
+       with a row_version (migration 20261229180000), the write only lands if nobody
+       else saved since — a stale tab gets a version_conflict instead of silently
+       overwriting. Before that migration row_version is absent and this is exactly
+       the plain update, so pages work before and after. RLS is unchanged: the same
+       authenticated owner request, one extra equality filter. */
+    updateVersioned: function (table, id, row, expectedVersion) {
+      if (expectedVersion == null || !(Number(expectedVersion) > 0)) return sb.update(table, id, row);
+      return authenticatedToken().then(function (t) {
+        return req('/rest/v1/' + table + '?id=eq.' + encodeURIComponent(id) +
+          '&row_version=eq.' + encodeURIComponent(Math.floor(Number(expectedVersion))),
+          { method: 'PATCH', token: t, body: row, prefer: 'return=representation' });
+      }).then(function (d) {
+        if (!d || !d[0]) {
+          var err = new Error('Modifié ailleurs entre-temps : rechargez la page avant de réenregistrer.');
+          err.code = 'version_conflict'; throw err;
+        }
+        return d[0];
+      });
+    },
     remove: function (table, id) {
       return authenticatedToken().then(function (t) { return req('/rest/v1/' + table + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', token: t }); });
     },
