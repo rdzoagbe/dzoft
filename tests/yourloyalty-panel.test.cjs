@@ -49,6 +49,10 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  // and the sign-up link he shares is only copied, never fetched.
  assert.deepStrictEqual(js.match(/https:\/\/[^'"\s]+/g),['https://fidelite.dzoft.com/dashboard','https://fidelite.dzoft.com/signup','https://fidelite.dzoft.com/s/']);
  assert.doesNotMatch(js,/target="_blank"/);
+ assert.strictEqual((js.match(/yl-dashboard-link/g)||[]).length,1);
+ assert.match(js,/<a class="btn main yl-dashboard-link" href="'\+CONSOLE\+'" rel="noopener noreferrer">'\+esc\(tr\('Ouvrir le dashboard YourLoyalty ↗','Open the YourLoyalty dashboard ↗'\)\)/);
+ assert.doesNotMatch(js,/Ouvrir l’espace commerçant|Open the shop dashboard/);
+ assert.ok(js.indexOf('yl-dashboard-link')<js.indexOf('data-yl="refresh"'),'the dashboard link leads the header actions');
 });
 test('everything the console has: owner address, offers, last visit, suspend or restore',()=>{
  const y=load();
@@ -168,12 +172,12 @@ test('every figure card is clickable: console buttons filter, dashboard links ca
  const h=y.body(data);
  assert.strictEqual((h.match(/<button type="button" class="yl-tile yl-tile-go" data-yl="tile"/g)||[]).length,6,'six console cards are native buttons (keyboard accessible)');
  for(const f of ['all','subscribed','trial'])assert.match(h,new RegExp('data-yl="tile" data-id="'+f+'"'));
- assert.match(h,/aria-label="Voir les commerces en essai"/);assert.match(h,/aria-label="Voir les abonnements en cours"/);
+ assert.match(h,/aria-label="1 En essai — Voir les commerces en essai"/);assert.match(h,/aria-label="29\s€ Revenu mensuel — Voir les abonnements en cours"/);
  assert.match(h,/data-yl="tile" data-id="suspended"/,'suspended note filters too');
  assert.match(h,/id="yl-shops"/);assert.match(h,/id="yl-journal"/);assert.match(h,/id="yl-shops-title" tabindex="-1"/);
  const card=y.summary(data);
  assert.strictEqual((card.match(/<a class="yl-tile yl-tile-go" href="#\/yourloyalty" data-yl-goto=/g)||[]).length,6,'dashboard cards link to the console');
- assert.match(load('en').body(data),/aria-label="See the shops on trial"/);
+ assert.match(load('en').body(data),/aria-label="1 On trial — See the shops on trial"/);
  const js=read('admin/yourloyalty-panel.js'),css=read('admin/dashboard-v3.css');
  assert.match(js,/what==='tile'\)goShops\(id\)/);assert.match(js,/pendingShops/);
  assert.match(js,/<a href="#\/tableau-de-bord">/,'breadcrumb Today is a link');

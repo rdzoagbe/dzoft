@@ -68,7 +68,7 @@ var TILE_GO={shops:['all','Voir tous les commerces','See all the shops'],subscri
 function tile(n,fr,en,note,key,link){
  var go=TILE_GO[key],inner='<strong>'+esc(n)+'</strong><span>'+esc(tr(fr,en))+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
  if(!go)return '<div class="yl-tile">'+inner+'</div>';
- var label=esc(tr(go[1],go[2]));
+ var label=esc(n+' '+tr(fr,en)+' — '+tr(go[1],go[2]));
  return link?'<a class="yl-tile yl-tile-go" href="#/yourloyalty" data-yl-goto="'+go[0]+'" aria-label="'+label+'">'+inner+'</a>'
   :'<button type="button" class="yl-tile yl-tile-go" data-yl="tile" data-id="'+go[0]+'" aria-label="'+label+'">'+inner+'</button>';
 }
@@ -273,9 +273,9 @@ function render(){
   p.innerHTML='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Aujourd’hui','Today'))+'</a> <span aria-hidden="true">›</span> yourloyalty</p>'
    +'<div class="yl-head"><div><h2 id="yl-title">yourloyalty</h2><p>'+esc(tr('Tous les commerces inscrits, leurs abonnements et le journal.','Every shop signed up, their subscriptions and the journal.'))
    +(line?' '+esc(line):'')+'</p></div><div class="yl-actions">'
+   +'<a class="btn main yl-dashboard-link" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir le dashboard YourLoyalty ↗','Open the YourLoyalty dashboard ↗'))+'</a>'
    +'<button type="button" class="btn line" data-yl="refresh"'+(busy?' disabled':'')+'>'+esc(tr('Actualiser','Refresh'))+'</button>'
-   +'<button type="button" class="btn line" data-yl="copy">'+esc(tr('Copier le lien d’inscription','Copy the sign-up link'))+'</button>'
-   +'<a class="btn line" href="'+CONSOLE+'" rel="noopener noreferrer">'+esc(tr('Ouvrir l’espace commerçant','Open the shop dashboard'))+'</a></div></div>'
+   +'<button type="button" class="btn line" data-yl="copy">'+esc(tr('Copier le lien d’inscription','Copy the sign-up link'))+'</button></div></div>'
    +(ui.notice?'<p class="yl-notice" role="status">'+esc(ui.notice)+'</p>':'')
    +(state.status==='ready'?body(state.data):status());
   if(pendingShops&&state.status==='ready'&&!shopInAddress()){pendingShops=false;goShops(ui.filter);}
