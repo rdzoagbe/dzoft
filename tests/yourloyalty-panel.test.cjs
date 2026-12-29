@@ -38,10 +38,10 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  assert.match(html,/<script src="yourloyalty-panel\.js\?v=\w+"><\/script>/);
  // The console is a page of its own, reached from the dashboard card and, since 26 Dec 2026 (Phase 1), its own « Fidélité » menu entry (nine entries).
  assert.match(html,/<section id="v-loyalty" aria-labelledby="yl-title" hidden><div class="yl-console" id="yl-console" data-no-translate><\/div><\/section>/);
- assert.match(html,/loyalty:'yourloyalty'\}/);
+ assert.match(html,/loyalty:'yourloyalty',dossier:'dossier'\}/);
  assert.match(js,/<a class="btn main" href="#\/yourloyalty">/);
  const nav=read('admin/workspace-nav-v6.js');
- assert.match(nav,/\{slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,9);
+ assert.match(nav,/\{slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,11); // Phase 3: 5 + Plus
  assert.ok(html.indexOf('id="sd-stats"')<html.indexOf('id="sd-yourloyalty"'),'under the dashboard figures');
  assert.match(js,/RDsb\.fn\('yourloyalty-summary',\{\}\)/);
  assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|\.insert\(|\.update\(|\.rpc\(|Bearer|secret\s*[:=]/i);

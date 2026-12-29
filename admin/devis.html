@@ -209,7 +209,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=contrast-fix">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
-<link rel="stylesheet" href="editor-navigation.css?v=20261221-marketing&link=20261223">
+<link rel="stylesheet" href="editor-navigation.css?v=20261229-phase3&link=20261223">
 <link rel="stylesheet" href="../assets/quote-pricing.css?v=20261119-initial1">
 <link rel="stylesheet" href="brief-quote.css?v=20261229">
 <script src="linked-quotes.js?v=20261223"></script><script src="english.js?v=20261223-rv" defer></script><script src="../assets/dzoft-language.js?v=20261223-admin&reactive=20261215" defer></script>
@@ -374,7 +374,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 <script src="../assets/brief-analyser.js?v=20261229"></script>
 <script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
 <script src="brief-quote.js?v=20261229"></script>
-<script src="../assets/quote-workspace.js?v=20261229-phase1"></script>
+<script src="../assets/quote-workspace.js?v=20261229-phase1"></script><script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="brand-kit-store.js?v=20261229-phase3c"></script>
 <script>
 (function(){
   // Private page: only the signed-in owner can use it.
@@ -621,6 +621,33 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   /* 3-zone editor rails + sticky totals (29 Dec 2026): left = client, brief, questions;
      centre = this editable sheet; right = what the client will see, live. */
   function qwEn(){return document.documentElement.lang==='en';}
+  /* Brand Kit BK1 prefill (29 Dec 2026): the left rail shows the client's kit
+     (name/company/logo/colours/completeness) and the brief context it gives.
+     Read-only here; editing lives in the dossier « Marque & assets » tab. */
+  var brandCache={clientId:'',html:''};
+  function brandRailHtml(en){
+    var cid=quoteRow&&quoteRow.client_id;
+    if(!cid||!window.DzoftPhase3||!window.DzoftBrandKitStore)return '';
+    if(brandCache.clientId!==cid){
+      brandCache={clientId:cid,html:'<h3>'+(en?'Brand kit':'Kit de marque')+'</h3><p style="color:#5d6f83">'+(en?'Loading…':'Chargement…')+'</p>'};
+      sb.select('clients','select=*&id=eq.'+encodeURIComponent(cid)).then(function(rows){
+        var client=(rows&&rows[0])||{id:cid,nom:$('c-name').value,entreprise:$('c-org').value};
+        return window.DzoftBrandKitStore.loadOwner(client).then(function(r){
+          var pre=window.DzoftPhase3.prefillFromKit(r.kit,client,r.assets);
+          var swatches=Object.keys(pre.colours).map(function(k){
+            return '<span title="'+esc(k)+' '+esc(pre.colours[k])+'" style="display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid #dbe4ee;background:'+esc(pre.colours[k])+'"></span>';
+          }).join(' ');
+          brandCache.html='<h3>'+(en?'Brand kit':'Kit de marque')+' : '+(en?'complete ':'complet ')+pre.completeness.done+'/'+pre.completeness.total+'</h3>'+
+           '<p><b>'+esc(pre.company||pre.name||'—')+'</b>'+(pre.logoPath?'<br>'+(en?'Logo on file':'Logo déjà fourni')+' ('+esc(pre.logoVariant)+')':'<br>'+(en?'No logo yet':'Pas encore de logo'))+'</p>'+
+           (swatches?'<p>'+swatches+'</p>':'')+
+           (pre.briefContext?'<p style="color:#3b4d63">'+esc(pre.briefContext)+'</p>':'')+
+           '<p><a href="./#/dossier/'+encodeURIComponent(cid)+'/marque">'+(en?'Open Brand & assets':'Ouvrir Marque & assets')+'</a></p>';
+          totals();
+        });
+      }).catch(function(){brandCache.html='';});
+    }
+    return brandCache.html;
+  }
   function renderWorkspace(ttc, monthly, pct){
     var en=qwEn(),W=window.DzoftQuoteWorkspace;
     var version=(state.qw&&state.qw.version)||1;
@@ -638,7 +665,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
        '<h3>'+(en?'Client':'Client')+'</h3><p><b>'+esc($('c-name').value||'—')+'</b>'+($('c-org').value?'<br>'+esc($('c-org').value):'')+
        ($('c-contact').value?'<br>'+esc($('c-contact').value):'')+'</p>'+
        '<p style="color:#5d6f83">'+(en?'Source: ':'Source : ')+esc({brief:en?'pasted brief':'brief collé',modele:en?'template':'modèle',manuel:en?'manual':'manuel'}[(state.qw&&state.qw.source)||'manuel']||'manuel')+
-       ' · '+(en?'version ':'version ')+version+'</p>'+
+       ' · '+(en?'version ':'version ')+version+'</p>'+brandRailHtml(en)+
        '<h3>'+(en?'Brief':'Brief')+'</h3>'+($('desc').innerText.trim()?'<blockquote>'+esc($('desc').innerText.trim().slice(0,1200))+'</blockquote>':'<p style="color:#5d6f83">'+(en?'No brief text yet.':'Pas encore de texte de brief.')+'</p>')+
        '<h3>'+(en?'Questions before sending':'Questions avant envoi')+'</h3>'+
        (questions.length?'<ol>'+questions.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ol>'+
@@ -1316,6 +1343,6 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 </script>
-<script src="editor-navigation.js?v=20261226phase1"></script>
+<script src="editor-navigation.js?v=20261229-phase3"></script>
 </body>
 </html>

@@ -361,9 +361,9 @@ footer{max-width:1180px}
 <link rel="stylesheet" href="../assets/project-tracking.css?v=20261114-auto-number&cancel=20261115">
 <script src="../assets/project-tracking.js?v=20261221-link&en=20261223"></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl&mail=20261228"></script>
-<link rel="stylesheet" href="simplified-client.css?v=20261221-offers">
+<link rel="stylesheet" href="simplified-client.css?v=20261229-phase3b">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223"></script><script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="../admin/brand-kit-store.js?v=20261229-phase3c"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -593,15 +593,17 @@ footer{max-width:1180px}
     ['accueil', 'Accueil', '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],
     ['demandes', 'Mes demandes', '<path d="M4 4h16v12H7l-3 3z"/>'],
     ['devis', 'Mes devis', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'],
-    ['projets', 'Mes projets', '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/>'],
+    ['projets', 'Mon projet', '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/>'],
     ['environnement', 'Environnement', '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>'],
     ['documents', 'Documents', '<path d="M3 7h6l2 2h10v10H3z"/>'],
+    ['paiements', 'Paiements', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h3"/>'],
     ['messages', 'Messages', '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>'],
+    ['marque', 'Ma marque', '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>'],
     // Ma fidélité (26 Dec 2026, Phase 1): external link to the YourLoyalty merchant dashboard, in « Plus d’options ».
     ['fidelite', 'Ma fidélité', '<path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 4.6 2.6h2.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/>', 'https://fidelite.dzoft.com/dashboard'],
     ['compte', 'Mon compte', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
   ];
-  var NAV_EN = { accueil: 'Home', demandes: 'My requests', devis: 'My quotes', projets: 'My projects', environnement: 'Hosting & accounts', documents: 'Documents', messages: 'Messages', fidelite: 'My loyalty', compte: 'My account' };
+  var NAV_EN = { accueil: 'Home', demandes: 'My requests', devis: 'My quotes', projets: 'My project', environnement: 'Hosting & accounts', documents: 'Documents', paiements: 'Payments', messages: 'Messages', marque: 'My brand', fidelite: 'My loyalty', compte: 'My account' };
   function navLabel(n){ return EN() ? NAV_EN[n[0]] : n[1]; }
   function go(path){ location.hash = '#/' + path; }
   function route(){
@@ -609,9 +611,9 @@ footer{max-width:1180px}
     var parts = (location.hash.replace(/^#\/?/, '') || 'accueil').split('/'), page = parts[0], id = parts[1], sub = parts[2];
     if (page !== 'renoncer' && !NAV.some(function(n){ return n[0] === page && !n[3]; })) page = 'accueil';
     var pend = quotes().filter(pending).length, un = unseen();
-    var primaryNav = ['accueil','projets','devis','messages','documents'];
+    var primaryNav = ['accueil','projets','paiements','messages','compte']; // Phase 3: 4 + Paiements
     function navigationLink(n){
-      var badge=n[0]==='devis'&&pend?pend:n[0]==='messages'&&un?un:0;
+      var badge=n[0]==='devis'&&pend?pend:n[0]==='messages'&&un?un:n[0]==='paiements'&&window.DzoftPhase3?window.DzoftPhase3.paymentsSummary(quotes(),CREDITED).open.length:0;
       return '<a href="'+(n[3]||'#/'+n[0])+'"'+(n[3]?' rel="noopener"':n[0]===page?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n[2]+'</svg><span>'+navLabel(n)+'</span>'+(badge?'<i>'+badge+'</i>':'')+'</a>';
     }
     $('nav').innerHTML='<div class="who"><b>'+esc(D.client.nom||'')+'</b>'+(D.client.entreprise?'<span>'+esc(D.client.entreprise)+'</span>':'')+'</div>'+
@@ -638,7 +640,7 @@ footer{max-width:1180px}
   /* Phone bar (15 Dec 2026, client mock-up approved by Roland): four entries that fit on one line —
      Accueil, Mes projets, Messages, Mon compte — and « Plus », which opens every other page. Same pages and addresses
      as the menu of a computer; only the presentation changes. The computer keeps its side menu. */
-  var PHONE_NAV = ['accueil','projets','messages','compte'];
+  var PHONE_NAV = ['accueil','projets','paiements','messages','compte']; // Paiements visible on mobile
   function phoneBar(page, pend, link){
     var bar = $('cbar');
     if (!bar) {
@@ -661,7 +663,7 @@ footer{max-width:1180px}
     var inOthers = others.some(function(n){ return n[0] === page; });
     bar.setAttribute('aria-label', L('Raccourcis', 'Shortcuts'));
     // Short labels so the four entries fit on one line on the narrowest phones; the full name stays for screen readers.
-    var SHORT = { projets: ['Projets', 'Projects'], compte: ['Compte', 'Account'] };
+    var SHORT = { projets: ['Projet', 'Project'], paiements: ['Payer', 'Pay'], compte: ['Compte', 'Account'] };
     bar.innerHTML = '<div class="cbar-panel" id="cbar-panel" hidden>' + others.map(link).join('') + '</div>' +
       NAV.filter(function(n){ return PHONE_NAV.indexOf(n[0]) >= 0; }).map(function(n){
         var html = link(n), s = SHORT[n[0]];
@@ -1404,6 +1406,119 @@ footer{max-width:1180px}
     h += '<p class="secure">🔒 ' + L('Aucun mot de passe n’est affiché ici : seulement les liens et les informations. Vos identifiants vous sont remis avec la fiche de remise, à la livraison.', 'No passwords are shown here, only links and information. Your login details are handed over with the handover sheet on delivery.') + '</p>';
     if (!qs.length) return h + empty(L('Les accès de vos projets apparaîtront ici dès qu’ils seront créés.', 'Your project accounts will appear here as soon as they are created.'));
     return h + qs.map(function(q){ return '<section class="card"><h2>' + raw(title(q)) + '</h2>' + envTable(envOf(q)) + '</section>'; }).join('');
+  };
+  /* Phase 3: one Paiements entry — every invoice/deposit across projects,
+     each project keeping its existing payment block and links. Read-only. */
+  VIEWS.paiements = function(){
+    var sum = window.DzoftPhase3 ? window.DzoftPhase3.paymentsSummary(quotes(),CREDITED) : {open:[],paid:[],openTotal:0,paidTotal:0};
+    var h = head(L('Paiements', 'Payments'), L('Vos factures, acomptes et liens de paiement, tous projets confondus.', 'Your invoices, deposits and payment links across every project.'));
+    h += '<section class="card"><div class="due"><span>' + L('Reste à régler', 'Still to pay') + '</span><b>' + eur(sum.openTotal) + '</b></div>' +
+      '<p class="muted">' + L('Déjà réglé et confirmé : ', 'Already paid and confirmed: ') + eur(sum.paidTotal) + '</p></section>';
+    var ps = projects();
+    if (!ps.length) return h + empty(L('Aucun paiement pour le moment : ils apparaîtront ici dès la signature de votre devis.', 'No payment yet: they will appear here once your quote is signed.'),
+      '<a class="btn line" href="#/devis">' + L('Voir mes devis', 'View my quotes') + '</a>');
+    ps.forEach(function(q){
+      h += '<section class="card"><h2><span>' + raw(title(q)) + '</span></h2></section>' + payBlock(q) +
+        '<section class="card"><div class="qacts"><a class="btn line" href="#/projets/' + q.id + '">' + L('Ouvrir le projet', 'Open the project') + '</a>' +
+        '<a class="btn line" href="#/documents">' + L('Documents officiels', 'Official documents') + '</a></div></section>';
+    });
+    return h;
+  };
+  /* Phase 3 / BK1: « Ma marque » — the client uploads their own logo/assets once;
+     Roland reuses them for flyers and marketing. Account needed for uploads. */
+  var brandKitState = null;
+  VIEWS.marque = function(){
+    var h = head(L('Ma marque', 'My brand'), L('Votre logo, vos couleurs et vos textes, au même endroit : je les réutilise pour vos flyers et vos publications, sans vous les redemander.', 'Your logo, colours and texts in one place: I reuse them for your flyers and posts without asking again.'));
+    if (token) return h + empty(L('Pour déposer votre logo, connectez-vous à votre compte. En attendant, envoyez-le-moi depuis Messages.', 'To upload your logo, sign in to your account. Meanwhile, send it to me from Messages.'),
+      '<a class="btn main" href="#/messages">' + L('Écrire à Roland', 'Message Roland') + '</a>');
+    var kit = brandKitState && brandKitState.kit;
+    var assets = (brandKitState && brandKitState.assets) || [];
+    var comp = window.DzoftPhase3 ? window.DzoftPhase3.completeness(kit || {}, assets) : {done:0,total:10,percent:0};
+    var id = (kit && kit.identity) || {}, colours = (kit && kit.colours) || {};
+    var field = function(key, fr, en, type){
+      return '<label style="display:grid;gap:5px;font-weight:650;font-size:13px">' + L(fr, en) +
+        '<input type="' + (type || 'text') + '" data-brand="' + key + '" value="' + esc(id[key] || '') + '" style="font:inherit;padding:9px 11px;border:1px solid #dbe4ee;border-radius:9px"></label>';
+    };
+    var logos = assets.filter(function(a){ return a.kind === 'logo'; });
+    h += '<section class="card"><h2>' + L('Kit de marque : complet ', 'Brand kit: complete ') + comp.done + '/' + comp.total + '</h2>' +
+      '<div style="height:10px;background:#e7eaf6;border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + comp.percent + '%;background:#4361EE"></span></div>' +
+      (brandKitState && brandKitState.mode === 'local' ? '<p class="muted">' + L('Enregistré sur cet appareil pour le moment ; vos fichiers envoyés arrivent bien chez Roland.', 'Saved on this device for now; uploaded files do reach Roland.') + '</p>' : '') +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px">' +
+      field('displayName', 'Nom affiché', 'Display name') + field('legalName', 'Raison sociale', 'Legal name') +
+      field('phone', 'Téléphone', 'Phone', 'tel') + field('whatsapp', 'WhatsApp', 'WhatsApp', 'tel') +
+      field('website', 'Site web', 'Website', 'url') + field('baseline', 'Baseline / slogan', 'Baseline / slogan') +
+      '<label style="display:grid;gap:5px;font-weight:650;font-size:13px">' + L('Couleur principale', 'Main colour') +
+        '<span style="display:flex;gap:8px"><input type="color" id="brand-colour-picker" value="' + esc(/^#[0-9a-f]{6}$/i.test(colours.primary || '') ? colours.primary : '#4361ee') + '">' +
+        '<input type="text" data-brand-colour="primary" value="' + esc(colours.primary || '') + '" placeholder="#4361ee" style="flex:1;font:inherit;padding:9px 11px;border:1px solid #dbe4ee;border-radius:9px"></span></label>' +
+      '<label style="display:grid;gap:5px;font-weight:650;font-size:13px">' + L('Police (nom seulement)', 'Font (name only)') +
+        '<input type="text" data-brand-font value="' + esc(((kit && kit.fonts && kit.fonts[0]) || {}).name || '') + '" style="font:inherit;padding:9px 11px;border:1px solid #dbe4ee;border-radius:9px"></label>' +
+      '</div>' +
+      '<h3 class="subh">' + L('Mon logo', 'My logo') + '</h3>' +
+      (logos.length
+        ? '<ul class="docs">' + logos.map(function(a){
+            return '<li>' + esc(a.variant || 'principal') + ' · ' + esc(a.mime || '') + ' · ' + day(a.created_at) + '</li>'; }).join('') + '</ul>'
+        : '<p class="muted">' + L('Aucun logo déposé pour le moment.', 'No logo uploaded yet.') + '</p>') +
+      '<div class="qacts"><label class="btn main" style="cursor:pointer">' + L('Déposer mon logo', 'Upload my logo') +
+        '<input type="file" id="brand-logo" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>' +
+      '<label class="btn line" style="cursor:pointer">' + L('Déposer une photo', 'Upload a photo') +
+        '<input type="file" id="brand-photo" hidden accept="image/png,image/jpeg,image/webp"></label></div>' +
+      '<p class="msgline" id="brand-msg" role="status" aria-live="polite"></p>' +
+      '<div class="qacts"><a class="btn line" href="#/accueil">' + L('Retour à l’accueil', 'Back to home') + '</a>' +
+      '<button class="btn main" type="button" id="brand-save">' + L('Enregistrer', 'Save') + '</button></div></section>';
+    return h;
+  };
+  WIRE.marque = function(){
+    if (token || !window.DzoftBrandKitStore) return;
+    var msg = $('brand-msg');
+    if (!brandKitState) {
+      window.DzoftBrandKitStore.loadClient(D.client).then(function(r){
+        brandKitState = r; route();
+      }, function(){ brandKitState = {kit:{},assets:[],mode:'local'}; });
+      return;
+    }
+    var picker = $('brand-colour-picker');
+    if (picker) picker.oninput = function(){
+      var t = document.querySelector('[data-brand-colour="primary"]'); if (t) t.value = picker.value; };
+    var readKit = function(){
+      var kit = window.DzoftPhase3.normaliseKit(brandKitState.kit, D.client);
+      document.querySelectorAll('[data-brand]').forEach(function(el){ kit.identity[el.dataset.brand] = el.value.trim(); });
+      var c = document.querySelector('[data-brand-colour="primary"]');
+      if (c && /^#[0-9a-f]{6}$/i.test(c.value.trim())) kit.colours.primary = c.value.trim().toLowerCase();
+      var f = document.querySelector('[data-brand-font]');
+      if (f && f.value.trim()) { /* update only the exposed primary font; keep
+        secondary fonts and licence notes the owner configured */
+        kit.fonts = [{name:f.value.trim(),note:(kit.fonts[0]||{}).note||''}].concat(kit.fonts.slice(1));
+      } else if (f) { kit.fonts = kit.fonts.slice(1); }
+      return window.DzoftPhase3.normaliseKit(kit, D.client);
+    };
+    var save = $('brand-save');
+    if (save) save.onclick = function(){
+      var kit = readKit();
+      msg.textContent = L('Enregistrement…', 'Saving…');
+      window.DzoftBrandKitStore.saveClient(kit, D.client).then(function(r){
+        brandKitState.kit = kit; brandKitState.mode = r.mode;
+        msg.textContent = L('Enregistré ✓', 'Saved ✓');
+      }, function(err){ msg.textContent = L('Échec : ', 'Failed: ') + ((err && err.message) || err); });
+    };
+    var upload = function(inputId, kind){
+      var input = $(inputId); if (!input) return;
+      input.onchange = function(){
+        var file = input.files && input.files[0]; input.value = '';
+        if (!file) return;
+        msg.textContent = L('Envoi en cours…', 'Uploading…');
+        window.DzoftBrandKitStore.uploadClient(file, kind, kind === 'logo' ? 'principal' : 'photo')
+          .then(function(r){
+            brandKitState.assets = [r.asset].concat(brandKitState.assets || []);
+            brandKitState.mode = r.mode; route();
+            var m = $('brand-msg'); if (m) m.textContent = L('Fichier envoyé ✓ Roland le voit dans votre dossier.', 'File uploaded ✓ Roland sees it in your dossier.');
+          }, function(err){
+            msg.textContent = (document.documentElement.lang === 'en' && err.en) ? err.en
+              : err.code === 'account-required' ? L('Connectez-vous à votre compte pour déposer un fichier.', 'Sign in to your account to upload a file.')
+              : (err.fr || err.message || String(err));
+          });
+      };
+    };
+    upload('brand-logo', 'logo'); upload('brand-photo', 'photo');
   };
   VIEWS.documents = function(){
     // Order (17 Nov 2026): official documents of each signed project (contract, signed extra work, invoices,

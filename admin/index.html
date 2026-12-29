@@ -285,7 +285,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261219-yls&choose=20261223">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261117-blue">
+<link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261229-phase3"><link rel="stylesheet" href="dossier-brandkit.css?v=20261229-phase3">
 </head>
 <body class="dzoft-admin">
 
@@ -396,7 +396,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     <section id="v-dash" aria-labelledby="sd-title">
       <div class="sd-dashboard" id="sd-dashboard">
         <div class="sd-head">
-          <div><span class="sd-eyebrow">DZOFT · ADMIN</span><h1 id="sd-title">Tableau de bord</h1><p id="sd-subtitle">Clients, projets, facturation et encaissements au même endroit.</p></div>
+          <div><span class="sd-eyebrow">DZOFT · ADMIN</span><h1 id="sd-title">Aujourd’hui</h1><p id="sd-subtitle">Clients, projets, facturation et encaissements au même endroit.</p></div>
           <div class="sd-head-actions"><button type="button" class="btn line" data-go="dossiers" id="sd-find">Rechercher un dossier</button><button type="button" class="btn line" id="sd-project-form" data-no-translate>Envoyer le formulaire de projet</button><button type="button" class="btn main" id="sd-new-quote">+ Nouveau devis</button></div>
         </div>
         <!-- First things first (15 Dec 2026): what needs doing, then the projects; shortcuts and figures come after. -->
@@ -1058,7 +1058,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }
   /* Counters of the former sidebar tabs. The unified menu (workspace-nav-v6.js) replaces those tabs,
      so a missing counter is skipped: it must never stop the page from drawing its data. */
-  var BADGE_ROUTE = {'n-new':'clients', 'n-msg':'messages', 'n-trash':'parametres'};
+  var BADGE_ROUTE = {'n-new':'clients', 'n-msg':'messages', 'n-trash':'corbeille'};
   function badge(id, n){
     var e = $(id); if (e) { e.hidden = !n; e.textContent = n; }
     // The unified menu shows the same counters; it may load after this, so the value is kept for it.
@@ -1072,7 +1072,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
      before sign-in (data stays empty until loadReady). */
   window.DzoftAdminSearch = {
     data: function(){ return loadReady ? data : null; },
-    openClient: function(id){ var c = client(id); if (c) editClient(c); },
+    openClient: function(id){ if (id) location.hash = '#/dossier/' + id; },
     openLead: function(id){
       location.hash = '#/demandes';
       // Always re-render with the filter cleared: the dossier search may have
@@ -1091,6 +1091,19 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       }, 30);
     },
     openThread: function(id){ openThread(client(id) || { id: id }); }
+  };
+  /* Phase 3 bridge: dossier hub + Aujourd'hui inbox read only what loadAll()
+     already loaded for this owner session; brand-kit writes go through
+     DzoftBrandKitStore. Nothing before sign-in (data stays empty). */
+  window.DzoftAdminData = {
+    data: function(){ return loadReady ? data : null; },
+    client: client, editClient: editClient, openThread: openThread,
+    /* Dossier Documents tab: docs/deliverables metadata for one client's
+       quotes (loadAll projections omit them). Owner session + RLS as usual. */
+    loadQuoteDocs: function(ids){
+      if(!ids||!ids.length)return Promise.resolve([]);
+      return sb.select('quotes','select=id,docs,deliverables&id=in.('+ids.map(encodeURIComponent).join(',')+')');
+    }
   };
   // A backup made in Paramètres updates the « À faire » reminder at once (17 Dec 2026: it stayed until the page was reloaded).
   window.addEventListener('dzoft:backup-status', function(e){
@@ -1209,8 +1222,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   /* ---------------- menu (each section has its own address: admin/#/devis…) ---------------- */
   /* Seven menu entries (17 Nov 2026). Comptabilité (finance) holds the receipts book, the invoice register and the
      balances; Catalogue opens under Devis. Old addresses are sent to their new place (OLD_ROUTES). */
-  var VIEWS = ['dash','dossiers','leads','clients','quotes','projects','marketing','inbox','finance','settings','trash','catalogue','loyalty'];
-  var SLUG = {dash:'tableau-de-bord',dossiers:'dossiers',leads:'demandes',clients:'clients',quotes:'devis',projects:'projets',marketing:'marketing',inbox:'messages',finance:'comptabilite',settings:'parametres',trash:'corbeille',catalogue:'catalogue',loyalty:'yourloyalty'};
+  var VIEWS = ['dash','dossiers','leads','clients','quotes','projects','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'];
+  var SLUG = {dash:'tableau-de-bord',dossiers:'dossiers',leads:'demandes',clients:'clients',quotes:'devis',projects:'projets',marketing:'marketing',inbox:'messages',finance:'comptabilite',settings:'parametres',trash:'corbeille',catalogue:'catalogue',loyalty:'yourloyalty',dossier:'dossier'};
   var OLD_ROUTES = {paiements:'comptabilite',factures:'comptabilite',rapports:'tableau-de-bord',journal:'projets',documents:'projets'};
   var richDetailsLoaded=false,richDetailsLoading=false,richRequest=0;
   function loadRichPanels(){
@@ -1253,7 +1266,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       if(isGlobal)overview.setAttribute('aria-current','page');
       else overview.removeAttribute('aria-current');
     }
-    ['dash','dossiers','marketing','inbox','finance','settings','trash','catalogue','loyalty'].forEach(function(k){
+    ['dash','dossiers','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'].forEach(function(k){
       var node=$('v-'+k);if(node)node.hidden=grouped?k!=='dossiers':k!==v;
     });
     // The invoice register is part of Comptabilité.
@@ -1277,6 +1290,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     // Never redirect the whole app into the last accepted client project.
     if(OLD_ROUTES[h]){location.replace('#/'+OLD_ROUTES[h]);return;}
     if(h.indexOf('messages/')===0)h='messages'; // an open conversation is still the Messages page
+    if(h.indexOf('dossier/')===0)h='dossier'; // one client's hub: #/dossier/<id>[/<tab>]
     if(h.indexOf('yourloyalty/')===0)h='yourloyalty'; // one shop's page is still the yourloyalty console
     Object.keys(SLUG).forEach(function(k){ if (SLUG[k] === h) v = k; });
     showView(v);
@@ -2220,12 +2234,12 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       return '<article class="v4-list-card v4-client-card" data-id="'+esc(c.id)+'">'+
        '<span class="v4-avatar" aria-hidden="true">'+esc((c.nom||'C').trim().slice(0,1).toUpperCase())+'</span>'+
        '<div class="v4-card-core">'+
-       (latest?'<a class="dzoft-client-link" href="suivi.html?q='+encodeURIComponent(latest.id)+'"><h3>'+name+'</h3></a>':'<button class="dzoft-client-link dzoft-client-link-button" type="button" data-client-open="'+esc(c.id)+'"><h3>'+name+'</h3></button>')+
+       '<a class="dzoft-client-link" href="#/dossier/'+esc(c.id)+'"><h3>'+name+'</h3></a>'+
        '<p class="v4-card-sub">'+esc(c.entreprise||c.contact||'Fiche client')+'</p><div class="v4-tags">'+
        (c.user_id?'<span class="v4-status-ok">Compte actif</span>':'')+
        (nu?'<span class="v4-unread">'+nu+' message'+(nu>1?'s':'')+'</span>':'')+
        '<span>'+n+' devis</span></div></div>'+
-       '<div class="v4-card-actions">'+(latest?'<a href="suivi.html?q='+encodeURIComponent(latest.id)+'" class="btn sm main">Ouvrir →</a>':'')+
+       '<div class="v4-card-actions"><a href="#/dossier/'+esc(c.id)+'" class="btn sm main">Dossier →</a>'+
        '<button type="button" class="btn sm line" data-client-edit="'+esc(c.id)+'">Modifier</button></div></article>';
     }).join('')+'</div>';
   }
@@ -2236,15 +2250,12 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     if(e.target.closest('[data-retry-owner]')){loadAll();return;}
     // The accepted project's new workspace is the primary client destination.
     // Keep the existing client editor explicitly accessible via Modifier.
-    if(e.target.closest('a.dzoft-client-link'))return;
+    if(e.target.closest('a.dzoft-client-link,a[href^="#/dossier/"]'))return;
     var edit=e.target.closest('[data-client-edit],[data-client-open]');
     if(edit){editClient(client(edit.dataset.clientEdit||edit.dataset.clientOpen));return;}
     var row=e.target.closest('.v4-client-card[data-id]');if(!row)return;
     var id=row.dataset.id;
-    var accepted=data.quotes.filter(function(q){return q.client_id===id&&q.accepted_at;})
-      .sort(function(a,b){return new Date(b.accepted_at)-new Date(a.accepted_at);});
-    if(accepted.length){location.href='suivi.html?q='+encodeURIComponent(accepted[0].id);return;}
-    editClient(client(id));
+    location.hash='#/dossier/'+id; // Phase 3: the client hub, not straight into one project
   };
   $('b-cnew').onclick = function(){ editClient(null); };
   function editClient(c){
@@ -2512,7 +2523,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="unified-app-shell.js?v=20261226phase1"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
-<script src="workspace-nav-v6.js?v=20261226phase1"></script>
+<script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="brand-kit-store.js?v=20261229-phase3c"></script><script src="dossier-brandkit.js?v=20261229-phase3c"></script><script src="workspace-nav-v6.js?v=20261229-phase3"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>
 </body>
 </html>

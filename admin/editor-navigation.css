@@ -72,3 +72,11 @@
 }
 /* 17 Nov 2026: « ce projet » under entries that open this project's section. */
 
+/* Phase 3: « Plus » group in the editor sidebar, same entries as the dashboard. */
+@media screen{
+ body.dzoft-admin.dzoft-editor .dzoft-editor-plus{display:flex;flex-direction:column;gap:4px}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-plus summary,body.dzoft-admin.dzoft-editor .dzoft-editor-plus>a{display:flex;align-items:center;gap:13px;min-height:45px;padding:10px 13px;border-radius:10px;color:#e4e5f7;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer;list-style:none}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-plus summary::-webkit-details-marker{display:none}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-plus summary:hover,body.dzoft-admin.dzoft-editor .dzoft-editor-plus>a:hover{background:#2d304c;color:#fff}
+ body.dzoft-admin.dzoft-editor .dzoft-editor-plus summary>span:first-child,body.dzoft-admin.dzoft-editor .dzoft-editor-plus>a>span:first-child{display:inline-grid;place-items:center;width:23px;flex:0 0 23px;font-size:20px;line-height:1;font-weight:400}
+}

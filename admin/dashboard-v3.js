@@ -116,7 +116,7 @@ function waitingLine(data,n){
 }
 function translateShell(){
  var global=location.hash==='#/vue-globale'||location.hash==='#vue-globale';
- $("sd-title").textContent=global?tr("Vue globale","Global overview"):tr("Tableau de bord","Dashboard");
+ $("sd-title").textContent=global?tr("Vue globale","Global overview"):tr("Aujourd’hui","Today");
  $("sd-subtitle").textContent=global?
    tr("Votre activité en un coup d'œil. Ouvrez un dossier pour retrouver les outils propres à chaque projet.","Your business at a glance. Open a case for its project-specific tools."):
    tr("Clients, projets, facturation et encaissements au même endroit.","Clients, projects, invoices and receipts in one place.");

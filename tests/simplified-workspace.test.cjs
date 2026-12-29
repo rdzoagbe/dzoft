@@ -40,12 +40,12 @@ test('one project workspace reuses existing payment, progress and messaging comp
 
 test('client portal keeps secondary pages available and authenticated',()=>{
  const html=read('espace/index.html');
- assert.match(html,/primaryNav = \['accueil','projets','devis','messages','documents'\]/);
+ assert.match(html,/primaryNav = \['accueil','projets','paiements','messages','compte'\]/); // Phase 3: 4 + Paiements
  assert.match(html,/client-more/);
  assert.match(html,/NAV\.filter\(function\(n\)\{return primaryNav\.indexOf\(n\[0\]\)<0;\}\)/);
  assert.match(html,/DzoftTracking\.client\(sb\)/);
- // Phone (15 Dec 2026): four entries + « Plus », which lists every other page.
- assert.match(html,/var PHONE_NAV = \['accueil','projets','messages','compte'\];/);
+ // Phone: Phase 3 five entries (Paiements visible) + « Plus », which lists every other page.
+ assert.match(html,/var PHONE_NAV = \['accueil','projets','paiements','messages','compte'\];/);
  assert.match(html,/var others = NAV\.filter\(function\(n\)\{ return PHONE_NAV\.indexOf\(n\[0\]\) < 0; \}\);/);
  assert.match(html,/phoneBar\(page, pend, navigationLink\);/);
  assert.match(html,/\['nav', 'cbar'\]\.forEach\(function\(id\)\{ var box = \$\(id\), badge = box && box\.querySelector\('a\[href="#\/messages"\] i'\); if \(badge\) badge\.remove\(\); \}\);/,'read messages clear both badges');

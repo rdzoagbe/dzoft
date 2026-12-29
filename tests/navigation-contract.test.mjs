@@ -53,15 +53,14 @@ test('new dashboard has mobile responsive breakpoints', () => {
   assert.match(dashboardV3Styles, /max-width:600px/);
 });
 
-test('client names open accepted project dossiers, not legacy editing modal', () => {
-  assert.match(admin, /class="dzoft-client-link"/);
-  assert.match(admin, /href="suivi\.html\?q=/);
+test('client names open the Phase 3 client dossier hub, not the legacy editing modal', () => {
+  assert.match(admin, /class="dzoft-client-link" href="#\/dossier\//);
   assert.match(admin, /data-client-edit/);
-  assert.match(admin, /if\(accepted\.length\)\{location\.href='suivi\.html\?q='/);
+  assert.match(admin, /location\.hash='#\/dossier\/'\+id;/);
 });
 test('project page uses the same primary destinations as main workspace', () => {
   const editorNav=readFileSync(new URL('../admin/editor-navigation.js',import.meta.url),'utf8');
-  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/comptabilite','./#/messages','./#/parametres'])
+  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/catalogue','./#/parametres','./#/corbeille'])
     assert.ok(editorNav.includes("route:'"+path+"'"),path);
 });
 
@@ -86,7 +85,7 @@ test('specialized quote and project editors share nav without replacing secure w
     assert.match(html,/editor-navigation\.js/);
   }
   // Same seven entries as the dashboard (17 Nov 2026); a project's own sections live in the project page.
-  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/comptabilite','./#/messages','./#/parametres'])
+  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/catalogue','./#/parametres','./#/corbeille'])
     assert.ok(editorNav.includes(path),'missing route '+path);
   for(const old of ['./#/paiements','./#/factures','./#/rapports','./#/journal','./#/documents','#work/c-journal','#work/c-docs','ce projet'])
     assert.ok(!editorNav.includes(old),'old menu entry still present: '+old);

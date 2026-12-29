@@ -8,15 +8,15 @@ const nav=read('admin/editor-navigation.js'),css=read('admin/editor-navigation.c
 test('the project page and the quote editor load the same menu version',()=>{
   for(const f of ['admin/suivi.html','admin/devis.html']){
     const html=read(f);
-    assert.match(html,/editor-navigation\.css\?v=20261221-marketing/,f);
-    assert.match(html,/editor-navigation\.js\?v=20261226phase1/,f);
+    assert.match(html,/editor-navigation\.css\?v=20261229-phase3/,f);
+    assert.match(html,/editor-navigation\.js\?v=20261229-phase3/,f);
   }
 });
 
-test('the phone bottom bar has the dashboard’s four entries, then « Plus »',()=>{
-  assert.match(nav,/tableau-de-bord\|clients\|projets\|messages/);
+test('the phone bottom bar has the dashboard’s five entries, then « Plus »',()=>{
+  assert.match(nav,/tableau-de-bord\|clients\|devis\|projets\|messages/);
   // Same four entries as the dashboard bar (workspace-v6.css keeps exactly these when the bar is closed).
-  for(const slug of ['tableau-de-bord','clients','projets','messages'])assert.ok(v6css.includes(':not([data-route="'+slug+'"])'),slug);
+  for(const slug of ['tableau-de-bord','clients','devis','projets','messages'])assert.ok(v6css.includes(':not([data-route="'+slug+'"])'),slug);
   assert.match(nav,/class="dzoft-editor-more" aria-expanded="false" aria-controls="dzoft-editor-sidebar"/);
   assert.match(nav,/more\.addEventListener\('click',function\(\)\{flip\(more\);\}\)/,'« Plus » opens the same drawer as ☰');
 });

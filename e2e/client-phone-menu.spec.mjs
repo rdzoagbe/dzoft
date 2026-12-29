@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 import {mount} from './client-fixture.mjs';
 
-/* Client area phone bar (15 Dec 2026, client mock-up approved by Roland): four entries + « Plus ». */
-test('Client area on a phone: four entries and « Plus », which opens every other page',async({page,context},testInfo)=>{
+/* Client area phone bar: Phase 3 five entries (Paiements visible) + « Plus ». */
+test('Client area on a phone: five entries and « Plus », which opens every other page',async({page,context},testInfo)=>{
  test.skip(!testInfo.project.name.includes('mobile'),'Phone layout only');
  await mount(context);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -10,7 +10,7 @@ test('Client area on a phone: four entries and « Plus », which opens every oth
  const bar=page.locator('#cbar');
  await expect(bar).toBeVisible();
  await expect(page.locator('#nav')).toBeHidden();
- expect(await bar.locator(':scope > a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).toEqual(['#/accueil','#/projets','#/messages','#/compte']);
+ expect(await bar.locator(':scope > a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).toEqual(['#/accueil','#/projets','#/paiements','#/messages','#/compte']);
  await expect(bar.locator(':scope > a[aria-current="page"]')).toHaveAttribute('href','#/accueil');
  // Every label fits: nothing is cut off.
  expect(await bar.locator(':scope > a span, .cbar-more span').evaluateAll(s=>s.every(x=>x.scrollWidth<=x.clientWidth+1))).toBe(true);
@@ -18,7 +18,7 @@ test('Client area on a phone: four entries and « Plus », which opens every oth
  await expect(panel).toBeHidden();
  await more.click();
  await expect(more).toHaveAttribute('aria-expanded','true');
- expect(await panel.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')).sort())).toEqual(['#/demandes','#/devis','#/documents','#/environnement','https://fidelite.dzoft.com/dashboard']);
+ expect(await panel.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')).sort())).toEqual(['#/demandes','#/devis','#/documents','#/environnement','#/marque','https://fidelite.dzoft.com/dashboard']);
  await page.keyboard.press('Escape');
  await expect(panel).toBeHidden();await expect(more).toBeFocused();
  await more.click();

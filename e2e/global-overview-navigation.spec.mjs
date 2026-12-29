@@ -21,7 +21,7 @@ test('one canonical dashboard and one active navigation item on desktop',async({
  const dash=page.locator('#app .side [data-route="tableau-de-bord"]');
  await expect(dash).toHaveCount(1);
  await expect(dash).toHaveAttribute('aria-current','page');
- await expect(page.locator('#sd-title')).toHaveText('Tableau de bord');
+ await expect(page.locator('#sd-title')).toHaveText('Aujourd’hui');
  await expect(page.locator('#sd-dashboard .sd-selected')).toBeHidden();
  expect(await page.locator('#app .side [aria-current="page"]').count()).toBe(1);
  await page.locator('#app .side [data-route="clients"]').click();

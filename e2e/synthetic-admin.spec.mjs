@@ -81,6 +81,8 @@ const syntheticSb = `
        {id:'m3',client_id:'fictional-client-2',quote_id:null,author:'client',body:'Synthetic older message',created_at:'2026-12-09T10:00:00Z',read_at:'2026-12-09T11:00:00Z'}];
      const one=/client_id=eq\\.([^&]+)/.exec(String(query||''));
      return window.__msgs.filter(m=>!one||m.client_id===one[1]).map(m=>Object.assign({},m)).sort((a,b)=>one?a.created_at.localeCompare(b.created_at):b.created_at.localeCompare(a.created_at));}
+   // brandFixture (Phase 3 BK1): the brand-kit migration is not applied yet.
+   if((table==='brand_kits'||table==='brand_assets')&&location.search.includes('brandFixture=1')){const e=new Error('relation "'+table+'" does not exist');e.code='42P01';throw e;}
    if(table==='settings')return [{id:1,google_client_id:window.__gcid||null,payment:{},default_line_price:25,price_blocks:[{label:'Page supplémentaire',price:120,words:['page']}].concat(location.search.includes('flyerCatalogue=1')?[{label:'Flyer recto',price:150,scope:'extra',words:['flyer']},{label:'Gestion des réseaux sociaux',price:300,unit:'mois',scope:'extra',words:['reseaux sociaux']}]:[]),
     price_tiers:[{key:'retouche',label:'Retouche',rule:'Moins de 30 minutes',price:10},{key:'petite',label:'Petite',rule:'Une demi-journée au plus',price:25}]}];
    // remindedDays=N: one e-mail reminder for the unpaid final invoice, N days ago.
@@ -561,11 +563,11 @@ test('Owner home offers a single workspace search and safe quick actions',async(
  await expect(search).toBeVisible();
  await search.fill('Synthetic');
  await expect(page.locator('.dzoft-case-result').first()).toBeVisible();
- // A money tile leads to billing; the trash is not a menu entry (it sits in Settings).
+ // A money tile leads to billing; Phase 3: the trash is a Plus entry.
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await page.locator('#sd-stats [data-go="finance"]').first().click();
  await expect(page.locator('#v-finance')).toBeVisible();
- await expect(page.locator('#app .side [data-route="corbeille"]')).toHaveCount(0);
+ await expect(page.locator('#app .side [data-route="corbeille"]')).toHaveCount(1);
  expect(errors).toEqual([]);
 });
 
@@ -668,8 +670,9 @@ test('Desktop shows sidebar navigation once and keeps direct logout; mobile reta
  const logout=page.locator('#app .top #b-out');
  if(testInfo.project.name.includes('desktop')){
    await expect(side).toBeVisible();
+   await side.locator('.dzoft-v6-plus-summary').click(); // Phase 3: Paramètres is under Plus
    await expect(side.locator('[data-route="parametres"]')).toBeVisible();
-   await expect(side.locator('.dzoft-v6-link')).toHaveCount(9);
+   await expect(side.locator('.dzoft-v6-link[data-route]')).toHaveCount(11);
    await expect(headerMenu).toBeHidden();
    await expect(logout).toBeVisible();
    await expect(page.locator('#dzoft-installed-app-menu')).toBeHidden();
@@ -804,7 +807,7 @@ test('Dashboard is the global finance page; a project opens on its own page from
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await expect(page).toHaveURL(/\/admin\/#\/tableau-de-bord$/);
  await expect(page.locator('#v-dash')).toBeVisible();
- await expect(page.locator('#sd-title')).toContainText(/Tableau de bord|Dashboard/);
+ await expect(page.locator('#sd-title')).toContainText(/Aujourd’hui|Today/);
  await expect(page.locator('#sd-stats')).toContainText('1 500');
  await expect(page.locator('#app .side [data-route="tableau-de-bord"]')).toHaveAttribute('aria-current','page');
  const projectLink=page.locator('#sd-project-list a.sd-project').first();
@@ -1057,7 +1060,7 @@ test('The project page has the dashboard menu and a way back to Projets',async({
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
- await expect(side.locator('nav a')).toHaveCount(9);
+ await expect(side.locator('nav a')).toHaveCount(11); // Phase 3: 5 + Plus
  await expect(side).toContainText('Comptabilité');
  await expect(page.locator('#suivi-back')).toHaveText(/Projets/);
  await expect(page.locator('#ttl')).toHaveText(/^Projet · D-SYNTHETIC-001/);
@@ -1097,7 +1100,7 @@ test('Admin polish: no repeated summary line on the project page, a quiet bin co
  await page.locator('[data-workspace-action="extra"]').click();
  await expect(page.locator('#project-panel-billing')).toBeVisible();
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
- const bin=page.locator('#app .side [data-count-for="parametres"]');
+ const bin=page.locator('#app .side [data-count-for="corbeille"]');
  if(await bin.count()&&await bin.isVisible()){
   const bg=await bin.evaluate(e=>getComputedStyle(e).backgroundColor);
   expect(bg).not.toBe('rgb(255, 90, 106)');
@@ -1105,13 +1108,13 @@ test('Admin polish: no repeated summary line on the project page, a quiet bin co
  expect(errors).toEqual([]);
 });
 
-test('Phone bar shows four main entries and « Plus » opens the rest',async({page},testInfo)=>{
+test('Phone bar shows five main entries and « Plus » opens the rest',async({page},testInfo)=>{
  test.skip(!testInfo.project.name.includes('mobile'),'Only the phone layout has the bar');
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const bar=page.locator('#app .side.dzoft-v6-nav');
- await expect(bar.locator('.dzoft-v6-link:visible')).toHaveCount(4);
+ await expect(bar.locator('.dzoft-v6-link:visible')).toHaveCount(5);
  await expect(bar.locator('[data-route="comptabilite"]')).toBeHidden();
  const more=bar.locator('.dzoft-v6-more');
  await expect(more).toBeVisible();
@@ -1622,12 +1625,12 @@ test('Same phone header and bottom bar on the project page and the quote editor 
  test.skip(!testInfo.project.name.includes('mobile'),'Only the mobile layout is relevant');
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const [url,current] of [['admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211','./#/projets'],['admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211',null]]){
+ for(const [url,current] of [['admin/suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211','./#/projets'],['admin/devis.html?q=0f1e2d3c-4b5a-4697-8877-665544332211','./#/devis']]){
   await page.goto(url,{waitUntil:'domcontentloaded'});
   const bar=page.locator('.dzoft-editor-phonebar'),bottom=page.locator('.dzoft-editor-bottom'),more=bottom.locator('.dzoft-editor-more'),aside=page.locator('#dzoft-editor-sidebar');
   await expect(bar).toBeVisible();await expect(bar.locator('.dzoft-editor-menu-toggle')).toBeVisible();
   await expect(bottom).toBeVisible();
-  expect(await bottom.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).toEqual(['./#/tableau-de-bord','./#/clients','./#/projets','./#/messages']);
+  expect(await bottom.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).toEqual(['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages']);
   if(current)await expect(bottom.locator('a[aria-current="page"]')).toHaveAttribute('href',current);else await expect(bottom.locator('a[aria-current="page"]')).toHaveCount(0);
   // The bar never widens the page and sits at the bottom of the screen.
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -1636,7 +1639,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded','true');
   expect(await aside.evaluate(a=>a.inert)).toBe(false);
-  await expect(aside.locator('nav a')).toHaveCount(9);
+  await expect(aside.locator('nav a')).toHaveCount(11); // Phase 3: 5 + Plus
   await expect(aside.locator('a[href]').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
@@ -2277,7 +2280,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  // The console page: the dashboard is hidden and the Fidélité entry (added Phase 1) is the current one.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
- await expect(page.locator('#app .side a.dzoft-v6-link')).toHaveCount(9);
+ await expect(page.locator('#app .side a.dzoft-v6-link[data-route]')).toHaveCount(11); // Phase 3: 5 + Plus
  await expect(page.locator('#app .side a[data-route="yourloyalty"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
@@ -2386,7 +2389,7 @@ test('yourloyalty: one shop’s page, its payments and a longer trial, both lang
  await expect(page).toHaveURL(/#\/yourloyalty\/11111111-1111-4111-8111-111111111111$/);
  await expect(page.locator('#v-loyalty')).toBeVisible();
  await expect(p.locator('#yl-title')).toHaveText('Barbier <b>Fictif</b>');
- await expect(p.locator('.yl-crumb')).toContainText('Tableau de bord › yourloyalty › Barbier <b>Fictif</b>');
+ await expect(p.locator('.yl-crumb')).toContainText('Aujourd’hui › yourloyalty › Barbier <b>Fictif</b>');
  await expect(p.locator('.yl-facts').first()).toContainText('1 rue Inventée, 93140 Bondy');
  await expect(p.locator('.yl-facts').first()).toContainText('10 passages → Une coupe <b>offerte</b>');
  // What the merchant gave when signing up.
@@ -2531,7 +2534,7 @@ test('Marketing: menu entry, requests with their vision, quotes with marketing l
  await page.goto('admin/?marketingFixture=1&flyerCatalogue=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const entry=page.locator('#app .side [data-route="marketing"]');
  await expect(entry).toHaveText(/Marketing/);
- if(!(await entry.isVisible()))await page.locator('#app .side .dzoft-v6-more').click(); // phone: under « Plus »
+ if(!(await entry.isVisible())){const summary=page.locator('#app .side .dzoft-v6-plus-summary');if(await summary.isVisible())await summary.click();else await page.locator('#app .side .dzoft-v6-more').click();} // under « Plus »
  await entry.click();
  await expect(page).toHaveURL(/#\/marketing$/);
  await expect(entry).toHaveAttribute('aria-current','page');
@@ -2901,4 +2904,33 @@ for(const en of [false,true])test('Online withdrawal in the admin: first in « �
  await box.getByRole('button').click();expect(await page.evaluate(()=>window.__wdSaves)).toBeUndefined();
  answer=true;await box.getByRole('button').click();
  await expect(box).toContainText(en?'Handled on':'Traitée le');expect(await page.evaluate(()=>window.__wdSaves)).toEqual([['wd1','handled_at']]);
+});
+
+/* Phase 3 (29 Dec 2026): dossier hub, Aujourd'hui inbox, Brand Kit BK1 pre-migration. */
+test('Phase 3: Aujourd’hui inbox, client dossier tabs and brand kit fallback',async({page})=>{
+ await syntheticOwner(page);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/?brandFixture=1&invoiceFixture=1&messagesFixture=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
+ const today=page.locator('#dz-today');
+ await expect(today).toBeVisible();
+ await expect(today).toContainText(/Aujourd’hui|Today/);
+ await expect(today.locator('.dz-row').first()).toBeVisible();
+ await page.goto('admin/?brandFixture=1&invoiceFixture=1&messagesFixture=1#/clients',{waitUntil:'domcontentloaded'});
+ await page.locator('.v4-client-card a[href="#/dossier/fictional-client"]').first().click();
+ await expect(page).toHaveURL(/#\/dossier\/fictional-client$/);
+ const dossier=page.locator('#v-dossier');
+ await expect(dossier).toBeVisible();
+ await expect(dossier).toContainText('Synthetic Test Customer');
+ await expect(dossier.locator('.dz-tabs a')).toHaveCount(8);
+ await dossier.locator('.dz-tabs a[href$="/devis"]').click();
+ await expect(dossier).toContainText('D-SYNTHETIC-001');
+ await dossier.locator('.dz-tabs a[href$="/marque"]').click();
+ await expect(dossier).toContainText(/Kit de marque|Brand kit/);
+ await expect(dossier).toContainText(/cet appareil|this device/); // pre-migration fallback, labelled
+ await dossier.locator('[data-kit="displayName"]').fill('Example Ltd');
+ await dossier.locator('#dz-brand-save').click();
+ await expect(dossier.locator('#dz-brand-msg')).toContainText(/enregistré|saved/i);
+ await dossier.locator('.dz-tabs a[href$="/messages"]').click();
+ await expect(dossier.locator('a[href="#/messages/fictional-client"]').first()).toBeVisible();
+ expect(errors).toEqual([]);
 });
