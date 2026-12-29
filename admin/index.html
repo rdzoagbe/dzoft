@@ -313,7 +313,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <label for="p-email">Adresse e-mail</label><input id="p-email" type="email" autocomplete="username" required>
           <label for="l-pass">Mot de passe</label><input id="l-pass" type="password" autocomplete="current-password" required>
           <button class="btn main" style="width:100%;margin-top:14px" type="submit">Se connecter</button>
-          <div class="row"><a id="go-forgot">Mot de passe oublié ?</a><a id="go-first" hidden>Première connexion</a></div>
+          <div class="row"><button class="lnk" type="button" id="go-forgot">Mot de passe oublié ?</button><button class="lnk" type="button" id="go-first" hidden>Première connexion</button></div>
         </form>
       </details>
     </div>
@@ -324,7 +324,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <label for="s-email">E-mail</label><input id="s-email" type="email" autocomplete="username" required>
       <label for="s-pass">Mot de passe (10 caractères minimum)</label><input id="s-pass" type="password" minlength="10" autocomplete="new-password" required>
       <button class="btn main" style="width:100%;margin-top:14px" type="submit">Créer mon accès</button>
-      <div class="row"><a class="go-login">Retour à la connexion</a></div>
+      <div class="row"><button class="lnk go-login" type="button">Retour à la connexion</button></div>
     </form>
 
     <form id="f-forgot" hidden>
@@ -332,7 +332,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <p class="intro">Vous recevrez un e-mail avec un lien pour choisir un nouveau mot de passe.</p>
       <label for="r-email">E-mail</label><input id="r-email" type="email" autocomplete="username" required>
       <button class="btn main" style="width:100%;margin-top:14px" type="submit">Recevoir le lien</button>
-      <div class="row"><a class="go-login">Retour à la connexion</a></div>
+      <div class="row"><button class="lnk go-login" type="button">Retour à la connexion</button></div>
     </form>
 
     <form id="f-mfa" hidden>
@@ -348,7 +348,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         <button class="btn" id="m-paste" type="button" hidden style="width:100%;margin-top:10px">Paste copied code</button>
         <button class="btn main" style="width:100%;margin-top:14px" type="submit">Verify and continue</button>
       </div>
-      <div class="row"><a id="mfa-out">Sign out</a></div>
+      <div class="row"><button class="lnk" type="button" id="mfa-out">Sign out</button></div>
     </form>
 
     <form id="f-newpass" hidden>
@@ -356,7 +356,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <input type="text" id="n-user" autocomplete="username" hidden aria-hidden="true" tabindex="-1">
       <label for="n-pass">Mot de passe (10 caractères minimum)</label><input id="n-pass" type="password" minlength="10" autocomplete="new-password" required>
       <button class="btn main" style="width:100%;margin-top:14px" type="submit">Enregistrer</button>
-      <div class="row"><a class="go-login">Retour à la connexion</a></div>
+      <div class="row"><button class="lnk go-login" type="button">Retour à la connexion</button></div>
     </form>
     <div class="msg" id="a-msg"></div>
   </div>

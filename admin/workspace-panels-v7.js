@@ -18,7 +18,7 @@ definitions.forEach(function(d){
  var section=el('v-'+d[0]);
  if(!section){section=document.createElement('section');section.id='v-'+d[0];section.hidden=true;section.className='v6-workspace-section';
  var nested=d[0]==='invoices'&&el('v-finance');
- section.innerHTML='<div class="v6-page-head">'+(nested?'<h2 class="v6-title"></h2>':'<p>DZOFT · ADMIN</p><h1 class="v6-title"></h1>')+'<span></span></div>'+(d[0]==='catalogue'?'<nav class="q-tabs" aria-label="Sections Devis"><a class="q-tab" href="#/devis" data-fr="Liste des devis" data-en="Quote list">Liste des devis</a><a class="q-tab" href="#/devis" data-fr="＋ Nouveau devis" data-en="＋ New quote">＋ Nouveau devis</a><a class="q-tab active" href="#/catalogue" aria-current="page" data-fr="Catalogue de prix" data-en="Price catalogue">Catalogue de prix</a></nav>'+'<div class="dzoft-prices-admin" id="dzoft-prices" data-no-translate></div>':'')+'<div class="v6-page-body" aria-live="polite"></div>';
+ section.innerHTML='<div class="v6-page-head">'+(nested?'<h2 class="v6-title"></h2>':'<p>DZOFT · ADMIN</p><h1 class="v6-title"></h1>')+'<span></span></div>'+(d[0]==='catalogue'?'<nav class="q-tabs" aria-label="Sections Devis"><a class="q-tab" href="#/devis" data-fr="Liste des devis" data-en="Quote list">Liste des devis</a><button class="q-tab" type="button" data-new-quote data-fr="＋ Nouveau devis" data-en="＋ New quote">＋ Nouveau devis</button><a class="q-tab active" href="#/catalogue" aria-current="page" data-fr="Catalogue de prix" data-en="Price catalogue">Catalogue de prix</a></nav>'+'<div class="dzoft-prices-admin" id="dzoft-prices" data-no-translate></div>':'')+'<div class="v6-page-body" aria-live="polite"></div>';
  if(nested){section.classList.add('v6-nested');el('v-finance').appendChild(section);}else root.insertBefore(section,el('v-settings'));}
 });
 /* « Mes tarifs » (price levels, known items, default price) lives on the Catalogue page, shared by every project.
@@ -29,6 +29,33 @@ function mountPrices(){
  window.DzoftChanges.prices(box,{sb:window.RDsb,en:en()});
 }
 window.addEventListener('hashchange',mountPrices);document.addEventListener('dzoft:locale-change',mountPrices);
+/* Catalogue « ＋ Nouveau devis » must open the new-quote choice, not just land on the list
+   (mirror dashboard-v3 newQuote: route to #/devis, then click #b-qnew which asks brief/template/manual). */
+document.addEventListener('click',function(ev){
+ var tab=ev.target.closest&&ev.target.closest('[data-new-quote]');if(!tab)return;
+ location.hash='#/devis';
+ requestAnimationFrame(function(){var b=document.getElementById('b-qnew');if(b)b.click();});
+});
+/* Quote stat tiles are filters, not decoration: renderQuotes (admin/index.html) emits plain
+   div.qw-stat tiles; upgrade each, in order, to a real button carrying the data-qfilter the
+   existing #quotes click handler already understands. Composite filters (attente/relance/
+   accepté-mois) are resolved by DzoftQuoteWorkspace.filterRows. */
+var QW_STAT_FILTERS=['attente','relance','accepté-mois','brouillon'];
+function upgradeQuoteStats(){
+ document.querySelectorAll('#quotes .qw-stat').forEach(function(tile,i){
+  var filter=QW_STAT_FILTERS[i];if(!filter||tile.tagName!=='DIV')return;
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='qw-stat';btn.dataset.qfilter=filter;
+  btn.innerHTML=tile.innerHTML;
+  btn.title=tr('Filtrer la liste sur ces devis','Filter the list to these quotes');
+  tile.replaceWith(btn);
+ });
+}
+var quotesBox=document.getElementById('quotes');
+if(quotesBox&&window.MutationObserver){
+ new MutationObserver(upgradeQuoteStats).observe(quotesBox,{childList:true});
+ upgradeQuoteStats();
+}
 var clientName=id=>{var c=clients.find(x=>x.id===id);return c&&c.nom||tr('Client','Client');};
 var PAGE_TAB={invoices:'billing/c-inv',payments:'billing/pay',quotes:'overview',documents:'documents',journal:'work/c-journal'};
 var link=(q,panel)=>q&&uuid.test(q.id)?(q.accepted_at?'suivi.html?q='+encodeURIComponent(q.id)+'#'+(PAGE_TAB[panel]||'overview'):panel==='quotes'?'devis.html?q='+encodeURIComponent(q.id):panel==='invoices'||panel==='payments'?'suivi.html?q='+encodeURIComponent(q.id)+'#billing':'suivi.html?q='+encodeURIComponent(q.id)+'#work/c-'+(panel==='journal'?'journal':'docs')):'#/dossiers';

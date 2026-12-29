@@ -26,8 +26,9 @@ if(!crumb){
 }
 var who=header.querySelector('#who');
 if(who&&!header.querySelector('.dzoft-header-avatar')){
- var avatar=document.createElement('span');avatar.className='dzoft-header-avatar';
- avatar.textContent='RD';avatar.setAttribute('aria-hidden','true');
+ var avatar=document.createElement('a');avatar.className='dzoft-header-avatar';
+ avatar.href='#/parametres';avatar.textContent='RD';
+ avatar.title='Paramètres';avatar.setAttribute('aria-label','Paramètres');
  who.insertAdjacentElement('afterend',avatar);
 }
 var titles={
@@ -55,6 +56,9 @@ function refresh(){
  var label=titles[route]||titles['tableau-de-bord'];
  var title=document.getElementById('dzoft-header-section');
  if(title)title.textContent=label[document.documentElement.lang==='en'?1:0];
+ var avatar=header.querySelector('.dzoft-header-avatar');
+ if(avatar){var settings=document.documentElement.lang==='en'?'Settings':'Paramètres';
+  avatar.title=settings;avatar.setAttribute('aria-label',settings);}
 }
 window.addEventListener('hashchange',refresh);
 document.addEventListener('dzoft:locale-change',refresh);

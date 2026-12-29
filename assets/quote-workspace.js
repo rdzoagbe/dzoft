@@ -91,7 +91,16 @@
   opts=opts||{};
   var term=String(opts.term||'').trim().toLowerCase(),status=opts.status||'tous';
   return (rows||[]).filter(function(r){
-   if(status!=='tous'&&deriveStatus(r.q,opts.now)!==status)return false;
+   /* Composite stat-tile filters: attente = sent + seen, relance = chase now,
+      accepté-mois = accepted in the current month. */
+   if(status==='attente'){var st0=deriveStatus(r.q,opts.now);if(st0!=='envoyé'&&st0!=='vu')return false;}
+   else if(status==='relance'){if(nextAction(r.q,opts.now).kind!=='relance')return false;}
+   else if(status==='accepté-mois'){
+    if(!r.q.accepted_at)return false;
+    var acc=new Date(r.q.accepted_at),ref=opts.now||new Date();
+    if(acc.getFullYear()!==ref.getFullYear()||acc.getMonth()!==ref.getMonth())return false;
+   }
+   else if(status!=='tous'&&deriveStatus(r.q,opts.now)!==status)return false;
    if(!term)return true;
    var c=r.client||{};
    return (String(r.q.numero||'')+' '+String(c.nom||'')+' '+String(c.entreprise||''))
