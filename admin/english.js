@@ -57,6 +57,12 @@ window.DzoftAdminEnglish={texts:{
 "VUE D'ENSEMBLE":"OVERVIEW","Contenu":"Content","via formulaire":"via form","via collée":"via pasted request","via espace client":"via client area","(public, facultatif)":"(public, optional)","Note rapide":"Quick note","avant":"before","Ajouts":"Additions","DZOFT · revenir au tableau de bord":"DZOFT · back to the dashboard","DZOFT · CHIFFRAGE":"DZOFT · PRICING","Forfait de base":"Base package","Fichier de sauvegarde (.dzoftbak)":"Backup file (.dzoftbak)","ID client Google (…apps.googleusercontent.com)":"Google client ID (…apps.googleusercontent.com)","Outil de sauvegarde Windows":"Windows backup tool","relier Google Drive":"link Google Drive","Proposition établie par DZOFT.":"Proposal made by DZOFT.",
 /* menu */
 "Clients":"Clients","Devis":"Quotes","Projets":"Projects","Comptabilité":"Accounts","Messages":"Messages","Paramètres":"Settings","Catalogue":"Price list","Raccourcis":"Shortcuts","Plus":"More","Ouvrir la navigation":"Open menu","Fermer la navigation":"Close menu","Mise à jour disponible.":"Update available.","Version publiée vérifiée.":"Published version checked.","Impossible de confirmer la version publiée.":"The published version could not be confirmed.",
+/* grouped settings + Argent (29 Dec 2026) */
+"Argent":"Accounts","Compte":"Account","Entreprise":"Business","Prix":"Prices","Équipe":"Team","Sauvegarde":"Backup","Groupes de réglages":"Settings groups",
+"Vos tarifs vivent dans le Catalogue : une seule source de prix pour les devis, le calculateur et Marketing.":"Your prices live in the Catalogue: one price source for quotes, the calculator and Marketing.",
+"Ouvrir le Catalogue et les tarifs":"Open the Catalogue & prices",
+"L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé.":"A second person’s access is prepared from Today (Team preview, on this device): invite by e-mail, role and scope chosen before sending, never a shared password.",
+"Ouvrir Aujourd’hui":"Open Today",
 /* requests */
 "nouvelle":"new","contactée":"contacted","devis envoyé":"quote sent","gagnée":"won","perdue":"lost","archivée":"archived","traitée":"handled","brouillon":"draft","envoyé":"sent","accepté":"accepted","refusé":"declined",
 "Aucune demande pour le moment. Les demandes envoyées depuis votre site arrivent ici automatiquement.":"No request yet. Requests sent from your website arrive here automatically.",
