@@ -168,11 +168,27 @@
  function clone(x){return JSON.parse(JSON.stringify(x==null?{}:x));}
  /* Lock the version being sent. Returns a NEW data object; the quote row itself is only
     written by the caller's existing reviewed send path. */
+ /* Phase 1 safety (29 Dec 2026): ONE definition of « sent » for every path that
+    shares or sends a quote (editor review, editor e-mail/WhatsApp, suivi espace
+    toggle). Returns the row patch to write BEFORE the client can see anything:
+    status envoyé + sent_at (first send wins, never rewritten) + shared for the
+    client space + the locked data. Accepted/declined quotes keep their status. */
+ function isSent(q){
+  return !!(q&&(q.sent_at||q.shared||q.status==='envoyé'||qw(q).lockedAt));
+ }
+ function sendPatch(q,channel,at){
+  q=q||{};
+  var when=at||new Date().toISOString();
+  var patch={sent_at:q.sent_at||when,data:lockData(q.data||{},when,channel)};
+  if(q.status!=='accepté'&&q.status!=='refusé'&&!q.accepted_at)patch.status='envoyé';
+  if(channel==='espace')patch.shared=true;
+  return patch;
+ }
  function lockData(data,at,channel){
   var d=clone(data);d.qw=d.qw||{};
   d.qw.version=Number(d.qw.version)>0?Math.floor(d.qw.version):1;
-  d.qw.lockedAt=at||new Date().toISOString();
-  if(channel)d.qw.sentChannel=channel;
+  if(!d.qw.lockedAt)d.qw.lockedAt=at||new Date().toISOString();
+  if(channel&&!d.qw.sentChannel)d.qw.sentChannel=channel;
   return d;
  }
  /* Duplicate a locked/accepted/expired quote into an editable next version.
@@ -237,6 +253,6 @@
  return {STATUSES:STATUSES,deriveStatus:deriveStatus,statusLabel:statusLabel,versionOf:versionOf,
   isLocked:isLocked,nextAction:nextAction,stats:stats,filterRows:filterRows,totals:totals,
   TEMPLATES:TEMPLATES,templates:templates,templateLines:templateLines,
-  lockData:lockData,duplicateData:duplicateData,
+  lockData:lockData,duplicateData:duplicateData,isSent:isSent,sendPatch:sendPatch,
   acceptancePlan:acceptancePlan,acceptancePatch:acceptancePatch};
 });

@@ -460,7 +460,7 @@ test('Invoice creator shows editable server-approved amount and prevents an exce
 });
 
 
-test('One search finds clients, quotes and projects without leaving the private workspace',async({page})=>{
+test('One search finds clients, quotes and projects and opens the record',async({page})=>{
  await syntheticOwner(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
@@ -473,8 +473,12 @@ test('One search finds clients, quotes and projects without leaving the private 
  await expect(page.locator('#dzoft-case-finder')).toBeVisible();
  await expect(page.locator('#dzoft-case-finder-count')).toContainText(/résultat|result/);
  await expect(page.locator('.dzoft-case-result').first()).toBeVisible();
+ // Phase 1 (29 Dec 2026): a result opens the record itself — a project
+ // result goes to its suivi page instead of scrolling to a list row.
  await page.locator('.dzoft-case-result').filter({hasText:/Projet|Project/}).first().click();
- await expect(page.locator('#v-projects')).toBeVisible();
+ await expect(page).toHaveURL(/admin\/suivi\.html\?q=/);
+ await page.goBack();
+ await expect(field).toBeVisible();
  await field.fill('xyz-no-customer-exists');
  await expect(page.locator('.dzoft-case-empty')).toContainText(/Aucun résultat|No matching/);
  await field.press('Escape');

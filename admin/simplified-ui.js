@@ -37,10 +37,12 @@ if(email&&email.parentElement){
  panel.parentElement.insertBefore(details,panel);details.append(summary,panel);
 }
 var search=document.getElementById('dossier-search');
+function foldSearch(s){return String(s==null?'':s).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
 function applySearch(){
- var term=search.value.toLocaleLowerCase().trim();
+ var term=foldSearch(search.value);
  [['c-search','clients'],['q-search','quotes']].forEach(function(item){var input=document.getElementById(item[0]);if(input&&input.value!==search.value){input.value=search.value;input.dispatchEvent(new Event('input',{bubbles:true}));}});
- document.querySelectorAll('#leads .lead,#projects .v4-project-card,#projects tbody tr').forEach(function(el){el.hidden=!!term&&!el.textContent.toLocaleLowerCase().includes(term);});
+ /* Accent-insensitive like the global search: « lea » keeps Léa visible. */
+ document.querySelectorAll('#leads .lead,#projects .v4-project-card,#projects tbody tr').forEach(function(el){el.hidden=!!term&&!foldSearch(el.textContent).includes(term);});
 }
 search.addEventListener('input',applySearch);
 window.addEventListener('dzoft:data-refreshed',applySearch);

@@ -899,6 +899,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   };
   function logoutPrivateWorkspace(){
     // Hide owner and financial data before waiting on a potentially failing network logout.
+    if (typeof window !== 'undefined' && window.DzoftGlobalSearch) window.DzoftGlobalSearch.closeAndClear();
     $('app').hidden = true;
     document.querySelectorAll('.modal').forEach(function(box){ box.hidden = true; });
     activeOwnerId = null;
@@ -915,6 +916,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   // owner RPC. Revoke in-flight load generations so old responses cannot
   // repopulate financial views after the assurance level expires.
   function hideOwnerForRecheck(){
+    // The global-search dialog sits outside #app: close and clear it first,
+    // even if #app is already hidden, so no result stays visible on lock.
+    if (typeof window !== 'undefined' && window.DzoftGlobalSearch) window.DzoftGlobalSearch.closeAndClear();
     if ($('app').hidden) return;
     $('app').hidden = true;
     document.querySelectorAll('.modal').forEach(function(box){ box.hidden = true; });
@@ -1062,6 +1066,32 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     if (window.DzoftNavigationV6 && window.DzoftNavigationV6.setCount) window.DzoftNavigationV6.setCount(BADGE_ROUTE[id], n);
   }
   function client(id){ return data.clients.filter(function(c){ return c.id === id; })[0]; }
+  /* Global search bridge (Phase 1 safety, 29 Dec 2026): case-finder.js searches
+     ONLY what loadAll() already loaded for this owner session (RLS-filtered) and
+     opens the record itself. No new request, no other owner's data, nothing
+     before sign-in (data stays empty until loadReady). */
+  window.DzoftAdminSearch = {
+    data: function(){ return loadReady ? data : null; },
+    openClient: function(id){ var c = client(id); if (c) editClient(c); },
+    openLead: function(id){
+      location.hash = '#/demandes';
+      // Always re-render with the filter cleared: the dossier search may have
+      // hidden this card (accent-sensitive match), and when the filter was
+      // already 'all' nothing re-rendered, so scroll/focus hit a hidden card.
+      var f = $('lead-filter'); if (f) f.value = 'all';
+      renderLeads();
+      setTimeout(function(){
+        var card = document.querySelector('#leads .lead[data-id="' + id + '"]');
+        if (!card) return;
+        card.hidden = false; /* explicitly reveal before scroll/focus */
+        card.classList.add('open');
+        var b = card.querySelector('button[data-a="quote"]');
+        card.scrollIntoView({ block: 'center' });
+        if (b) b.focus();
+      }, 30);
+    },
+    openThread: function(id){ openThread(client(id) || { id: id }); }
+  };
   // A backup made in Paramètres updates the « À faire » reminder at once (17 Dec 2026: it stayed until the page was reloaded).
   window.addEventListener('dzoft:backup-status', function(e){
     var s = e && e.detail; if (!s || !dashboardDataLoaded) return;
@@ -1896,7 +1926,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       var patch = { status: el.value };
       if (el.value === 'archivée' && l.status !== 'archivée') { patch.archived_at = new Date().toISOString(); patch.archive_previous_status = l.status; }
       else if (l.status === 'archivée' && el.value !== 'archivée') { patch.archived_at = null; patch.archive_previous_status = null; }
-      return sb.update('leads', l.id, patch).then(function(){ toast('Statut : ' + el.value + '.'); loadAll(); }, fail);
+      return (sb.updateVersioned?sb.updateVersioned('leads', l.id, patch, l.row_version):sb.update('leads', l.id, patch)).then(function(){ toast('Statut : ' + el.value + '.'); loadAll(); }, fail);
     }
     if (el.dataset.a === 'next') return sb.update('leads', l.id, { next_at: el.value || null })
       .then(function(){ toast(el.value ? 'Relance notée pour le ' + day(el.value + 'T12:00:00') + '.' : 'Relance retirée.'); loadAll(); }, fail);
@@ -2240,7 +2270,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast(msg); }, function(){ prompt('Lien de l’espace client :', u); });
   };
   $('mc-save').onclick = function(){
-    var p = editing ? sb.update('clients', editing.id, clientRow()) : sb.insert('clients', clientRow());
+    var p = editing ? (sb.updateVersioned?sb.updateVersioned('clients', editing.id, clientRow(), editing.row_version):sb.update('clients', editing.id, clientRow())) : sb.insert('clients', clientRow());
     p.then(function(){ $('m-client').hidden = true; toast('Client enregistré.'); loadAll(); }, fail);
   };
   $('mc-del').onclick = function(){
@@ -2466,9 +2496,9 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });
 </script>
-<script src="simplified-ui.js?v=20261117-nav7"></script>
+<script src="simplified-ui.js?v=20261229-accent-search"></script>
 <script src="feature-told.js?v=20261215"></script>
-<script src="case-finder.js?v=20261117-cards"></script>
+<script src="case-finder.js?v=20261229-global-search-lock"></script>
 <script src="installed-app-menu.js?v=20261119-audit-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
@@ -2476,7 +2506,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-form-link.js?v=202612231"></script>
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
 <script src="../assets/brief-analyser.js?v=20261229"></script>
-<script src="../assets/quote-workspace.js?v=20261229"></script>
+<script src="../assets/quote-workspace.js?v=20261229-phase1"></script>
 <script src="marketing-prepare.js?v=20261229"></script>
 <script src="yourloyalty-panel.js?v=20261226phase1"></script>
 <script src="unified-app-shell.js?v=20261226phase1"></script>
