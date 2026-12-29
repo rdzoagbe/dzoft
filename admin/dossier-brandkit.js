@@ -4,7 +4,7 @@
    through DzoftBrandKitStore. Nothing here rewrites a client, quote or lead. */
 (function(global){
 'use strict';
-var P=global.DzoftPhase3,Store=global.DzoftBrandKitStore;
+var P=global.DzoftPhase3,Store=global.DzoftBrandKitStore,G=global.DzoftBrandKitGithub;
 if(!P)return;
 var en=function(){return document.documentElement.lang==='en';};
 var tr=function(fr,english){return en()?english:fr;};
@@ -51,13 +51,115 @@ function loadKit(client){
  });
 }
 
+/* BK2 GitHub import review state: scan results live here (not in the DOM)
+   so dossier re-renders keep the candidates and the owner's ticks. Nothing
+   is imported until « Importer la sélection » is clicked. */
+var ghState={clientId:'',repo:'',scan:null,selected:{},msg:'',error:'',
+ scanning:false,importing:false};
+function ghReset(clientId){
+ if(ghState.scan)ghState.scan.candidates.forEach(function(c){
+  if(c.previewUrl)try{URL.revokeObjectURL(c.previewUrl);}catch(e){}});
+ ghState={clientId:clientId||'',repo:'',scan:null,selected:{},msg:'',error:'',
+  scanning:false,importing:false};
+}
+function sourceLabel(a){
+ if(a.source==='github')return tr('importé de GitHub','imported from GitHub');
+ if(a.source==='client')return tr('fourni par le client','provided by the client');
+ return tr('ajouté par DZOFT','added by DZOFT');
+}
+function provenanceLine(a){
+ var pr=a.provenance;
+ if(!pr||pr.source!=='github')return '';
+ return pr.repo+' · '+pr.path+(pr.sha?' · '+String(pr.sha).slice(0,7):'')+
+  (pr.date?' · '+day(pr.date):'');
+}
+function candidateLabel(c){
+ if(c.type==='asset')return tr('Logo / icône','Logo / icon')+' ('+(c.ext||'?').toUpperCase()+')';
+ if(c.type==='name')return tr('Nom affiché','Display name');
+ if(c.type==='description')return tr('Description','Description');
+ if(c.type==='colour')return tr('Couleur ','Colour ')+c.field;
+ return c.type;
+}
+function githubPanel(client,rec){
+ if(!G)return '';
+ if(ghState.clientId!==client.id){ghReset(client.id);}
+ var fromQuote=(rec.quotes||[]).map(function(q){return q.github_repo;})
+  .filter(function(r){return r&&G.parseRepo(r);})[0]||'';
+ var repoValue=ghState.repo||fromQuote;
+ var html='<h3>'+esc(tr('Importer depuis GitHub (dépôt public)','Import from GitHub (public repository)'))+'</h3>'+
+  '<p class="dz-note">'+esc(tr(
+   'Analyse en lecture seule, sans jeton : logo, favicon, nom, couleurs. Rien n’est importé sans votre sélection ci-dessous. Limite GitHub : 60 requêtes/heure sans compte.',
+   'Read-only scan, no token: logo, favicon, name, colours. Nothing is imported without your selection below. GitHub limit: 60 requests/hour unauthenticated.'))+'</p>'+
+  '<div class="dz-upload"><label class="dz-field dz-gh-repo"><span>'+esc(tr('Dépôt (proprietaire/depot ou URL)','Repository (owner/repo or URL)'))+'</span>'+
+  '<input type="text" id="dz-gh-repo" value="'+esc(repoValue)+'" placeholder="proprietaire/depot" autocomplete="off"></label>'+
+  '<button type="button" class="btn sm main" id="dz-gh-scan"'+(ghState.scanning?' disabled':'')+'>'+
+  esc(ghState.scanning?tr('Analyse en cours…','Scanning…'):tr('Analyser le dépôt','Scan repository'))+'</button>'+
+  (ghState.scan?'<button type="button" class="btn sm line" id="dz-gh-cancel">'+esc(tr('Annuler l’import','Cancel import'))+'</button>':'')+
+  '<span id="dz-gh-msg" role="status" aria-live="polite">'+esc(ghState.msg)+'</span></div>'+
+  (ghState.error?'<p class="dz-note dz-error" role="alert">'+esc(ghState.error)+'</p>':'');
+ if(ghState.scan){
+  var scan=ghState.scan;
+  html+='<p class="dz-note">'+esc(tr('Candidats trouvés dans ','Candidates found in ')+scan.repo+
+   (scan.sha?' · '+scan.sha.slice(0,7):'')+' — '+
+   tr('cochez ce qui doit entrer dans le kit :','tick what should enter the kit:'))+'</p>';
+  if(!scan.candidates.length)
+   html+=empty('Aucun candidat logo/nom/couleur trouvé dans ce dépôt.','No logo/name/colour candidate found in this repository.');
+  else html+='<ul class="dz-rows dz-gh-list">'+scan.candidates.map(function(c){
+   var disabled=c.type==='asset'&&!c.bytes;
+   var preview='';
+   if(c.type==='asset'&&c.previewUrl)preview='<img class="dz-gh-thumb" alt="" src="'+esc(c.previewUrl)+'">';
+   else if(c.type==='colour')preview='<span class="dz-swatch" style="background:'+esc(c.value)+'"></span>';
+   var value=c.type==='asset'?'':esc(c.value);
+   var variant=c.type==='asset'&&!disabled
+    ?'<select data-gh-variant="'+esc(c.id)+'" aria-label="'+esc(tr('Variante','Variant'))+'">'+
+     ['principal','mono','blanc','icone'].map(function(v){
+      return '<option value="'+v+'"'+(c.variant===v?' selected':'')+'>'+
+       esc({principal:tr('Principal','Main'),mono:'Monochrome',blanc:tr('Blanc','White'),
+        icone:tr('Icône / favicon','Icon / favicon')}[v])+'</option>';}).join('')+'</select>':'';
+   return '<li class="dz-row dz-gh-row"><label class="dz-gh-check">'+
+    '<input type="checkbox" data-gh-pick="'+esc(c.id)+'"'+
+    (ghState.selected[c.id]?' checked':'')+(disabled?' disabled':'')+'>'+preview+
+    '<span><b>'+esc(candidateLabel(c))+(value?' : '+value:'')+'</b>'+
+    '<small>'+esc(c.path)+'</small>'+
+    (disabled?'<small class="dz-error">'+esc(tr('Refusé : fichier invalide ou SVG actif non nettoyable.','Refused: invalid file or active SVG that cannot be cleaned.'))+'</small>':'')+
+    '</span></label>'+variant+'</li>';
+  }).join('')+'</ul>'+
+  '<div class="dz-actions"><button type="button" class="btn line" id="dz-gh-back">'+
+   esc(tr('Retour (sans importer)','Back (import nothing)'))+'</button>'+
+   '<button type="button" class="btn main" id="dz-gh-import"'+(ghState.importing?' disabled':'')+'>'+
+   esc(ghState.importing?tr('Import en cours…','Importing…'):tr('Importer la sélection','Import selection'))+'</button></div>';
+ }
+ return html;
+}
+function historyPanel(){
+ var assets=G?G.historyOf(kitState.assets):kitState.assets;
+ if(!assets.length)return '';
+ return '<h3>'+esc(tr('Historique des versions','Version history'))+'</h3>'+
+  '<p class="dz-note">'+esc(tr(
+   'Remplacer un logo archive l’ancienne version : elle reste restaurable, rien n’est supprimé.',
+   'Replacing a logo archives the previous version: it stays restorable, nothing is deleted.'))+'</p>'+
+  '<ul class="dz-rows">'+assets.map(function(a){
+   var current=!a.archived_at;
+   var used=(a.used_in&&a.used_in.length)?a.used_in.join(', ')
+    :tr('— (suivi des utilisations : BK3)','— (used-in tracking: BK3)');
+   return '<li class="dz-row"><div><b>'+esc(a.kind)+' · '+esc(a.variant||'principal')+
+    ' · v'+(a.version||1)+' · '+(current?esc(tr('version actuelle','current version'))
+     :esc(tr('archivée le ','archived ')+day(a.archived_at)))+'</b>'+
+    '<small>'+esc(day(a.created_at))+' · '+esc(sourceLabel(a))+
+    (provenanceLine(a)?' · '+esc(provenanceLine(a)):'')+'</small>'+
+    '<small>'+esc(tr('Utilisé dans : ','Used in: '))+esc(used)+'</small></div>'+
+    (current?'':'<button type="button" class="btn sm line" data-asset-restore="'+
+     esc(a.id||a.storage_path)+'">'+esc(tr('Restaurer','Restore'))+'</button>')+'</li>';
+  }).join('')+'</ul>';
+}
+
 function row(title,sub,href,action){
  return '<li class="dz-row"><div><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
   (href?'<a class="btn sm line" href="'+esc(href)+'">'+esc(action||tr('Ouvrir','Open'))+'</a>':'')+'</li>';
 }
 function empty(fr,english){return '<p class="dz-empty">'+esc(tr(fr,english))+'</p>';}
 
-function brandPanel(client){
+function brandPanel(client,rec){
  var kit=kitState.kit||P.normaliseKit(null,client);
  var comp=P.completeness(kit,kitState.assets);
  var id=kit.identity||{};
@@ -84,9 +186,9 @@ function brandPanel(client){
  var assetList=function(list){
   if(!list.length)return empty('Aucun fichier pour le moment.','No file yet.');
   return '<ul class="dz-rows">'+list.map(function(a){
-   return '<li class="dz-row"><div><b>'+esc(a.variant||a.kind)+'</b><small>'+esc(a.mime||'')+
+   return '<li class="dz-row"><div><b>'+esc(a.variant||a.kind)+' · v'+(a.version||1)+'</b><small>'+esc(a.mime||'')+
     (a.bytes?' · '+Math.round(a.bytes/1024)+' Ko':'')+' · '+esc(day(a.created_at))+
-    ' · '+esc(a.source==='client'?tr('fourni par le client','provided by the client'):tr('ajouté par DZOFT','added by DZOFT'))+
+    ' · '+esc(sourceLabel(a))+(provenanceLine(a)?' · '+esc(provenanceLine(a)):'')+
     '</small></div><button type="button" class="btn sm line" data-asset-preview="'+esc(a.storage_path)+'">'+
     esc(tr('Aperçu','Preview'))+'</button></li>';
   }).join('')+'</ul><div class="dz-preview" id="dz-brand-preview" aria-live="polite"></div>';
@@ -142,6 +244,7 @@ function brandPanel(client){
   '<h3>'+esc(tr('Réseaux','Socials'))+'</h3><div class="dz-grid">'+
    social('instagram','Instagram')+social('tiktok','TikTok')+social('facebook','Facebook')+
    social('google','Google Business')+social('linkedin','LinkedIn')+'</div>'+
+  githubPanel(client,rec||{quotes:[]})+historyPanel()+
   '<div class="dz-actions"><a class="btn line" href="#/dossier/'+esc(client.id)+'">'+esc(tr('Retour au dossier','Back to the dossier'))+'</a>'+
    '<button type="button" class="btn line" id="dz-brand-cancel">'+esc(tr('Annuler','Cancel'))+'</button>'+
    '<button type="submit" class="btn main" id="dz-brand-save">'+esc(tr('Enregistrer le kit','Save the kit'))+'</button>'+
@@ -197,9 +300,9 @@ function wireBrand(client){
    Store.saveOwner(client,submitted,kitState.kitId).then(function(r){
     kitState.kit=submitted; /* implicit save: keep state in sync with the form */
     if(r.kitId)kitState.kitId=r.kitId;kitState.mode=r.mode;
-    return Store.uploadOwner(client,file,kind,variantOf(),kitState.kitId);
+    return Store.uploadOwner(client,file,kind,variantOf(),kitState.kitId,{assets:kitState.assets});
    }).then(function(r){
-    kitState.assets=[r.asset].concat(kitState.assets);kitState.mode=r.mode;
+    kitState.assets=r.assets||[r.asset].concat(kitState.assets);kitState.mode=r.mode;
     renderDossier();
     var m=document.getElementById('dz-upload-msg');
     if(m)m.textContent=tr('Fichier envoyé ✓','File uploaded ✓');
@@ -211,7 +314,18 @@ function wireBrand(client){
  upload('dz-logo-file','logo',function(){
   var s=document.getElementById('dz-logo-variant');return s?s.value:'principal';});
  upload('dz-photo-file','photo',function(){return 'photo';});
- document.querySelectorAll('[data-asset-preview]').forEach(function(btn){
+  document.querySelectorAll('[data-asset-restore]').forEach(function(btn){
+   btn.onclick=function(){
+    Store.restoreOwner(client,kitState.assets,btn.dataset.assetRestore,kitState.kitId)
+     .then(function(r){
+      if(r.restored){kitState.assets=r.assets;renderDossier();}
+     },function(err){
+      var m=document.getElementById('dz-upload-msg');
+      if(m)m.textContent=tr('Échec : ','Failed: ')+((err&&err.message)||err);});
+   };
+  });
+  wireGithub(client);
+  document.querySelectorAll('[data-asset-preview]').forEach(function(btn){
   btn.onclick=function(){
    var box=document.getElementById('dz-brand-preview');
    if(!box||!global.RDsb||!global.RDsb.files)return;
@@ -221,6 +335,137 @@ function wireBrand(client){
    },function(){box.textContent=tr('Aperçu indisponible.','Preview unavailable.');});
   };
  });
+}
+
+function dominantFromCandidate(c){
+ /* Canvas dominant colour of the first raster logo, offered as a tickable
+    colour candidate. Best effort: any failure just skips the candidate. */
+ return new Promise(function(resolve){
+  if(!c||!c.bytes||['png','jpg','webp'].indexOf(c.ext)<0)return resolve(null);
+  var url=URL.createObjectURL(new Blob([c.bytes],{type:c.mime}));
+  var img=new Image();
+  img.onload=function(){
+   try{
+    var canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+    var ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,64,64);
+    var data=ctx.getImageData(0,0,64,64).data;
+    URL.revokeObjectURL(url);
+    resolve(G.dominantColour(data)||null);
+   }catch(e){URL.revokeObjectURL(url);resolve(null);}
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);resolve(null);};
+  img.src=url;
+ });
+}
+function wireGithub(client){
+ if(!G)return;
+ /* Re-renders replace the form: keep unsaved brand edits in state first,
+    and never let an async scan/import for one client write into another
+    client's kit if the owner navigates away mid-flight. */
+ var preserveDraft=function(){
+  if(document.getElementById('dz-brand-form')&&kitState.clientId===client.id)
+   kitState.kit=readKitForm(client);};
+ var stillHere=function(){return kitState.clientId===client.id&&ghState.clientId===client.id;};
+ var repoInput=document.getElementById('dz-gh-repo');
+ var scanBtn=document.getElementById('dz-gh-scan');
+ if(repoInput)repoInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();if(scanBtn)scanBtn.click();}});
+ if(scanBtn)scanBtn.onclick=function(){
+  var repo=repoInput?repoInput.value.trim():'';
+  preserveDraft();
+  ghReset(client.id);ghState.repo=repo;ghState.scanning=true;renderDossier();
+  G.scanRepo(repo,function(url,opts){return global.fetch(url,opts);})
+   .then(function(scan){
+    scan.candidates.forEach(function(c){
+     if(c.type==='asset'&&c.bytes)
+      c.previewUrl=URL.createObjectURL(new Blob([c.bytes],{type:c.mime}));});
+    var logo=scan.candidates.filter(function(c){
+     return c.type==='asset'&&c.bytes&&c.variant==='principal';})[0]||
+     scan.candidates.filter(function(c){return c.type==='asset'&&c.bytes;})[0];
+    return dominantFromCandidate(logo).then(function(colour){
+     if(colour&&!scan.candidates.some(function(c){
+        return c.type==='colour'&&c.field==='primary'&&c.value===colour;}))
+      scan.candidates.push({id:'colour-logo',type:'colour',field:'primary',
+       value:colour,path:logo.path});
+     if(!stillHere())return;
+     ghState.scan=scan;ghState.scanning=false;
+     ghState.msg=scan.candidates.length+' '+tr('candidat(s) — rien n’est encore importé.',
+      'candidate(s) — nothing imported yet.');
+     renderDossier();
+    });
+   },function(err){
+    if(!stillHere())return;
+    ghState.scanning=false;
+    ghState.error=(en()&&err.en)?err.en:((err&&err.message)||String(err));
+    renderDossier();
+   });
+ };
+ var cancel=function(){ghReset(client.id);renderDossier();};
+ var cancelBtn=document.getElementById('dz-gh-cancel');
+ if(cancelBtn)cancelBtn.onclick=cancel;
+ var backBtn=document.getElementById('dz-gh-back');
+ if(backBtn)backBtn.onclick=cancel;
+ document.querySelectorAll('[data-gh-pick]').forEach(function(box){
+  box.onchange=function(){
+   if(box.checked)ghState.selected[box.dataset.ghPick]=1;
+   else delete ghState.selected[box.dataset.ghPick];};
+ });
+ document.querySelectorAll('[data-gh-variant]').forEach(function(sel){
+  sel.onchange=function(){
+   var c=ghState.scan&&ghState.scan.candidates.filter(function(x){
+    return x.id===sel.dataset.ghVariant;})[0];
+   if(c)c.variant=sel.value;};
+ });
+ var importBtn=document.getElementById('dz-gh-import');
+ if(importBtn)importBtn.onclick=function(){
+  if(!ghState.scan)return;
+  var selected=ghState.scan.candidates.filter(function(c){
+   return ghState.selected[c.id]&&(c.type!=='asset'||c.bytes);});
+  if(!selected.length){
+   preserveDraft();
+   ghState.error=tr('Cochez au moins un candidat à importer.','Tick at least one candidate to import.');
+   renderDossier();return;
+  }
+  /* Read the edited form BEFORE any re-render, and bind the whole import
+     to this client's kit id + asset list captured now. */
+  var scan=ghState.scan;
+  var kit=G.applyValues(readKitForm(client),
+   selected.filter(function(c){return c.type!=='asset';}));
+  kit=P.normaliseKit(kit,client);
+  var originKitId=kitState.kitId,originAssets=kitState.assets.slice();
+  ghState.importing=true;ghState.error='';kitState.kit=kit;renderDossier();
+  Store.saveOwner(client,kit,originKitId).then(function(r){
+   if(r.kitId)originKitId=r.kitId;
+   if(stillHere()){kitState.kit=kit;kitState.mode=r.mode;kitState.kitId=originKitId;}
+   var assets=selected.filter(function(c){return c.type==='asset';});
+   var chain=Promise.resolve();
+   assets.forEach(function(c){
+    chain=chain.then(function(){
+     var name=c.path.split('/').pop()||('logo.'+c.ext);
+     var file=new File([c.bytes],name,{type:c.mime});
+     return Store.uploadOwner(client,file,'logo',c.variant||'principal',originKitId,{
+      assets:originAssets,source:'github',preValidated:true,
+      provenance:G.provenance(scan.repo,c.path,scan.sha)
+     }).then(function(up){
+      originAssets=up.assets||[up.asset].concat(originAssets);
+      if(stillHere()){kitState.assets=originAssets;kitState.mode=up.mode;}
+     });
+    });
+   });
+   return chain;
+  }).then(function(){
+   if(!stillHere())return;
+   var count=selected.length;
+   ghReset(client.id);
+   ghState.msg=count+' '+tr('élément(s) importé(s) dans le kit ✓','item(s) imported into the kit ✓');
+   renderDossier();
+  },function(err){
+   if(!stillHere())return;
+   ghState.importing=false;
+   ghState.error=(en()&&err.en)?err.en:((err&&err.fr)||(err&&err.message)||String(err));
+   renderDossier();
+  });
+ };
 }
 
 var docsState={clientId:'',loaded:false,loading:false};
@@ -324,7 +569,7 @@ function renderDossier(){
  }else if(tab==='fidelite'){
   panel=loyaltyPanel(client);
  }else if(tab==='marque'){
-  panel=brandPanel(client);
+  panel=brandPanel(client,rec);
  }
  sec.innerHTML='<div class="dz-dossier" data-no-translate>'+
   '<p class="dz-crumb"><a href="#/clients">← '+esc(tr('Dossiers','Clients'))+'</a></p>'+

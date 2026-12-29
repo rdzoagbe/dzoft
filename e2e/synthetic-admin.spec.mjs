@@ -2927,6 +2927,10 @@ test('Phase 3: Aujourd’hui inbox, client dossier tabs and brand kit fallback',
  await dossier.locator('.dz-tabs a[href$="/marque"]').click();
  await expect(dossier).toContainText(/Kit de marque|Brand kit/);
  await expect(dossier).toContainText(/cet appareil|this device/); // pre-migration fallback, labelled
+ await expect(dossier).toContainText(/Importer depuis GitHub|Import from GitHub/); // BK2 review-only import
+ await expect(dossier.locator('#dz-gh-repo')).toBeVisible();
+ await expect(dossier.locator('#dz-gh-scan')).toBeVisible();
+ await expect(dossier.locator('#dz-gh-import')).toHaveCount(0); // nothing to import before a scan + ticks
  await dossier.locator('[data-kit="displayName"]').fill('Example Ltd');
  await dossier.locator('#dz-brand-save').click();
  await expect(dossier.locator('#dz-brand-msg')).toContainText(/enregistré|saved/i);
