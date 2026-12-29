@@ -359,12 +359,20 @@ function dominantFromCandidate(c){
 }
 function wireGithub(client){
  if(!G)return;
+ /* Re-renders replace the form: keep unsaved brand edits in state first,
+    and never let an async scan/import for one client write into another
+    client's kit if the owner navigates away mid-flight. */
+ var preserveDraft=function(){
+  if(document.getElementById('dz-brand-form')&&kitState.clientId===client.id)
+   kitState.kit=readKitForm(client);};
+ var stillHere=function(){return kitState.clientId===client.id&&ghState.clientId===client.id;};
  var repoInput=document.getElementById('dz-gh-repo');
  var scanBtn=document.getElementById('dz-gh-scan');
  if(repoInput)repoInput.addEventListener('keydown',function(e){
   if(e.key==='Enter'){e.preventDefault();if(scanBtn)scanBtn.click();}});
  if(scanBtn)scanBtn.onclick=function(){
   var repo=repoInput?repoInput.value.trim():'';
+  preserveDraft();
   ghReset(client.id);ghState.repo=repo;ghState.scanning=true;renderDossier();
   G.scanRepo(repo,function(url,opts){return global.fetch(url,opts);})
    .then(function(scan){
@@ -379,12 +387,14 @@ function wireGithub(client){
         return c.type==='colour'&&c.field==='primary'&&c.value===colour;}))
       scan.candidates.push({id:'colour-logo',type:'colour',field:'primary',
        value:colour,path:logo.path});
+     if(!stillHere())return;
      ghState.scan=scan;ghState.scanning=false;
      ghState.msg=scan.candidates.length+' '+tr('candidat(s) — rien n’est encore importé.',
       'candidate(s) — nothing imported yet.');
      renderDossier();
     });
    },function(err){
+    if(!stillHere())return;
     ghState.scanning=false;
     ghState.error=(en()&&err.en)?err.en:((err&&err.message)||String(err));
     renderDossier();
@@ -412,38 +422,45 @@ function wireGithub(client){
   var selected=ghState.scan.candidates.filter(function(c){
    return ghState.selected[c.id]&&(c.type!=='asset'||c.bytes);});
   if(!selected.length){
+   preserveDraft();
    ghState.error=tr('Cochez au moins un candidat à importer.','Tick at least one candidate to import.');
    renderDossier();return;
   }
-  ghState.importing=true;ghState.error='';renderDossier();
+  /* Read the edited form BEFORE any re-render, and bind the whole import
+     to this client's kit id + asset list captured now. */
   var scan=ghState.scan;
   var kit=G.applyValues(readKitForm(client),
    selected.filter(function(c){return c.type!=='asset';}));
   kit=P.normaliseKit(kit,client);
-  Store.saveOwner(client,kit,kitState.kitId).then(function(r){
-   kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;
+  var originKitId=kitState.kitId,originAssets=kitState.assets.slice();
+  ghState.importing=true;ghState.error='';kitState.kit=kit;renderDossier();
+  Store.saveOwner(client,kit,originKitId).then(function(r){
+   if(r.kitId)originKitId=r.kitId;
+   if(stillHere()){kitState.kit=kit;kitState.mode=r.mode;kitState.kitId=originKitId;}
    var assets=selected.filter(function(c){return c.type==='asset';});
    var chain=Promise.resolve();
    assets.forEach(function(c){
     chain=chain.then(function(){
      var name=c.path.split('/').pop()||('logo.'+c.ext);
      var file=new File([c.bytes],name,{type:c.mime});
-     return Store.uploadOwner(client,file,'logo',c.variant||'principal',kitState.kitId,{
-      assets:kitState.assets,source:'github',preValidated:true,
+     return Store.uploadOwner(client,file,'logo',c.variant||'principal',originKitId,{
+      assets:originAssets,source:'github',preValidated:true,
       provenance:G.provenance(scan.repo,c.path,scan.sha)
      }).then(function(up){
-      kitState.assets=up.assets||[up.asset].concat(kitState.assets);
-      kitState.mode=up.mode;
+      originAssets=up.assets||[up.asset].concat(originAssets);
+      if(stillHere()){kitState.assets=originAssets;kitState.mode=up.mode;}
      });
     });
    });
    return chain;
   }).then(function(){
+   if(!stillHere())return;
    var count=selected.length;
    ghReset(client.id);
    ghState.msg=count+' '+tr('élément(s) importé(s) dans le kit ✓','item(s) imported into the kit ✓');
    renderDossier();
   },function(err){
+   if(!stillHere())return;
    ghState.importing=false;
    ghState.error=(en()&&err.en)?err.en:((err&&err.fr)||(err&&err.message)||String(err));
    renderDossier();

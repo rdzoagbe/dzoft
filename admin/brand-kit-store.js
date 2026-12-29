@@ -71,10 +71,13 @@ function insertAsset(kitId,a){
 /* Archive the previous current version in the database too (best effort:
    the local list already shows it archived, bytes are never deleted). */
 function archiveInDb(prev){
- if(!prev||!prev.id||!/^[0-9a-f-]{36}$/i.test(prev.id)||!sb()||!sb().update)
-  return Promise.resolve();
- return sb().update('brand_assets',prev.id,{archived_at:prev.archived_at||new Date().toISOString()})
-  .catch(function(){return null;});
+ var list=Array.isArray(prev)?prev:(prev?[prev]:[]);
+ if(!sb()||!sb().update)return Promise.resolve();
+ return Promise.all(list.filter(function(a){
+   return a&&a.id&&/^[0-9a-f-]{36}$/i.test(a.id);}).map(function(a){
+   return sb().update('brand_assets',a.id,
+    {archived_at:a.archived_at||new Date().toISOString()})
+    .catch(function(){return null;});}));
 }
 function versioned(existing,asset){
  if(G&&G.withNewVersion)return G.withNewVersion(existing||[],asset);
@@ -173,7 +176,7 @@ function uploadOwner(client,file,kind,variant,kitId,opts){
     local.assets=v.assets;
     writeLocal(client.id,local);
     if(!kitId)return {asset:asset,assets:v.assets,archived:v.archived,mode:'local'};
-    return archiveInDb(v.archived).then(function(){
+    return archiveInDb(v.archivedList||v.archived).then(function(){
      return insertAsset(kitId,asset);
     }).then(function(saved){
       var savedAsset=Object.assign({},asset,saved||{});

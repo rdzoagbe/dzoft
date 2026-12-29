@@ -92,6 +92,14 @@ begin
   insert into public.brand_kits (client_id) values (v_client)
     on conflict (client_id) do nothing;
   select id into v_kit from public.brand_kits where client_id = v_client;
+  -- Idempotent re-registration (espace save replays cached uploads, and
+  -- my_brand_kit only lists unarchived assets): an already-registered path
+  -- returns its row untouched instead of archiving the current version.
+  select a.id into v_id from public.brand_assets a
+   where a.kit_id = v_kit and a.storage_path = p_path limit 1;
+  if v_id is not null then
+    return jsonb_build_object('ok', true, 'id', v_id, 'existing', true);
+  end if;
   select a.id, a.version into v_prev, v_version
     from public.brand_assets a
    where a.kit_id = v_kit and a.kind = p_kind

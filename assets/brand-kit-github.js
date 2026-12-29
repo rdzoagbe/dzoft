@@ -280,20 +280,21 @@
     replacing a kind+variant archives the previous current version and the
     new one records version + supersedes; nothing is deleted. */
  function withNewVersion(assets,newAsset,now){
-  var stamp=now||new Date().toISOString(),prev=null,maxVersion=0;
+  var stamp=now||new Date().toISOString(),prev=null,archivedList=[],maxVersion=0;
   var list=(assets||[]).map(function(a){
    if(!a)return a;
    if(a.kind===newAsset.kind&&(a.variant||'principal')===(newAsset.variant||'principal')){
     maxVersion=Math.max(maxVersion,Number(a.version)||1);
     if(!a.archived_at&&a.storage_path!==newAsset.storage_path){
-     prev=a;return Object.assign({},a,{archived_at:stamp});}
+     prev=a;var archivedCopy=Object.assign({},a,{archived_at:stamp});
+     archivedList.push(archivedCopy);return archivedCopy;}
    }
    return a;
   });
   var asset=Object.assign({},newAsset,{version:maxVersion+1,
    supersedes_id:prev?(prev.id||null):(newAsset.supersedes_id||null),
    used_in:newAsset.used_in||[]});
-  return {assets:[asset].concat(list),asset:asset,archived:prev};
+  return {assets:[asset].concat(list),asset:asset,archived:prev,archivedList:archivedList};
  }
  function restoreVersion(assets,assetId,now){
   var stamp=now||new Date().toISOString(),target=null;

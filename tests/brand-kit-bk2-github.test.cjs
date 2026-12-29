@@ -141,6 +141,9 @@ test('versioning: replace archives previous, restore swaps back, nothing deleted
  assert.equal(restored.restored.archived_at,null);
  assert.equal(restored.assets.find(a=>a.id==='a2').archived_at,'2026-12-30T10:00:00Z');
  assert.equal(G.restoreVersion(replaced.assets,'missing').restored,null);
+ // BK1 kits can hold several unarchived same-variant logos: all are archived.
+ const dup=G.withNewVersion([v1,{...v1,id:'a1b',storage_path:'u/x/brand/c/a1b.png'}],v2);
+ assert.deepEqual(dup.archivedList.map(a=>a.id).sort(),['a1','a1b']);
 });
 
 function fakeFetch(files){
@@ -243,4 +246,7 @@ test('no-silent-import wiring: review screen, ticks, cancel/back, provenance',()
  assert.match(migration,/add column if not exists version/);
  assert.match(migration,/add column if not exists used_in/);
  assert.doesNotMatch(migration,/drop table|delete from/);
+ assert.match(migration,/'existing', true/); // idempotent re-registration
+ assert.match(ui,/originKitId/); // import bound to the originating client
+ assert.match(ui,/preserveDraft/); // unsaved edits survive re-renders
 });
