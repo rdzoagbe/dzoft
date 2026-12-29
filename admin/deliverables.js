@@ -83,13 +83,13 @@ box.addEventListener('click',function(e){
   var bad=checkFile(pf)||checkFile(ff);if(bad){out.textContent=bad;return;}
   var id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())).slice(0,8),base='u/livrables/'+d.QID+'/'+id;
   var item2={id:id,t:title.slice(0,120),inv:inv,at:new Date().toISOString()},btn=e.target.closest('[data-dv-save]');
-  btn.disabled=true;out.textContent=tr('Envoi des fichiers… (une vidéo peut prendre une minute)','Uploading… (a video can take a minute)');
+  btn.disabled=true;btn.setAttribute('aria-busy','true');var btnText=btn.textContent;btn.textContent=tr('Envoi en cours…','Uploading…');out.textContent=tr('Envoi des fichiers… (une vidéo peut prendre une minute)','Uploading… (a video can take a minute)');
   var pp=pf&&base+'-apercu.'+ext(pf),fp=ff&&base+'-final.'+ext(ff);
   (pf?upload(pp,pf).then(function(){item2.preview=pp;}):Promise.resolve())
    .then(function(){return ff?upload(fp,ff).then(function(){item2.final=fp;}):null;})
    .then(function(){return save(list().concat([item2]));})
    .then(function(){var o=box.querySelector('[data-dv-out]');if(o){o.closest('details').open=true;o.textContent=tr('✓ Livrable ajouté : le client le voit dans son espace.','✓ Deliverable added: the client sees it in their area.');}},
-     function(err){btn.disabled=false;out.textContent=tr('Envoi impossible : ','Upload failed: ')+((err&&err.message)||'');});
+     function(err){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=btnText;out.textContent=tr('Envoi impossible : ','Upload failed: ')+((err&&err.message)||'');});
  }
 });
 document.addEventListener('dzoft:project-data',render);

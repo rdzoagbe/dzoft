@@ -309,6 +309,9 @@ function wireBrand(client){
    if(!file)return;
    var msg=document.getElementById('dz-upload-msg');
    if(msg)msg.textContent=tr('Envoi en cours…','Uploading…');
+   var label=input.closest('label');
+   if(label){label.setAttribute('aria-busy','true');label.style.pointerEvents='none';label.style.opacity='.6';}
+   var done=function(){if(label){label.removeAttribute('aria-busy');label.style.pointerEvents='';label.style.opacity='';}};
    /* Save the kit first so the asset can attach to it when the table exists. */
    var submitted=readKitForm(client);
    Store.saveOwner(client,submitted,kitState.kitId).then(function(r){
@@ -316,11 +319,13 @@ function wireBrand(client){
     if(r.kitId)kitState.kitId=r.kitId;kitState.mode=r.mode;
     return Store.uploadOwner(client,file,kind,variantOf(),kitState.kitId,{assets:kitState.assets});
    }).then(function(r){
+    done();
     kitState.assets=r.assets||[r.asset].concat(kitState.assets);kitState.mode=r.mode;
     renderDossier();
     var m=document.getElementById('dz-upload-msg');
     if(m)m.textContent=tr('Fichier envoyé ✓','File uploaded ✓');
    },function(err){
+    done();
     if(msg)msg.textContent=(en()&&err.en)?err.en:((err&&err.fr)||(err&&err.message)||String(err));
    });
   };

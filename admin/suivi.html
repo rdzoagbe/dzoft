@@ -153,11 +153,15 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 .invoice-studio-title p{color:#69738a;font-size:12.5px;line-height:1.55;margin:0;max-width:440px}
 .invoice-studio-icon{width:47px;height:47px;border-radius:14px;background:#eaeeff;color:#3854da;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
 .invoice-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0 23px}
-.invoice-stats>div{background:#f7f8fc;border:1px solid #ecedf4;padding:13px 12px;border-radius:12px;min-width:0}
+.invoice-stats>div,.invoice-stats>button{background:#f7f8fc;border:1px solid #ecedf4;padding:13px 12px;border-radius:12px;min-width:0}
+.invoice-stats>button{font:inherit;text-align:left;cursor:pointer;color:inherit}
+.invoice-stats>button:hover{border-color:#b9cbe0}
+.invoice-stats>button:focus-visible{outline:3px solid #4361ee;outline-offset:2px}
+.invoice-stats .iv-go{display:block;font-size:11px;font-weight:650;color:#3048b8;margin-top:6px;min-height:0}
 .invoice-stats span{display:block;font-size:11px;line-height:1.35;color:#6c758b;min-height:28px}
 .invoice-stats strong{display:block;color:#171b30;font-size:clamp(13px,1.5vw,17px);letter-spacing:-.03em;overflow-wrap:anywhere;margin-top:5px}
-.invoice-stats>div:last-child{background:#ebefff;border-color:#d9e0ff}
-.invoice-stats>div:last-child strong{color:#3048b8}
+.invoice-stats>:last-child{background:#ebefff;border-color:#d9e0ff}
+.invoice-stats>:last-child strong{color:#3048b8}
 .invoice-stage{margin:22px 0 0}
 .invoice-stage+.invoice-stage{padding-top:18px;border-top:1px solid #ecedf4}
 .invoice-stage-heading{display:flex;gap:10px;align-items:start;margin-bottom:13px}
@@ -268,7 +272,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <link rel="stylesheet" href="project-workspace.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-unified.css?v=20261117-blue">
 <link rel="stylesheet" href="editor-navigation.css?v=20261229-phase3&link=20261223">
-<link rel="stylesheet" href="project-workspace-tabs.css?v=20261217-dv">
+<link rel="stylesheet" href="project-workspace-tabs.css?v=20261229-rows">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue">
 <link rel="stylesheet" href="invoice-workflow.css?v=20261117-blue">
@@ -406,18 +410,18 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       <div class="invoice-studio-title"><div><h2>Factures</h2><p>Préparez une facture, vérifiez son montant, puis envoyez-la au client et à votre adresse de suivi.</p></div><span class="invoice-studio-icon" aria-hidden="true">€</span></div>
     </header>
     <div class="invoice-stats" id="iv-overview" aria-label="Récapitulatif des factures">
-      <div><span>Devis accepté</span><strong id="iv-total">—</strong></div>
-      <div><span>Déjà facturé</span><strong id="iv-billed">—</strong></div>
-      <div><span>Reste à facturer <small>(pas à encaisser)</small></span><strong id="iv-remaining">—</strong></div>
+      <button type="button" data-iv-go="iv-explanation"><span>Devis accepté</span><strong id="iv-total">—</strong><span class="iv-go">Voir le détail ↓</span></button>
+      <button type="button" data-iv-go="iv-history"><span>Déjà facturé</span><strong id="iv-billed">—</strong><span class="iv-go">Factures émises ↓</span></button>
+      <button type="button" data-iv-go="iv-create"><span>Reste à facturer <small>(pas à encaisser)</small></span><strong id="iv-remaining">—</strong><span class="iv-go">Créer une facture ↓</span></button>
     </div>
     <div class="invoice-payment-truth" id="iv-payment-truth" aria-live="polite"><strong>Encaissements vérifiés</strong><span>Chargement du solde réellement reçu…</span></div>
     <p class="invoice-remind-top" id="iv-remind-top" hidden><button class="btn main" type="button" id="iv-remind-top-btn"></button><span id="iv-remind-top-note"></span></p>
     <p class="invoice-amount-explanation" id="iv-explanation" role="status">Vérification du calcul des factures…</p>
-    <section class="invoice-stage" aria-labelledby="iv-create-title">
+    <section class="invoice-stage" id="iv-create" aria-labelledby="iv-create-title">
       <div class="invoice-stage-heading"><span class="invoice-step">01</span><div><h3 id="iv-create-title">Créer une facture</h3><p>Préparez et vérifiez le montant <b>avant</b> de confirmer. Le numéro officiel n’est attribué qu’au dernier clic.</p></div></div>
       <div id="iv-actions" class="iv-actions-root"></div>
     </section>
-    <section class="invoice-stage invoice-issued" aria-labelledby="iv-history-title">
+    <section class="invoice-stage invoice-issued" id="iv-history" aria-labelledby="iv-history-title">
       <div class="invoice-stage-heading"><span class="invoice-step">02</span><div><h3 id="iv-history-title">Factures émises <span class="invoice-count" id="iv-count"></span></h3><p>Consultez le PDF et le statut de chaque envoi. Les factures émises restent inchangées.</p></div></div>
       <div id="invs" class="invoice-list"></div>
     </section>
@@ -464,8 +468,9 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   </section>
 
   <section class="card" id="c-files" hidden>
-    <h2>Fichiers du client <span class="sp"></span><label class="btn sm line" style="cursor:pointer">+ Ajouter un fichier<input type="file" id="f-up" hidden multiple></label></h2>
+    <h2>Fichiers du client <span class="sp"></span><label class="btn sm line" id="f-up-label" style="cursor:pointer">+ Ajouter un fichier<input type="file" id="f-up" hidden multiple></label></h2>
     <p class="muted" style="margin-bottom:8px">Les fichiers que le client envoie depuis son espace (logo, photos, textes), et ceux que vous lui déposez. 20 Mo maximum par fichier.</p>
+    <p class="muted" id="f-up-state" role="status" aria-live="polite"></p>
     <div id="files"></div>
   </section>
 
@@ -1945,15 +1950,32 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     if (!confirm('Supprimer ce fichier ? Le client ne le verra plus.')) return;
     sb.files.remove(path).then(function(){ toast('Fichier supprimé.'); renderFiles(); }, fail);
   };
+  document.querySelectorAll('[data-iv-go]').forEach(function(tile){
+    tile.onclick = function(){
+      var target = $(tile.dataset.ivGo); if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true });
+    };
+  });
   $('f-up').onchange = function(){
     var list = [].slice.call(this.files || []); this.value = '';
+    if (!list.length) return;
+    var upLabel = $('f-up-label'), upState = $('f-up-state'), upText = upLabel.firstChild;
+    upLabel.setAttribute('aria-busy', 'true'); upLabel.style.pointerEvents = 'none'; upLabel.style.opacity = '.6';
+    if (upText) upText.textContent = il('Envoi en cours… ','Uploading… ');
+    if (upState) upState.textContent = il('Envoi de ','Uploading ') + list.length + il(' fichier',' file') + (list.length > 1 ? 's' : '') + '…';
     list.reduce(function(p, f){
       return p.then(function(){
         if (f.size > 20971520) { toast(f.name + ' : plus de 20 Mo.'); return; }
         var clean = f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-80);
         return sb.files.upload('u/' + C.user_id + '/' + Date.now() + '-' + clean, f).then(function(){ toast(f.name + ' ajouté.'); }, fail);
       });
-    }, Promise.resolve()).then(renderFiles);
+    }, Promise.resolve()).then(function(){
+      upLabel.removeAttribute('aria-busy'); upLabel.style.pointerEvents = ''; upLabel.style.opacity = '';
+      if (upText) upText.textContent = il('+ Ajouter un fichier','+ Add a file');
+      if (upState) upState.textContent = '';
+      renderFiles();
+    });
   };
 
   document.addEventListener('dzoft:locale-change',function(){ if(Q)renderInv(); });
@@ -1968,7 +1990,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-workspace.js?v=20261214-simple2&wd=20261223&link=20261223" defer></script>
 <script src="update-notice.js?v=20261120-sessionlock3" defer></script>
 <script src="../assets/dzoft-documents.js?v=20261121-excl&mail=20261228"></script>
-<script src="project-summary.js?v=20261221-loose&en=20261223"></script>
+<script src="project-summary.js?v=20261229-rows"></script>
 <script src="project-workspace-tabs.js?v=20261215-money2" defer></script>
 <script src="github-journal.js?v=20261215-repo" defer></script>
 <script src="work-items.js?v=20261215-repo" defer></script>
