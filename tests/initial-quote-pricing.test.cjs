@@ -57,7 +57,7 @@ test('new quotation editor is explicitly owner-only and signed quotes cannot use
  assert.match(html,/quote-pricing\.css\?v=20261119-initial1/);
  assert.match(html,/quoteAccepted = !!q\.accepted_at/);
  assert.match(html,/if\(!quoteLoaded\|\|quoteAccepted\)/);
- assert.match(html,/if\(quoteAccepted\)\$\('b-estimate'\)\.title/);
+ assert.match(html,/\$\('b-estimate'\)\.title = quoteAccepted\?signedTitle2:''/);
  assert.match(html,/state\.lines=next;renderLines\(\);return true/);
  assert.match(html,/sb\.select\('settings','select=price_blocks&id=eq\.1'\)/);
  assert.doesNotMatch(read('assets/quote-pricing.js'),/sb\.update|sb\.rpc|fetch\(|localStorage/);

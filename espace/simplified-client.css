@@ -26,7 +26,7 @@ body.dzoft-client .stats a{border:1px solid #e9e9f2;border-radius:16px;padding:1
 body.dzoft-client .stats b{color:#241e57;font-size:25px}
 body.dzoft-client .picker button[aria-pressed=true]{background:#5137ef;border-color:#5137ef}
 body.dzoft-client .bar span{background:linear-gradient(90deg,#5137ef,#2bc4ca)}
-body.dzoft-client .item:hover{border-color:#c2b9ff}
+body.dzoft-client a.item:hover{border-color:#c2b9ff}
 body.dzoft-client .tracking-stats>div:last-child{background:#efedff;border-color:#ddd7ff}
 body.dzoft-client .content :focus-visible{outline:3px solid #a096ff;outline-offset:2px}
 @media(max-width:950px){

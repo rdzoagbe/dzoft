@@ -396,8 +396,10 @@ body.dzoft-admin { background: radial-gradient(980px 500px at 100% 0%, #e4f3fb 0
 .dzoft-admin .panel h3 { font-size: 16px; }
 .dzoft-admin .todo li { background: #fff; transition: border-color .18s, background .18s; }
 .dzoft-admin .todo li:hover { border-color: #bfd0fb; background: #fbfcff; }
-.dzoft-admin .lead { border-radius: 16px; transition: border-color .2s, box-shadow .2s; }
-.dzoft-admin .lead:hover { border-color: #c9d7ef; box-shadow: 0 12px 30px rgba(15,31,57,.075); }
+.dzoft-admin .lead { border-radius: 16px; }
+.dzoft-admin .auth .lnk { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.dzoft-admin .auth .lnk:hover { text-decoration: underline; }
+/* .lead cards are not whole-card clickable (actions live inside): no hover lift. */
 .dzoft-admin input:focus,
 .dzoft-admin select:focus,
 .dzoft-admin textarea:focus { outline: none; border-color: #5574ef; box-shadow: 0 0 0 4px rgba(67,97,238,.13); }
