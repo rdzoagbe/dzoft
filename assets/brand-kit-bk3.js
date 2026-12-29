@@ -217,6 +217,7 @@
   if(template&&!lines.some(function(l){return l.include&&!l.surDevis;})){
    var line=catalogueLine(template.catalogueId);
    if(line){lines=[line].concat(lines);
+    totals=d.analyser&&d.analyser.totalsFor?d.analyser.totalsFor(lines):null;
     var item=d.cat&&d.cat.byId(template.catalogueId);
     if(item){questions=questions.concat(item.questions||[]);
      exclusions=exclusions.concat(item.excl||[]);}}

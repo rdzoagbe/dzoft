@@ -57,7 +57,7 @@ test('empty kit asks the missing questions instead of inventing fields',()=>{
 test('prompt-to-draft: flyer promo priced from catalogue, kit questions dropped',()=>{
  const r=B.composePrompt('flyer -20% rentrée recto verso',kit,client,assets);
  assert.equal(r.template.template,'flyer-recto-verso');
- assert.ok(r.lines.some(l=>l.include&&/flyer/i.test(l.label)));
+ assert.ok(r.lines.some(l=>l.include&&l.id.startsWith('mkt.print.flyer-recto-verso')));
  assert.equal(r.totals.once,250);
  assert.equal(r.totals.monthly,0);
  assert.ok(r.exclusions.some(x=>/impression/i.test(x)));
