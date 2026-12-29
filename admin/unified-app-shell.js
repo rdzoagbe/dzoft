@@ -31,11 +31,11 @@ if(who&&!header.querySelector('.dzoft-header-avatar')){
  who.insertAdjacentElement('afterend',avatar);
 }
 var titles={
- 'tableau-de-bord':['Tableau de bord','Dashboard'],
- 'vue-globale':['Tableau de bord','Dashboard'],
+ 'tableau-de-bord':['Aujourd’hui','Today'],
+ 'vue-globale':['Aujourd’hui','Today'],
  'yourloyalty':['Fidélité','Loyalty'],
  'dossiers':['Clients','Clients'],
- 'clients':['Clients','Clients'],
+ 'clients':['Dossiers','Clients'],'dossier':['Dossier client','Client dossier'],'corbeille':['Corbeille','Trash'],
  'demandes':['Demandes reçues','Requests'],
  'devis':['Devis','Quotes'],
  'projets':['Projets','Projects'],

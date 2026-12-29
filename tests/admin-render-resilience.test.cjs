@@ -35,7 +35,8 @@ test('the menu survives the page translator replacing text of every [data-fr] el
  const walk=n=>{for(const c of n.children){if(c.dataset.fr&&c.dataset.en){c.textContent=c.dataset.en;c.children=[];}walk(c);}};
  document.documentElement.lang='en';walk(side);
  assert.doesNotThrow(()=>listeners['dzoft:locale-change']());
- const link=side.children.find(c=>c.dataset&&c.dataset.route==='comptabilite');
+ const findLink=(n)=>{for(const c of n.children){if(c.dataset&&c.dataset.route==='comptabilite')return c;const r=findLink(c);if(r)return r;}return null;};
+ const link=findLink(side); // Phase 3: Comptabilité lives under « Plus »
  assert.ok(link.querySelector('.dzoft-v6-icon'),'icon kept');
  assert.equal(link.querySelector('.dzoft-v6-label').textContent,'Accounts');
 });
@@ -53,9 +54,9 @@ test('the current section is shown again once every late script has built its se
  for(const late of ['simplified-ui.js','workspace-panels-v7.js'])assert.ok(admin.indexOf(late)<reapply,late+' runs before the route is re-applied');
 });
 
-test('menu counters: new requests on Clients, unread messages on Messages, trash on Paramètres',()=>{
+test('menu counters: new requests on Clients, unread messages on Messages, trash on Corbeille (Phase 3: its own Plus entry)',()=>{
  assert.match(nav,/\{slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'\}/);
- assert.match(admin,/var BADGE_ROUTE = \{'n-new':'clients', 'n-msg':'messages', 'n-trash':'parametres'\};/);
+ assert.match(admin,/var BADGE_ROUTE = \{'n-new':'clients', 'n-msg':'messages', 'n-trash':'corbeille'\};/);
  // Values reported before the menu exists are kept and painted when it is built.
  assert.match(admin,/window\.DzoftMenuCounts\[BADGE_ROUTE\[id\]\] = n;/);
  assert.match(nav,/translate\(\);\npaintAllCounts\(\);/);

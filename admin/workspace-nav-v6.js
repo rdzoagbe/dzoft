@@ -8,19 +8,28 @@ var english=function(){return document.documentElement.lang==='en';};
    journal and documents live in the project page, not in this menu. Old addresses still work:
    factures and paiements open Comptabilité, catalogue opens under Devis, rapports opens the dashboard,
    journal and documents open Projets. */
-var routes=[
- {slug:'tableau-de-bord',fr:'Tableau de bord',en:'Dashboard',glyph:'⌂'},
- {slug:'clients',fr:'Clients',en:'Clients',glyph:'♧'},
+/* Phase 3 (29 Dec 2026, approved): five primary entries + « Plus ».
+   Aujourd'hui, Dossiers, Devis, Projets, Messages stay visible; Marketing,
+   Fidélité, Comptabilité, Catalogue, Paramètres and Corbeille live under Plus.
+   Every old address keeps working (ALIAS below + the dashboard OLD_ROUTES). */
+var PRIMARY=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PRIMARY)||[
+ {slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today',glyph:'⌂'},
+ {slug:'clients',fr:'Dossiers',en:'Clients',glyph:'♧'},
  {slug:'devis',fr:'Devis',en:'Quotes',glyph:'▤'},
  {slug:'projets',fr:'Projets',en:'Projects',glyph:'▱'},
+ {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'}
+];
+var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[
  {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
  {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
  {slug:'comptabilite',fr:'Comptabilité',en:'Accounts',glyph:'▧'},
- {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
- {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}
+ {slug:'catalogue',fr:'Catalogue',en:'Catalogue',glyph:'▦'},
+ {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'},
+ {slug:'corbeille',fr:'Corbeille',en:'Trash',glyph:'🗑'}
 ];
-var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',
- catalogue:'devis',factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',corbeille:'parametres'};
+var routes=PRIMARY.concat(PLUS);
+var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',dossier:'clients',
+ factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets'};
 var home=function(slug){return '#/'+slug;};
 var url=function(item){return home(item.slug);};
 var nav=document.querySelector('#app .side');
@@ -32,7 +41,7 @@ var entries={};
 /* Counters on the menu: new requests (Clients), unread client messages (Messages), items in the
    trash (Paramètres, where the trash lives). The dashboard reports them with setCount(); it may do so
    before this script runs, so the last values wait in window.DzoftMenuCounts. */
-var COUNT_TEXT={clients:['nouvelle(s) demande(s)','new request(s)'],messages:['message(s) non lu(s)','unread message(s)'],parametres:['élément(s) dans la corbeille','item(s) in the trash']};
+var COUNT_TEXT={clients:['nouvelle(s) demande(s)','new request(s)'],messages:['message(s) non lu(s)','unread message(s)'],parametres:['élément(s) dans la corbeille','item(s) in the trash'],corbeille:['élément(s) dans la corbeille','item(s) in the trash']};
 function countBadge(slug){
  var b=document.createElement('span');b.className='dzoft-v6-count';b.dataset.countFor=slug;b.hidden=true;
  var n=document.createElement('span');n.setAttribute('aria-hidden','true');
@@ -50,17 +59,27 @@ function setCount(slug,count){
  document.querySelectorAll('[data-count-for="'+slug+'"]').forEach(function(b){paintCount(b,count);});
 }
 function paintAllCounts(){var all=window.DzoftMenuCounts||{};Object.keys(all).forEach(function(slug){setCount(slug,all[slug]);});}
-routes.forEach(function(item,index){
- if(item.slug==='parametres'){var hr=document.createElement('div');hr.className='dzoft-v6-divider';hr.setAttribute('aria-hidden','true');nav.appendChild(hr);}
+function buildLink(item,parent){
  var a=document.createElement('a');
  a.href=url(item);a.className='dzoft-v6-link';a.dataset.route=item.slug;
- // Translation markers go on the label only: on the link, the page translator would replace the icon and label.
  var icon=document.createElement('span');icon.className='dzoft-v6-icon';icon.setAttribute('aria-hidden','true');icon.textContent=item.glyph;
  var label=document.createElement('span');label.className='dzoft-v6-label';label.textContent=english()?item.en:item.fr;label.dataset.fr=item.fr;label.dataset.en=item.en;
  a.append(icon,label,countBadge(item.slug));
- nav.appendChild(a);
+ parent.appendChild(a);
  entries[item.slug]=a;
-});
+ return a;
+}
+PRIMARY.forEach(function(item){buildLink(item,nav);});
+var plusBox=document.createElement('details');plusBox.className='dzoft-v6-plus';
+var plusSummary=document.createElement('summary');plusSummary.className='dzoft-v6-link dzoft-v6-plus-summary';
+var plusIcon=document.createElement('span');plusIcon.className='dzoft-v6-icon';plusIcon.setAttribute('aria-hidden','true');plusIcon.textContent='⋯';
+var plusLabel=document.createElement('span');plusLabel.className='dzoft-v6-label';
+plusSummary.append(plusIcon,plusLabel);plusBox.appendChild(plusSummary);
+PLUS.forEach(function(item){buildLink(item,plusBox);});
+nav.appendChild(plusBox);
+/* Phone: the bottom-bar « Plus » button owns opening, so the group stays open
+   and CSS hides its links until the bar is expanded. */
+try{if(window.matchMedia&&window.matchMedia('(max-width:650px)').matches)plusBox.open=true;}catch(e){}
 /* Phone bar (17 Nov 2026): four main entries plus « Plus », which opens every entry. Desktop ignores it. */
 var more=null;
 if(typeof nav.addEventListener==='function'){
@@ -80,6 +99,7 @@ function active(){
  Object.keys(entries).forEach(function(key){
    var a=entries[key];if(key===selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
+ if(PLUS.some(function(item){return item.slug===selected;}))plusBox.open=true;
  var main=document.getElementById('dzoft-v6-page-title');
  var currentLabel=entries[selected]&&entries[selected].querySelector('.dzoft-v6-label');
  if(main)main.textContent=currentLabel?currentLabel.textContent:(english()?'Workspace':'Espace de gestion');
@@ -91,6 +111,7 @@ function active(){
 function translate(){
  if(more){var open=nav.classList.contains('dzoft-v6-open');moreLabel.textContent=open?(english()?'Close':'Fermer'):(english()?'More':'Plus');}
  routes.forEach(function(item){var a=entries[item.slug],label=a&&a.querySelector('.dzoft-v6-label');if(label)label.textContent=english()?item.en:item.fr;});
+ plusLabel.textContent=english()?'More':'Plus';
  active();
 }
 function mobile(){
@@ -117,5 +138,5 @@ window.addEventListener('hashchange',active);
 window.addEventListener('pageshow',active);
 translate();
 paintAllCounts();
-window.DzoftNavigationV6={routes:routes.map(function(r){return r.slug;}),refresh:active,setCount:setCount};
+window.DzoftNavigationV6={routes:routes.map(function(r){return r.slug;}),primary:PRIMARY.map(function(r){return r.slug;}),plus:PLUS.map(function(r){return r.slug;}),refresh:active,setCount:setCount};
 })();

@@ -258,7 +258,7 @@ function render(){
   var at=state.status==='ready'?clock(state.data.generated_at):'',n=state.status==='ready'?attention(state.data.shops).length:0;
   var line=state.status!=='ready'?'':(n?n+tr(n>1?' choses à regarder.':' chose à regarder.',n>1?' things to look at.':' thing to look at.'):tr('Rien à signaler.','Nothing to report.'))
    +(at?tr(' Dernière mise à jour à ',' Last updated at ')+at+'.':'');
-  p.innerHTML='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Tableau de bord','Dashboard'))+'</a> <span aria-hidden="true">›</span> yourloyalty</p>'
+  p.innerHTML='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Aujourd’hui','Today'))+'</a> <span aria-hidden="true">›</span> yourloyalty</p>'
    +'<div class="yl-head"><div><h2 id="yl-title">yourloyalty</h2><p>'+esc(tr('Tous les commerces inscrits, leurs abonnements et le journal.','Every shop signed up, their subscriptions and the journal.'))
    +(line?' '+esc(line):'')+'</p></div><div class="yl-actions">'
    +'<button type="button" class="btn line" data-yl="refresh"'+(busy?' disabled':'')+'>'+esc(tr('Actualiser','Refresh'))+'</button>'
@@ -270,7 +270,7 @@ function render(){
 }
 function renderShop(p){
  var s=one.status==='ready'?one.data:null;
- var h='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Tableau de bord','Dashboard'))+'</a> <span aria-hidden="true">›</span> <a href="#/yourloyalty">yourloyalty</a> <span aria-hidden="true">›</span> '+esc(s?s.name:tr('Commerce','Shop'))+'</p>';
+ var h='<p class="yl-crumb"><a href="#/tableau-de-bord">'+esc(tr('Aujourd’hui','Today'))+'</a> <span aria-hidden="true">›</span> <a href="#/yourloyalty">yourloyalty</a> <span aria-hidden="true">›</span> '+esc(s?s.name:tr('Commerce','Shop'))+'</p>';
  if(!s){
   p.innerHTML=h+'<div class="yl-head"><div><h2 id="yl-title">'+esc(tr('Commerce','Shop'))+'</h2></div></div>'
    +'<p class="yl-empty" role="status">'+esc(one.status==='error'?(one.code==='shop_not_found'?tr('Ce commerce n’existe pas ou n’existe plus.','This shop does not exist, or no longer exists.'):problem(one.code)):tr('Chargement…','Loading…'))+'</p>';
@@ -312,7 +312,7 @@ function load(){
   var m=/not_configured|secret_refused|second_factor_required|forbidden/.exec(String((e&&e.message)||''));
   // 404 = the server function is not deployed yet: the same « not linked yet » as a missing key.
   state={status:'error',data:null,code:m?m[0]:(e&&e.status===404?'not_configured':'unavailable')};
- }).then(function(){busy=false;render();});
+ }).then(function(){busy=false;render();try{global.dispatchEvent(new Event('dzoft:loyalty-attention'));}catch(e){}});
 }
 /* The dashboard announces when its own data is there: the owner is signed in. Read once (again only if that read failed, at most once a minute),
    then on « Actualiser ». This script comes last: the dashboard may already be there, so a session also starts it. */
@@ -381,5 +381,6 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('dzoft:locale-change',function(){if(started)render();});
 try{if(global.RDsb&&global.RDsb.session&&global.RDsb.session())start();}catch(e){}
-global.DzoftYourloyalty={load:load,body:body,shopPage:shopPage,received:received,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
+global.DzoftYourloyalty={load:load,attentionItems:function(){return state.status==='ready'?attention(state.data.shops):[];},
+ shops:function(){return state.status==='ready'?(state.data.shops||[]).map(function(s){return {id:s.id,name:s.name,owner_email:s.owner_email};}):[];},body:body,shopPage:shopPage,received:received,summary:summary,attention:attention,weeks:weeks,matches:matches,euros:euros,standing:standing,problem:problem,day:day,act:act};
 })(window);

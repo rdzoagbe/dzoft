@@ -14,26 +14,30 @@
  /* Same entries, same order and same names as the dashboard (Fidélité added 26 Dec 2026, Phase 1) and the « Dossier client » page (17 Nov 2026).
     The quote editor shows « Devis » as current; the « Outils du projet » page shows « Projets ». */
  var q=encodeURIComponent(quote);
+ /* Phase 3 (29 Dec 2026): same five primary entries + « Plus » as the dashboard. */
  var paths=[
-  {route:'./#/tableau-de-bord',fr:'Tableau de bord',en:'Dashboard',icon:'⌂'},
-  {route:'./#/clients',fr:'Clients',en:'Clients',icon:'♧'},
+  {route:'./#/tableau-de-bord',fr:'Aujourd’hui',en:'Today',icon:'⌂'},
+  {route:'./#/clients',fr:'Dossiers',en:'Clients',icon:'♧'},
   {route:'./#/devis',fr:'Devis',en:'Quotes',icon:'▤',active:quotePage},
   {route:'./#/projets',fr:'Projets',en:'Projects',icon:'▱',active:!quotePage},
-  {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦'},
-  {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡'},
-  {route:'./#/comptabilite',fr:'Comptabilité',en:'Accounts',icon:'▧'},
   {route:'./#/messages',fr:'Messages',en:'Messages',icon:'☏'},
-  {divider:true},
-  {route:'./#/parametres',fr:'Paramètres',en:'Settings',icon:'⚙'}
+  {plus:true},
+  {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦',inPlus:true},
+  {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡',inPlus:true},
+  {route:'./#/comptabilite',fr:'Comptabilité',en:'Accounts',icon:'▧',inPlus:true},
+  {route:'./#/catalogue',fr:'Catalogue',en:'Catalogue',icon:'▦',inPlus:true},
+  {route:'./#/parametres',fr:'Paramètres',en:'Settings',icon:'⚙',inPlus:true},
+  {route:'./#/corbeille',fr:'Corbeille',en:'Trash',icon:'🗑',inPlus:true}
  ];
  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]});};
+ var linkHtml=function(p){
+   return '<a href="'+esc(p.route)+'"'+(p.active?' aria-current="page" class="dzoft-editor-active"':'')+
+    ' data-fr="'+esc(p.fr)+'" data-en="'+esc(p.en)+'"><span aria-hidden="true">'+esc(p.icon)+'</span><span class="dzoft-editor-item-label">'+esc(p.fr)+'</span>'+'</a>';
+ };
  aside.innerHTML='<a class="dzoft-editor-logo" href="./#/tableau-de-bord"><img alt="" src="../assets/dzoft-favicon.svg"><strong>DZOFT</strong></a>'+
-  '<nav aria-label="Navigation principale">'+paths.map(function(p){
-    if(p.divider)return '<div class="dzoft-editor-divider" aria-hidden="true"></div>';
-    var url=p.route;
-    return '<a href="'+esc(url)+'"'+(p.active?' aria-current="page" class="dzoft-editor-active"':'')+
-     ' data-fr="'+esc(p.fr)+'" data-en="'+esc(p.en)+'"><span aria-hidden="true">'+esc(p.icon)+'</span><span class="dzoft-editor-item-label">'+esc(p.fr)+'</span>'+'</a>';
-  }).join('')+'</nav>';
+  '<nav aria-label="Navigation principale">'+paths.filter(function(p){return p.route&&!p.inPlus;}).map(linkHtml).join('')+
+  '<details class="dzoft-editor-plus"><summary data-fr="Plus" data-en="More"><span aria-hidden="true">⋯</span><span class="dzoft-editor-item-label">Plus</span></summary>'+
+  paths.filter(function(p){return p.inPlus;}).map(linkHtml).join('')+'</details></nav>';
  var toggle=document.createElement('button');
  toggle.type='button';toggle.className='dzoft-editor-menu-toggle';toggle.setAttribute('aria-label','Ouvrir la navigation');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','dzoft-editor-sidebar');toggle.textContent='☰';
  /* Phone (15 Dec 2026): the same dark top bar and the same bottom bar as the dashboard, so every admin page opens and
@@ -46,7 +50,7 @@
  var bottom=document.createElement('nav');
  bottom.className='dzoft-editor-bottom';
  bottom.setAttribute('aria-label','Raccourcis');
- bottom.innerHTML=paths.filter(function(p){return /\/(tableau-de-bord|clients|projets|messages)$/.test(p.route||'');}).map(function(p){
+ bottom.innerHTML=paths.filter(function(p){return /\/(tableau-de-bord|clients|devis|projets|messages)$/.test(p.route||'');}).map(function(p){
    return '<a href="'+esc(p.route)+'"'+(p.active?' aria-current="page"':'')+' data-fr="'+esc(p.fr)+'" data-en="'+esc(p.en)+'"><span aria-hidden="true">'+esc(p.icon)+'</span><span class="dzoft-editor-item-label">'+esc(p.fr)+'</span></a>';
  }).join('')+'<button type="button" class="dzoft-editor-more" aria-expanded="false" aria-controls="dzoft-editor-sidebar"><span aria-hidden="true">⋯</span><span class="dzoft-editor-item-label">Plus</span></button>';
  var more=bottom.querySelector('.dzoft-editor-more');
@@ -97,7 +101,7 @@
  sync();
  function translate(){
    var english=document.documentElement.lang==='en';
-   aside.querySelectorAll('a[data-fr][data-en]').forEach(function(a){
+   aside.querySelectorAll('a[data-fr][data-en],summary[data-fr][data-en]').forEach(function(a){
      a.querySelector('.dzoft-editor-item-label').textContent=a.dataset[english?'en':'fr'];
    });
    bottom.querySelectorAll('a[data-fr][data-en]').forEach(function(a){a.querySelector('.dzoft-editor-item-label').textContent=a.dataset[english?'en':'fr'];});
