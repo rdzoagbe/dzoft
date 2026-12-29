@@ -60,6 +60,13 @@ for(const width of WIDTHS)test('Admin pages fit '+width+'px in installed-app mod
    await page.waitForTimeout(450);
    await expectFits(page,width,'admin/'+route);
   }
+  // Stacked catalogue cards keep visible labels (thead hidden on phone).
+  await page.goto('admin/#/catalogue',{waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(450);
+  const labels=await page.evaluate(()=>[...document.querySelectorAll('.dzoft-price-list td[data-label]')]
+   .map(td=>getComputedStyle(td,'::before').content));
+  for(const want of ['Prestation','Prix','Description','Forfait','Mots repérés'])
+   expect(labels.some(c=>c.includes(want)),'catalogue label '+want+' visible at '+width+'px').toBe(true);
   await page.goto('admin/devis.html',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(600);
   await expectFits(page,width,'admin/devis editor');

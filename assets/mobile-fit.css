@@ -29,6 +29,11 @@
   .dzoft-price-list thead{display:none}
   .dzoft-price-list tr{border:1px solid #e2e5f1;border-radius:12px;padding:10px;margin:0 0 10px;background:#fbfcff}
   .dzoft-price-list td{border:0;padding:4px 0}
+  /* Stacked cards keep visible field labels (thead is hidden):
+     each cell carries data-label from priceList(). */
+  .dzoft-price-list td[data-label]::before{content:attr(data-label);
+    display:block;font-size:12px;font-weight:600;letter-spacing:.02em;
+    color:#5b6285;margin:6px 0 2px}
   .dzoft-price-list td input,.dzoft-price-list td select{
     width:100%;min-width:0;max-width:100%;box-sizing:border-box}
   .dzoft-price-list [data-block-description],
