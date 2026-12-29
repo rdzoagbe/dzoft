@@ -18,7 +18,7 @@ definitions.forEach(function(d){
  var section=el('v-'+d[0]);
  if(!section){section=document.createElement('section');section.id='v-'+d[0];section.hidden=true;section.className='v6-workspace-section';
  var nested=d[0]==='invoices'&&el('v-finance');
- section.innerHTML='<div class="v6-page-head">'+(nested?'<h2 class="v6-title"></h2>':'<p>DZOFT · ADMIN</p><h1 class="v6-title"></h1>')+'<span></span></div>'+(d[0]==='catalogue'?'<p class="v6-back"><a href="#/devis" data-fr="← Devis" data-en="← Quotes">← Devis</a></p><div class="dzoft-prices-admin" id="dzoft-prices" data-no-translate></div>':'')+'<div class="v6-page-body" aria-live="polite"></div>';
+ section.innerHTML='<div class="v6-page-head">'+(nested?'<h2 class="v6-title"></h2>':'<p>DZOFT · ADMIN</p><h1 class="v6-title"></h1>')+'<span></span></div>'+(d[0]==='catalogue'?'<nav class="q-tabs" aria-label="Sections Devis"><a class="q-tab" href="#/devis" data-fr="Liste des devis" data-en="Quote list">Liste des devis</a><a class="q-tab" href="#/devis" data-fr="＋ Nouveau devis" data-en="＋ New quote">＋ Nouveau devis</a><a class="q-tab active" href="#/catalogue" aria-current="page" data-fr="Catalogue de prix" data-en="Price catalogue">Catalogue de prix</a></nav>'+'<div class="dzoft-prices-admin" id="dzoft-prices" data-no-translate></div>':'')+'<div class="v6-page-body" aria-live="polite"></div>';
  if(nested){section.classList.add('v6-nested');el('v-finance').appendChild(section);}else root.insertBefore(section,el('v-settings'));}
 });
 /* « Mes tarifs » (price levels, known items, default price) lives on the Catalogue page, shared by every project.
@@ -54,7 +54,7 @@ function catalogue(){
   card(link(q,'quotes'),'▤',l.l,esc(clientName(q.client_id))+' · '+esc(q.numero||'')+(l.u?' · '+esc(l.u):'')+(l.s?' · '+esc(l.s):''),l.p==null?'—':money(l.p))).join('')+'</div>';
 }
 var renderers={invoices:invoices,catalogue:catalogue};
-function render(){definitions.forEach(d=>{var section=el('v-'+d[0]);section.querySelector('.v6-title').textContent=tr(d[1],d[2]);var back=section.querySelector('.v6-back a');if(back)back.textContent=tr(back.dataset.fr,back.dataset.en);section.querySelector('.v6-page-head>span').textContent=tr(d[3],d[4]);section.querySelector('.v6-page-body').innerHTML=renderers[d[0]]();});}
+function render(){definitions.forEach(d=>{var section=el('v-'+d[0]);section.querySelector('.v6-title').textContent=tr(d[1],d[2]);section.querySelectorAll('.q-tab[data-fr]').forEach(function(a){a.textContent=tr(a.dataset.fr,a.dataset.en);});section.querySelector('.v6-page-head>span').textContent=tr(d[3],d[4]);section.querySelector('.v6-page-body').innerHTML=renderers[d[0]]();});}
 function setData(input){
  projects=(input.projects||[]).filter(p=>p&&uuid.test(p.id));clients=input.clients||[];quotes=input.quotes||[];
  trackings=input.trackings||{};trackingReady=!!input.ready;

@@ -145,10 +145,11 @@ test('video: Roland\'s prices (21 Dec 2026), equal on the estimator, the video p
   // the link from the video page opens the quote page on the video type
   assert.ok(read('video.html').includes('href="./devis.html#type=video"')&&read('en/video.html').includes('href="./quote.html#type=video"'));
   assert.ok(read('assets/quote-prefill.js').includes("video: 'Vidéo de présentation'"));
-  // quote editor: the preset is the 30-second base price
-  const m=read('admin/devis.html').match(/\{l:'Vidéo de présentation'[\s\S]*?\]\]\}/);
-  assert.ok(m);
-  assert.strictEqual([...m[0].matchAll(/', (\d+)\]/g)].reduce((a,x)=>a+Number(x[1]),0),450);
+  // quote editor: the preset comes from the single pricing catalogue and is the 30-second base price
+  const C=require('../assets/pricing-catalogue.js');
+  const preset=C.presets().find(x=>x.id==='video.anim');
+  assert.strictEqual(preset.parts.reduce((a,x)=>a+x.p,0),450);
+  assert.match(read('admin/devis.html'),/DzoftPricingCatalogue\.presets\(\)/);
 });
 
 test('video: nothing more once the final file is delivered (21 Dec 2026, Roland)',()=>{

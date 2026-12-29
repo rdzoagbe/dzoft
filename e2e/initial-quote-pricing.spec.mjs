@@ -35,8 +35,8 @@ test('new-quotation preview shows included work separately from optional paid ex
  await expect(page.locator('#qpc-synthetic')).toBeVisible();
  await expect(page.locator('[data-qpc-preview]')).toContainText('Connexion');
  await expect(page.locator('[data-qpc-preview]')).toContainText('Galerie photo');
- const included=page.locator('[data-qpc-select="catalogue-0"]');
- const extra=page.locator('[data-qpc-select="catalogue-1"]');
+ const included=page.locator('[data-qpc-select="catalogue-connexion"]');
+ const extra=page.locator('[data-qpc-select="catalogue-galerie-photo"]');
  await expect(included).toBeChecked();
  await expect(extra).not.toBeChecked();
  await expect(page.locator('[data-qpc-total]')).toContainText('700');
@@ -53,7 +53,7 @@ test('new-quotation preview shows included work separately from optional paid ex
 test('cancel discards staged extras and never calls apply',async({page})=>{
  await setup(page);
  await page.evaluate(()=>window.__qpc.instance.open());
- await page.locator('[data-qpc-select="catalogue-1"]').check();
+ await page.locator('[data-qpc-select="catalogue-galerie-photo"]').check();
  await page.locator('[data-qpc-cancel]').click();
  expect(await page.evaluate(()=>window.__qpc.applied.length)).toBe(0);
  await expect(page.locator('#qpc-synthetic')).toBeHidden();
@@ -103,39 +103,40 @@ test('initial quote editor adds one base preset, included zero-euro scope and a 
  await expect(page.locator('#quote-estimator')).toBeVisible();
  await page.locator('[data-qpc-request]').fill('Une connexion et une galerie photo.');
  await page.locator('[data-qpc-detect]').click();
- await expect(page.locator('[data-qpc-select="catalogue-0"]')).toBeChecked();
- await page.locator('[data-qpc-select="catalogue-1"]').check();
+ await expect(page.locator('[data-qpc-select="catalogue-connexion"]')).toBeChecked();
+ await page.locator('[data-qpc-select="catalogue-galerie-photo"]').check();
  await page.locator('[data-qpc-apply]').click();
  await expect(page.locator('#quote-estimator')).toBeHidden();
  await expect(page.locator('#lines tr.grp')).toHaveCount(3);
  await expect(page.locator('#t-ttc')).toContainText(/1\s?100,00/); // PWA package 1 000 € + 100 € extra
- await expect(page.locator('#lines tr:not(.grp)')).toHaveCount(6);
+ await expect(page.locator('#lines tr:not(.grp)')).toHaveCount(7); // preset parts + included accounts/connexion + paid gallery
  // Input values are not DOM text, so inspect the actual editable line model and computed totals.
  const lines=await page.locator('#lines tr:not(.grp)').evaluateAll(rows=>rows.map(row=>({
   label:row.querySelector('input.label')?.value,
   total:row.querySelector('.tot')?.textContent
  })));
  expect(lines.some(x=>x.label==='Connexion'&&x.total?.includes('0,00'))).toBe(true);
+ expect(lines.some(x=>x.label==='Comptes utilisateurs'&&x.total?.includes('0,00'))).toBe(true);
  expect(lines.some(x=>x.label==='Galerie photo'&&x.total?.includes('100,00'))).toBe(true);
  // Applying the same suggestion twice must not add another paid line.
  await page.locator('#b-estimate').click();
  await page.locator('[data-qpc-request]').fill('Une connexion et une galerie photo.');
  await page.locator('[data-qpc-detect]').click();
- await expect(page.locator('[data-qpc-select="catalogue-1"]')).toBeDisabled();
+ await expect(page.locator('[data-qpc-select="catalogue-galerie-photo"]')).toBeDisabled();
  await expect(page.locator('#t-ttc')).toContainText(/1\s?100,00/); // PWA package 1 000 € + 100 € extra
 });
 
 test('fresh catalogue may reclassify an included service as paid but cannot precheck it',async({page})=>{
  await setup(page);
  await page.evaluate(()=>window.__qpc.instance.open());
- await expect(page.locator('[data-qpc-select="catalogue-0"]')).toBeChecked();
+ await expect(page.locator('[data-qpc-select="catalogue-connexion"]')).toBeChecked();
  await page.locator('[data-qpc-cancel]').click();
  // Simulate owner changing the Catalogue after the first calculator visit.
  await page.evaluate(()=>{window.__qpc.catalogue[0].scope='extra';});
  await page.evaluate(()=>window.__qpc.instance.open());
- await expect(page.locator('[data-qpc-select="catalogue-0"]')).not.toBeChecked();
+ await expect(page.locator('[data-qpc-select="catalogue-connexion"]')).not.toBeChecked();
  await expect(page.locator('[data-qpc-total]')).toContainText('700');
- await page.locator('[data-qpc-select="catalogue-0"]').check();
+ await page.locator('[data-qpc-select="catalogue-connexion"]').check();
  await expect(page.locator('[data-qpc-total]')).toContainText('800');
 });
 
@@ -153,9 +154,9 @@ test('legacy quote with a one-line negotiated package price never gets a duplica
  await page.locator('[data-qpc-request]').fill('Une galerie photo pour les visiteurs');
  await page.locator('[data-qpc-detect]').click();
  // Paid extras are always unchecked until the owner explicitly opts in.
- await expect(page.locator('[data-qpc-select="catalogue-0"]')).not.toBeChecked();
+ await expect(page.locator('[data-qpc-select="catalogue-galerie-photo"]')).not.toBeChecked();
  await expect(page.locator('[data-qpc-total]')).toContainText('650,00');
- await page.locator('[data-qpc-select="catalogue-0"]').check();
+ await page.locator('[data-qpc-select="catalogue-galerie-photo"]').check();
  await expect(page.locator('[data-qpc-total]')).toContainText('750,00');
  await page.locator('[data-qpc-apply]').click();
  await expect(page.locator('#t-ttc')).toContainText('750,00');
@@ -177,7 +178,7 @@ test('Quote calculator: video and marketing are base choices; a flyer from the C
  await kind.selectOption('marketing');
  await page.locator('[data-qpc-request]').fill('Un flyer pour mon ouverture.');
  await page.locator('[data-qpc-detect]').click();
- await page.locator('[data-qpc-select="catalogue-0"]').check();
+ await page.locator('[data-qpc-select="mkt.print.flyer-recto"]').check();
  await page.locator('[data-qpc-apply]').click();
  await expect(page.locator('#quote-estimator')).toBeHidden();
  const labels=await page.locator('#lines tr').evaluateAll(rows=>rows.map(r=>(r.querySelector('input.label')||r.querySelector('input'))?.value));
@@ -187,3 +188,27 @@ test('Quote calculator: video and marketing are base choices; a flyer from the C
  expect(errors).toEqual([]);
 });
 
+
+test('brief calculator: paste, calculate, review modal, lines join the quote, nothing sent',async({page})=>{
+ await page.route('**/admin/sb.js*',route=>route.fulfill({
+  status:200,contentType:'application/javascript',
+  body:"window.RDsb={session:()=>({user:{id:'synthetic'}}),aal:()=> 'aal2',mfaFresh:()=>true,select:()=>Promise.resolve([{price_blocks:[]}]),update:()=>Promise.resolve([]),PORTAL:'https://example.org/espace/'};"
+ }));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('admin/devis.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#b-brief').click();
+ await expect(page.locator('#brief-quote')).toBeVisible();
+ await page.locator('#bq-brief').fill("Bonjour, je veux une vidéo 3D de présentation d'environ 45 secondes, avec une voix off et une version verticale pour Instagram. Pas de paiement en ligne.");
+ await page.locator('[data-bq-calc]').click();
+ await expect(page.locator('#brief-quote')).toContainText('2 030');
+ await expect(page.locator('#brief-quote')).toContainText('Fourchette interne');
+ await page.locator('[data-bq-review-open]').click();
+ await expect(page.locator('[data-bq-review]')).toBeVisible();
+ await page.locator('[data-bq-review-back]').click();
+ await expect(page.locator('#brief-quote')).toBeVisible();
+ await page.locator('[data-bq-review-open]').click();
+ await page.locator('[data-bq-review-confirm]').click();
+ await expect(page.locator('#brief-quote')).toBeHidden();
+ await expect(page.locator('#t-ttc')).toContainText(/2\s?030,00/);
+ expect(errors).toEqual([]);
+});

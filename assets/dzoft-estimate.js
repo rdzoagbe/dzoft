@@ -7,34 +7,16 @@
    - nothing here is saved or sent: the form only adds one line to the visitor's own request. */
 (function(root,factory){
  'use strict';
- var api=factory();
+ var catalogue=null;
+ if(typeof module==='object'&&module.exports){try{catalogue=require('./pricing-catalogue.js');}catch(e){}}
+ if(!catalogue&&root)catalogue=root.DzoftPricingCatalogue;
+ var api=factory(catalogue);
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(root)root.DzoftEstimate=api;
-})(typeof window!=='undefined'?window:null,function(){
+})(typeof window!=='undefined'?window:null,function(C){
  'use strict';
- /* Options: [id, français, English, low €, high €]. Edit prices here only. */
- var O={
-  booking:['booking','Prise de rendez-vous en ligne','Online booking',50,150],
-  lang:['lang','Une deuxième langue','A second language',100,200],
-  content:['content','Aide pour les textes et les photos','Help with texts and photos',50,150],
-  pages:['pages','Six pages ou plus','Six pages or more',100,250],
-  edit:['edit','Modifier vous-même les textes et les photos','Edit texts and photos yourself',100,250],
-  pay:['pay','Commande ou paiement en ligne','Online orders or payments',300,800],
-  accounts:['accounts','Comptes utilisateurs (inscription, connexion)','User accounts (sign-up, sign-in)',400,900],
-  notif:['notif','Notifications','Notifications',100,200],
-  offline:['offline','Fonctionnement sans connexion','Works without a connection',100,250],
-  device:['device','Appareil photo ou position','Camera or location',100,200],
-  admin:['admin','Espace d’administration pour vous','An admin area for you',400,1000],
-  inapp:['inapp','Paiements ou abonnements dans l’application','In-app payments or subscriptions',800,2000],
-  vertical:['vertical','Version verticale (Instagram, TikTok, Stories)','Vertical version (Instagram, TikTok, Stories)',100,100],
-  english:['english','Version anglaise','English version',100,100],
-  voice:['voice','Voix off','Voice-over',150,150],
-  subs:['subs','Sous-titres','Subtitles',50,50],
-  plan:['plan','Plan marketing écrit (objectifs, public, canaux, calendrier)','Written marketing plan (goals, audience, channels, calendar)',300,300],
-  flyer1:['flyer1','Flyer recto (fichier prêt à imprimer)','One-sided flyer (print-ready file)',150,150],
-  flyer2:['flyer2','Flyer recto verso (fichier prêt à imprimer)','Two-sided flyer (print-ready file)',250,250],
-  social:['social','Gestion des réseaux sociaux','Social media management',300,300]
- };
+ /* Prices live in assets/pricing-catalogue.js (single versioned source, 29 Dec 2026):
+    this file only turns them into the public range estimator. */
  /* Video (21 Dec 2026, Roland's prices): one choice per group. « base » = starting price of a style, « add » = what a
     length adds to an animated video, « quote » = priced case by case (filming, 3D, long videos): no figure is shown.
     Editing the client's own footage has one starting price whatever the length. */
@@ -46,14 +28,14 @@
    {id:'howto',fr:'Tutoriel ou mode d’emploi',en:'Tutorial or how-to'},
    {id:'event',fr:'Annoncer ou montrer un événement',en:'Announce or show an event'}]},
   {id:'style',fr:'Quel style de vidéo ?',en:'Which style of video?',items:[
-   {id:'anim',fr:'Animation de textes, de photos et d’écrans',en:'Animated text, photos and screens',base:450},
-   {id:'edit',fr:'Montage de vos propres images',en:'Editing of your own footage',base:300},
+   {id:'anim',fr:'Animation de textes, de photos et d’écrans',en:'Animated text, photos and screens',base:C.byId('video.anim').price},
+   {id:'edit',fr:'Montage de vos propres images',en:'Editing of your own footage',base:C.byId('video.editing').price},
    {id:'real',fr:'Personnes réelles filmées',en:'Real people on camera',quote:true},
    {id:'3d',fr:'Animation 3D',en:'3D animation',quote:true}]},
   {id:'len',fr:'Quelle durée ?',en:'How long?',items:[
    {id:'30',fr:'Jusqu’à 30 secondes',en:'Up to 30 seconds',add:0},
-   {id:'60',fr:'Jusqu’à 60 secondes',en:'Up to 60 seconds',add:300},
-   {id:'90',fr:'Jusqu’à 90 secondes',en:'Up to 90 seconds',add:550},
+   {id:'60',fr:'Jusqu’à 60 secondes',en:'Up to 60 seconds',add:C.byId('video.len60').price},
+   {id:'90',fr:'Jusqu’à 90 secondes',en:'Up to 90 seconds',add:C.byId('video.len90').price},
    {id:'more',fr:'Plus de 90 secondes',en:'More than 90 seconds',quote:true}]}
  ];
  /* Marketing (21 Dec 2026, Roland's prices: plan 300 €, flyer 150 € / 250 €, social media 300 € a month). The two questions
@@ -70,16 +52,9 @@
    {id:'business',fr:'Mon activité actuelle',en:'My current business'},
    {id:'new',fr:'Un nouveau projet',en:'A new project'}]}
  ];
- function opt(key,low,high,month){var o=O[key],r={id:o[0],fr:o[1],en:o[2],low:low==null?o[3]:low,high:high==null?o[4]:high};if(month)r.month=true;return r;}
- /* Keys are the values of the « Type de projet » list (sent in French from both pages). */
- var KINDS={
-  'Page de présentation':{from:300,care:25,en:'One-page website',options:[opt('booking',50,100),opt('lang',50,100),opt('content')]},
-  'Site vitrine':{from:600,care:25,en:'Showcase website',options:[opt('pages'),opt('booking'),opt('lang'),opt('edit'),opt('pay'),opt('content')]},
-  'Application web installable (PWA)':{from:1000,care:50,en:'Installable web app (PWA)',options:[opt('accounts'),opt('notif'),opt('offline'),opt('device'),opt('pay'),opt('admin'),opt('lang',100,250)]},
-  'Application mobile':{from:2000,care:50,en:'Mobile app',options:[opt('accounts'),opt('notif'),opt('offline'),opt('device'),opt('inapp'),opt('admin'),opt('lang',100,250)]},
-  'Vidéo de présentation':{from:450,care:0,en:'Presentation video',groups:VIDEO_GROUPS,options:[opt('vertical'),opt('english'),opt('voice'),opt('subs')]},
-  'Marketing':{from:150,care:0,en:'Marketing',groups:MARKETING_GROUPS,options:[opt('plan'),opt('flyer1'),opt('flyer2'),opt('social',null,null,true)]}
- };
+ var KINDS=C.publicKinds();
+ KINDS['Vidéo de présentation'].groups=VIDEO_GROUPS;
+ KINDS['Marketing'].groups=MARKETING_GROUPS;
  /* Indicative scale for requests added after the quote (CGV article 3). */
  var CHANGES=[
   {fr:'Retouche',en:'Small touch-up',price:10},
@@ -209,6 +184,11 @@
    if(group){picks[group.getAttribute('data-estimate-group')]=t.value;refresh();return;}
    if(!id)return;
    picked[id]=t.checked;
+   /* Flyer recto XOR recto-verso (29 Dec 2026): one flyer, one face choice — never both billed. */
+   if(t.checked&&(id==='flyer1'||id==='flyer2')){
+    var other=id==='flyer1'?'flyer2':'flyer1';picked[other]=false;
+    var box=body.querySelector('[data-estimate-option="'+other+'"]');if(box)box.checked=false;
+   }
    refresh();
   });
   select.addEventListener('change',function(){picked={};picks={};draw();});

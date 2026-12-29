@@ -67,13 +67,16 @@ test('the quote editor adds marketing lines and says what is not included',()=>{
   const ed=read('admin/devis.html');
   for(const [n,l] of [[7,'Plan marketing'],[8,'Flyer recto'],[9,'Flyer recto verso'],[10,'Réseaux sociaux (mois)']])
     assert.match(ed,new RegExp('data-preset="'+n+'">\\+ '+l.replace(/[()]/g,'\\$&')+'<'));
-  const block=ed.slice(ed.indexOf("{l:'Plan marketing'"),ed.indexOf('  ];',ed.indexOf("{l:'Plan marketing'")));
-  const sum=re=>{const m=block.slice(block.indexOf(re));return [...m.slice(0,m.indexOf(']]}')+3).matchAll(/, (\d+)\]/g)].reduce((a,x)=>a+Number(x[1]),0);};
-  assert.equal(sum("{l:'Plan marketing'"),300);
-  assert.equal(sum("{l:'Flyer recto',"),150);
-  assert.equal(sum("{l:'Flyer recto verso'"),250);
-  assert.match(block,/\{l:'Gestion des réseaux sociaux', s:'[^']*Budget publicitaire non compris\.', u:'mois', p:300, excl:'ads'\}/);
-  assert.match(ed,/'L’impression des flyers et les frais d’envoi',\n    'Le budget publicitaire \(payé directement aux plateformes\)'/);
+  const C=require('../assets/pricing-catalogue.js');
+  const presets=C.presets();
+  const sum=id=>presets.find(x=>x.id===id).parts.reduce((a,x)=>a+x.p,0);
+  assert.equal(sum('mkt.strategie.plan'),300);
+  assert.equal(sum('mkt.print.flyer-recto'),150);
+  assert.equal(sum('mkt.print.flyer-recto-verso'),250);
+  const social=presets.find(x=>x.id==='mkt.social.gestion');
+  assert.equal(social.p,300);assert.equal(social.u,'mois');assert.equal(social.excl,'ads');
+  assert.ok(ed.includes('L’impression des flyers et les frais d’envoi'));
+  assert.ok(ed.includes('Le budget publicitaire (payé directement aux plateformes)'));
   assert.match(ed,/if \(p\.excl\) addExcl\(MARKETING_EXCL\[p\.excl\]\);/);
 });
 

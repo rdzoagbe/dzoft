@@ -77,9 +77,11 @@ test('only what is ticked goes into the quote: parts of the video and Catalogue 
  assert.throws(()=>make(['video'],all,{options:['voice']}),/Catalogue/);
  assert.deepEqual(names(make(['video','plan'],all,{parts:[],options:[]})),['Plan marketing'],'nothing ticked in the video: no empty title');
 });
-test('the parts of the video are those of the quote editor',()=>{
- const ed=read('admin/devis.html');
- for(const x of P.parts)assert.ok(ed.includes("['"+x.l+"', '"+x.s+"', "+x.p+"]"),x.l);
+test('the parts of the video are those of the quote editor (single pricing catalogue)',()=>{
+ const C=require('../assets/pricing-catalogue.js');
+ const preset=C.presets().find(x=>x.id==='video.anim');
+ assert.deepEqual(plain(P.parts.map(x=>[x.l,x.s,x.p])),plain(preset.parts.map(x=>[x.l,x.s,x.p])));
+ assert.match(read('admin/devis.html'),/DzoftPricingCatalogue\.presets\(\)/);
  // Another price in the Catalogue: one line at that price, never parts that do not add up.
  assert.deepEqual(make(['video'],[{label:'Vidéo de présentation',price:500}]).data.lines.map(l=>[l.l,l.p]),[['Vidéo de présentation',500]]);
 });

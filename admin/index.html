@@ -258,6 +258,23 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 .backup-full-title{font-size:15px;margin:0 0 8px}
 .backup-drive-state{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
 #backup-drive-client{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.q-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;border-bottom:1px solid #e5eaf2;padding-bottom:10px}
+.q-tab{background:none;border:1px solid transparent;color:#60728c;font-weight:700;padding:9px 14px;border-radius:10px;text-decoration:none;cursor:pointer;font:inherit}
+.q-tab:hover{color:#14233f}.q-tab.active{background:#faf6ea;border-color:#e3d9bd;color:#8a6a1d}
+/* Devis workspace (29 Dec 2026): stats, status filters, next action per quote */
+.qw-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0 0 14px}
+.qw-stat{background:#fff;border:1px solid #e5eaf2;border-radius:12px;padding:12px 14px}
+.qw-stat b{display:block;font-size:20px}.qw-stat span{font-size:13px;color:#60728c}
+.qw-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.qw-filter{border:1px solid #dbe4ee;background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.qw-filter[aria-pressed="true"]{background:#0B1020;color:#fff;border-color:#0B1020}
+.qw-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:#eef2f7;color:#3b4d63}
+.qw-badge.envoyé{background:#e6edff;color:#2440b8}.qw-badge.vu{background:#fff3d6;color:#8a5a00}
+.qw-badge.accepté{background:#e2f4e8;color:#14633d}.qw-badge.refusé,.qw-badge.expiré{background:#fde8e4;color:#9c2b1b}
+.qw-next{font-size:13px;color:#3b4d63}.qw-next b{color:#14233f}
+.qw-template-list{display:grid;gap:8px;margin:10px 0}
+.qw-template{text-align:left;border:1px solid #dbe4ee;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.qw-template:hover{border-color:#4361EE}.qw-template b{display:block}.qw-template span{font-size:13px;color:#60728c}
 </style>
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
@@ -397,6 +414,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         <div class="sd-quick" id="sd-quick" role="group" aria-label="Actions rapides" data-no-translate>
           <button type="button" class="sd-quick-btn" data-quick="pay"><span aria-hidden="true">€</span><b>Enregistrer un paiement</b></button>
           <button type="button" class="sd-quick-btn" data-quick="publish"><span aria-hidden="true">↗</span><b>Publier une avancée</b></button>
+          <button type="button" class="sd-quick-btn" id="sd-quick-brief"><span aria-hidden="true">✎</span><b>Nouveau devis depuis un brief</b></button>
         </div>
         <dialog class="sd-pick sd-new" id="sd-new" aria-labelledby="sd-new-title" data-no-translate>
           <form method="dialog">
@@ -451,6 +469,32 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     </section>
 
     <section id="v-quotes" hidden>
+      <nav class="q-tabs" aria-label="Sections Devis">
+        <a class="q-tab active" href="#/devis" aria-current="page">Liste des devis</a>
+        <button class="q-tab" type="button" id="q-tab-new">＋ Nouveau devis</button>
+        <a class="q-tab" href="#/catalogue">Catalogue de prix</a>
+      </nav>
+      <dialog class="sd-pick sd-new" id="q-new-choice" aria-labelledby="q-new-choice-title">
+        <form method="dialog">
+          <h2 id="q-new-choice-title">Nouveau devis</h2>
+          <div class="sd-new-choices">
+            <button type="submit" value="brief" class="sd-new-choice" id="q-new-brief-choice"><b>Depuis un brief</b><span>Collez la demande du client : exigences détectées, étapes chiffrées depuis le Catalogue, relecture avant création.</span></button>
+            <button type="submit" value="template" class="sd-new-choice" id="q-new-template-choice"><b>Depuis un modèle</b><span>Site, app, lancement marketing, vidéo 3D… des lignes pré-remplies aux prix du Catalogue, à ajuster.</span></button>
+            <button type="submit" value="manual" class="sd-new-choice" id="q-new-manual-choice"><b>Manuel</b><span>Page blanche : ajoutez vos lignes une à une, depuis le Catalogue ou en texte libre.</span></button>
+          </div>
+          <div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>Annuler</button></div>
+        </form>
+      </dialog>
+      <dialog class="sd-pick sd-new" id="q-template-choice" aria-labelledby="q-template-title">
+        <form method="dialog">
+          <h2 id="q-template-title">Depuis un modèle</h2>
+          <p style="font-size:13.5px;color:#60728c">Prix du Catalogue unique, lignes modifiables ensuite dans l’éditeur. Rien n’est envoyé.</p>
+          <label for="q-template-client" style="display:block;font-weight:700;font-size:13px;margin-top:10px">Client (facultatif)</label>
+          <select id="q-template-client" style="width:100%;padding:9px;border:1px solid #dbe4ee;border-radius:9px;font:inherit"></select>
+          <div class="qw-template-list" id="q-template-list"></div>
+          <div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>Annuler</button></div>
+        </form>
+      </dialog>
       <div class="bar">
         <h2>Devis</h2>
         <input type="search" id="q-search" placeholder="Rechercher…" hidden aria-hidden="true" tabindex="-1">
@@ -937,7 +981,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var reads=[
       sb.select('leads', 'select=*&order=created_at.desc'),
       sb.select('clients', 'select=*&order=created_at.desc'),
-      sb.select('quotes', 'select=id,created_at,updated_at,numero,status,client_id,lead_id,total,shared,accepted_at,accepted_total,sent_at,steps,care,invoices,deleted_at,data->f->>valid&order=created_at.desc')
+      sb.select('quotes', 'select=id,created_at,updated_at,numero,status,client_id,lead_id,total,shared,accepted_at,accepted_total,sent_at,viewed_at,steps,care,invoices,deleted_at,valid:data->f->>valid,qw:data->qw&order=created_at.desc')
         .catch(function(err){
           // Some PostgREST versions reject an unaliased JSON path selection.
           // Retry a standard select, preserving the quote's validity field.
@@ -1891,10 +1935,52 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var latest = data.quotes.filter(function(x){ return x.client_id === q.client_id; })[0];
     return data.unread.filter(function(m){ return m.quote_id === q.id || (!m.quote_id && latest && latest.id === q.id); }).length;
   }
-  function createQuote(c, lead, data0){
-    return sb.insert('quotes', { numero: data0.f.num, client_id: c ? c.id : null, lead_id: lead ? lead.id : null, data: data0, total: 0 })
-      .then(function(q){ openQuote(q.id); }, fail);
+  function createQuote(c, lead, data0, brief){
+    return sb.insert('quotes', { numero: data0.f.num, client_id: c ? c.id : null, lead_id: lead ? lead.id : null, data: data0, total: data0.total||0 })
+      .then(function(q){ if(brief)location.href='devis.html?q='+encodeURIComponent(q.id)+'&brief=1'; else openQuote(q.id); }, fail);
   }
+  /* « Nouveau devis » asks first (29 Dec 2026): brief calculator or manual editor. Cancel creates nothing. */
+  function openNewQuoteChoice(){
+    var d=$('q-new-choice');
+    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+  }
+  $('q-new-choice').addEventListener('close',function(){
+    var v=$('q-new-choice').returnValue;$('q-new-choice').returnValue='';
+    if(v==='brief')createQuote(null,null,blankQuote(null),true);
+    else if(v==='template')openTemplateChoice();
+    else if(v==='manual')createQuote(null,null,blankQuote(null));
+  });
+  /* « Depuis un modèle » (29 Dec 2026): catalogue-priced lines into the same editor.
+     Cancel creates nothing; nothing is sent. */
+  function openTemplateChoice(){
+    var en=document.documentElement.lang==='en';
+    var sel=$('q-template-client');
+    sel.innerHTML='<option value="">'+(en?'No client yet':'Pas encore de client')+'</option>'+
+      data.clients.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.nom||'')+(c.entreprise?' · '+esc(c.entreprise):'')+'</option>';}).join('');
+    var tpls=window.DzoftQuoteWorkspace&&window.DzoftPricingCatalogue
+      ?window.DzoftQuoteWorkspace.templates(window.DzoftPricingCatalogue):[];
+    $('q-template-list').innerHTML=tpls.map(function(t){
+      return '<button type="submit" class="qw-template" value="'+esc(t.key)+'"><b>'+esc(en?t.en:t.fr)+'</b><span>'+
+        eur(t.once)+(t.monthly?' + '+eur(t.monthly)+(en?' / month (separate)':' / mois (séparé)'):'')+'</span></button>';
+    }).join('');
+    var d=$('q-template-choice');
+    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+  }
+  $('q-template-choice').addEventListener('close',function(){
+    var key=$('q-template-choice').returnValue;$('q-template-choice').returnValue='';
+    if(!key||key==='cancel')return;
+    var tpl=window.DzoftQuoteWorkspace.templateLines(window.DzoftPricingCatalogue,key);
+    if(!tpl)return;
+    var c=client($('q-template-client').value)||null;
+    var data0=blankQuote(c);
+    data0.lines=tpl.lines;
+    data0.f.excl=tpl.exclusions.join('\n');
+    data0.qw={version:1,source:'modele',template:key};data0.total=tpl.once;
+    createQuote(c,null,data0);
+  });
+  $('q-tab-new').onclick=openNewQuoteChoice;
+  var quickBrief=$('sd-quick-brief');
+  if(quickBrief)quickBrief.onclick=function(){ createQuote(null,null,blankQuote(null),true); };
   /* ---------------- marketing (21 Dec 2026, Roland: one place for videos, flyers, marketing plans and social media) ----------------
      Read only: requests whose project type is Marketing or a video, and quotes that hold a marketing or video line from the
      quote editor's buttons. Every action opens the usual place (quote editor, project page, Clients); nothing is saved here. */
@@ -2022,24 +2108,47 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       return createQuote(c, l, q);
     }, fail);
   }
-  $('b-qnew').onclick = function(){ createQuote(null, null, blankQuote(null)); };
+  $('b-qnew').onclick = openNewQuoteChoice;
   $('q-search').oninput = renderQuotes;
   var STS = ['brouillon', 'envoyé', 'accepté', 'refusé'];
+  var qStatusFilter = 'tous';
+  /* Devis workspace (29 Dec 2026, approved mockup): every quote with its derived status
+     (brouillon / envoyé / vu / accepté / refusé / expiré), amount and next action, plus
+     stats and status filters. Existing quotes need no migration: status is derived. */
   function renderQuotes(){
-    var term=$('q-search').value.toLowerCase(),box=$('quotes');
+    var term=$('q-search').value.toLowerCase(),box=$('quotes'),en=document.documentElement.lang==='en';
     if(loadErrors.quotes){box.innerHTML='<div class="v4-empty v4-load-error" role="alert"><h3>Chargement des devis impossible</h3><p>La liste des devis est temporairement indisponible.</p><button class="btn sm main" type="button" data-retry-owner="quotes">Réessayer</button></div>';return;}
     badge('n-msg',data.unread.length);
-    var rows=data.quotes.filter(function(q){var c=client(q.client_id)||{};return !term||(q.numero+' '+c.nom+' '+c.entreprise).toLowerCase().includes(term);});
-    if(!rows.length){box.innerHTML='<div class="v4-empty"><h3>Aucun devis trouvé</h3><p>Créez un devis depuis une demande ou un dossier client.</p></div>';return;}
-    box.innerHTML='<div class="v4-card-list v4-quotes">'+rows.map(function(q){
-      var c=client(q.client_id)||{},nu=unreadFor(q);
+    var W=window.DzoftQuoteWorkspace;
+    var all=data.quotes.map(function(q){return {q:q,client:client(q.client_id)||{}};});
+    var st=W?W.stats(data.quotes):null;
+    var head='';
+    if(st)head+='<div class="qw-stats">'+
+      '<div class="qw-stat"><b>'+eur(st.waitingAmount)+'</b><span>'+(en?'Awaiting a reply (sent + seen)':'En attente de réponse (envoyés + vus)')+' · '+st.waiting+'</span></div>'+
+      '<div class="qw-stat"><b>'+st.toChase+'</b><span>'+(en?'to chase':'à relancer')+(st.seenNoReply?' · '+st.seenNoReply+(en?' seen, no reply':' vu sans réponse'):'')+(st.expired?' · '+st.expired+(en?' expired to reissue':' expiré à réémettre'):'')+'</span></div>'+
+      '<div class="qw-stat"><b>'+eur(st.acceptedThisMonth)+'</b><span>'+(en?'Accepted this month':'Accepté ce mois')+' · '+st.acceptedThisMonthCount+'</span></div>'+
+      '<div class="qw-stat"><b>'+st.drafts+'</b><span>'+(en?'draft(s) to finish':'brouillon(s) à finaliser')+'</span></div></div>';
+    if(W)head+='<div class="qw-filters" role="group" aria-label="'+(en?'Filter by status':'Filtrer par statut')+'">'+
+      ['tous'].concat(W.STATUSES).map(function(x){
+        return '<button type="button" class="qw-filter" data-qfilter="'+esc(x)+'" aria-pressed="'+(qStatusFilter===x)+'">'+
+          esc(x==='tous'?(en?'All':'Tous'):W.statusLabel(x,en))+'</button>';}).join('')+'</div>';
+    var rows=W?W.filterRows(all,{term:term,status:qStatusFilter})
+      :all.filter(function(r){return !term||(r.q.numero+' '+r.client.nom+' '+r.client.entreprise).toLowerCase().includes(term);});
+    if(!rows.length){box.innerHTML=head+'<div class="v4-empty"><h3>'+(en?'No quote matches':'Aucun devis ne correspond')+'</h3><p>'+(en?'Try another status or search.':'Essayez un autre statut ou une autre recherche.')+'</p></div>';return;}
+    box.innerHTML=head+'<div class="v4-card-list v4-quotes">'+rows.map(function(r){
+      var q=r.q,c=r.client,nu=unreadFor(q);
+      var status=W?W.deriveStatus(q):q.status;
+      var next=W?W.nextAction(q):null;
+      var version=W?W.versionOf(q):1;
       return '<article class="v4-list-card v4-quote-card" data-id="'+esc(q.id)+'">'+
         '<span class="v4-card-symbol" aria-hidden="true">▤</span><div class="v4-card-core">'+
-        '<p class="v4-card-kicker">'+esc(q.numero||'—')+' · '+day(q.created_at)+'</p>'+
+        '<p class="v4-card-kicker">'+esc(q.numero||'—')+(version>1?' · v'+version:'')+' · '+day(q.created_at)+'</p>'+
         '<h3>'+esc(c.nom||'Client')+'</h3>'+
         '<p class="v4-card-sub">'+esc(c.entreprise||'')+(nu?' · '+nu+' message'+(nu>1?'s':'')+' non lu'+(nu>1?'s':''):'')+'</p>'+
-        '<div class="v4-quote-status"><label>Statut <select data-a="st" aria-label="Statut du devis">'+STS.map(function(x){return '<option'+(x===q.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
-        (q.accepted_at?'<span class="v4-status-ok">Accepté en ligne</span>':q.shared?'<span class="v4-status-neutral">Partagé</span>':'')+'</div></div>'+
+        '<div class="v4-quote-status"><span class="qw-badge '+esc(status)+'">'+esc(W?W.statusLabel(status,en):status)+'</span>'+
+        (q.accepted_at?'<span class="v4-status-ok">Accepté en ligne</span>':q.shared?'<span class="v4-status-neutral">Partagé</span>':'')+
+        (!q.accepted_at?'<label>Statut <select data-a="st" aria-label="Statut du devis">'+STS.map(function(x){return '<option'+(x===q.status?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>':'')+'</div>'+
+        (next?'<p class="qw-next"><b>'+(en?'Next action: ':'Prochaine action : ')+'</b>'+esc(en?next.en:next.fr)+'</p>':'')+'</div>'+
         '<div class="v4-card-side v4-quote-side"><b>'+eur(q.accepted_total||q.total)+'</b>'+
         '<div class="v4-card-actions"><button type="button" class="btn sm main" data-a="open">Devis</button>'+
         (q.accepted_at?'<a href="suivi.html?q='+encodeURIComponent(q.id)+'" class="btn sm line">Projet →</a>':'<button type="button" class="btn sm line" data-a="follow">Suivi</button>')+
@@ -2048,6 +2157,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }
   $('quotes').onclick = function(e){
     if(e.target.closest('[data-retry-owner]')){loadAll();return;}
+    var f=e.target.closest('button[data-qfilter]');
+    if(f){qStatusFilter=f.dataset.qfilter;renderQuotes();return;}
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var id = b.closest('[data-id]').dataset.id;
     if (b.dataset.a === 'open') return openQuote(id);
@@ -2363,10 +2474,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first&wd=20261223"></script>
 <script src="project-form-link.js?v=202612231"></script>
-<script src="marketing-prepare.js?v=20261223-save"></script>
+<script src="../assets/pricing-catalogue.js?v=20261229"></script>
+<script src="../assets/brief-analyser.js?v=20261229"></script>
+<script src="../assets/quote-workspace.js?v=20261229"></script>
+<script src="marketing-prepare.js?v=20261229"></script>
 <script src="yourloyalty-panel.js?v=20261226phase1"></script>
 <script src="unified-app-shell.js?v=20261226phase1"></script>
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261223-mk"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
 <script src="workspace-nav-v6.js?v=20261226phase1"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>

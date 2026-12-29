@@ -10,7 +10,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 
 test('the rule gives 100 % under 500 € and 50 % from 500 €',()=>{
   const html=read('admin/devis.html');
-  const a=html.indexOf('window.DzoftPaymentRule = function'),b=html.indexOf('var PRESETS = [');
+  const a=html.indexOf('window.DzoftPaymentRule = function'),b=html.indexOf('var PRESETS =');
   const ctx={window:{}};vm.createContext(ctx);vm.runInContext(html.slice(a,b),ctx);
   const rule=ctx.window.DzoftPaymentRule;
   assert.strictEqual(rule(300).pct,100);assert.strictEqual(rule(499.99).pct,100);
@@ -22,7 +22,7 @@ test('the rule gives 100 % under 500 € and 50 % from 500 €',()=>{
 
 test('only new, unsigned quotes follow the rule; typing a value by hand switches it off',()=>{
   const html=read('admin/devis.html');
-  assert.match(html,/if \(\$\('depauto'\)\.checked\) \{ var rule = window\.DzoftPaymentRule\(once \+ vat\)/);
+  assert.match(html,/if \(\$\('depauto'\)\.checked\) \{\s+var rule = window\.DzoftPaymentRule\(once \+ vat\)/);
   assert.match(html,/\['deppct','payterms'\]\.forEach\(function\(id\)\{ \$\(id\)\.addEventListener\('input', function\(\)\{ \$\('depauto'\)\.checked = false; \}\); \}\);/);
   assert.match(html,/if \(quoteAccepted && d\.f\) d\.f\.depauto = false;/);
   assert.match(html,/\$\('depauto'\)\.checked = false;\n    Object\.keys\(saved\.f/,'a saved quote without the flag never gets the rule');

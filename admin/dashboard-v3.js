@@ -166,6 +166,7 @@ var pickAction=null;
 function quickProjects(){return ((lastInput&&lastInput.projects)||[]).filter(function(p){return p&&/^[0-9a-f-]{36}$/i.test(p.id);});}
 function translateQuick(){
  Array.prototype.forEach.call(section.querySelectorAll("[data-quick]"),function(b){var q=QUICK[b.dataset.quick];if(q)b.querySelector("b").textContent=tr(q.fr,q.en);});
+ var qb=document.getElementById("sd-quick-brief");if(qb)qb.querySelector("b").textContent=tr("Nouveau devis depuis un brief","New quote from a brief");
  var g=$("sd-quick");if(g)g.setAttribute("aria-label",tr("Actions rapides","Quick actions"));
  $("sd-pick-title").textContent=tr("Pour quel projet ?","Which project?");$("sd-pick-label").textContent=tr("Projet","Project");
  $("sd-pick-cancel").textContent=tr("Annuler","Cancel");$("sd-pick-go").textContent=tr("Ouvrir","Open");

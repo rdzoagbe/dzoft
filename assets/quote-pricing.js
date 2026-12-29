@@ -2,10 +2,13 @@
    This is independent of signed-project supplementary proposals. */
 (function(root,factory){
  'use strict';
- var api=factory();
+ var catalogue=null;
+ if(typeof module==='object'&&module.exports){try{catalogue=require('./pricing-catalogue.js');}catch(e){}}
+ if(!catalogue&&root)catalogue=root.DzoftPricingCatalogue;
+ var api=factory(catalogue);
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(root)root.DzoftQuotePricing=api;
-})(typeof window!=='undefined'?window:null,function(){
+})(typeof window!=='undefined'?window:null,function(C){
  'use strict';
  var SCOPES=['extra','pwa','mobile','both'];
  function normalize(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
@@ -22,19 +25,44 @@
   var words=Array.isArray(block.words)?block.words:[];
   return words.slice(0,12).some(function(raw){
    var word=normalize(String(raw).slice(0,100));
-   return word.length>=3&&text.indexOf(' '+word+' ')>=0;
+   if(word.length<3)return false;
+   var at=text.indexOf(' '+word+' ');
+   if(at<0)return false;
+   /* Negation guard (29 Dec 2026): « pas de paiement en ligne » must not sell payments. */
+   var before=text.slice(Math.max(0,at-60),at);
+   return !/\b(pas de|pas d|sans|aucun|aucune|jamais|no|not|without|never)\b[^,;]*$/.test(before);
   });
  }
+ /* The catalogue list the calculator works from: versioned seed (stable ids) with the owner's
+    database overrides applied by id; owner-only custom items are kept after the seed. */
+ function catalogueBlocks(blocks){
+  if(!C)return Array.isArray(blocks)?blocks:[];
+  var merged=C.mergeOverrides(blocks),seed=C.seedBlocks();
+  seed.forEach(function(row){
+   var o=merged.overrides[row.id];
+   if(o){if(o.price!=null)row.price=o.price;row.label=o.label||row.label;row.unit=o.unit||row.unit;
+    if(o.description)row.description=o.description;if(o.words&&o.words.length)row.words=o.words;row.scope=o.scope||row.scope;}
+  });
+  return seed.concat(merged.custom);
+ }
  function analyze(request,kind,blocks){
-  var included=[],extras=[];
+  var included=[],extras=[],seen={};
   (Array.isArray(blocks)?blocks:[]).slice(0,200).forEach(function(block,index){
    if(!block||!String(block.label||'').trim()||!matchRequest(request,block))return;
    var price=validPrice(block.price);
    if(price===null)return;
-   var item={id:'catalogue-'+index,label:String(block.label).trim(),description:String(block.description||'').slice(0,400),
+   var stableId=block.id||(C&&C.byLabel(block.label)&&C.byLabel(block.label).id)||('catalogue-'+normalize(block.label).replace(/ /g,'-'));
+   if(seen[stableId])return; /* dedupe: preset, pack or keyword — one line per prestation */
+   seen[stableId]=true;
+   var item={id:stableId,label:String(block.label).trim(),description:String(block.description||'').slice(0,400),
     price:price,scope:SCOPES.includes(block.scope)?block.scope:'extra',unit:block.unit==='mois'?'mois':'forfait'};
    (isIncluded(item,kind)?included:extras).push(item);
   });
+  /* Flyer recto XOR recto-verso: keep the two-sided one when both match. */
+  if(seen['mkt.print.flyer-recto']&&seen['mkt.print.flyer-recto-verso']){
+   extras=extras.filter(function(x){return x.id!=='mkt.print.flyer-recto';});
+   included=included.filter(function(x){return x.id!=='mkt.print.flyer-recto';});
+  }
   return {included:included,extras:extras,unknown:!included.length&&!extras.length};
  }
  function attach(root,options){
@@ -151,7 +179,7 @@
    if(b.hasAttribute('data-qpc-detect')){if(!loaded){error('Catalogue indisponible. Réessayez plus tard.');return;}error('');render();return;}
    if(b.hasAttribute('data-qpc-add')){
     var id=$('[data-qpc-manual]').value;if(id===''||!catalog[+id])return;
-    var c=catalog[+id],item={id:'catalogue-'+id,label:String(c.label).trim(),description:String(c.description||''),price:validPrice(c.price),scope:c.scope||'extra',unit:c.unit==='mois'?'mois':'forfait'};
+    var c=catalog[+id],item={id:c.id||'catalogue-'+id,label:String(c.label).trim(),description:String(c.description||''),price:validPrice(c.price),scope:c.scope||'extra',unit:c.unit==='mois'?'mois':'forfait'};
     manual.set(item.id,item);render();$('[data-qpc-manual]').value='';return;
    }
    if(b.hasAttribute('data-qpc-apply')){
@@ -172,5 +200,5 @@
   root.addEventListener('change',function(ev){if(ev.target.matches('[data-qpc-select]')){selected[ev.target.dataset.qpcSelect]=ev.target.checked;updateTotal();}});
   return {open:open,close:close,refreshCatalog:refreshCatalog};
  }
- return {normalize:normalize,validPrice:validPrice,isIncluded:isIncluded,matchRequest:matchRequest,analyze:analyze,attach:attach};
+ return {normalize:normalize,validPrice:validPrice,isIncluded:isIncluded,matchRequest:matchRequest,analyze:analyze,attach:attach,catalogueBlocks:catalogueBlocks};
 });

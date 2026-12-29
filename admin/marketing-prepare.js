@@ -15,12 +15,15 @@ var plain=function(s){return String(s==null?'':s).toLowerCase().normalize('NFD')
 var money=function(n){return (Math.round(n*100)/100).toLocaleString(isEn()?'en-GB':'fr-FR',{style:'currency',currency:'EUR'});};
 var round=function(n){return Math.round(n*100)/100;};
 /* What can be asked for; « label » is the name of the Catalogue item that gives the price. */
+/* Stable catalogue ids (29 Dec 2026): renaming a Catalogue label no longer breaks this flow;
+   the versioned catalogue (assets/pricing-catalogue.js) is the price fallback. */
+var C=global.DzoftPricingCatalogue||null;
 var SERVICES=[
- {id:'video',label:'Vidéo de présentation',en:'Presentation video'},
- {id:'flyer1',label:'Flyer recto',en:'One-sided flyer',group:'flyer'},
- {id:'flyer2',label:'Flyer recto verso',en:'Two-sided flyer',group:'flyer'},
- {id:'plan',label:'Plan marketing',en:'Marketing plan'},
- {id:'social',label:'Gestion des réseaux sociaux',en:'Social media management',month:true}
+ {id:'video',catalogueId:'video.anim',label:'Vidéo de présentation',en:'Presentation video'},
+ {id:'flyer1',catalogueId:'mkt.print.flyer-recto',label:'Flyer recto',en:'One-sided flyer',group:'flyer'},
+ {id:'flyer2',catalogueId:'mkt.print.flyer-recto-verso',label:'Flyer recto verso',en:'Two-sided flyer',group:'flyer'},
+ {id:'plan',catalogueId:'mkt.strategie.plan',label:'Plan marketing',en:'Marketing plan'},
+ {id:'social',catalogueId:'mkt.social.gestion',label:'Gestion des réseaux sociaux',en:'Social media management',month:true}
 ];
 /* Inside a video (23 Dec 2026, Roland: « I need to be able to choose the options »): the parts of the base price and the
    options of the Catalogue, each with its own box. Only what is ticked goes into the quote. The parts are those of the quote
@@ -31,18 +34,19 @@ var PARTS=[
  {id:'music',l:'Musique libre de droits et deux séries de corrections',s:'Corrections demandées avant le fichier final',p:50,en:'Royalty-free music and two rounds of corrections'}
 ];
 var OPTIONS=[
- {id:'vertical',label:'Version verticale (Instagram, TikTok, Stories)',en:'Vertical version (Instagram, TikTok, Stories)'},
- {id:'english',label:'Version anglaise',en:'English version'},
- {id:'voice',label:'Voix off',en:'Voice-over'},
- {id:'subs',label:'Sous-titres',en:'Subtitles'},
- {id:'s60',label:'Durée jusqu’à 60 secondes (vidéo animée)',en:'Up to 60 seconds instead of 30',group:'len'},
- {id:'s90',label:'Durée jusqu’à 90 secondes (vidéo animée)',en:'Up to 90 seconds instead of 30',group:'len'}
+ {id:'vertical',catalogueId:'video.vertical',label:'Version verticale (Instagram, TikTok, Stories)',en:'Vertical version (Instagram, TikTok, Stories)'},
+ {id:'english',catalogueId:'video.english',label:'Version anglaise',en:'English version'},
+ {id:'voice',catalogueId:'video.voice',label:'Voix off',en:'Voice-over'},
+ {id:'subs',catalogueId:'video.subs',label:'Sous-titres',en:'Subtitles'},
+ {id:'s60',catalogueId:'video.len60',label:'Durée jusqu’à 60 secondes (vidéo animée)',en:'Up to 60 seconds instead of 30',group:'len'},
+ {id:'s90',catalogueId:'video.len90',label:'Durée jusqu’à 90 secondes (vidéo animée)',en:'Up to 90 seconds instead of 30',group:'len'}
 ];
 /* Same sentences as the quote editor (admin/devis.html): tests/marketing-prepare.test.cjs keeps them equal. */
 var FIX='Gratuites pendant 1 mois après la livraison',VIDEO_FIX='Deux séries de corrections avant le fichier final ; aucune après sa remise';
 var EXCL={video:'Toute modification après la remise du fichier final (nouveau devis)',print:'L’impression des flyers et les frais d’envoi',ads:'Le budget publicitaire (payé directement aux plateformes)'};
 function payment(total){return total>0&&total<500?{pct:'100',pay:'Virement bancaire ; paiement intégral avant le démarrage'}:{pct:'50',pay:'Virement bancaire ; 50 % avant le démarrage, solde à la livraison'};}
-var MONTHLY_PAY='Virement bancaire ; facturé chaque mois, sans engagement';
+var MONTHLY_PAY='Virement bancaire ; mensuel uniquement, premier mois à la commande. Gestion des réseaux sociaux : facturée chaque mois, engagement minimum 3 mois, ensuite résiliable chaque mois';
+var SOCIAL_DESC='Pack défini : 8 posts + 4 stories + 1 reel par mois + rapport mensuel. Engagement minimum 3 mois, ensuite résiliable chaque mois. Budget publicitaire non compris.';
 
 /* ---- the project ---- */
 function signed(q){return q&&(q.accepted_data||q.data)||{};}
@@ -65,9 +69,17 @@ function summary(q){
 }
 
 /* ---- the draft ---- */
-function find(blocks,label){var n=plain(label);return (blocks||[]).filter(function(b){return b&&plain(b.label)===n&&b.price!==''&&b.price!=null&&Number(b.price)>=0;})[0]||null;}
+function find(blocks,label,catalogueId){
+ var rows=(blocks||[]).filter(function(b){return b&&b.price!==''&&b.price!=null&&Number(b.price)>=0;});
+ var byId=catalogueId&&rows.filter(function(b){return b.id===catalogueId;})[0];
+ if(byId)return byId;
+ var n=plain(label),byLabel=rows.filter(function(b){return plain(b.label)===n;})[0];
+ if(byLabel)return byLabel;
+ var item=C&&catalogueId&&C.byId(catalogueId);
+ return item?{id:item.id,label:item.fr,price:item.price,unit:item.unit,description:item.desc||''}:null;
+}
 function chosen(ids){return SERVICES.filter(function(s){return ids.indexOf(s.id)>=0;});}
-function hasParts(blocks){var b=find(blocks,'Vidéo de présentation');return !!b&&Number(b.price)===PARTS.reduce(function(n,x){return n+x.p;},0);}
+function hasParts(blocks){var b=find(blocks,'Vidéo de présentation','video.anim');return !!b&&Number(b.price)===PARTS.reduce(function(n,x){return n+x.p;},0);}
 function videoLines(blocks,pick){
  var parts=pick&&pick.parts||PARTS.map(function(x){return x.id;}),options=pick&&pick.options||[],long=options.indexOf('s60')>=0||options.indexOf('s90')>=0,out;
  if(hasParts(blocks)){
@@ -76,7 +88,7 @@ function videoLines(blocks,pick){
  }else out=lines(['video'],blocks,null,true);
  OPTIONS.forEach(function(x){
   if(options.indexOf(x.id)<0)return;
-  var b=find(blocks,x.label);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+x.label);
+  var b=find(blocks,x.label,x.catalogueId);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+x.label);
   out.push({l:x.label,s:String(b.description||''),q:1,u:'forfait',p:Number(b.price),o:false});
  });
  return out.length===1&&out[0].h?[]:out; // nothing ticked inside the video: no empty title
@@ -84,8 +96,8 @@ function videoLines(blocks,pick){
 function lines(ids,blocks,pick,whole){
  if(!whole&&ids.indexOf('video')>=0)return videoLines(blocks,pick).concat(lines(ids.filter(function(x){return x!=='video';}),blocks,null,true));
  return chosen(ids).map(function(s){
-  var b=find(blocks,s.label);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+s.label);
-  var l={l:s.label,s:String(b.description||''),q:1,u:s.month?'mois':'forfait',p:Number(b.price),o:false};
+  var b=find(blocks,s.label,s.catalogueId);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+s.label);
+  var l={l:s.label,s:s.id==='social'?SOCIAL_DESC:String(b.description||''),q:1,u:s.month?'mois':'forfait',p:Number(b.price),o:false,qpId:s.catalogueId};
   if(s.id==='video')l.qpBase='video'; // the quote calculator then knows the base video is already there
   return l;
  });
@@ -104,7 +116,7 @@ function draft(o){
  var excl=[];if(has('video'))excl.push(EXCL.video);if(has('flyer1')||has('flyer2'))excl.push(EXCL.print);if(has('social'))excl.push(EXCL.ads);
  var f={num:o.number,date:iso(now),valid:iso(end),myaddr:old.myaddr||'',cname:c.nom||old.cname||'',corg:c.entreprise||old.corg||'',caddr:c.adresse||old.caddr||'',ccontact:contact,
   desc:String(o.summary||'').trim(),excl:excl.join('\n'),fix:has('video')?VIDEO_FIX:FIX,novat:true,
-  depauto:!onlyMonthly,deppct:onlyMonthly?'0':pay.pct,pay:onlyMonthly?MONTHLY_PAY:pay.pay};
+  depauto:!onlyMonthly,deppct:onlyMonthly?'0':pay.pct,pay:onlyMonthly?MONTHLY_PAY:(t.month>0?pay.pay+' ; Gestion des réseaux sociaux : facturée chaque mois, engagement minimum 3 mois, ensuite résiliable chaque mois':pay.pay)};
  return {numero:o.number,client_id:q.client_id||null,lead_id:null,source_quote_id:q.id,total:t.once,data:{f:f,lines:ls,host:[],acc:[]}};
 }
 function servicesOf(q){
@@ -219,7 +231,7 @@ function refresh(){
 /* Shown under « Vidéo » once it is ticked. The parts of the base price start ticked; no option ever does. */
 function videoBox(){
  var row=function(kind,x,label,price,on){return '<label><input type="checkbox" data-'+kind+'="'+x.id+'"'+(on?' checked':'')+'><span>'+esc(tr(label,x.en))+'</span><b>'+esc((kind==='option'?'+ ':'')+money(price))+'</b></label>';};
- var opts=OPTIONS.map(function(x){var b=find(S.blocks,x.label);return b?row('option',x,x.label,b.price,false):'';}).join('');
+ var opts=OPTIONS.map(function(x){var b=find(S.blocks,x.label,x.catalogueId);return b?row('option',x,x.label,b.price,false):'';}).join('');
  return '<div class="mkp-video" id="mkp-video" hidden>'+
   (hasParts(S.blocks)?'<p>'+esc(tr('Dans la vidéo : décochez ce que vous ne voulez pas','In the video: untick what you do not want'))+'</p>'+PARTS.map(function(x){return row('part',x,x.l,x.p,true);}).join(''):'')+
   (opts?'<p>'+esc(tr('Options : cochez celles que le client veut','Options: tick the ones the client wants'))+'</p>'+opts:'')+'</div>';
@@ -231,7 +243,7 @@ function form(){
   '<label for="mkp-project">'+esc(tr('Projet du client','Client’s project'))+'</label><select id="mkp-project">'+S.projects.map(function(q){
     var c=clientOf(q)||{};return '<option value="'+esc(q.id)+'">'+esc([q.numero+(finished(q)?tr(' (terminé)',' (finished)'):''),c.nom||tr('Sans client','No client'),title(q)].filter(Boolean).join(' · '))+'</option>';}).join('')+'</select>'+
   '<fieldset class="mkp-services"><legend>'+esc(tr('Ce que veut le client','What the client wants'))+'</legend>'+SERVICES.map(function(s){
-    var b=find(S.blocks,s.label);return '<label><input type="checkbox" data-service="'+s.id+'"'+(b?'':' disabled')+'><span>'+esc(tr(s.label,s.en))+'</span><b>'+esc(b?money(b.price)+(s.month?tr(' / mois',' / month'):''):tr('prix absent du Catalogue','price missing from the Catalogue'))+'</b></label>'+(s.id==='video'&&b?videoBox():'');}).join('')+'</fieldset>'+
+    var b=find(S.blocks,s.label,s.catalogueId);return '<label><input type="checkbox" data-service="'+s.id+'"'+(b?'':' disabled')+'><span>'+esc(tr(s.label,s.en))+'</span><b>'+esc(b?money(b.price)+(s.month?tr(' / mois',' / month'):''):tr('prix absent du Catalogue','price missing from the Catalogue'))+'</b></label>'+(s.id==='video'&&b?videoBox():'');}).join('')+'</fieldset>'+
   '<label for="mkp-summary">'+esc(tr('Résumé du projet (le client le lira dans le devis)','Project summary (the client will read it in the quote, in French)'))+'</label><textarea id="mkp-summary" rows="5" maxlength="1500"></textarea>'+
   '<p id="mkp-total" class="mkp-total" role="status"></p>'+
   '<div class="sd-pick-actions"><button type="submit" value="cancel" class="btn line" formnovalidate>'+esc(tr('Annuler','Cancel'))+'</button><button type="button" class="btn main" data-mkp="create">'+esc(tr('Créer le brouillon','Create the draft'))+'</button></div>'+

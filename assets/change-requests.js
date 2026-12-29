@@ -202,10 +202,11 @@ function priceList(en,blocks,defaultPrice,tiers){
   '<input type="number" min="0" max="1000000" step="0.01" data-default-price value="'+esc(defaultPrice==null?'':defaultPrice)+'" placeholder="'+tr(en,'Vide : à chiffrer à la main','Empty: priced by hand')+'"></label>'+
   '<button class="btn line sm" type="button" data-default-save>'+tr(en,'Enregistrer','Save')+'</button></div>'+
   (blocks.length?'<div class="dzoft-change-table"><table><thead><tr><th>'+tr(en,'Prestation','Item')+'</th><th>'+tr(en,'Prix','Price')+'</th><th>'+tr(en,'Description','Description')+'</th><th>'+tr(en,'Forfait','Package')+'</th><th>'+tr(en,'Mots repérés','Matching words')+'</th><th><span class="sr-only">'+tr(en,'Retirer','Remove')+'</span></th></tr></thead><tbody>'+
-   blocks.map(function(b,i){return '<tr><td>'+esc(b.label)+(b.unit==='mois'?' <small>'+tr(en,'(prix par mois)','(price per month)')+'</small>':'')+'</td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(b.price)+'" data-block-price="'+i+'" aria-label="'+tr(en,'Prix de ','Price of ')+esc(b.label)+'"></td>'+
-    '<td><input maxlength="400" value="'+esc(b.description||'')+'" data-block-description="'+i+'" aria-label="'+tr(en,'Description de ','Description of ')+esc(b.label)+'"></td>'+
+   blocks.map(function(b,i){var shownLabel=en&&b.labelEn&&b.label===b.labelFr?b.labelEn:b.label;return '<tr><td><input maxlength="140" value="'+esc(shownLabel)+'" data-block-label="'+i+'" data-block-label-fr="'+esc(b.label)+'" aria-label="'+tr(en,'Nom de ','Name of ')+esc(shownLabel)+'">'+(b.id?'<br><small>'+esc(b.id)+'</small>':'')+
+    '<br><select data-block-unit="'+i+'" aria-label="'+tr(en,'Unité de ','Unit of ')+esc(b.label)+'"><option value="forfait"'+(b.unit==='mois'?'':' selected')+'>'+tr(en,'Forfait','One-off')+'</option><option value="mois"'+(b.unit==='mois'?' selected':'')+'>'+tr(en,'Par mois','Per month')+'</option></select></td><td><input type="number" min="0" max="1000000" step="0.01" value="'+esc(b.price)+'" data-block-price="'+i+'" aria-label="'+tr(en,'Prix de ','Price of ')+esc(b.label)+'"></td>'+
+    '<td><input maxlength="400" value="'+esc(en&&b.seeded?'':(b.description||''))+'" data-block-description="'+i+'" aria-label="'+tr(en,'Description de ','Description of ')+esc(shownLabel)+'"></td>'+
     '<td><select data-block-scope="'+i+'" aria-label="'+tr(en,'Forfait de ','Package for ')+esc(b.label)+'">'+scopeOptions(b.scope)+'</select></td>'+
-    '<td><input maxlength="200" value="'+esc((Array.isArray(b.words)?b.words:[]).join(', '))+'" data-block-words="'+i+'" aria-label="'+tr(en,'Mots repérés pour ','Matching words for ')+esc(b.label)+'"></td>'+
+    '<td><input maxlength="200" value="'+esc(en&&b.seeded?'':(Array.isArray(b.words)?b.words:[]).join(', '))+'" data-block-words="'+i+'" aria-label="'+tr(en,'Mots repérés pour ','Matching words for ')+esc(shownLabel)+'"></td>'+
     '<td><button class="btn line sm" type="button" data-block-remove="'+i+'" aria-label="'+tr(en,'Retirer ','Remove ')+esc(b.label)+'">×</button></td></tr>';}).join('')+'</tbody></table></div>'+
    '<button class="btn line sm" type="button" data-block-save>'+tr(en,'Enregistrer la liste','Save the list')+'</button>'
   :'<p>'+tr(en,'Votre liste est vide : ajoutez une prestation ci-dessous.','Your list is empty: add an item below.')+'</p>')+
@@ -213,6 +214,7 @@ function priceList(en,blocks,defaultPrice,tiers){
   '<label>'+tr(en,'Nom','Name')+'<input data-new-block-label maxlength="140" placeholder="'+tr(en,'Ex. : Galerie photo','E.g. Photo gallery')+'"></label>'+
   '<label>'+tr(en,'Prix (€)','Price (€)')+'<input data-new-block-price inputmode="decimal" placeholder="100,00"></label>'+
   '<label>'+tr(en,'Inclus dans','Included in')+'<select data-new-block-scope>'+scopeOptions('extra')+'</select></label>'+
+  '<label>'+tr(en,'Unité','Unit')+'<select data-new-block-unit><option value="forfait">'+tr(en,'Forfait','One-off')+'</option><option value="mois">'+tr(en,'Par mois','Per month')+'</option></select></label>'+
   '<label>'+tr(en,'Description','Description')+'<input data-new-block-description maxlength="400" placeholder="'+tr(en,'Ce qui sera réalisé','What will be delivered')+'"></label>'+
   '<label>'+tr(en,'Mots-clés (séparés par une virgule)','Matching words (comma separated)')+'<input data-new-block-words maxlength="200" placeholder="'+tr(en,'galerie, photos','gallery, photos')+'"></label>'+
   '<button type="button" class="btn main" data-block-add>'+tr(en,'Ajouter à mon catalogue','Add to my catalogue')+'</button></fieldset></div>';
@@ -666,7 +668,15 @@ function bindOwner(root,options){
 function readPriceSettings(sb){
  return Promise.resolve(sb.select('settings','select=price_blocks,default_line_price,price_tiers&id=eq.1')).then(function(rows){
   var row=rows&&rows[0]||{},b=row.price_blocks;
-  return {blocks:Array.isArray(b)?b.filter(function(x){return x&&x.label;}):[],defaultPrice:row.default_line_price==null?null:Number(row.default_line_price),
+  var stored=Array.isArray(b)?b.filter(function(x){return x&&x.label;}):[];
+  /* Seed from the versioned catalogue, owner overrides by stable id (29 Dec 2026). */
+  var Cat=global.DzoftPricingCatalogue;
+  if(Cat){var merged=Cat.mergeOverrides(stored);
+   stored=Cat.seedBlocks().map(function(seed){var o=merged.overrides[seed.id];
+    if(o){if(o.price!=null)seed.price=o.price;seed.label=o.label||seed.label;seed.unit=o.unit||seed.unit;
+     if(o.description)seed.description=o.description;if(o.words&&o.words.length)seed.words=o.words;seed.scope=o.scope||seed.scope;}
+    return seed;}).concat(merged.custom);}
+  return {blocks:stored,defaultPrice:row.default_line_price==null?null:Number(row.default_line_price),
    tiers:Array.isArray(row.price_tiers)?row.price_tiers.filter(function(t){return t&&t.key&&t.label;}).map(function(t){return {key:String(t.key),label:String(t.label),rule:String(t.rule||''),price:Number(t.price)||0};}):[]};
  });
 }
@@ -678,7 +688,7 @@ function bindPrices(root,options){
  root.innerHTML=rootMarkup(en);
  function refresh(){en=!!root.__dzoftPricesEn;return readPriceSettings(sb).then(function(d){data=d;
   root.querySelector('.dzoft-change-content').innerHTML='<h2 class="dzoft-price-title">'+tr(en,'Mes tarifs','My prices')+'</h2>'+
-   '<p class="dzoft-change-help">'+tr(en,'Utilisés par le calculateur « Créer un supplément » de chaque projet. Modifier un prix ici ne change aucune proposition déjà envoyée ni aucune facture.','Used by the “Create extra work” calculator of every project. Changing a price here does not change any proposal already sent or any invoice.')+'</p>'+
+   '<p class="dzoft-change-help">'+tr(en,'Source unique des prix : calculateur public, calculateur admin, brief → devis et suppléments. Renommer un libellé ne casse rien (identifiant stable). Modifier un prix ici ne change aucune proposition déjà envoyée ni aucune facture.','Single price source: public estimator, admin calculator, brief-to-quote and extras. Renaming a label breaks nothing (stable id). Changing a price here does not change any proposal already sent or any invoice.')+'</p>'+
    priceList(en,data.blocks,data.defaultPrice,data.tiers);
  }).catch(function(err){banner(root,stateError(err,en),true);});}
  function perform(p,msg){if(busy)return;busy=true;return p.then(function(){banner(root,msg,false);return refresh();}).catch(function(err){banner(root,stateError(err,en),true);}).finally(function(){busy=false;});}
@@ -695,6 +705,7 @@ function bindPrices(root,options){
    var name=root.querySelector('[data-new-block-label]').value.trim(),
     price=root.querySelector('[data-new-block-price]').value.trim()===''?NaN:num(root.querySelector('[data-new-block-price]').value),
     scope=root.querySelector('[data-new-block-scope]').value,
+    unit=root.querySelector('[data-new-block-unit]')?root.querySelector('[data-new-block-unit]').value:'forfait',
     desc=root.querySelector('[data-new-block-description]').value.trim(),
     words=root.querySelector('[data-new-block-words]').value.split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean).slice(0,12);
    if(name.length<2||name.length>140||!Number.isFinite(price)||price<0||price>1000000||!['extra','pwa','mobile','both'].includes(scope)){
@@ -705,24 +716,29 @@ function bindPrices(root,options){
    if(data.blocks.some(function(x){return String(x.label||'').trim().toLowerCase()===name.toLowerCase();})){
     banner(root,tr(en,'Une prestation porte déjà ce nom.','An item already has that name.'),true);return;
    }
-   var item={label:name,price:Math.round(price*100)/100,description:desc.slice(0,400),scope:scope,words:words};
+   var item={id:'custom.'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),label:name,price:Math.round(price*100)/100,description:desc.slice(0,400),scope:scope,unit:unit==='mois'?'mois':'forfait',words:words};
    perform(saveBlocks(data.blocks.concat([item])),tr(en,'Prestation ajoutée au Catalogue.','Item added to catalogue.'));return;
   }
   if(b.hasAttribute('data-block-save')){
    var valid=true;
    var edited=data.blocks.map(function(bl,i){
     var p=root.querySelector('[data-block-price="'+i+'"]'),
+     lb=root.querySelector('[data-block-label="'+i+'"]'),
+     un=root.querySelector('[data-block-unit="'+i+'"]'),
      w=root.querySelector('[data-block-words="'+i+'"]'),
      d=root.querySelector('[data-block-description="'+i+'"]'),
      sc=root.querySelector('[data-block-scope="'+i+'"]');
     var price=p?(p.value.trim()===''?NaN:num(p.value)):Number(bl.price);
     var scope=sc?sc.value:(bl.scope||'extra');
-    if(!Number.isFinite(price)||price<0||price>1000000||!['extra','pwa','mobile','both'].includes(scope))valid=false;
+    var label=lb?lb.value.trim():String(bl.label||'');
+    if(lb&&bl.labelEn&&label===bl.labelEn&&bl.label===bl.labelFr)label=bl.label; /* English display never overwrites the French label */
+    if(!Number.isFinite(price)||price<0||price>1000000||!['extra','pwa','mobile','both'].includes(scope)||label.length<2||label.length>140)valid=false;
     return Object.assign({},bl,{
+     label:label,unit:un&&un.value==='mois'?'mois':'forfait',
      price:Math.round(price*100)/100,
-     description:d?d.value.trim().slice(0,400):String(bl.description||'').slice(0,400),
+     description:d&&d.value.trim()?d.value.trim().slice(0,400):String(bl.description||'').slice(0,400),
      scope:scope,
-     words:w?w.value.split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean).slice(0,12):(bl.words||[])
+     words:w&&w.value.trim()?w.value.split(',').map(function(x){return x.trim().toLowerCase();}).filter(Boolean).slice(0,12):(bl.words||[])
     });
    });
    if(!valid){banner(root,tr(en,'Corrigez les prix ou les forfaits invalides.','Correct invalid prices or packages.'),true);return;}
