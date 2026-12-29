@@ -1060,8 +1060,8 @@ test('The project page has the dashboard menu and a way back to Projets',async({
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
- await expect(side.locator('nav a')).toHaveCount(11); // Phase 3: 5 + Plus
- await expect(side).toContainText('Comptabilité');
+ await expect(side.locator('nav a')).toHaveCount(11); // safe navigation: 8 + Plus(3)
+ await expect(side).toContainText('Argent');
  await expect(page.locator('#suivi-back')).toHaveText(/Projets/);
  await expect(page.locator('#ttl')).toHaveText(/^Projet · D-SYNTHETIC-001/);
  expect(errors).toEqual([]);
@@ -1639,7 +1639,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded','true');
   expect(await aside.evaluate(a=>a.inert)).toBe(false);
-  await expect(aside.locator('nav a')).toHaveCount(11); // Phase 3: 5 + Plus
+  await expect(aside.locator('nav a')).toHaveCount(11); // safe navigation: 8 + Plus(3)
   await expect(aside.locator('a[href]').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
@@ -2281,7 +2281,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  // The console page: the dashboard is hidden and the Fidélité entry (added Phase 1) is the current one.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
- await expect(page.locator('#app .side a.dzoft-v6-link[data-route]')).toHaveCount(11); // Phase 3: 5 + Plus
+ await expect(page.locator('#app .side a.dzoft-v6-link[data-route]')).toHaveCount(11); // safe navigation: 8 + Plus(3)
  await expect(page.locator('#app .side a[data-route="yourloyalty"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');

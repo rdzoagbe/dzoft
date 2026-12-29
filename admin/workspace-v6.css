@@ -70,7 +70,7 @@ body.dzoft-admin #app :is(#v-invoices,#v-journal,#v-documents,#v-catalogue) .v6-
 
 /* The bin count is information, not an alert. */
 .dzoft-v6-count[data-count-for="parametres"]{background:#8a93ad}
-/* Phone bar: five primary entries plus « Plus » (Phase 3). */
+/* Phone bar: five entries plus « Plus », which opens every entry. */
 .dzoft-v6-more{display:none}
 @media(max-width:650px){
  body.dzoft-admin:not(.dzoft-installed-mobile) #app .side.dzoft-v6-nav{overflow:visible}
@@ -83,8 +83,8 @@ body.dzoft-admin #app :is(#v-invoices,#v-journal,#v-documents,#v-catalogue) .v6-
  body.dzoft-admin:not(.dzoft-installed-mobile) #app main{padding-bottom:96px}
 }
 
-/* Phase 3: five primary entries + « Plus » (Marketing, Fidélité, Comptabilité,
-   Catalogue, Paramètres, Corbeille). Desktop: a folded group in the sidebar.
+/* Safe navigation: eight top-level entries (incl. Marketing, Fidélité, Argent)
+   + « Plus » (Catalogue, Paramètres, Corbeille). Desktop: a folded group.
    Phone: the summary disappears and « Plus » (bottom bar) reveals every entry. */
 body.dzoft-admin #app .side .dzoft-v6-plus{display:flex;flex-direction:column;gap:4px}
 body.dzoft-admin #app .side .dzoft-v6-plus-summary{cursor:pointer;list-style:none}

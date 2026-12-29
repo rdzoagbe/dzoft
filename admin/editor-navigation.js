@@ -14,17 +14,17 @@
  /* Same entries, same order and same names as the dashboard (Fidélité added 26 Dec 2026, Phase 1) and the « Dossier client » page (17 Nov 2026).
     The quote editor shows « Devis » as current; the « Outils du projet » page shows « Projets ». */
  var q=encodeURIComponent(quote);
- /* Phase 3 (29 Dec 2026): same five primary entries + « Plus » as the dashboard. */
+ /* Safe navigation (29 Dec 2026): same eight top-level entries + « Plus » (Catalogue/Paramètres/Corbeille) as the dashboard. */
  var paths=[
   {route:'./#/tableau-de-bord',fr:'Aujourd’hui',en:'Today',icon:'⌂'},
   {route:'./#/clients',fr:'Dossiers',en:'Clients',icon:'♧'},
   {route:'./#/devis',fr:'Devis',en:'Quotes',icon:'▤',active:quotePage},
   {route:'./#/projets',fr:'Projets',en:'Projects',icon:'▱',active:!quotePage},
   {route:'./#/messages',fr:'Messages',en:'Messages',icon:'☏'},
+  {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦'},
+  {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡'},
+  {route:'./#/comptabilite',fr:'Argent',en:'Accounts',icon:'▧'},
   {plus:true},
-  {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦',inPlus:true},
-  {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡',inPlus:true},
-  {route:'./#/comptabilite',fr:'Comptabilité',en:'Accounts',icon:'▧',inPlus:true},
   {route:'./#/catalogue',fr:'Catalogue',en:'Catalogue',icon:'▦',inPlus:true},
   {route:'./#/parametres',fr:'Paramètres',en:'Settings',icon:'⚙',inPlus:true},
   {route:'./#/corbeille',fr:'Corbeille',en:'Trash',icon:'🗑',inPlus:true}

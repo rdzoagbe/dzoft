@@ -83,3 +83,16 @@
 #app #v-settings .push-state{margin:0 0 12px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}
 #app #v-settings .push-on{background:#e6f6ee;color:#1f7a4d}
 #app #v-settings .push-off{background:#f1f3f8;color:#4b5570}
+
+/* Grouped settings (29 Dec 2026): Compte / Entreprise / Prix / Équipe /
+   Sauvegarde anchor chips + group headings. Chips wrap on phones. */
+#app #v-settings .settings-anchors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#app #v-settings .settings-anchors a{display:inline-flex;align-items:center;min-height:40px;padding:8px 15px;border:1px solid #dfe2ef;border-radius:999px;background:#fff;color:#2b3a8f;font-size:13px;font-weight:750;text-decoration:none}
+#app #v-settings .settings-anchors a:hover{border-color:#8899ea;background:#f9faff}
+#app #v-settings .settings-anchors a:focus-visible{outline:3px solid #9cacf9;outline-offset:2px}
+#app #v-settings .settings-group{font-size:15px;font-weight:850;color:#20213a;margin:22px 0 10px;scroll-margin-top:84px}
+#app #v-settings .settings-group:first-of-type{margin-top:0}
+#app #v-settings .settings-fold-list .settings-group{margin:14px 0 0}
+#app #v-settings .settings-link-card{padding:17px;display:grid;gap:12px;justify-items:start}
+#app #v-settings .settings-link-card p{margin:0;font-size:13.5px;line-height:1.6;color:#4c5468}
+#app #v-settings .settings-link-card .btn{min-height:42px}

@@ -138,7 +138,7 @@ test('accepted quote links open the project page, drafts remain editable', () =>
 test('new project cards are searchable from the shared dossiers search', () => {
   const simplified=readFileSync(new URL('../admin/simplified-ui.js',import.meta.url),'utf8');
   assert.match(simplified, /#projects \.v4-project-card/);
-  assert.match(admin, /simplified-ui\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261229-accent-search)/);
+  assert.match(admin, /simplified-ui\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261229-accent-search|20261229-argent)/);
 });
 test('installed mobile app exposes global overview and closes on project links', () => {
   const mobile=readFileSync(new URL('../admin/installed-app-menu.js',import.meta.url),'utf8');
@@ -146,7 +146,7 @@ test('installed mobile app exposes global overview and closes on project links',
   assert.match(mobile, /slug:'tableau-de-bord'/);
   assert.match(mobile, /\.dzoft-mobile-project a\[href\]/);
   assert.match(mobile, /menu\.open=false/);
-  assert.match(admin, /installed-app-menu\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261119-audit-nav)/);
+  assert.match(admin, /installed-app-menu\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261119-audit-nav|20261229-nav)/);
 });
 test('all visible sidebar destinations map to real app views', () => {
   for(const value of ['tableau-de-bord','vue-globale','dossiers','demandes','clients','devis','projets','messages','comptabilite','parametres','corbeille']) {

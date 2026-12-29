@@ -11,23 +11,28 @@
 })(typeof window!=='undefined'?window:null,function(){
  'use strict';
 
- /* ---------- navigation: admin 5 + Plus, client 4 + Paiements ---------- */
+ /* ---------- navigation: admin 8 + Plus, client 4 + Paiements ----------
+    Safe-navigation simplification (29 Dec 2026): Marketing, Fidélité and
+    Argent are top-level; « Plus » keeps only Catalogue, Paramètres and
+    Corbeille. One money concept, one name per language: FR « Argent »,
+    EN « Accounts » (the page intro keeps « comptabilité / accounting » as
+    the descriptor). Routes are unchanged (#/comptabilite still works). */
  var ADMIN_PRIMARY=[
   {slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today',glyph:'⌂'},
   {slug:'clients',fr:'Dossiers',en:'Clients',glyph:'♧'},
   {slug:'devis',fr:'Devis',en:'Quotes',glyph:'▤'},
   {slug:'projets',fr:'Projets',en:'Projects',glyph:'▱'},
-  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'}
- ];
- var ADMIN_PLUS=[
+  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
   {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
   {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
-  {slug:'comptabilite',fr:'Comptabilité',en:'Accounts',glyph:'▧'},
+  {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'}
+ ];
+ var ADMIN_PLUS=[
   {slug:'catalogue',fr:'Catalogue',en:'Catalogue',glyph:'▦'},
   {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'},
   {slug:'corbeille',fr:'Corbeille',en:'Trash',glyph:'🗑'}
  ];
- /* Phone bar: the five primary entries + Plus (the Plus panel opens every entry). */
+ /* Phone bar: five entries + Plus (the Plus panel opens every entry, incl. Marketing/Fidélité/Argent). */
  var ADMIN_PHONE=['tableau-de-bord','clients','devis','projets','messages'];
  var CLIENT_PRIMARY=['accueil','projets','messages','compte'];
  var CLIENT_PAYMENTS='paiements';

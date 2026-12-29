@@ -279,13 +279,13 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 
 <link rel="stylesheet" href="../assets/dzoft-experience.css?v=20261104-portal">
 <script src="english.js?v=20261223-rv" defer></script><script src="../assets/dzoft-language.js?v=20261115-settings&reactive=20261215&en=20261223" defer></script>
-<link rel="stylesheet" href="simplified-ui.css?v=20261117-nav7">
-<link rel="stylesheet" href="settings-redesign.css?v=20261217-backup">
+<link rel="stylesheet" href="simplified-ui.css?v=20261229-argent">
+<link rel="stylesheet" href="settings-redesign.css?v=20261229-groups"><link rel="stylesheet" href="create-menu.css?v=20261229">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261229-yltiles&choose=20261223">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261229-phase3"><link rel="stylesheet" href="dossier-brandkit.css?v=20261229-bk3">
+<link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261229-nav"><link rel="stylesheet" href="dossier-brandkit.css?v=20261229-bk3">
 <link rel="stylesheet" href="../assets/mobile-fit.css?v=20261229">
 </head>
 <body class="dzoft-admin">
@@ -536,6 +536,18 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
         </div>
       </div>
 
+      <!-- Grouped settings (29 Dec 2026): Compte / Entreprise / Prix / Équipe /
+           Sauvegarde. Anchors are real routes (#/parametres/<group>) so a group
+           can be linked and the hash router stays in charge. -->
+      <nav class="settings-anchors" aria-label="Groupes de réglages">
+        <a href="#/parametres/compte" data-fr="Compte" data-en="Account">Compte</a>
+        <a href="#/parametres/entreprise" data-fr="Entreprise" data-en="Business">Entreprise</a>
+        <a href="#/parametres/prix" data-fr="Prix" data-en="Prices">Prix</a>
+        <a href="#/parametres/equipe" data-fr="Équipe" data-en="Team">Équipe</a>
+        <a href="#/parametres/sauvegarde" data-fr="Sauvegarde" data-en="Backup">Sauvegarde</a>
+      </nav>
+
+      <h3 class="settings-group" id="settings-group-compte" tabindex="-1" data-fr="Compte" data-en="Account">Compte</h3>
       <div class="panel settings-language-panel" id="admin-language-settings">
         <div class="settings-language-intro">
           <span class="settings-language-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg></span>
@@ -594,6 +606,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <div class="settings-fold-body" id="owner-push"><p style="color:var(--mute)">Vérification de cet appareil…</p></div>
         </details>
 
+        <h3 class="settings-group" id="settings-group-entreprise" tabindex="-1" data-fr="Entreprise" data-en="Business">Entreprise</h3>
         <details class="settings-fold" id="settings-payment" name="dzoft-settings">
         <summary id="settings-payment-heading">
           <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h5"/></svg></span>
@@ -616,6 +629,32 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           </div>
         </details>
 
+        <details class="settings-fold" id="settings-legal" name="dzoft-settings">
+        <summary id="settings-legal-heading">
+          <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h9l4 4v14H7a3 3 0 0 1 0-6h13"/><path d="M16 3v5h4M7 3a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3"/></svg></span>
+          <span class="settings-fold-label"><strong>Documents légaux</strong><small>CGV et obligations légales</small></span>
+          <span class="settings-fold-status">À compléter</span>
+          <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </summary>
+          <div class="settings-fold-body">
+            <p class="settings-body-help">Conditions générales de vente (version actuelle 2027-01) : <a href="../cgv.html" target="_blank" rel="noopener">dzoft.com/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>, <a href="../cgv-2026-12.html" target="_blank" rel="noopener">2026-12</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
+            <p class="settings-legal-warning">À compléter dans les CGV : le médiateur de la consommation (article 16), obligatoire pour vos clients particuliers.</p>
+          </div>
+        </details>
+
+        <h3 class="settings-group" id="settings-group-prix" tabindex="-1" data-fr="Prix" data-en="Prices">Prix</h3>
+        <div class="settings-fold settings-link-card">
+          <p data-fr="Vos tarifs vivent dans le Catalogue : une seule source de prix pour les devis, le calculateur et Marketing." data-en="Your prices live in the Catalogue: one price source for quotes, the calculator and Marketing.">Vos tarifs vivent dans le Catalogue : une seule source de prix pour les devis, le calculateur et Marketing.</p>
+          <a class="btn sm main" href="#/catalogue" data-fr="Ouvrir le Catalogue et les tarifs" data-en="Open the Catalogue &amp; prices">Ouvrir le Catalogue et les tarifs</a>
+        </div>
+
+        <h3 class="settings-group" id="settings-group-equipe" tabindex="-1" data-fr="Équipe" data-en="Team">Équipe</h3>
+        <div class="settings-fold settings-link-card">
+          <p data-fr="L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé." data-en="A second person’s access is prepared from Today (Team preview, on this device): invite by e-mail, role and scope chosen before sending, never a shared password.">L’accès d’une deuxième personne se prépare depuis Aujourd’hui (aperçu Équipe, sur cet appareil) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé.</p>
+          <a class="btn sm line" href="#/tableau-de-bord" data-fr="Ouvrir Aujourd’hui" data-en="Open Today">Ouvrir Aujourd’hui</a>
+        </div>
+
+        <h3 class="settings-group" id="settings-group-sauvegarde" tabindex="-1" data-fr="Sauvegarde" data-en="Backup">Sauvegarde</h3>
         <details class="settings-fold" id="settings-backup" name="dzoft-settings">
         <summary id="settings-backup-heading">
           <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h3"/><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"/></svg></span>
@@ -663,18 +702,6 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           </div>
         </details>
 
-        <details class="settings-fold" id="settings-legal" name="dzoft-settings">
-        <summary id="settings-legal-heading">
-          <span class="settings-fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h9l4 4v14H7a3 3 0 0 1 0-6h13"/><path d="M16 3v5h4M7 3a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3"/></svg></span>
-          <span class="settings-fold-label"><strong>Documents légaux</strong><small>CGV et obligations légales</small></span>
-          <span class="settings-fold-status">À compléter</span>
-          <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-        </summary>
-          <div class="settings-fold-body">
-            <p class="settings-body-help">Conditions générales de vente (version actuelle 2027-01) : <a href="../cgv.html" target="_blank" rel="noopener">dzoft.com/cgv.html</a>. Versions archivées, applicables aux accords conclus sous chacune d’elles : <a href="../cgv-2026-10.html" target="_blank" rel="noopener">2026-10</a>, <a href="../cgv-2026-11.html" target="_blank" rel="noopener">2026-11</a>, <a href="../cgv-2026-12.html" target="_blank" rel="noopener">2026-12</a>. Le client accepte les CGV applicables lors de la validation du devis, et choisit s’il veut démarrer avant la fin du délai de rétractation de 14 jours.</p>
-            <p class="settings-legal-warning">À compléter dans les CGV : le médiateur de la consommation (article 16), obligatoire pour vos clients particuliers.</p>
-          </div>
-        </details>
       </div>
     </section>
 
@@ -1149,7 +1176,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     var years=bookRows.map(function(x){return x.date.slice(0,4);}).filter(function(y,i,all){return y&&all.indexOf(y)===i;}).sort().reverse();
     if(years.indexOf(bookYear)<0)bookYear=years[0]||'';
     var legacy=valid.reduce(function(n,r){return n+Math.round((Number(r.summary.legacy)||0)*100);},0);
-    var head='<section class="finance-book" aria-labelledby="finance-book-title"><div class="finance-book-head"><div><h3 id="finance-book-title">'+(en?'Receipts book':'Livre des recettes')+'</h3>'+
+    var head='<section class="finance-book" id="finance-book" aria-labelledby="finance-book-title"><div class="finance-book-head"><div><h3 id="finance-book-title">'+(en?'Receipts book':'Livre des recettes')+'</h3>'+
       '<p class="finance-note">'+(en?'Every confirmed payment, in date order: date, client, quote, payment method, reference and invoice. A basis for your receipts book (French Commercial Code, art. L123-28: amount and origin of receipts, in date order). Export it and keep it; check the format with your accountant or URSSAF.':
       'Chaque paiement confirmé, par ordre de date : date, client, devis, mode de règlement, référence et facture. Base de votre livre des recettes (Code de commerce, art. L123-28 : montant et origine des recettes, chronologiquement). Exportez-le et conservez-le ; faites valider la forme par votre comptable ou l’URSSAF.')+'</p></div>'+
       (years.length?'<div class="finance-book-tools"><label>'+(en?'Year':'Année')+' <select id="finance-book-year">'+years.map(function(y){return '<option'+(y===bookYear?' selected':'')+'>'+y+'</option>';}).join('')+'</select></label><button type="button" class="btn sm line" id="finance-book-csv">'+(en?'Export (CSV)':'Exporter (CSV)')+'</button></div>':'')+'</div>';
@@ -1182,6 +1209,15 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     a.href=URL.createObjectURL(blob);a.download='livre-des-recettes-'+bookYear+'.csv';document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   }
+  var financeFilter='all';
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-finance-filter]');if(!b)return;
+    financeFilter=b.dataset.financeFilter;
+    renderFinance();
+    /* Scroll to the detail the tile names, once the re-render lands. */
+    var targetId=financeFilter==='received'?'finance-book-title':'finance-balances';
+    setTimeout(function(){var t=document.getElementById(targetId);if(t)t.scrollIntoView({block:'start'});},450);
+  });
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='finance-book-year'){bookYear=e.target.value;renderFinance();}});
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='finance-book-csv')bookCsv();});
   var financeGeneration = 0;
@@ -1200,28 +1236,35 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       var rest=valid.reduce(function(n,r){return n+Math.round((Number(r.summary.remaining)||0)*100);},0)/100;
       var pendingTotal=valid.reduce(function(n,r){return n+(r.summary.payment_statuses||[]).filter(function(c){return c.status==='pending'||c.status==='sent_by_client';}).reduce(function(sum,c){return sum+Math.round((Number(c.amount)||0)*100);},0);},0)/100;
       var en=document.documentElement.lang==='en';
-      var summary='<div class="finance-kpis">'+
-       '<div><span>'+(en?'Agreed total':'Total convenu')+'</span><b>'+eur(signed)+'</b></div>'+
-       '<div><span>'+(en?'Received and confirmed':'Reçu et confirmé')+'</span><b>'+eur(received)+'</b></div>'+
-       '<div><span>'+(en?'Remaining balance':'Reste à recevoir')+'</span><b>'+eur(rest)+'</b></div>'+
-       '<div><span>'+(en?'Reported / pending (not received)':'Annoncé / en attente (non reçu)')+'</span><b>'+eur(pendingTotal)+'</b></div></div>'+
-       '<p class="finance-note">'+(en?'Pending transfers are included in the remaining balance until received.':'Les virements annoncés restent dans le solde à recevoir tant que leur réception n’est pas confirmée.')+'</p>';
+      /* KPI tiles act (29 Dec 2026): each filters the balances below and/or
+         scrolls to its detail. « Total convenu » shows every project again. */
+      var kpi=function(filter,label,value,hint){
+        return '<button type="button" class="finance-kpi" data-finance-filter="'+filter+'" aria-pressed="'+(financeFilter===filter)+'"><span>'+label+'</span><b>'+value+'</b><small>'+hint+'</small></button>';
+      };
+      var summary='<div class="finance-kpis" role="group" aria-label="'+(en?'Filter the balances':'Filtrer les soldes')+'">'+
+       kpi('all',en?'Agreed total':'Total convenu',eur(signed),en?'Show every project':'Voir tous les projets')+
+       kpi('received',en?'Received and confirmed':'Reçu et confirmé',eur(received),en?'Open the receipts book':'Ouvrir le livre des recettes')+
+       kpi('remaining',en?'Remaining balance':'Reste à recevoir',eur(rest),en?'Projects still to pay':'Projets restant à payer')+
+       kpi('pending',en?'Reported / pending (not received)':'Annoncé / en attente (non reçu)',eur(pendingTotal),en?'Payments to confirm':'Paiements à confirmer')+'</div>'+
+       '<p class="finance-note">'+(en?'Pending transfers are included in the remaining balance until received.':'Les virements annoncés restent dans le solde à recevoir tant que leur réception n’est pas confirmée.')+'</p>'+
+       (financeFilter!=='all'?'<p class="finance-filter-note" role="status">'+(en?'Filtered view — ':'Vue filtrée — ')+'<button type="button" class="lnk" data-finance-filter="all">'+(en?'show every project':'voir tous les projets')+'</button></p>':'');
       var book=receiptsBook(valid,en);
       var warning=valid.length===rows.length?'':'<div class="panel finance-warning">'+(en?'Some project balances are unavailable; totals include only accessible projects.':'Certains soldes sont indisponibles : les totaux comprennent uniquement les projets accessibles.')+'</div>';
-      box.innerHTML=summary+warning+book+creditsBook(valid,en)+'<h3 class="finance-subtitle">'+(en?'Balance by project':'Soldes par projet')+'</h3><div class="finance-list">'+rows.map(function(item){
+      box.innerHTML=summary+warning+book+creditsBook(valid,en)+'<h3 class="finance-subtitle" id="finance-balances" tabindex="-1">'+(en?'Balance by project':'Soldes par projet')+'</h3><div class="finance-list">'+rows.map(function(item){
         var q=item.q,d=item.summary,c=client(q.client_id)||{},title=esc(c.nom||'Client')+' · '+esc(q.numero||'—');
         var pending=d&&d.receipts?d.receipts.filter(function(r){return !r.invoice_id;}).length:0;
         var awaiting=d?(d.payment_statuses||[]).filter(function(p){return p.status==='pending'||p.status==='sent_by_client';}):[];
         var awaitingAmount=awaiting.reduce(function(n,p){return n+Math.round((Number(p.amount)||0)*100);},0)/100;
-        return '<article class="finance-line"><div><b>'+title+'</b><span>'+(en?'Accepted quote':'Devis accepté')+'</span>'+(pending?'<small class="finance-pending">'+pending+' '+(en?'invoice(s) to issue':'facture(s) à établir')+'</small>':'')+(awaiting.length?'<small class="finance-awaiting">'+(en?'Awaiting verification: ':'À confirmer : ')+eur(awaitingAmount)+'</small>':'')+'</div>'+
+        var show=financeFilter==='all'||financeFilter==='received'||(financeFilter==='remaining'&&d&&d.remaining>0.005)||(financeFilter==='pending'&&awaitingAmount>0.005);
+        return '<article class="finance-line"'+(show?'':' hidden')+' data-remaining="'+(d?d.remaining:0)+'" data-awaiting="'+awaitingAmount+'"><div><b>'+title+'</b><span>'+(en?'Accepted quote':'Devis accepté')+'</span>'+(pending?'<small class="finance-pending">'+pending+' '+(en?'invoice(s) to issue':'facture(s) à établir')+'</small>':'')+(awaiting.length?'<small class="finance-awaiting">'+(en?'Awaiting verification: ':'À confirmer : ')+eur(awaitingAmount)+'</small>':'')+'</div>'+
          (d?'<div class="finance-numbers"><strong>'+eur(d.received)+'</strong><small>'+(en?'received':'reçu')+'</small></div><div class="finance-numbers"><strong>'+eur(d.remaining)+'</strong><small>'+(en?'remaining':'restant')+'</small></div>':'<p>'+(en?'Unavailable':'Indisponible')+'</p>')+
          '<a class="btn sm main" href="suivi.html?q='+encodeURIComponent(q.id)+'#billing">'+(en?'Open the project':'Ouvrir le projet')+'</a></article>';
-      }).join('')+'</div>';
+      }).join('')+'</div>'+(rows.some(function(item){var d=item.summary;return financeFilter==='remaining'?d&&d.remaining>0.005:financeFilter==='pending'?(d&&d.payment_statuses||[]).some(function(c){return c.status==='pending'||c.status==='sent_by_client';}):true;})?'':'<p class="empty">'+(en?'No project matches this filter.':'Aucun projet ne correspond à ce filtre.')+'</p>');
     }).catch(function(){if(current===financeGeneration)box.innerHTML='<div class="empty">Paiements indisponibles pour le moment.</div>';});
   }
 
   /* ---------------- menu (each section has its own address: admin/#/devis…) ---------------- */
-  /* Seven menu entries (17 Nov 2026). Comptabilité (finance) holds the receipts book, the invoice register and the
+  /* Argent / Accounts (finance, route #/comptabilite) holds the receipts book, the invoice register and the
      balances; Catalogue opens under Devis. Old addresses are sent to their new place (OLD_ROUTES). */
   var VIEWS = ['dash','dossiers','leads','clients','quotes','projects','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'];
   var SLUG = {dash:'tableau-de-bord',dossiers:'dossiers',leads:'demandes',clients:'clients',quotes:'devis',projects:'projets',marketing:'marketing',inbox:'messages',finance:'comptabilite',settings:'parametres',trash:'corbeille',catalogue:'catalogue',loyalty:'yourloyalty',dossier:'dossier'};
@@ -1270,7 +1313,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     ['dash','dossiers','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'].forEach(function(k){
       var node=$('v-'+k);if(node)node.hidden=grouped?k!=='dossiers':k!==v;
     });
-    // The invoice register is part of Comptabilité.
+    // The invoice register is part of Argent / Accounts.
     var register=$('v-invoices');if(register)register.hidden=v!=='finance';
     ['leads','clients','quotes','projects'].forEach(function(k){
       var node=$('v-'+k);if(node)node.hidden=!grouped||k!==activeGroup;
@@ -1293,8 +1336,14 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
     if(h.indexOf('messages/')===0)h='messages'; // an open conversation is still the Messages page
     if(h.indexOf('dossier/')===0)h='dossier'; // one client's hub: #/dossier/<id>[/<tab>]
     if(h.indexOf('yourloyalty/')===0)h='yourloyalty'; // one shop's page is still the yourloyalty console
+    var settingsGroup=h.indexOf('parametres/')===0?h.slice('parametres/'.length):'';
+    if(settingsGroup)h='parametres'; // #/parametres/<group>: a settings group anchor
     Object.keys(SLUG).forEach(function(k){ if (SLUG[k] === h) v = k; });
     showView(v);
+    if(settingsGroup&&v==='settings'){
+      var target=document.getElementById('settings-group-'+settingsGroup);
+      if(target)setTimeout(function(){target.scrollIntoView({block:'start'});target.focus({preventScroll:true});},30);
+    }
   }
   [].forEach.call(document.querySelectorAll('.tab'), function(t){
     t.onclick = function(){ location.hash = '#/' + SLUG[t.dataset.tab]; };
@@ -2508,10 +2557,10 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 /* Installable admin app: registers the background script (no private data is cached). */
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function(){}); });
 </script>
-<script src="simplified-ui.js?v=20261229-accent-search"></script>
+<script src="simplified-ui.js?v=20261229-argent"></script>
 <script src="feature-told.js?v=20261215"></script>
 <script src="case-finder.js?v=20261229-global-search-lock"></script>
-<script src="installed-app-menu.js?v=20261119-audit-nav"></script>
+<script src="installed-app-menu.js?v=20261229-nav"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first&wd=20261223"></script>
@@ -2521,10 +2570,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="../assets/quote-workspace.js?v=20261229-phase1"></script>
 <script src="marketing-prepare.js?v=20261229"></script>
 <script src="yourloyalty-panel.js?v=20261229yltiles"></script>
-<script src="unified-app-shell.js?v=20261226phase1"></script>
+<script src="unified-app-shell.js?v=20261229-argent"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
-<script src="../assets/phase3-shell.js?v=20261229-phase3c"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk3.js?v=20261229-bk3"></script><script src="brand-kit-store.js?v=20261229-bk3"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261229-bk3"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20261229-phase3"></script>
+<script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk3.js?v=20261229-bk3"></script><script src="brand-kit-store.js?v=20261229-bk3"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261229-bk3"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20261229-nav"></script>
+<script src="create-menu.js?v=20261229"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>
 </body>
 </html>
