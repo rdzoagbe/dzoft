@@ -5,7 +5,13 @@ body.dzoft-admin #app #v-dossiers .simplified-heading,body.dzoft-admin #app #v-f
 body.dzoft-admin #app :is(#v-dossiers,#v-inbox,#v-finance,#v-settings,#v-trash) h2{letter-spacing:-.035em}
 body.dzoft-admin #app .v4-card-list{display:grid;gap:11px;width:100%}
 body.dzoft-admin #app .v4-list-card{display:flex;align-items:center;gap:15px;min-width:0;width:100%;text-align:left;background:#fff;border:1px solid #e4e6f2;border-radius:16px;padding:18px;box-shadow:0 6px 25px rgba(18,30,85,.04);color:#21263e}
-body.dzoft-admin #app .v4-list-card:hover{border-color:#b2bced;background:#fcfdff}
+/* Hover lift only where the whole card is clickable (message buttons, client cards);
+   project/quote cards act through their inner buttons, so they must not look clickable. */
+body.dzoft-admin #app button.v4-list-card:hover,body.dzoft-admin #app .v4-client-card:hover{border-color:#b2bced;background:#fcfdff}
+body.dzoft-admin #app .v4-client-card{cursor:pointer}
+body.dzoft-admin #app button.qw-stat{font:inherit;text-align:left;cursor:pointer;width:100%}
+body.dzoft-admin #app button.qw-stat:hover{border-color:#b2bced;background:#fcfdff}
+body.dzoft-admin #app button.qw-stat:focus-visible{outline:3px solid #9bacfa;outline-offset:2px}
 body.dzoft-admin #app .v4-list-card:focus-visible,body.dzoft-admin #app .v4-list-card :is(a,button,select):focus-visible{outline:3px solid #9bacfa;outline-offset:2px}
 body.dzoft-admin #app .v4-card-symbol,body.dzoft-admin #app .v4-avatar{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:#e8ecff;color:#2a4adf;font-size:23px}
 body.dzoft-admin #app .v4-avatar{border-radius:13px;background:linear-gradient(145deg,#627bf0,#2645d6);color:#fff;font-weight:800;font-size:19px}

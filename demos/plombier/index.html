@@ -53,7 +53,8 @@ section{padding:84px 0}
 h2{font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.015em;margin:8px 0 12px}
 .lead{color:var(--ink2);font-size:17px;max-width:40em}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
-.svc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;transition:box-shadow .2s,transform .2s}
+.svc{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;transition:box-shadow .2s,transform .2s;color:inherit;text-decoration:none}
+.svc:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .svc:hover{box-shadow:0 16px 36px rgba(15,39,64,.1);transform:translateY(-2px)}
 .ic{width:46px;height:46px;border-radius:12px;background:#fff1e8;color:var(--or);display:grid;place-items:center;margin-bottom:14px}
 .ic svg{width:24px;height:24px}
@@ -141,12 +142,12 @@ footer a{color:#ffb27d}
     <h2>Du petit dépannage à la rénovation</h2>
     <p class="lead">Particuliers, copropriétés et commerces. Matériel de marques reconnues, pièces garanties.</p>
     <div class="grid3">
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.7c4 6 7 9.4 7 13a7 7 0 0 1-14 0c0-3.6 3-7 7-13z"/></svg></div><h3>Fuite et dépannage</h3><p>Recherche de fuite, joints, raccords, robinetterie qui goutte.</p></article>
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4M12 6v6"/></svg></div><h3>Chauffe-eau</h3><p>Réparation ou remplacement de ballon électrique et thermodynamique.</p></article>
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21s-4-3-4-8a8 8 0 0 1 16 0c0 5-4 8-4 8"/><path d="M12 13c1.5-2 1.5-3.5 0-5-1.5 1.5-1.5 3 0 5z"/></svg></div><h3>Chaudière et chauffage</h3><p>Entretien annuel, désembouage, radiateurs, pompe à chaleur.</p></article>
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/></svg></div><h3>Salle de bain</h3><p>Rénovation clé en main, douche à l’italienne, adaptation PMR.</p></article>
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h7l2-3 2 6 2-3h5"/></svg></div><h3>Débouchage</h3><p>Évier, WC, douche et canalisations, au furet ou à l’hydrocurage.</p></article>
-      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 7l3-3 3 3-3 3M17 4v6M4 20l9-9"/></svg></div><h3>Robinetterie</h3><p>Mitigeurs, WC suspendus, adoucisseurs et petits équipements.</p></article>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.7c4 6 7 9.4 7 13a7 7 0 0 1-14 0c0-3.6 3-7 7-13z"/></svg></div><h3>Fuite et dépannage</h3><p>Recherche de fuite, joints, raccords, robinetterie qui goutte.</p></a>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4M12 6v6"/></svg></div><h3>Chauffe-eau</h3><p>Réparation ou remplacement de ballon électrique et thermodynamique.</p></a>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21s-4-3-4-8a8 8 0 0 1 16 0c0 5-4 8-4 8"/><path d="M12 13c1.5-2 1.5-3.5 0-5-1.5 1.5-1.5 3 0 5z"/></svg></div><h3>Chaudière et chauffage</h3><p>Entretien annuel, désembouage, radiateurs, pompe à chaleur.</p></a>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/></svg></div><h3>Salle de bain</h3><p>Rénovation clé en main, douche à l’italienne, adaptation PMR.</p></a>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h7l2-3 2 6 2-3h5"/></svg></div><h3>Débouchage</h3><p>Évier, WC, douche et canalisations, au furet ou à l’hydrocurage.</p></a>
+      <a class="svc" href="#devis"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 7l3-3 3 3-3 3M17 4v6M4 20l9-9"/></svg></div><h3>Robinetterie</h3><p>Mitigeurs, WC suspendus, adoucisseurs et petits équipements.</p></a>
     </div>
   </div>
 </section>

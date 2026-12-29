@@ -402,6 +402,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
   var quoteLoaded = !QID, quoteAccepted = false;
   document.getElementById('b-estimate').disabled = !!QID;
   document.getElementById('b-brief').disabled = !!QID;
+  if(QID){var loadingTitle='Chargement du devis…';
+    document.getElementById('b-estimate').title=loadingTitle;
+    document.getElementById('b-brief').title=loadingTitle;}
   // Payment rule for new quotes: under 500 € everything is paid before the start; from 500 €, half before and half at delivery.
   window.DzoftPaymentRule = function(total){
     return Number(total) > 0 && Number(total) < 500
@@ -706,6 +709,12 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     $('b-duplicate-version').textContent=(en?'Duplicate as version ':'Dupliquer en version ')+(version+1);
     $('b-send-review').disabled=quoteLocked||quoteAccepted;
     ['b-import','b-estimate','b-brief'].forEach(function(id){$(id).disabled=quoteLocked;});
+    /* Disabled toolbar buttons say why (locked sent version / signed quote). */
+    var lockedTitle=en?'Sent version locked: duplicate it to revise.':'Version envoyée et verrouillée : dupliquez-la pour la réviser.';
+    var signedTitle=en?'Signed quote: use an extra from the client dossier.':'Devis signé : utilisez un supplément depuis le dossier client.';
+    $('b-send-review').title=quoteLocked?lockedTitle:(quoteAccepted?signedTitle:'');
+    ['b-import','b-estimate','b-brief'].forEach(function(id){
+      $(id).title=quoteLocked?lockedTitle:((quoteAccepted&&id!=='b-import')?signedTitle:'');});
     if(quoteLocked){
       [].forEach.call(document.querySelectorAll('#sheet input,#sheet select,#sheet .ed'),function(el){
         if(el.isContentEditable)el.contentEditable='false';else el.disabled=true;});
@@ -1098,6 +1107,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     // a quote stored in the private space: the owner's address stays in this browser only
     var myaddr = (function(){ try { return (JSON.parse(localStorage.getItem(KEY) || '{}').f || {}).myaddr || ''; } catch(e){ return ''; } })();
     $('b-print').disabled = $('b-mail').disabled = $('b-wa').disabled = true;
+    $('b-print').title = $('b-mail').title = $('b-wa').title = 'Chargement du devis…';
     $('sync').textContent = 'chargement…';
     sb.select('quotes', 'select=*&id=eq.' + encodeURIComponent(QID)).then(function(rows){
       var q = rows && rows[0];
@@ -1110,8 +1120,11 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       quoteLoaded = true;
       $('b-estimate').disabled = quoteAccepted;
       $('b-brief').disabled = quoteAccepted;
-      if(quoteAccepted)$('b-estimate').title = 'Devis signé : utilisez un supplément depuis le dossier client.';
+      var signedTitle2='Devis signé : utilisez un supplément depuis le dossier client.';
+      $('b-estimate').title = quoteAccepted?signedTitle2:'';
+      $('b-brief').title = quoteAccepted?signedTitle2:'';
       $('b-print').disabled = $('b-mail').disabled = $('b-wa').disabled = false;
+      $('b-print').title = $('b-mail').title = $('b-wa').title = '';
       var d = q.data || {};
       if (quoteAccepted && d.f) d.f.depauto = false; // a signed quote keeps the figures it was signed with
       apply(d);

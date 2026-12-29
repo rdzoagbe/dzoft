@@ -13,7 +13,7 @@ test('admin: two-step setup, payment settings and new-password screen can be lef
  assert.match(html,/id="p-cancel" type="button">Annuler les modifications</);
  assert.match(html,/\$\('p-cancel'\)\.onclick = function\(\)\{ PAY\.forEach\(function\(k\)\{ \$\('p-' \+ k\)\.value = savedPay\[k\] \|\| ''; \}\);/);
  const np=html.slice(html.indexOf('<form id="f-newpass"'),html.indexOf('</form>',html.indexOf('<form id="f-newpass"')));
- assert.match(np,/<a class="go-login">Retour à la connexion<\/a>/);
+ assert.match(np,/<button class="lnk go-login" type="button">Retour à la connexion<\/button>/);
 });
 
 test('work items: edit and publish have Annuler, which never saves nor publishes',()=>{
