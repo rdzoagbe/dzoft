@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-// Phase 3 (29 Dec 2026): five primary entries + Plus (Marketing, Fidélité, Comptabilité, Catalogue, Paramètres, Corbeille).
+// Safe navigation (29 Dec 2026): eight top-level entries (incl. Marketing, Fidélité, Argent) + Plus (Catalogue, Paramètres, Corbeille).
 const routes=[
  ['tableau-de-bord','v-dash'],
  ['clients','v-dossiers'],['devis','v-dossiers'],['projets','v-dossiers'],['messages','v-inbox'],
@@ -15,10 +15,10 @@ async function reveal(page){
   document.querySelector('#app').hidden=false;
  });
 }
-test('the five primary entries plus Plus each open exactly one page within the new shell',async({page},info)=>{
+test('the eight top-level entries plus Plus each open exactly one page within the new shell',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Desktop sidebar navigation');
  await reveal(page);
- await expect(page.locator('#app .side .dzoft-v6-link[data-route]')).toHaveCount(11); // 5 + Plus; the Plus summary shares the link class
+ await expect(page.locator('#app .side .dzoft-v6-link[data-route]')).toHaveCount(11); // 8 + Plus(3); the Plus summary shares the link class
  for(const [slug,panel] of routes){
   const item=page.locator('#app .side .dzoft-v6-link[data-route="'+slug+'"]');
   await expect(item,'Route missing: '+slug).toHaveCount(1);
@@ -29,7 +29,7 @@ test('the five primary entries plus Plus each open exactly one page within the n
   if(slug==='clients')await expect(page.locator('#v-clients'),'Clients content is hidden inside the grouped dossier').toBeVisible();
   if(slug==='devis')await expect(page.locator('#v-quotes'),'Quotation content is hidden inside the grouped dossier').toBeVisible();
   if(slug==='projets')await expect(page.locator('#v-projects'),'Project content is hidden inside the grouped dossier').toBeVisible();
-  if(slug==='comptabilite')await expect(page.locator('#v-invoices'),'The invoice register belongs to Comptabilité').toBeVisible();
+  if(slug==='comptabilite')await expect(page.locator('#v-invoices'),'The invoice register belongs to Argent / Accounts').toBeVisible();
   await expect(item).toHaveAttribute('aria-current','page');
   expect(await page.locator('#app .side .dzoft-v6-link[aria-current="page"]').count()).toBe(1);
  }
@@ -62,7 +62,7 @@ test('installed mobile menu includes every canonical route and closes after navi
  await expect(page.locator('#v-finance')).toBeVisible();
  await expect(page.locator('#dzoft-installed-app-menu')).not.toHaveAttribute('open','');
 });
-test('inside a project the same entries show (5 + Plus), with Projets current',async({page},info)=>{
+test('inside a project the same entries show (8 + Plus), with Projets current',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Project sidebar desktop check');
  const id='12345678-1234-4234-9234-123456789abc';
  // The editor menu is drawn before any data: the page itself is not needed for this check.
@@ -74,7 +74,7 @@ test('inside a project the same entries show (5 + Plus), with Projets current',a
  await expect(page.locator('#dzoft-editor-sidebar a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
 });
 
-test('Comptabilité and Catalogue show the recorded data',async({page},info)=>{
+test('Argent and Catalogue show the recorded data',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Desktop synthetic data verification');
  await reveal(page);
  const id='12345678-1234-4234-9234-123456789abc';
@@ -87,7 +87,7 @@ test('Comptabilité and Catalogue show the recorded data',async({page},info)=>{
   });
   window.DzoftWorkspacePanelsV6.setDetails([{...quote,accepted_data:{lines:[{l:'Synthetic service line',u:'forfait',p:350}]}}],false);
  },id);
- await page.locator('#app .side .dzoft-v6-plus-summary').click(); // Phase 3: Comptabilité is under Plus
+ await expect(page.locator('#app .side [data-route="comptabilite"]')).toBeVisible(); // Argent is top-level now
  await page.locator('#app .side [data-route="comptabilite"]').click();
  await expect(page.locator('#v-invoices .v6-page-body')).toContainText('FAC-TEST-001');
  await page.evaluate(()=>{location.hash='#/catalogue';});

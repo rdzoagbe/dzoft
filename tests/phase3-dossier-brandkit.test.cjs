@@ -8,11 +8,13 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const P=require('../assets/phase3-shell.js');
 const NOW=new Date('2026-12-29T12:00:00');
 
-test('admin nav is five primary entries plus Plus, every route reachable',()=>{
+test('admin nav is eight top-level entries plus Plus (Catalogue/Paramètres/Corbeille), every route reachable',()=>{
  assert.deepEqual(P.ADMIN_PRIMARY.map(r=>r.slug),
-  ['tableau-de-bord','clients','devis','projets','messages']);
+  ['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite']);
  assert.deepEqual(P.ADMIN_PLUS.map(r=>r.slug),
-  ['marketing','yourloyalty','comptabilite','catalogue','parametres','corbeille']);
+  ['catalogue','parametres','corbeille']);
+ const argent=P.ADMIN_PRIMARY.find(r=>r.slug==='comptabilite');
+ assert.equal(argent.fr,'Argent');assert.equal(argent.en,'Accounts');
  assert.equal(P.ADMIN_PRIMARY[0].fr,'Aujourd’hui');
  assert.equal(P.ADMIN_PRIMARY[1].fr,'Dossiers');
  for(const r of [...P.ADMIN_PRIMARY,...P.ADMIN_PLUS])assert.ok(r.fr&&r.en,r.slug);

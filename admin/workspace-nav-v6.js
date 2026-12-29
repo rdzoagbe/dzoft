@@ -8,21 +8,22 @@ var english=function(){return document.documentElement.lang==='en';};
    journal and documents live in the project page, not in this menu. Old addresses still work:
    factures and paiements open Comptabilité, catalogue opens under Devis, rapports opens the dashboard,
    journal and documents open Projets. */
-/* Phase 3 (29 Dec 2026, approved): five primary entries + « Plus ».
-   Aujourd'hui, Dossiers, Devis, Projets, Messages stay visible; Marketing,
-   Fidélité, Comptabilité, Catalogue, Paramètres and Corbeille live under Plus.
+/* Safe navigation (29 Dec 2026): eight top-level entries + « Plus ».
+   Marketing, Fidélité and Argent (EN: Accounts) were flattened out of Plus;
+   Plus keeps only Catalogue, Paramètres and Corbeille. The phone bar still
+   shows five entries + Plus, which opens every entry.
    Every old address keeps working (ALIAS below + the dashboard OLD_ROUTES). */
 var PRIMARY=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PRIMARY)||[
  {slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today',glyph:'⌂'},
  {slug:'clients',fr:'Dossiers',en:'Clients',glyph:'♧'},
  {slug:'devis',fr:'Devis',en:'Quotes',glyph:'▤'},
  {slug:'projets',fr:'Projets',en:'Projects',glyph:'▱'},
- {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'}
-];
-var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[
+ {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
  {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
  {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
- {slug:'comptabilite',fr:'Comptabilité',en:'Accounts',glyph:'▧'},
+ {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'}
+];
+var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[
  {slug:'catalogue',fr:'Catalogue',en:'Catalogue',glyph:'▦'},
  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'},
  {slug:'corbeille',fr:'Corbeille',en:'Trash',glyph:'🗑'}

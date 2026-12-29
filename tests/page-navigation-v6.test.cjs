@@ -11,10 +11,10 @@ const tabs=file('admin/project-workspace-tabs.js'),editorNav=file('admin/editor-
 // 17 Nov 2026: seven entries; a project's invoices, payments, journal and documents live in the project page.
 // 21 Dec 2026 (Roland's request): an eighth, Marketing, for videos, flyers, marketing plans and social media.
 // 26 Dec 2026 (Phase 1): a ninth, Fidélité. 29 Dec 2026 (Phase 3): five primary + Plus
-// (Marketing, Fidélité, Comptabilité, Catalogue, Paramètres, Corbeille) = eleven destinations.
+// then safe navigation flattened Marketing/Fidélité/Argent to top level: 8 + Plus(Catalogue, Paramètres, Corbeille) = eleven.
 const routes=['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite','catalogue','parametres','corbeille'];
 
-test('one canonical navigation list: five primary plus Plus (Phase 3)',()=>{
+test('one canonical navigation list: eight top-level plus Plus (safe navigation)',()=>{
  routes.forEach(slug=>assert.ok(nav.includes("slug:'"+slug+"'"),'missing '+slug));
  assert.equal((nav.match(/\{slug:'/g)||[]).length,11);
  for(const old of ["slug:'factures'","slug:'paiements'","slug:'journal'","slug:'documents'","slug:'rapports'"])
@@ -38,7 +38,7 @@ test('inside a project the menu marks Projets and the project page keeps its own
  for(const id of ['overview','work','billing','documents','messages'])
   assert.match(tabs,new RegExp("\\{id:'"+id+"'"),'missing tab '+id);
 });
-test('Comptabilité holds the receipts book, the balances and the invoice register',()=>{
+test('Argent / Accounts holds the receipts book, the balances and the invoice register',()=>{
  const current=file('admin/workspace-panels-v7.js');
  assert.match(admin,/finance:'comptabilite'/);
  assert.match(admin,/function receiptsBook\(valid,en\)/);

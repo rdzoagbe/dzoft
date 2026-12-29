@@ -1,0 +1,23 @@
+/* DZOFT « Créer » menu (admin header + dossier header). Mobile: the menu
+   stays inside the viewport and every item is a 44px+ touch target. */
+.dz-create{position:relative;flex:0 0 auto}
+.dz-create-btn{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:38px;padding:8px 16px;border-radius:999px;background:#4261f2;color:#fff;font-weight:800;font-size:13.5px;white-space:nowrap}
+.dz-create-btn::-webkit-details-marker{display:none}
+.dz-create-btn:hover{background:#3351dc}
+.dz-create-btn:focus-visible{outline:3px solid #9aacff;outline-offset:2px}
+.dz-create-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(280px,calc(100vw - 24px));background:#fff;border:1px solid #e2e5f1;border-radius:14px;box-shadow:0 18px 44px rgba(20,28,68,.20);padding:6px;display:grid;gap:2px}
+.dz-create:not([open]) .dz-create-menu{display:none}
+.dz-create-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:48px;padding:9px 12px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#20253f}
+.dz-create-item:hover,.dz-create-item:focus-visible{background:#f2f4ff;outline:none}
+.dz-create-item b{font-size:14px}
+.dz-create-item small{font-size:12px;color:#7e7993}
+.dz-create-dossier .dz-create-btn{min-height:36px;padding:7px 14px;font-size:13px}
+@media(max-width:650px){
+ .dz-create-admin .dz-create-btn{min-height:40px;padding:8px 13px}
+ .dz-create-menu{right:-4px}
+}
+/* Installed mobile app: the header hides everything except the ☰ menu;
+   « Créer » stays visible next to it. */
+@media(max-width:980px){
+ body.dzoft-admin.dzoft-installed-mobile #app .top .in>.dz-create-admin{display:block!important;margin-right:10px}
+}

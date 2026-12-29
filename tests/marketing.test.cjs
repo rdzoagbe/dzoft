@@ -50,7 +50,7 @@ test('Services shows the same marketing prices, in French and English',()=>{
 test('the admin has a Marketing entry and page, read only',()=>{
   const nav=read('admin/workspace-nav-v6.js'),ed=read('admin/editor-navigation.js'),html=read('admin/index.html');
   assert.match(nav,/\{slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'\}/);
-  assert.match(ed,/\{route:'\.\/#\/marketing',fr:'Marketing',en:'Marketing',icon:'✦',inPlus:true\}/); // Phase 3: under Plus
+  assert.match(ed,/\{route:'\.\/#\/marketing',fr:'Marketing',en:'Marketing',icon:'✦'\}/); // safe navigation: top-level, not under Plus
   assert.match(html,/<section id="v-marketing" hidden>/);
   assert.match(html,/marketing:'marketing'/);
   assert.match(html,/if\(v==='marketing'\)renderMarketing\(\);/);

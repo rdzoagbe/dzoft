@@ -219,3 +219,14 @@ body.dzoft-admin{background:#f8f9fb;color:#16182b}
  #app .finance-book-table tfoot tr{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
  #app .finance-book-table tfoot th{padding:0}
 }
+
+/* Argent / Accounts KPI tiles are buttons (29 Dec 2026): tap to filter the
+   balances or jump to the receipts book. Same card look as before. */
+#app .finance-kpis>button.finance-kpi{background:#fff;border:1px solid var(--studio-line);padding:20px;border-radius:16px;font:inherit;text-align:left;cursor:pointer;color:inherit;min-height:44px}
+#app .finance-kpis>button.finance-kpi:hover{border-color:#b9cbe0}
+#app .finance-kpis>button.finance-kpi:focus-visible{outline:3px solid #9aacff;outline-offset:2px}
+#app .finance-kpis>button.finance-kpi[aria-pressed="true"]{border-color:#4261f2;box-shadow:0 0 0 2px rgba(66,97,242,.18)}
+#app .finance-kpis>button.finance-kpi small{display:block;margin-top:7px;font-size:12px;color:#4261f2;font-weight:700}
+#app .finance-filter-note{font-size:13px;color:var(--studio-muted)}
+#app .finance-line[hidden]{display:none}
+@media(max-width:650px){#app .finance-kpis>button.finance-kpi{padding:13px}}

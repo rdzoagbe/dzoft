@@ -10,7 +10,7 @@ var nav=function(id,fr,english,svg){
  b.addEventListener('click',function(){location.hash='#/'+(id==='dossiers'?'dossiers':id==='finance'?'comptabilite':id);});return b;
 };
 var folder=nav('dossiers','Dossiers clients','Clients & projects','<path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V5h7l2 2"/>');
-var finance=nav('finance','Factures & paiements','Billing','<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h3"/>');
+var finance=nav('finance','Argent','Accounts','<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h3"/>');
 var dashboard=side.querySelector('[data-tab=dash]'),inbox=side.querySelector('[data-tab=inbox]');
 if(dashboard)dashboard.insertAdjacentElement('afterend',folder);
 if(inbox)inbox.insertAdjacentElement('afterend',finance);
@@ -27,7 +27,7 @@ choices.forEach(function(c){
  var node=document.getElementById('v-'+c[0]);if(node)dossiers.appendChild(node);
 });
 var fin=document.createElement('section');fin.id='v-finance';fin.hidden=true;
-fin.innerHTML='<div class="simplified-heading"><div><p class="simplified-eyebrow">DZOFT · FINANCES</p><h2 id="finance-title"></h2><p id="finance-intro"></p></div></div><div id="finance-content" aria-live="polite"><div class="empty">Chargement…</div></div>';
+fin.innerHTML='<div class="simplified-heading"><div><p class="simplified-eyebrow" id="finance-eyebrow">DZOFT · ARGENT</p><h2 id="finance-title"></h2><p id="finance-intro"></p></div></div><div id="finance-content" aria-live="polite"><div class="empty">Chargement…</div></div>';
 main.insertBefore(fin,document.getElementById('v-settings'));
 var email=document.querySelector('#v-dash #email-log');
 if(email&&email.parentElement){
@@ -63,8 +63,9 @@ function translate(){
  document.getElementById('dossiers-title').textContent=tr('Tous mes dossiers','All cases');
  document.getElementById('dossiers-intro').textContent=tr('Un seul espace pour retrouver un client, sa demande, son devis et son projet.','Find a client, request, quote or project in one place.');
  search.placeholder=tr('Trouver un client, un devis, un projet…','Find a client, quote or project…');
- document.getElementById('finance-title').textContent=tr('Comptabilité','Accounts');
- document.getElementById('finance-intro').textContent=tr('Tous projets : chiffres, livre des recettes, soldes par projet et registre des factures. Pour encaisser ou facturer, ouvrez le projet.','All projects: figures, receipts book, balance by project and invoice register. To record a payment or invoice, open the project.');
+ document.getElementById('finance-title').textContent=tr('Argent','Accounts');
+ var eyebrow=document.getElementById('finance-eyebrow');if(eyebrow)eyebrow.textContent=tr('DZOFT · ARGENT','DZOFT · ACCOUNTS');
+ document.getElementById('finance-intro').textContent=tr('La comptabilité de tous vos projets : chiffres, livre des recettes, soldes par projet et registre des factures. Touchez un chiffre pour filtrer ou retrouver le détail. Pour encaisser ou facturer, ouvrez le projet.','Accounting for all your projects: figures, receipts book, balance by project and invoice register. Tap a figure to filter or jump to the detail. To record a payment or invoice, open the project.');
  var more=app.querySelector('.workspace-more');if(more){
   more.querySelector('[data-extra=settings]').textContent=tr('Paramètres','Settings');
   more.querySelector('[data-extra=trash]').textContent=tr('Corbeille','Trash');
@@ -92,7 +93,7 @@ translate=function(){
  var trash=document.getElementById('workspace-trash-link');
  if(trash)trash.textContent=tr('Voir la corbeille et restaurer','View trash and restore');
  var billing=document.getElementById('workspace-finance-shortcut');
- if(billing)billing.textContent=tr('Voir la comptabilité','View accounts');
+ if(billing)billing.textContent=tr('Voir l’argent','View accounts');
 };
 document.addEventListener('dzoft:locale-change',translate);translate();
 })();

@@ -36,7 +36,7 @@ test('the menu survives the page translator replacing text of every [data-fr] el
  document.documentElement.lang='en';walk(side);
  assert.doesNotThrow(()=>listeners['dzoft:locale-change']());
  const findLink=(n)=>{for(const c of n.children){if(c.dataset&&c.dataset.route==='comptabilite')return c;const r=findLink(c);if(r)return r;}return null;};
- const link=findLink(side); // Phase 3: Comptabilité lives under « Plus »
+ const link=findLink(side); // Argent / Accounts is a top-level entry
  assert.ok(link.querySelector('.dzoft-v6-icon'),'icon kept');
  assert.equal(link.querySelector('.dzoft-v6-label').textContent,'Accounts');
 });

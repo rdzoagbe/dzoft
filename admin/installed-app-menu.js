@@ -23,18 +23,18 @@ var icons={};
 });
 // Keep the early installed-PWA menu identical to the seven canonical Admin routes.
 // workspace-nav-v6.js reuses these same destinations when it finishes loading.
-/* Phase 3: five primary entries + Plus, same destinations as workspace-nav-v6. */
+/* Safe navigation: eight top-level entries + Plus (Catalogue/Paramètres/Corbeille), same destinations as workspace-nav-v6. */
 var groups=[
  {fr:'Navigation',en:'Navigation',items:[
   {key:'dash',slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today'},
   {key:'clients',slug:'clients',fr:'Dossiers',en:'Clients'},
   {key:'quotes',slug:'devis',fr:'Devis',en:'Quotes'},
   {key:'projects',slug:'projets',fr:'Projets',en:'Projects'},
-  {key:'inbox',slug:'messages',fr:'Messages',en:'Messages'}]},
- {fr:'Plus',en:'More',items:[
+  {key:'inbox',slug:'messages',fr:'Messages',en:'Messages'},
   {key:'marketing',slug:'marketing',fr:'Marketing',en:'Marketing'},
   {key:'loyalty',slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'},
-  {key:'finance',slug:'comptabilite',fr:'Comptabilité',en:'Accounts'},
+  {key:'finance',slug:'comptabilite',fr:'Argent',en:'Accounts'}]},
+ {fr:'Plus',en:'More',items:[
   {key:'catalogue',slug:'catalogue',fr:'Catalogue',en:'Catalogue'},
   {key:'settings',slug:'parametres',fr:'Paramètres',en:'Settings'},
   {key:'trash',slug:'corbeille',fr:'Corbeille',en:'Trash'}]},
