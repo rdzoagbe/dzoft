@@ -192,7 +192,7 @@
      'suivi.html?q='+encodeURIComponent(q.id),q.accepted_at);
     if(q.care&&q.care.on&&q.care.next&&new Date(q.care.next+'T00:00:00')<=new Date(now.getTime()+5*864e5))
      push('care-due',q.care.next,q.care.price,
-      'Facturer le suivi mensuel · '+who,'Bill the monthly care plan · '+who,
+      'Facturer la maintenance · '+who,'Bill the maintenance · '+who,
       'suivi.html?q='+encodeURIComponent(q.id)+'#billing',q.care.next);
    }
   });

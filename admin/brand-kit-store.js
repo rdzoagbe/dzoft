@@ -13,7 +13,7 @@
    retries without them, so BK1-only and pre-migration pages keep working. */
 (function(global){
 'use strict';
-var P=global.DzoftPhase3,G=global.DzoftBrandKitGithub;
+var P=global.DzoftPhase3,G=global.DzoftBrandKitGithub,R=global.DzoftBrandKitBk4;
 function sb(){return global.RDsb;}
 function localKey(id){return 'dzoft-brandkit-v1:'+(id||'me');}
 function readLocal(id){
@@ -51,22 +51,45 @@ function svgBucketError(err,ext){
    retries the write without provenance/version/used_in instead of failing. */
 function isMissingBk2Column(err){
  var t=String((err&&err.code)||'')+' '+String((err&&err.message)||err||'');
- return /provenance|used_in|version|42703|PGRST204/i.test(t)&&!/brand_kits|brand_assets.*does not exist/i.test(t);
+ return /provenance|used_in|version|marketing_use|rights_expires_at|rights_detail|42703|PGRST204/i.test(t)&&!/brand_kits|brand_assets.*does not exist/i.test(t);
 }
-function assetRow(kitId,a,full){
+function rightsOf(a){
+ if(R&&R.normaliseRights)return R.normaliseRights(a);
+ return (a&&a.rightsDetail)||{use:'unknown',consent:'unknown',expiresAt:'',note:''};
+}
+function assetRow(kitId,a,level){
  var row={kit_id:kitId,kind:a.kind||'logo',variant:a.variant||'principal',
   storage_path:a.storage_path,mime:a.mime||null,bytes:a.bytes||null,
   source:a.source||'owner'};
  if(a.supersedes_id&&/^[0-9a-f-]{36}$/i.test(a.supersedes_id))row.supersedes_id=a.supersedes_id;
  if(a.archived_at)row.archived_at=a.archived_at;
- if(full){row.provenance=a.provenance||null;row.version=a.version||1;
+ if(level>=1){
+  /* BK4 rights persist even before the BK4 migration: JSON in the BK1
+     rights text column + consent mirrored to its boolean column. */
+  var r=rightsOf(a);
+  row.rights=JSON.stringify(r);
+  row.consent=r.consent==='yes'?true:r.consent==='no'?false:null;
+ }
+ if(level>=2){row.provenance=a.provenance||null;row.version=a.version||1;
   row.used_in=a.used_in||[];}
+ if(level>=3){
+  var rr=rightsOf(a);
+  row.marketing_use=rr.use==='allowed'?true:rr.use==='internal'?false:null;
+  row.rights_expires_at=rr.expiresAt||null;
+  row.rights_detail=rr;
+ }
  return row;
 }
 function insertAsset(kitId,a){
- return sb().insert('brand_assets',assetRow(kitId,a,true)).catch(function(err){
-  if(isMissingBk2Column(err))return sb().insert('brand_assets',assetRow(kitId,a,false));
-  throw err;});
+ return sb().insert('brand_assets',assetRow(kitId,a,3)).catch(function(err){
+  if(!isMissingBk2Column(err))throw err;
+  return sb().insert('brand_assets',assetRow(kitId,a,2)).catch(function(err2){
+   if(!isMissingBk2Column(err2))throw err2;
+   return sb().insert('brand_assets',assetRow(kitId,a,1)).catch(function(err3){
+    if(isMissingBk2Column(err3))return sb().insert('brand_assets',assetRow(kitId,a,0));
+    throw err3;});
+  });
+ });
 }
 /* Archive the previous current version in the database too (best effort:
    the local list already shows it archived, bytes are never deleted). */
@@ -97,13 +120,17 @@ function loadOwner(client){
   .then(function(rows){
    var row=rows&&rows[0];
    if(!row)return {kit:P.normaliseKit(local&&local.kit,client),assets:(local&&local.assets)||[],mode:'db',kitId:null};
-   var cols='id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id,provenance,version,used_in';
+   var cols='id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id,provenance,version,used_in,rights,consent,marketing_use,rights_expires_at,rights_detail';
    var loadAssets=function(c){
     return sb().select('brand_assets','select='+c+'&kit_id=eq.'+encodeURIComponent(row.id)+'&order=created_at.desc');};
    return loadAssets(cols).catch(function(err){
-     if(isMissingBk2Column(err))
-      return loadAssets('id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id');
-     throw err;})
+     if(!isMissingBk2Column(err))throw err;
+     return loadAssets('id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id,provenance,version,used_in,rights,consent')
+      .catch(function(err2){
+       if(isMissingBk2Column(err2))
+        return loadAssets('id,kind,variant,storage_path,mime,bytes,source,archived_at,created_at,supersedes_id,rights,consent');
+       throw err2;});
+    })
     .then(function(assets){
      /* Local copies carry provenance/version before BK2 columns exist. */
      var localByPath={};((local&&local.assets)||[]).forEach(function(a){
@@ -111,7 +138,12 @@ function loadOwner(client){
      assets=(assets||[]).map(function(a){
       var l=localByPath[a.storage_path];
       return l?Object.assign({},l,a,{provenance:a.provenance||l.provenance||null,
-       version:a.version||l.version||1,used_in:a.used_in||l.used_in||[]}):a;});
+       version:a.version||l.version||1,used_in:a.used_in||l.used_in||[],
+       /* Persisted rights (BK4 columns or BK1 JSON) beat a stale device
+          cache: a restriction saved on another device must apply here. */
+       rightsDetail:((a.rights_detail&&Object.keys(a.rights_detail).length)||
+        a.rights||a.consent!=null||a.marketing_use!=null||a.rights_expires_at)
+        ?rightsOf(a):(l.rightsDetail||null)}):a;});
      return {kit:P.normaliseKit(row,client),assets:mergeAssets(assets,local&&local.assets),mode:'db',kitId:row.id};
     });
   },function(err){
@@ -281,6 +313,29 @@ function uploadClient(file,kind,variant){
  });
 }
 
+/* BK4 rights save (owner only): device cache always; database when the
+   asset row exists, degrading BK4 columns -> BK1 rights JSON -> local. */
+function saveRightsOwner(client,assets,kitId){
+ var local=readLocal(client.id)||{kit:null,assets:[]};
+ local.assets=assets;writeLocal(client.id,local);
+ if(!kitId||!sb()||!sb().update)return Promise.resolve({mode:'local',assets:assets});
+ var rows=(assets||[]).filter(function(a){
+  return a&&a.id&&/^[0-9a-f-]{36}$/i.test(a.id);});
+ return Promise.all(rows.map(function(a){
+  var r=rightsOf(a);
+  var full={marketing_use:r.use==='allowed'?true:r.use==='internal'?false:null,
+   rights_expires_at:r.expiresAt||null,rights_detail:r,
+   rights:JSON.stringify(r),
+   consent:r.consent==='yes'?true:r.consent==='no'?false:null};
+  return sb().update('brand_assets',a.id,full).catch(function(err){
+   if(isMissingBk2Column(err))
+    return sb().update('brand_assets',a.id,
+     {rights:full.rights,consent:full.consent}).catch(function(){return null;});
+   if(P.isMissingSchema(err))return null;
+   throw err;});
+ })).then(function(){return {mode:'db',assets:assets};});
+}
+
 /* BK3 used-in tracking: append the use to the asset (device cache now,
    brand_assets.used_in / brand_asset_uses after the held migrations).
    Best effort: a failed tracking write never blocks the template draft. */
@@ -335,6 +390,6 @@ function recordBridgeProposal(client,provenance,kitId){
 }
 
 global.DzoftBrandKitStore={loadOwner:loadOwner,saveOwner:saveOwner,uploadOwner:uploadOwner,restoreOwner:restoreOwner,
- loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal,recordUse:recordUse,
+ loadClient:loadClient,saveClient:saveClient,uploadClient:uploadClient,readLocal:readLocal,recordUse:recordUse,saveRightsOwner:saveRightsOwner,
  recordBridgeProposal:recordBridgeProposal};
 })(window);

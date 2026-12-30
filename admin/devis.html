@@ -298,7 +298,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       <button class="add" type="button" data-preset="8">+ Flyer recto</button>
       <button class="add" type="button" data-preset="9">+ Flyer recto verso</button>
       <button class="add" type="button" data-preset="10">+ Réseaux sociaux (mois)</button>
-      <button class="add" type="button" data-preset="4">+ Suivi mensuel</button>
+      <button class="add" type="button" data-preset="4">+ Maintenance</button>
       <button class="add" type="button" data-preset="5">+ Ligne libre</button>
     </div>
     <div class="totals">
@@ -611,7 +611,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
       var hasSocial = state.lines.some(function(l){ return !l.h && !l.o && (l.qpId === 'mkt.social.gestion' || /réseaux sociaux/i.test(l.l || '')); });
       var monthlySentence = hasSocial
         ? 'Gestion des réseaux sociaux : facturée chaque mois, engagement minimum 3 mois, ensuite résiliable chaque mois'
-        : 'Suivi mensuel : facturé chaque mois, sans engagement';
+        : 'Maintenance : facturée chaque mois, sans engagement';
       if (!(once + vat) && month) { $('deppct').value = 0; $('payterms').value = 'Virement bancaire ; mensuel uniquement, premier mois à la commande. ' + monthlySentence; }
       else { $('deppct').value = rule.pct; $('payterms').value = rule.pay + (month ? ' ; ' + monthlySentence : ''); }
     }

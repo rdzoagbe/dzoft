@@ -16,9 +16,9 @@ const kit={identity:{displayName:'Boulangerie Julie',legalName:'Boulangerie Juli
  fonts:[{name:'Poppins',note:'Google Fonts'}],
  socials:{instagram:'https://instagram.com/boulangerie.julie'}};
 const assets=[
- {id:'a1',kind:'logo',variant:'principal',storage_path:'u/x/brand/c1/logo.png',version:2},
- {id:'a2',kind:'logo',variant:'blanc',storage_path:'u/x/brand/c1/logo-blanc.png',version:1},
- {id:'a3',kind:'photo',variant:'photo',storage_path:'u/x/brand/c1/devanture.jpg',version:1},
+ {id:'a1',kind:'logo',variant:'principal',storage_path:'u/x/brand/c1/logo.png',version:2,rightsDetail:{use:'allowed'}},
+ {id:'a2',kind:'logo',variant:'blanc',storage_path:'u/x/brand/c1/logo-blanc.png',version:1,rightsDetail:{use:'allowed'}},
+ {id:'a3',kind:'photo',variant:'photo',storage_path:'u/x/brand/c1/devanture.jpg',version:1,rightsDetail:{use:'allowed',consent:'na'}},
  {id:'a4',kind:'logo',variant:'principal',storage_path:'u/x/brand/c1/old.png',archived_at:'2026-12-01'}
 ];
 
@@ -226,7 +226,7 @@ test('compound questions keep exactly their unanswered parts',()=>{
   {identity:{}},[{kind:'logo',storage_path:'x/logo.png'}]);
  assert.deepEqual(logoOnly,['Textes, photos : déjà prêts ? (logo du kit ✓)']);
  const textPhoto=B.filterQuestions(['Textes, logo et photos : déjà prêts ?'],
-  {identity:{services:'Pain'}},[{kind:'photo',storage_path:'x/p.jpg'}]);
+  {identity:{services:'Pain'}},[{kind:'photo',storage_path:'x/p.jpg',rightsDetail:{use:'allowed',consent:'na'}}]);
  assert.deepEqual(textPhoto,['logo : déjà prêts ?']);
  const socials=B.filterQuestions(
   ['Quelles plateformes, qui fournit photos/vidéos, et qui valide les publications ?'],

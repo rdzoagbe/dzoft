@@ -4,7 +4,7 @@
    through DzoftBrandKitStore. Nothing here rewrites a client, quote or lead. */
 (function(global){
 'use strict';
-var P=global.DzoftPhase3,Store=global.DzoftBrandKitStore,G=global.DzoftBrandKitGithub;
+var P=global.DzoftPhase3,Store=global.DzoftBrandKitStore,G=global.DzoftBrandKitGithub,R=global.DzoftBrandKitBk4;
 if(!P)return;
 var en=function(){return document.documentElement.lang==='en';};
 var tr=function(fr,english){return en()?english:fr;};
@@ -163,6 +163,133 @@ function row(title,sub,href,action){
 }
 function empty(fr,english){return '<p class="dz-empty">'+esc(tr(fr,english))+'</p>';}
 
+/* BK4 rights/consent, expiry reminders, kit export. Owner-managed: the
+   client espace never edits rights. Blocked assets are excluded from
+   templates by assets/brand-kit-bk3.js via brand-kit-bk4.js. */
+function rightsPanel(){
+ if(!R)return '';
+ var current=kitState.assets.filter(function(a){return !a.archived_at;});
+ var reminders=R.expiryReminders(kitState.assets);
+ var banner=reminders.length?'<p class="dz-note dz-error" role="alert">'+
+  reminders.map(function(r){
+   return esc(tr(r.expired?'Droits expirés : ':'Droits à renouveler : ',
+    r.expired?'Rights expired: ':'Rights to renew: ')+
+    r.asset.kind+' '+(r.asset.variant||'')+' · '+day(r.expiresAt)+
+    (r.expired?'':' ('+r.days+' j)'));
+  }).join('<br>')+'</p>':'';
+ if(!current.length)return '<h3>'+esc(tr('Droits & export','Rights & export'))+'</h3>'+banner+
+  empty('Aucun fichier : les droits se règlent fichier par fichier.','No file yet: rights are set per file.');
+ var useOpts=[['unknown','À confirmer','To confirm'],['allowed','Utilisable en marketing','Usable in marketing'],
+  ['internal','Interne seulement','Internal only']];
+ var consentOpts=[['unknown','Consentement à confirmer','Consent to confirm'],
+  ['yes','Consentement obtenu','Consent obtained'],['na','Pas de personnes','No people'],
+  ['no','Consentement refusé','Consent refused']];
+ var opts=function(list,value){return list.map(function(o){
+  return '<option value="'+o[0]+'"'+(value===o[0]?' selected':'')+'>'+esc(tr(o[1],o[2]))+'</option>';}).join('');};
+ return '<h3>'+esc(tr('Droits & export','Rights & export'))+'</h3>'+banner+
+  '<p class="dz-note">'+esc(tr(
+   'Un fichier « interne seulement », expiré, ou une photo sans consentement confirmé est automatiquement exclu des gabarits marketing.',
+   'An internal-only or expired file, or a photo without confirmed consent, is automatically excluded from marketing templates.'))+'</p>'+
+  '<ul class="dz-rows">'+current.map(function(a){
+   var r=R.normaliseRights(a),st=R.rightsStatus(a);
+   return '<li class="dz-row"><div><b>'+esc(a.kind)+' · '+esc(a.variant||'principal')+' · v'+(a.version||1)+
+    ' · '+(st.usable?esc(tr('utilisable','usable')):esc(tr('exclu des gabarits','excluded from templates')))+'</b>'+
+    (st.reasons.length?'<small class="dz-error">'+esc(st.reasons.map(function(x){
+      return R.reasonLabel(x,en());}).join(', '))+'</small>':'')+
+    '<div class="dz-grid">'+
+    '<label class="dz-field"><span>'+esc(tr('Usage marketing','Marketing use'))+'</span>'+
+     '<select data-rights-use="'+esc(a.storage_path)+'">'+opts(useOpts,r.use)+'</select></label>'+
+    (a.kind==='photo'?'<label class="dz-field"><span>'+esc(tr('Personnes sur la photo','People in the photo'))+'</span>'+
+     '<select data-rights-consent="'+esc(a.storage_path)+'">'+opts(consentOpts,r.consent)+'</select></label>':'')+
+    '<label class="dz-field"><span>'+esc(tr('Expiration des droits','Rights expiry'))+'</span>'+
+     '<input type="date" data-rights-expiry="'+esc(a.storage_path)+'" value="'+esc(r.expiresAt)+'"></label>'+
+    '<label class="dz-field"><span>'+esc(tr('Licence / détenteur / portée','Licence / holder / scope'))+'</span>'+
+     '<input type="text" data-rights-note="'+esc(a.storage_path)+'" value="'+esc(r.note)+'" maxlength="500"></label>'+
+    '</div></div></li>';
+  }).join('')+'</ul>'+
+  '<div class="dz-actions"><button type="button" class="btn sm main" id="dz-rights-save">'+
+   esc(tr('Enregistrer les droits','Save rights'))+'</button>'+
+   '<button type="button" class="btn sm line" id="dz-kit-export">'+
+   esc(tr('Exporter le kit (.zip)','Export the kit (.zip)'))+'</button>'+
+   '<span id="dz-rights-msg" role="status" aria-live="polite"></span></div>';
+}
+function wireRights(client){
+ if(!R)return;
+ var save=document.getElementById('dz-rights-save');
+ if(save)save.onclick=function(){
+  var assets=kitState.assets.map(function(a){
+   if(a.archived_at)return a;
+   var use=document.querySelector('[data-rights-use="'+CSS.escape(a.storage_path)+'"]');
+   if(!use)return a;
+   var consent=document.querySelector('[data-rights-consent="'+CSS.escape(a.storage_path)+'"]');
+   var expiry=document.querySelector('[data-rights-expiry="'+CSS.escape(a.storage_path)+'"]');
+   var note=document.querySelector('[data-rights-note="'+CSS.escape(a.storage_path)+'"]');
+   var detail={use:use.value,consent:consent?consent.value:R.normaliseRights(a).consent,
+    expiresAt:expiry?expiry.value:'',note:note?note.value.trim():''};
+   return Object.assign({},a,{rightsDetail:detail,rights:JSON.stringify(detail),
+    consent:detail.consent==='yes'?true:detail.consent==='no'?false:null});
+  });
+  var msg=document.getElementById('dz-rights-msg');
+  if(msg)msg.textContent=tr('Enregistrement…','Saving…');
+  /* Keep unsaved kit edits, and never write this client's assets into
+     another client's state if the owner navigates away mid-save. */
+  if(document.getElementById('dz-brand-form')&&kitState.clientId===client.id)
+   kitState.kit=readKitForm(client);
+  var originKitId=kitState.kitId;
+  Store.saveRightsOwner(client,assets,originKitId).then(function(r){
+   if(kitState.clientId!==client.id)return;
+   kitState.assets=r.assets;renderDossier();
+   var m=document.getElementById('dz-rights-msg');
+   if(m)m.textContent=r.mode==='db'?tr('Droits enregistrés ✓','Rights saved ✓')
+    :tr('Droits enregistrés sur cet appareil ✓','Rights saved on this device ✓');
+  },function(err){
+   if(msg)msg.textContent=tr('Échec : ','Failed: ')+((err&&err.message)||err);});
+ };
+ var exp=document.getElementById('dz-kit-export');
+ if(exp)exp.onclick=function(){
+  var msg=document.getElementById('dz-rights-msg');
+  var kit=readKitForm(client);
+  var manifest=R.exportManifest(kit,client,kitState.assets);
+  var current=kitState.assets.filter(function(a){return !a.archived_at;});
+  var files=[{name:'kit.json',data:JSON.stringify(manifest,null,2)}];
+  var failures=[];
+  exp.disabled=true;
+  if(msg)msg.textContent=tr('Préparation de l’export…','Preparing export…');
+  var chain=Promise.resolve();
+  current.forEach(function(a,i){
+   chain=chain.then(function(){
+    if(!global.RDsb||!global.RDsb.files)return Promise.reject(new Error('no-files'));
+    return global.RDsb.files.link(a.storage_path,true).then(function(url){
+     return global.fetch(url);
+    }).then(function(res){
+     if(!res.ok)throw new Error(String(res.status));
+     return res.arrayBuffer();
+    }).then(function(buf){
+     files.push({name:R.assetFileName(a,i),data:new Uint8Array(buf)});
+    });
+   }).catch(function(){failures.push(a.kind+' '+(a.variant||''));});
+  });
+  chain.then(function(){
+   var readme=R.exportReadme(manifest,en());
+   if(failures.length)readme+='\n'+tr('Fichiers non récupérés : ','Files not retrieved: ')+
+    failures.join(', ')+'\n';
+   files.splice(1,0,{name:'README.txt',data:readme});
+   var zip=R.zipStore(files);
+   var name='kit-de-marque-'+String((kit.identity&&kit.identity.displayName)||client.nom||'client')
+    .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.zip';
+   var url=URL.createObjectURL(new Blob([zip],{type:'application/zip'}));
+   var link=document.createElement('a');link.href=url;link.download=name;
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(function(){URL.revokeObjectURL(url);},4000);
+   exp.disabled=false;
+   if(msg)msg.textContent=failures.length
+    ?tr('Export téléchargé, sans : ','Export downloaded, without: ')+failures.join(', ')
+    :tr('Export téléchargé ✓','Export downloaded ✓');
+  });
+ };
+}
+
 function brandPanel(client,rec){
  var kit=kitState.kit||P.normaliseKit(null,client);
  var comp=P.completeness(kit,kitState.assets);
@@ -248,7 +375,7 @@ function brandPanel(client,rec){
   '<h3>'+esc(tr('Réseaux','Socials'))+'</h3><div class="dz-grid">'+
    social('instagram','Instagram')+social('tiktok','TikTok')+social('facebook','Facebook')+
    social('google','Google Business')+social('linkedin','LinkedIn')+'</div>'+
-  '<div id="dz-bk3-host"></div>'+
+  rightsPanel()+'<div id="dz-bk3-host"></div>'+
   githubPanel(client,rec||{quotes:[]})+historyPanel()+
   '<div class="dz-actions"><a class="btn line" href="#/dossier/'+esc(client.id)+'">'+esc(tr('Retour au dossier','Back to the dossier'))+'</a>'+
    '<button type="button" class="btn line" id="dz-brand-cancel">'+esc(tr('Annuler','Cancel'))+'</button>'+
@@ -343,7 +470,7 @@ function wireBrand(client){
       if(m)m.textContent=tr('Échec : ','Failed: ')+((err&&err.message)||err);});
    };
   });
-  wireGithub(client);
+  wireGithub(client);wireRights(client);
   document.querySelectorAll('[data-asset-preview]').forEach(function(btn){
   btn.onclick=function(){
    var box=document.getElementById('dz-brand-preview');

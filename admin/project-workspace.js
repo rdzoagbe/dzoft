@@ -22,7 +22,7 @@ fold('c-note','Message visible par le client','Client-facing note',aside,false);
 fold('c-docs','Documents partagés','Shared documents',primary,false);
 fold('c-files','Fichiers du client','Client files',primary,false);
 fold('c-journal','Journal privé du projet','Private project journal',primary,false);
-fold('c-care','Suivi mensuel','Monthly maintenance',aside,false);
+fold('c-care','Maintenance','Maintenance',aside,false);
 ['c-share','c-acc','c-env','c-activity','c-rv'].forEach(function(id){move(id,advance);});
 var steps=document.getElementById('c-steps');
 if(steps){

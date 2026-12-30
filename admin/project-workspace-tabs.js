@@ -54,7 +54,7 @@ function paneTitle(item,panel){
  h.querySelector('h2').dataset.en=item.en;
  var subs={
   work:['Étapes, validations, avancement publié et journal privé, au même endroit.','Milestones, approvals, published progress and private journal, in one place.'],
-  billing:['Factures, paiements reçus, suppléments et suivi mensuel.','Invoices, payments received, extra work and monthly maintenance.'],
+  billing:['Factures, paiements reçus, suppléments et maintenance.','Invoices, payments received, extra work and monthly maintenance.'],
   documents:['Contrat, compléments, factures et reçus en PDF, puis les fichiers du projet et ceux du client.','Contract, extra work, invoices and receipts as PDF, then project and client files.'],
   messages:['Échanges avec le client et historique des e-mails.','Client conversations and email history.']
  };
@@ -86,7 +86,7 @@ if(care)billing.appendChild(care.closest('.workspace-fold')||care);
 var moneyParts=[
  {name:'invoices',fr:'Factures et paiements',en:'Invoices and payments',node:document.getElementById('c-inv')},
  {name:'extras',fr:'Suppléments',en:'Extra work',node:changes},
- {name:'care',fr:'Suivi mensuel',en:'Monthly care',node:care&&(care.closest('.workspace-fold')||care)}
+ {name:'care',fr:'Maintenance',en:'Maintenance',node:care&&(care.closest('.workspace-fold')||care)}
 ].filter(function(part){return part.node;});
 var moneyNav=document.createElement('div'),moneyNow='invoices';
 moneyNav.className='pf-filters money-parts';moneyNav.setAttribute('role','group');
