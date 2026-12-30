@@ -130,7 +130,7 @@
   var monthlySentence=social
    ?(en?'Social media management: invoiced every month, 3-month minimum commitment, then cancellable monthly.'
         :'Gestion des réseaux sociaux : facturée chaque mois, engagement minimum 3 mois, ensuite résiliable chaque mois.')
-   :(en?'Monthly care: invoiced every month, no commitment.':'Suivi mensuel : facturé chaque mois, sans engagement.');
+   :(en?'Maintenance: invoiced every month, no commitment.':'Maintenance : facturée chaque mois, sans engagement.');
   if(t.once<=0&&t.monthly>0)return en?'Monthly only: first month on order. '+monthlySentence
                                      :'Mensuel uniquement : premier mois à la commande. '+monthlySentence;
   var base=t.once<500

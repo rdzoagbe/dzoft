@@ -20,7 +20,7 @@ test('each project type starts at the public « à partir de » price',()=>{
   // monthly care: 25 € for a site, 50 € for an app, as on Services
   assert.deepStrictEqual(Object.values(E.KINDS).map(k=>k.care),[25,25,50,50,0,0]);
   assert.ok(services.includes('dès 25 € / mois pour un site dès 50 € / mois pour une application'));
-  assert.ok(text(read('index.html')).includes('Suivi mensuel dès 25 € par mois pour un site, dès 50 € pour une application.'));
+  assert.ok(text(read('index.html')).includes('Maintenance dès 25 € par mois pour un site, dès 50 € pour une application.'));
 });
 
 test('the project types are exactly the values of the form list, on both pages',()=>{

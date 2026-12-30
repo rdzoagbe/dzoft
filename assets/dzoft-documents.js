@@ -119,7 +119,7 @@ function signedQuote(q){
  if(!a.novat)doc.row('TVA 20 %',money(a.vat));
  doc.row(a.novat?'Net à payer':'Total TTC',money(a.ttc),{bold:true,size:11});
  if(Number(q.accepted_total)>0&&Math.round(Number(q.accepted_total)*100)!==Math.round(a.ttc*100))doc.row('Montant accepté enregistré à la signature',money(q.accepted_total),{bold:true});
- if(a.month)doc.row('Puis, suivi mensuel (optionnel)',money(a.month)+' / mois');
+ if(a.month)doc.row('Puis, maintenance (optionnelle)',money(a.month)+' / mois');
  if(a.opt)doc.row('Options proposées, non comprises',money(a.opt));
  if(a.pct)doc.row((a.pct>=100?'Paiement intégral à la signature':'Acompte à la signature')+' ('+a.pct+' %)',money(a.dep));
  doc.text(a.novat?'TVA non applicable, article 293 B du CGI.':'Montants hors taxes ; TVA au taux de 20 %.',{size:9});

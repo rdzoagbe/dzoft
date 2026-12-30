@@ -154,7 +154,7 @@
     (en?'Included: a first talk to understand your project, proposals to approve before the final version, and the final files. Not included: printing, advertising budget, bought photos or licences.':'Compris : un premier échange pour comprendre votre projet, des propositions à valider avant la version finale et les fichiers finaux. Non compris : impression, budget publicitaire, achat de photos ou de licences.'):
     k.groups?
     (en?'Included: a script approved before production, two rounds of corrections and royalty-free music. Not included: filming, actors, paid licences and any change after the final file is delivered.':'Compris : un script validé avant la production, deux séries de corrections et une musique libre de droits. Non compris : tournage, comédiens, licences payantes et toute modification après la remise du fichier final.'):
-    (en?'Optional monthly care: from ':'Suivi mensuel, facultatif : dès ')+money(k.care)+(en?' a month. Accounts in your name (domain, app stores) are not included.':' par mois. Les comptes à votre nom (nom de domaine, stores) ne sont pas compris.');
+    (en?'Optional maintenance: from ':'Maintenance, facultative : dès ')+money(k.care)+(en?' a month. Accounts in your name (domain, app stores) are not included.':' par mois. Les comptes à votre nom (nom de domaine, stores) ne sont pas compris.');
    body.innerHTML=groups+'<fieldset class="brief-group" aria-label="'+(en?'Options':'Options')+'">'+
     '<p class="fhelp">'+(en?'Tick what you need. The range updates as you go; untick to see the difference.':'Cochez ce dont vous avez besoin. La fourchette se met à jour ; décochez pour voir la différence.')+'</p>'+
     '<div class="choice-grid">'+k.options.map(function(o){

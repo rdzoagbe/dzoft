@@ -6,22 +6,23 @@
    never invents a price of its own. */
 (function(root,factory){
  'use strict';
- var catalogue=null,analyser=null,phase3=null;
+ var catalogue=null,analyser=null,phase3=null,rights=null;
  if(typeof module==='object'&&module.exports){
   try{catalogue=require('./pricing-catalogue.js');}catch(e){}
   try{analyser=require('./brief-analyser.js');}catch(e){}
   try{phase3=require('./phase3-shell.js');}catch(e){}
+  try{rights=require('./brand-kit-bk4.js');}catch(e){}
  }
- var api=factory(catalogue,analyser,phase3);
+ var api=factory(catalogue,analyser,phase3,rights);
  if(typeof module==='object'&&module.exports)module.exports=api;
  if(root)root.DzoftBrandKitBk3=api;
-})(typeof window!=='undefined'?window:null,function(Cat,Analyser,P){
+})(typeof window!=='undefined'?window:null,function(Cat,Analyser,P,Rights){
  'use strict';
  function deps(){
   var g=typeof window!=='undefined'?window:null;
   return {cat:Cat||(g&&g.DzoftPricingCatalogue)||null,
    analyser:Analyser||(g&&g.DzoftBriefAnalyser)||null,
-   phase3:P||(g&&g.DzoftPhase3)||null};
+   phase3:P||(g&&g.DzoftPhase3)||null,rights:Rights||(g&&g.DzoftBrandKitBk4)||null};
  }
  function fold(s){return String(s==null?'':s).toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9%]+/g,' ').trim();}
@@ -55,6 +56,10 @@
    colours:kit.colours||{},fonts:kit.fonts||[],socials:kit.socials||{},texts:kit.texts||{}};
  }
  function currentAssets(assets,kind){
+  /* BK4: templates only use assets whose rights allow marketing use
+     (explicit internal-only / expired / photo without consent excluded). */
+  var r=deps().rights;
+  if(r&&r.usableAssets)return r.usableAssets(assets,kind);
   return (assets||[]).filter(function(a){return a&&a.kind===kind&&!a.archived_at;});
  }
  function pickLogo(assets,background){
@@ -150,7 +155,7 @@
   };
   var questions=[];
   if(!fields.headline)questions.push('Quel est le message principal (offre, événement, date) ?');
-  if(!fields.logo)questions.push('Aucun logo dans le kit : le client peut-il le fournir, ou faut-il le créer ?');
+  if(!fields.logo&&!(assets||[]).some(function(a){return a&&a.kind==='logo'&&!a.archived_at;}))questions.push('Aucun logo dans le kit : le client peut-il le fournir, ou faut-il le créer ?');
   if(!hex(colours.primary))questions.push('Quelles couleurs de marque utiliser ?');
   if(t.print&&!fields.phone&&!fields.website)
    questions.push('Quel contact doit figurer sur le flyer (téléphone, site, QR) ?');
@@ -160,7 +165,9 @@
    questions.push('Sur quel compte le visuel sera-t-il publié ?');
   if(t.id.indexOf('flyer')===0)
    questions.push('Quel format imprimé et combien d’exemplaires (impression exclue du prix) ?');
-  fields.questions=questions;
+  var rmod=deps().rights;
+  if(rmod&&rmod.rightsQuestions)questions=questions.concat(rmod.rightsQuestions(assets));
+  fields.questions=questions.filter(function(q,i){return questions.indexOf(q)===i;});
   fields.ready=questions.length===0;
   return fields;
  }
@@ -189,7 +196,7 @@
     Oheneba writes the request, the kit supplies the rest. */
  function filterQuestions(questions,kit,assets){
   var a=kitAnswers(kit,assets);
-  var hasPhoto=currentAssets(assets,'photo').length>0;
+  var hasPhoto=currentAssets(assets,'photo').length>0; /* usable only (BK4) */
   var id=(normaliseKit(kit).identity)||{};
   var hasText=!!(id.descriptionFr||id.services||id.baseline);
   var out=[];
@@ -251,7 +258,11 @@
    var t=d.analyser.questionEn(q);
    if(t&&t!==q)return t;
   }
-  return QUESTION_EN[q]||q;
+  if(QUESTION_EN[q])return QUESTION_EN[q];
+  var r=deps().rights;
+  if(r&&r.rightsQuestionEn&&/non utilisé|Droits d’utilisation/.test(q))
+   return r.rightsQuestionEn(q);
+  return q;
  }
  function composePrompt(prompt,kit,client,assets,opts){
   opts=opts||{};

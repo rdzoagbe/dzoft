@@ -10,7 +10,7 @@ test('every reminder of the dashboard is visible, not only payments and messages
  assert.match(dash,/if\(Array\.isArray\(data\.todo\)\)/);
  assert.match(dash,/Voir les "\+more\+" autres actions/,'nothing is cut off: the rest opens below');
  // Reminders the owner relies on.
- for(const text of ['Nouvelle demande de ','Relancer ','en brouillon pour','sans réponse depuis','expiré le','Acompte à recevoir','Virement signalé par le client','a validé','Nouvel avis de','Échec d’e-mail','Facturer le suivi mensuel','Paiement à vérifier','dans la corbeille',
+ for(const text of ['Nouvelle demande de ','Relancer ','en brouillon pour','sans réponse depuis','expiré le','Acompte à recevoir','Virement signalé par le client','a validé','Nouvel avis de','Échec d’e-mail','Facturer la maintenance','Paiement à vérifier','dans la corbeille',
    'Demande de modification de ','pas encore envoyée','sans signature : pensez à relancer','travaux à réaliser','facture complémentaire à émettre'])
   assert.ok(index.includes(text),text);
  assert.match(index,/sb\.rpc\('owner_open_change_requests',\{\},true\)/);

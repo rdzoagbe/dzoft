@@ -450,10 +450,10 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
   </section>
 
   <section class="card" id="c-care" hidden>
-    <h2>Suivi mensuel <span class="sp"></span><button class="btn sm line" id="cr-bill" type="button">+ Facture du suivi</button></h2>
-    <p class="muted" style="margin-bottom:8px">Hébergement, mises à jour et petites modifications après la livraison (article 12 des CGV). Le client voit le suivi dans son espace. « + Facture du suivi » ajoute la facture du mois dans « Factures » et avance la prochaine échéance d’un mois : créez-la aussi dans Revolut Pro et collez son lien.</p>
+    <h2>Maintenance <span class="sp"></span><button class="btn sm line" id="cr-bill" type="button">+ Facture de maintenance</button></h2>
+    <p class="muted" style="margin-bottom:8px">Hébergement, mises à jour et petites modifications après la livraison (article 12 des CGV). Le client voit la maintenance dans son espace. « + Facture de maintenance » ajoute la facture du mois dans « Factures » et avance la prochaine échéance d’un mois : complétez ensuite son numéro et, si besoin, son lien de paiement.</p>
     <div class="carer">
-      <label class="pd"><input type="checkbox" id="cr-on"> Suivi actif</label>
+      <label class="pd"><input type="checkbox" id="cr-on"> Maintenance active</label>
       <label>Prix par mois (€)<input id="cr-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
       <label>Début<input id="cr-since" type="date"></label>
       <label>Prochaine facture<input id="cr-next" type="date"></label>
@@ -1817,7 +1817,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     $('cr-since').value = c.since || ''; $('cr-next').value = c.next || '';
     $('cr-bill').disabled = !c.on;
     $('cr-state').innerHTML = c.on ? 'Actif depuis le ' + esc(longDate(c.since)) + ' · ' + eur(c.price || 0) + ' par mois' + (c.next ? ' · prochaine facture le <b>' + esc(longDate(c.next)) + '</b>' : '') + '.'
-      : c.end ? (new Date(c.end + 'T23:59:59') > new Date() ? 'Arrêt demandé : le suivi prend fin le ' : 'Arrêté le ') + esc(longDate(c.end)) + '.' : 'Pas de suivi pour ce projet.' + (quoteMonthly() ? ' Le devis prévoit ' + eur(quoteMonthly()) + ' par mois.' : '');
+      : c.end ? (new Date(c.end + 'T23:59:59') > new Date() ? 'Arrêt demandé : la maintenance prend fin le ' : 'Arrêté le ') + esc(longDate(c.end)) + '.' : 'Pas de maintenance pour ce projet.' + (quoteMonthly() ? ' Le devis prévoit ' + eur(quoteMonthly()) + ' par mois.' : '');
   }
   function saveCare(){ return save({ care: Q.care }).then(renderCare); }
   $('cr-on').onchange = function(){
@@ -1829,7 +1829,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
         careLines.some(function(l){return l.h&&(l.pf||/application/i.test(l.l||''));})?'care.app':'care.site').price:25;
       Q.care = { on: true, price: parseFloat($('cr-price').value) || quoteMonthly() || careDefault, since: start, next: c.next && !c.end ? c.next : start, end: null };
     } else {
-      if (!confirm('Arrêter le suivi mensuel ? Il s’arrête à la fin du mois en cours (article 12 des CGV).')) { this.checked = true; return; }
+      if (!confirm('Arrêter la maintenance ? Elle s’arrête à la fin du mois en cours (article 12 des CGV).')) { this.checked = true; return; }
       var d = new Date(); Q.care = Object.assign({}, c, { on: false, end: iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)), next: null });
     }
     saveCare();
@@ -1843,12 +1843,12 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
     var c = Q.care; if (!c || !c.on) return;
     var due = c.next || iso(new Date()), m = new Date(due + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     // Confirmation (18 Nov 2026): nothing is added if the owner answers « Annuler ».
-    if (!confirm('Ajouter la facture du suivi de ' + m + ' (' + eur(c.price || 0) + ') ?')) return;
+    if (!confirm('Ajouter la facture de maintenance de ' + m + ' (' + eur(c.price || 0) + ') ?')) return;
     Q.invoices = Q.invoices || [];
     Q.invoices.push({ n: 'Suivi mensuel · ' + m, num: '', amt: c.price || 0, u: '', paid: false, care: due });
     c.next = plusMonth(due);
     clearTimeout(timer);
-    save({ invoices: Q.invoices, care: c }).then(function(){ renderInv(); renderCare(); toast('Facture du suivi de ' + m + ' ajoutée : complétez son numéro et son lien Revolut.'); var r = $('invs').querySelectorAll('input.num'); if (r.length) r[r.length - 1].focus(); });
+    save({ invoices: Q.invoices, care: c }).then(function(){ renderInv(); renderCare(); toast('Facture de maintenance de ' + m + ' ajoutée : complétez son numéro et, si besoin, son lien de paiement.'); var r = $('invs').querySelectorAll('input.num'); if (r.length) r[r.length - 1].focus(); });
   };
 
   /* client review: shown on the site only when the client agreed and it is published here */

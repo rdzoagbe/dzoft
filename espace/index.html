@@ -796,7 +796,7 @@ footer{max-width:1180px}
     })).then(function(r){ if (r.some(Boolean) && D && !$('app').hidden) route(); });
   }
   // Standard invoice labels in English; any other label is shown as Roland wrote it.
-  function invoiceName(x){ var n = x.n || L('Facture', 'Invoice'); if (!EN()) return n; return n.replace(/^Facture d’acompte/i, 'Deposit invoice').replace(/^Facture de solde/i, 'Final invoice').replace(/^Facture intermédiaire/i, 'Interim invoice').replace(/^Facture complémentaire/i, 'Additional invoice').replace(/^Suivi mensuel/i, 'Monthly maintenance').replace(/^Facture$/i, 'Invoice'); }
+  function invoiceName(x){ var n = x.n || L('Facture', 'Invoice'); if (!EN()) return n.replace(/^Suivi mensuel/i, 'Maintenance'); return n.replace(/^Facture d’acompte/i, 'Deposit invoice').replace(/^Facture de solde/i, 'Final invoice').replace(/^Facture intermédiaire/i, 'Interim invoice').replace(/^Facture complémentaire/i, 'Additional invoice').replace(/^Suivi mensuel/i, 'Maintenance').replace(/^Facture$/i, 'Invoice'); }
   function invoiceList(q){
     var inv = invoices(q); if (!inv.length) return '';
     return '<h3 class="subh">' + L('Vos factures', 'Your invoices') + '</h3><ul class="invl">' + inv.map(function(x){
@@ -826,8 +826,8 @@ footer{max-width:1180px}
     var c = q.care; if (!c || (!c.on && !c.end)) return '';
     var d = function(v){ return v ? day(v + 'T12:00:00') : ''; };
     var ending = new Date(c.end + 'T23:59:59') > new Date();
-    if (!c.on) return '<section class="card"><h2>' + L('Suivi mensuel', 'Monthly maintenance') + '</h2><p class="muted">' + L('Le suivi mensuel ' + (ending ? 'prend fin le ' : 's’est arrêté le ') + d(c.end) + '. Besoin d’une modification ? <a href="#/messages">Écrivez-moi</a>.', 'Monthly maintenance ' + (ending ? 'ends on ' : 'ended on ') + d(c.end) + '. Need a change? <a href="#/messages">Message me</a>.') + '</p></section>';
-    return '<section class="card pay"><h2>' + L('Suivi mensuel', 'Monthly maintenance') + ' <span class="pill ok">' + L('actif', 'active') + '</span></h2>' +
+    if (!c.on) return '<section class="card"><h2>' + L('Maintenance', 'Maintenance') + '</h2><p class="muted">' + L('La maintenance ' + (ending ? 'prend fin le ' : 's’est arrêtée le ') + d(c.end) + '. Besoin d’une modification ? <a href="#/messages">Écrivez-moi</a>.', 'Maintenance ' + (ending ? 'ends on ' : 'ended on ') + d(c.end) + '. Need a change? <a href="#/messages">Message me</a>.') + '</p></section>';
+    return '<section class="card pay"><h2>' + L('Maintenance', 'Maintenance') + ' <span class="pill ok">' + L('actif', 'active') + '</span></h2>' +
       '<div class="due"><span>' + L('Depuis le ', 'Since ') + d(c.since) + (c.next ? L(' · prochaine facture le ', ' · next invoice on ') + d(c.next) : '') + '</span><b>' + eur(c.price || 0) + L(' / mois', ' / month') + '</b></div>' +
       '<p class="muted" style="margin-top:10px">' + L('Gestion de l’hébergement, mises à jour, sécurité et petites modifications. Les frais d’hébergement ne sont pas compris. Sans engagement : vous pouvez l’arrêter à tout moment, il prend fin à la fin du mois en cours (<a href="' + TERMS_URL + '#a12" target="_blank" rel="noopener">article 12 des CGV</a>). Pour une modification ou pour l’arrêter, <a href="#/messages">écrivez-moi</a>.',
         'Hosting management, updates, security and small changes. Hosting fees are not included. No commitment: you can stop it at any time and it ends at the end of the current month (<a href="' + TERMS_URL + '#a12" target="_blank" rel="noopener">article 12 of the terms</a>). For a change or to stop it, <a href="#/messages">message me</a>.') + '</p></section>';
@@ -1706,7 +1706,7 @@ footer{max-width:1180px}
       '<tr class="grand"><td>' + (a.novat ? 'Net à payer' : 'Total TTC') + '</td><td class="r">' + eur(a.ttc) + '</td></tr>' +
       (a.month ? '<tr><td>' + ((d.lines||[]).some(function(l){ return l.qpId==='mkt.social.gestion'||/réseaux sociaux/i.test(l.l||''); })
         ? 'Puis, gestion des réseaux sociaux (8 posts + 4 stories + 1 reel + rapport mensuel, engagement minimum 3 mois)'
-        : 'Puis, suivi mensuel (optionnel)') + '</td><td class="r">' + eur(a.month) + ' / mois</td></tr>' : '') +
+        : 'Puis, maintenance (optionnelle)') + '</td><td class="r">' + eur(a.month) + ' / mois</td></tr>' : '') +
       (a.opt ? '<tr><td>Options proposées, non comprises</td><td class="r">' + eur(a.opt) + '</td></tr>' : '') +
       '<tr><td>' + (a.pct >= 100 ? 'Paiement intégral à la signature' : 'Acompte à la signature') + ' (' + a.pct + ' %)</td><td class="r">' + eur(a.dep) + '</td></tr></table>' +
       '<div class="vat">' + (a.novat ? 'TVA non applicable, article 293 B du CGI.' : 'Montants hors taxes ; TVA au taux de 20 %.') + '</div>';

@@ -34,6 +34,6 @@ test('extra work: client request (Annuler), proposal to sign (Plus tard), calcul
  assert.doesNotMatch(h,/sb\.|rpc\(|fetch\(/);
 });
 
-test('monthly plan: « + Facture du suivi » asks before adding an invoice',()=>{
- assert.match(read('admin/suivi.html'),/if \(!confirm\('Ajouter la facture du suivi de ' \+ m \+ ' \(' \+ eur\(c\.price \|\| 0\) \+ '\) \?'\)\) return;/);
+test('monthly plan: « + Facture de maintenance » asks before adding an invoice',()=>{
+ assert.match(read('admin/suivi.html'),/if \(!confirm\('Ajouter la facture de maintenance de ' \+ m \+ ' \(' \+ eur\(c\.price \|\| 0\) \+ '\) \?'\)\) return;/);
 });

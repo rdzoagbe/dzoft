@@ -7,7 +7,7 @@ const tabs=read('admin/project-workspace-tabs.js'),follow=read('admin/project-fo
 
 test('three chips: invoices and payments first, then extra work, then monthly care',()=>{
   const names=[...tabs.matchAll(/\{name:'([a-z]+)',fr:'([^']+)',en:'([^']+)'/g)].map(m=>m[1]+':'+m[2]+':'+m[3]);
-  assert.deepEqual(names,['invoices:Factures et paiements:Invoices and payments','extras:Suppléments:Extra work','care:Suivi mensuel:Monthly care']);
+  assert.deepEqual(names,['invoices:Factures et paiements:Invoices and payments','extras:Suppléments:Extra work','care:Maintenance:Maintenance']);
   assert.match(tabs,/showMoney\('invoices'\);/,'invoices and payments are shown first');
 });
 
