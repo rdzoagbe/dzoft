@@ -16,3 +16,14 @@ comment on column public.brand_assets.rights_detail is
   'BK4: {use, consent, expiresAt, note} — owner-managed, client read-only.';
 -- No new policies: brand_assets_owner (BK1) already covers owner writes;
 -- clients still reach assets only through my_brand_kit() (read).
+
+-- Backfill from the BK1 fallback encoding (JSON in rights + consent boolean)
+-- so restrictions saved before this migration survive it.
+update public.brand_assets
+   set rights_detail = rights::jsonb,
+       marketing_use = case rights::jsonb->>'use'
+         when 'allowed' then true when 'internal' then false end,
+       rights_expires_at = nullif(rights::jsonb->>'expiresAt', '')::date
+ where rights_detail = '{}'::jsonb
+   and rights ~ '^\s*\{'
+   and (rights::jsonb) ? 'use';

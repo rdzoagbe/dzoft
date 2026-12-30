@@ -139,7 +139,11 @@ function loadOwner(client){
       var l=localByPath[a.storage_path];
       return l?Object.assign({},l,a,{provenance:a.provenance||l.provenance||null,
        version:a.version||l.version||1,used_in:a.used_in||l.used_in||[],
-       rightsDetail:a.rights_detail||l.rightsDetail||null}):a;});
+       /* Persisted rights (BK4 columns or BK1 JSON) beat a stale device
+          cache: a restriction saved on another device must apply here. */
+       rightsDetail:((a.rights_detail&&Object.keys(a.rights_detail).length)||
+        a.rights||a.consent!=null||a.marketing_use!=null||a.rights_expires_at)
+        ?rightsOf(a):(l.rightsDetail||null)}):a;});
      return {kit:P.normaliseKit(row,client),assets:mergeAssets(assets,local&&local.assets),mode:'db',kitId:row.id};
     });
   },function(err){

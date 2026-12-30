@@ -231,7 +231,13 @@ function wireRights(client){
   });
   var msg=document.getElementById('dz-rights-msg');
   if(msg)msg.textContent=tr('Enregistrement…','Saving…');
-  Store.saveRightsOwner(client,assets,kitState.kitId).then(function(r){
+  /* Keep unsaved kit edits, and never write this client's assets into
+     another client's state if the owner navigates away mid-save. */
+  if(document.getElementById('dz-brand-form')&&kitState.clientId===client.id)
+   kitState.kit=readKitForm(client);
+  var originKitId=kitState.kitId;
+  Store.saveRightsOwner(client,assets,originKitId).then(function(r){
+   if(kitState.clientId!==client.id)return;
    kitState.assets=r.assets;renderDossier();
    var m=document.getElementById('dz-rights-msg');
    if(m)m.textContent=r.mode==='db'?tr('Droits enregistrés ✓','Rights saved ✓')

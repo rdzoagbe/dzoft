@@ -33,13 +33,26 @@
    try{raw=JSON.parse(asset.rights);}catch(e){raw=null;}
   }
   raw=raw&&typeof raw==='object'?raw:{};
+  /* An empty rights_detail ({}, the BK4 migration default) must not shadow
+     rights saved through the BK1 JSON fallback; a detail object WITH keys
+     is authoritative, including explicitly cleared expiry / unknown use,
+     so stale scalar columns never resurrect a removed restriction. */
+  var hasDetail=['use','consent','expiresAt','expires_at','note']
+   .some(function(k){return k in raw;});
+  if(!hasDetail&&typeof asset.rights==='string'&&asset.rights.trim().charAt(0)==='{'){
+   try{var parsed=JSON.parse(asset.rights);
+    if(parsed&&typeof parsed==='object'){raw=parsed;hasDetail=true;}}catch(e){}
+  }
   var use=['allowed','internal'].indexOf(raw.use)>=0?raw.use:
+   hasDetail?'unknown':
    asset.marketing_use===true||asset.marketingUse===true?'allowed':
    asset.marketing_use===false||asset.marketingUse===false?'internal':'unknown';
   var consent=['yes','no','na'].indexOf(raw.consent)>=0?raw.consent:
+   hasDetail?'unknown':
    asset.consent===true?'yes':asset.consent===false?'no':'unknown';
   return {use:use,consent:consent,
-   expiresAt:dayOf(raw.expiresAt||raw.expires_at||asset.rights_expires_at||asset.rightsExpiresAt),
+   expiresAt:dayOf(hasDetail?(raw.expiresAt||raw.expires_at||'')
+    :(asset.rights_expires_at||asset.rightsExpiresAt)),
    note:String(raw.note||(typeof asset.rights==='string'&&asset.rights.trim().charAt(0)!=='{'
     ?asset.rights:'')||'').slice(0,500)};
  }

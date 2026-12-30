@@ -80,6 +80,25 @@ test('export manifest + stored ZIP round-trip',()=>{
  assert.equal(R.crc32(new TextEncoder().encode('123456789')),0xCBF43926);
 });
 
+test('review fixes: empty detail, cleared expiry, persisted rights win',()=>{
+ /* BK4 migration default {} must not shadow BK1 JSON restrictions */
+ const migrated={kind:'logo',rights:JSON.stringify({use:'internal',expiresAt:'2026-01-01',note:'stock'}),
+  rights_detail:{},marketing_use:null,rights_expires_at:null,consent:null};
+ assert.equal(R.rightsStatus(migrated,NOW).usable,false);
+ assert.equal(R.normaliseRights(migrated).note,'stock');
+ /* explicitly cleared expiry / unknown use beat stale scalar columns */
+ const cleared={kind:'logo',rightsDetail:{use:'unknown',consent:'unknown',expiresAt:'',note:''},
+  marketing_use:false,rights_expires_at:'2026-01-01',consent:false};
+ const cr=R.normaliseRights(cleared);
+ assert.equal(cr.use,'unknown');assert.equal(cr.expiresAt,'');
+ assert.equal(R.rightsStatus(cleared,NOW).usable,true);
+ const store=fs.readFileSync(path.join(__dirname,'..','admin/brand-kit-store.js'),'utf8');
+ assert.match(store,/Persisted rights \(BK4 columns or BK1 JSON\) beat a stale device/);
+ const dossier=fs.readFileSync(path.join(__dirname,'..','admin/dossier-brandkit.js'),'utf8');
+ assert.match(dossier,/kitState\.clientId!==client\.id\)return;/);
+ assert.match(dossier,/Keep unsaved kit edits/);
+});
+
 test('wiring: bk4 loaded before bk3/store, migration held additive, phase5 labels',()=>{
  const index=read('admin/index.html');
  assert.ok(index.indexOf('brand-kit-bk4.js')<index.indexOf('brand-kit-bk3.js'));
