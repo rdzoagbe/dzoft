@@ -130,6 +130,25 @@ If a secret is missing, the job fails immediately listing only the missing
 - Space/cost: 8 pairs of small encrypted archives on a 5 TB Drive; GitHub
   Actions minutes are the only recurring cost (a few minutes weekly).
 
+## Restore drill (ephemeral, GitHub Actions)
+
+Actions → **“DZOFT ephemeral restore drill” → Run workflow** (branch `main`
+only). It downloads the newest complete pair from Drive, decrypts and
+verifies both archives, restores schema+data into an ephemeral Supabase
+Postgres service container, and prints only table counts and hashes.
+Decrypted data never leaves the runner; the container is destroyed with
+the job. `roles.sql` is hash-verified but not applied (it can create LOGIN
+roles; the Supabase image already provides the platform roles).
+
+> **Partial drill — database stage only.** A green run proves the newest
+> pair decrypts/verifies and its schema+data restore into a throwaway
+> Postgres. It does **not** restore Storage objects, re-associate Auth
+> accounts, or test login/authorization, so it is not by itself the
+> end-to-end isolated-restore evidence for #72. Keep the
+> « Sauvegarde récupérable : non vérifiée » banner until those remaining
+> recovery checks in the restore test plan below also pass; record the
+> drill's date/run URL in the drill notes as database-stage evidence.
+
 ## Restore test plan (isolated — never production)
 
 1. Download the newest `.dzoftbak` + `.dzoftauth` pair from Drive to an
