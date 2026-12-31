@@ -12,6 +12,7 @@ test('deliverables: the add form has a bilingual Cancel that sends nothing',()=>
  const h=js.slice(js.indexOf("closest('[data-dv-cancel]')"),js.indexOf("closest('[data-dv-rm]')"));
  assert.match(h,/if\(busy\)return;/);
  assert.match(h,/det\.open=false/);
+ assert.match(h,/invSel\.selectedIndex=0;/); // cancelled invoice-gate choice never leaks into the next save
  assert.doesNotMatch(h,/save\(|upload\(|sb\.|fetch\(/);
 });
 

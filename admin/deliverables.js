@@ -75,6 +75,7 @@ box.addEventListener('click',function(e){
   if(busy)return; // an upload is on its way: it cannot be made to look cancelled
   var det=box.querySelector('.dv-new');
   ['[data-dv-title]','[data-dv-preview-file]','[data-dv-final-file]'].forEach(function(s){var el=box.querySelector(s);if(el)el.value='';});
+  var invSel=box.querySelector('[data-dv-inv]');if(invSel)invSel.selectedIndex=0; // back to the invoice gate, never a cancelled « no condition »
   var out0=box.querySelector('[data-dv-out]');if(out0)out0.textContent='';
   if(det){det.open=false;var sum=det.querySelector('summary');if(sum)sum.focus();}
   return;
