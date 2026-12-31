@@ -5,7 +5,9 @@ Captures minimal identifiers needed to re-associate application records with
 verified, newly provisioned Supabase users after a disaster. DOES NOT capture
 password hashes, passkeys, TOTP secrets, tokens or session credentials.
 
-Run on the owner's encrypted computer, not on GitHub Actions.
+Interactive use runs on the owner's encrypted computer. The automated
+weekly Drive backup (tools/automated_drive_backup.py) reuses the query,
+validation and sealing here with secrets from GitHub Actions only.
 """
 from __future__ import annotations
 
@@ -164,7 +166,8 @@ def verify_inventory(archive: bytes, passphrase: str) -> dict:
     return validate_inventory(plain)
 
 
-def capture(args: argparse.Namespace) -> None:
+def capture(args: argparse.Namespace, db_password: str | None = None,
+            passphrase: str | None = None) -> Path:
     host, user = native.checked_target(args.host, args.user, args.port)
     binary = native.binary_path(args.pg_bin.expanduser().resolve(), "psql")
     destination = backup.ensure_destination(args.destination)
@@ -172,7 +175,12 @@ def capture(args: argparse.Namespace) -> None:
     print("DZOFT Auth recovery: READ-ONLY inventory for project " + backup.PROJECT_REF)
     print("Exports only user IDs, email addresses, Auth method names and reference counts.")
     print("Passwords, password hashes, MFA secrets, passkeys and session tokens are EXCLUDED.")
-    password = getpass.getpass("RD-Clients DATABASE password (not saved): ")
+    if db_password is not None:
+        password = db_password
+    elif getattr(args, "db_password_env", None):
+        password = os.environ.get(args.db_password_env) or ""
+    else:
+        password = getpass.getpass("RD-Clients DATABASE password (not saved): ")
     if not password:
         raise backup.BackupError("Database password required.")
     env = dict(os.environ, PGHOST=host, PGPORT=str(args.port), PGUSER=user,
@@ -202,7 +210,10 @@ def capture(args: argparse.Namespace) -> None:
     print("Accounts inventoried:", inventory["active_user_count"])
     print("Verified owner identity count: 1")
     print("Creating an encrypted recovery inventory — no plaintext file on disk.")
-    passphrase = backup.password_prompt(confirm=True)
+    if passphrase is None:
+        passphrase = backup.resolve_passphrase(args, confirm=True)
+    elif len(passphrase) < 16:
+        raise backup.BackupError("Choose a unique passphrase of at least 16 characters.")
     encrypted = seal_inventory(payload, passphrase)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%SZ")
     target = destination / ("dzoft-auth-" + stamp + "-" + secrets.token_hex(3) + ".dzoftauth")
@@ -218,10 +229,11 @@ def capture(args: argparse.Namespace) -> None:
     print("PASS: encrypted Auth recovery inventory verified at:", target)
     print("IMPORTANT: This inventory is NOT a credential backup. Re-enrollment is required after disaster.")
     print("Copy only the encrypted .dzoftauth file to your private Google Drive folder.")
+    return target
 
 
 def verify(args: argparse.Namespace) -> None:
-    passphrase = getpass.getpass("Auth inventory encryption passphrase (not saved): ")
+    passphrase = backup.resolve_passphrase(args, confirm=False)
     obj = verify_inventory(args.archive.read_bytes(), passphrase)
     print("PASS: Auth recovery inventory decrypts and validates for RD-Clients.")
     print("Accounts:", obj["active_user_count"], "| DZOFT owner identities: 1")
@@ -239,8 +251,14 @@ def main() -> int:
     cap.add_argument("--pg-bin", type=Path, required=True)
     cap.add_argument("--destination", type=Path, default=Path.home() / "DZOFT-Backups")
     cap.add_argument("--ssl-root-cert", type=Path)
+    cap.add_argument("--passphrase-env", default=None, metavar="NAME",
+                     help="Unattended only: read passphrase from environment variable NAME")
+    cap.add_argument("--db-password-env", default=None, metavar="NAME",
+                     help="Unattended only: read database password from environment variable NAME")
     check = sub.add_parser("verify", help="Verify encrypted file without disclosing user identities")
     check.add_argument("archive", type=Path)
+    check.add_argument("--passphrase-env", default=None, metavar="NAME",
+                       help="Unattended only: read passphrase from environment variable NAME")
     args = parser.parse_args()
     try:
         if args.command == "capture":

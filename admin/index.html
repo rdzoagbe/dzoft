@@ -663,6 +663,16 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <span class="settings-fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </summary>
           <div class="settings-fold-body" id="backup-readiness">
+            <div class="settings-subsection backup-automated" id="automated-backup-box">
+              <h3>Sauvegarde automatique hebdomadaire vers Google Drive</h3>
+              <p class="settings-body-help">Chaque dimanche à 03:17 UTC, la sauvegarde complète (base de données, PDF archivés et registre des comptes) est chiffrée puis envoyée dans votre Google Drive, dossier « DZOFT – Sauvegardes automatiques ». Les 8 dernières de chaque type sont conservées. Rien à faire sur votre ordinateur.</p>
+              <p class="backup-status" id="automated-backup-status" aria-live="polite">Vérification de la sauvegarde automatique…</p>
+              <p class="settings-body-help" id="automated-backup-detail"></p>
+              <div class="acts settings-resource-links">
+                <a class="btn sm line" target="_blank" rel="noopener noreferrer" href="https://github.com/rdzoagbe/dzoft/blob/main/docs/automated-drive-backup.md">Guide : sauvegarde automatique</a>
+                <a class="btn sm line" target="_blank" rel="noopener noreferrer" href="https://github.com/rdzoagbe/dzoft/actions/workflows/automated-drive-backup.yml">Voir les exécutions GitHub</a>
+              </div>
+            </div>
             <div class="settings-subsection backup-quick" id="backup-box">
               <h3>Sauvegarde rapide, depuis ce navigateur</h3>
               <p class="settings-body-help">Enregistre en un fichier, dans votre Google Drive ou sur cet appareil, toutes vos données de gestion : clients, devis, factures et leur registre, paiements, avoirs, suppléments, messages, journal. Le fichier est chiffré ici avec le mot de passe que vous choisissez ; personne ne peut l’ouvrir sans lui, pas même DZOFT. Les codes d’accès secrets ne sont pas inclus. Les PDF archivés et les comptes de connexion restent couverts par la sauvegarde complète ci-dessous.</p>
@@ -688,10 +698,10 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
                 <div class="backup-msg" id="backup-check-result" role="status" aria-live="polite"></div>
               </details>
             </div>
-            <h3 class="backup-full-title">Sauvegarde complète, depuis votre ordinateur Windows</h3>
+            <h3 class="backup-full-title">Sauvegarde complète manuelle (secours)</h3>
             <p class="today-backup-warning"><b>Sauvegarde récupérable : non vérifiée.</b> La présence des données dans Supabase ne constitue pas une sauvegarde indépendante.</p>
-            <p class="today-backup-caption">Supabase Free ne fournit pas de sauvegardes automatiques gérées. Utilisez le script de sauvegarde chiffrée DZOFT sur votre ordinateur Windows, puis copiez et vérifiez l’archive sur un support indépendant. Les sauvegardes de la base ne contiennent pas les fichiers Storage.</p>
-            <p class="settings-backup-instructions"><b>Sauvegarde locale sécurisée :</b> ouvrez le guide, puis lancez l’outil Windows avec un dossier de destination hors du PC. Aucun mot de passe n’est transmis au site. Une restauration complète reste à vérifier sur un environnement isolé.</p>
+            <p class="today-backup-caption">Supabase Free ne fournit pas de sauvegardes automatiques gérées : c’est la sauvegarde automatique ci-dessus qui couvre la base, les PDF archivés et le registre des comptes, une fois configurée. En secours, le script de sauvegarde chiffrée DZOFT reste utilisable depuis votre ordinateur (outil Windows fourni), avec copie vérifiée sur un support indépendant.</p>
+            <p class="settings-backup-instructions"><b>Sauvegarde manuelle de secours :</b> ouvrez le guide, puis lancez l’outil avec un dossier de destination hors du PC. Aucun mot de passe n’est transmis au site. Une restauration complète reste à vérifier sur un environnement isolé avant de considérer la sauvegarde comme récupérable.</p>
             <div class="acts settings-resource-links">
               <a class="btn sm line" target="_blank" rel="noopener noreferrer" href="https://supabase.com/dashboard/project/rzghbvmszbjlqkdjzpxc/database/backups">Vérifier les sauvegardes Supabase</a>
               <a class="btn sm line" target="_blank" rel="noopener noreferrer" href="https://supabase.com/docs/guides/platform/backups">Guide de sauvegarde et restauration</a>
@@ -758,7 +768,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <div class="toast" id="toast" hidden></div>
 
 <script src="sb.js?v=20261226-nocode"></script>
-<script src="backup.js?v=20261223-wd&en=20261223"></script>
+<script src="backup.js?v=20261231-auto&en=20261231"></script>
 <script src="install-app.js?v=20261222"></script>
 <script src="owner-push.js?v=20261215-push"></script>
 <script src="../assets/rd-steps.js"></script>

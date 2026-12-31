@@ -92,6 +92,30 @@ def password_prompt(confirm: bool) -> str:
     return password
 
 
+def passphrase_from_env(name: str, *, confirm: bool) -> str:
+    """Read the passphrase from a named environment variable.
+
+    Only used when the operator explicitly passes --passphrase-env NAME
+    (unattended GitHub Actions backup, where the value is a repository
+    secret). Interactive use never reads the environment implicitly.
+    """
+    if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,63}", name or ""):
+        raise BackupError("Invalid passphrase environment variable name.")
+    password = os.environ.get(name) or ""
+    if not password:
+        raise BackupError("Environment variable " + name + " is not set.")
+    if confirm and len(password) < 16:
+        raise BackupError("Choose a unique passphrase of at least 16 characters.")
+    return password
+
+
+def resolve_passphrase(args: argparse.Namespace, *, confirm: bool) -> str:
+    name = getattr(args, "passphrase_env", None)
+    if name:
+        return passphrase_from_env(name, confirm=confirm)
+    return password_prompt(confirm=confirm)
+
+
 def run_cli(arguments: list[str], *, binary: bool = False,
             cwd: Path | None = None) -> bytes:
     executable = shutil.which(os.environ.get("DZOFT_SUPABASE_CLI", "supabase"))
@@ -100,7 +124,12 @@ def run_cli(arguments: list[str], *, binary: bool = False,
     command = [executable] + arguments
     # Keep Supabase's interactive login/password prompts visible on the owner's PC.
     # Only the SQL payload on stdout is captured; never print it to the terminal.
-    result = subprocess.run(command, cwd=cwd if cwd is not None else PROJECT_ROOT, stdin=sys.stdin,
+    # Unattended runs (automated Drive backup) must fail fast instead of
+    # hanging on an interactive CLI prompt; credentials come from the
+    # environment there. Interactive local use keeps the terminal attached.
+    noninteractive = os.environ.get("DZOFT_BACKUP_NONINTERACTIVE") == "1"
+    result = subprocess.run(command, cwd=cwd if cwd is not None else PROJECT_ROOT,
+                            stdin=subprocess.DEVNULL if noninteractive else sys.stdin,
                             stdout=subprocess.PIPE, stderr=None, check=False)
     if result.returncode != 0:
         # Do not echo full stderr: CLI logs may include connection details.
@@ -262,12 +291,17 @@ def verified_archive(archive: bytes, passphrase: str) -> tuple[bytes, dict]:
     return plain, manifest
 
 
-def do_backup(args: argparse.Namespace) -> None:
+def do_backup(args: argparse.Namespace, passphrase: str | None = None) -> Path:
     dest = ensure_destination(args.destination)
     ref = PROJECT_REF
     print("Target: RD-Clients (" + ref + ")")
     print("This operation reads data. It does not edit any client, payment or email.")
-    password = password_prompt(confirm=True)
+    if passphrase is not None:
+        if len(passphrase) < 16:
+            raise BackupError("Choose a unique passphrase of at least 16 characters.")
+        password = passphrase
+    else:
+        password = resolve_passphrase(args, confirm=True)
 
     # Explicit project linkage protects even when run from an unrelated folder.
     # Detect v3+ --remote vs. the older --linked CLI flag; never target local.
@@ -381,6 +415,7 @@ def do_backup(args: argparse.Namespace) -> None:
     print("Next: copy this encrypted file to a separate secure location.")
     print("Do not commit the archive or your passphrase to GitHub.")
     print("A full Auth/Storage restore has NOT yet been validated.")
+    return output
 
 
 def downloaded_bucket_files(base: Path) -> list[Path]:
@@ -442,7 +477,7 @@ def do_probe_storage(args: argparse.Namespace) -> None:
 
 
 def do_verify(args: argparse.Namespace) -> None:
-    password = password_prompt(confirm=False)
+    password = resolve_passphrase(args, confirm=False)
     _, meta = verified_archive(Path(args.archive).expanduser().read_bytes(), password)
     print("PASS: encryption, archive CRC, file inventory and SHA-256 verified.")
     print("Created (UTC):", meta["captured_at_utc"])
@@ -459,7 +494,7 @@ def do_extract(args: argparse.Namespace) -> None:
     target = ensure_destination(args.destination)
     if any(target.iterdir()):
         raise BackupError("Extraction destination must be an empty folder.")
-    password = password_prompt(confirm=False)
+    password = resolve_passphrase(args, confirm=False)
     plain, meta = verified_archive(Path(args.archive).expanduser().read_bytes(), password)
     with zipfile.ZipFile(io.BytesIO(plain)) as z:
         for name in meta["files"]:
@@ -510,14 +545,20 @@ def main() -> int:
                         help="Only for conscious database-only backups")
     backup.add_argument("--expected-storage-count", type=int, default=None,
                         help="Read-only SQL object count for client-files; required when non-empty")
+    backup.add_argument("--passphrase-env", default=None, metavar="NAME",
+                        help="Unattended only: read passphrase from environment variable NAME")
     probe = cmds.add_parser("probe-storage", help="Inspect Storage-only download counts without a database dump")
     probe.add_argument("--expected-storage-count", type=int, required=True,
                        help="Read-only SQL object count from client-files")
     verify = cmds.add_parser("verify", help="Verify encrypted archive")
     verify.add_argument("archive", type=Path)
+    verify.add_argument("--passphrase-env", default=None, metavar="NAME",
+                        help="Unattended only: read passphrase from environment variable NAME")
     extract = cmds.add_parser("extract", help="Extract SQL for an isolated restore test")
     extract.add_argument("archive", type=Path)
     extract.add_argument("--destination", required=True, type=Path)
+    extract.add_argument("--passphrase-env", default=None, metavar="NAME",
+                         help="Unattended only: read passphrase from environment variable NAME")
     cmds.add_parser("self-test", help="Run synthetic encryption checks, no remote access")
     args = ap.parse_args()
     try:
