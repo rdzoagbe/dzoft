@@ -196,7 +196,7 @@ function message(o){
 }
 
 /* ---- the window ---- */
-var dlg=null,S=null,busy=false;
+var dlg=null,S=null,busy=false,promptSaving=false;
 var $=function(s){return dlg.querySelector(s);};
 function build(){
  dlg=document.createElement('dialog');dlg.id='mkp-dialog';dlg.className='sd-pick pf-dialog';dlg.setAttribute('aria-labelledby','mkp-title');dlg.setAttribute('data-no-translate','');
@@ -277,15 +277,16 @@ function help(quote,source,ids,created){
 function saved(t){var o=$('#mkp-saved');if(o)o.textContent=t;}
 function unsaved(){var box=S&&S.mode==='help'&&$('#mkp-prompt');return !!box&&box.value!==S.help.base;}
 /* True when the window may close: nothing typed is lost without a question. */
-function mayLeave(){return !unsaved()||global.confirm(tr('La direction a des modifications non enregistrées. Fermer sans les garder ?','The direction has changes that are not saved. Close without keeping them?'));}
+function mayLeave(){if(busy||promptSaving){say(tr('Enregistrement en cours : attendez le résultat avant de fermer.','Saving in progress: wait for the result before closing.'));return false;}
+ return !unsaved()||global.confirm(tr('La direction a des modifications non enregistrées. Fermer sans les garder ?','The direction has changes that are not saved. Close without keeping them?'));}
 function savePrompt(){
  var H=S.help,box=$('#mkp-prompt'),b=$('[data-mkp="save-prompt"]'),text=box.value,keep=text.trim()?text:null;
- b.disabled=true;saved(tr('Enregistrement…','Saving…'));
+ promptSaving=true;b.disabled=true;saved(tr('Enregistrement…','Saving…'));
  S.sb.update('quotes',H.quote.id,{video_direction:keep}).then(function(row){
   if(!row)throw new Error(tr('devis introuvable.','quote not found.'));
   H.base=text;H.quote.video_direction=keep;if(S.help!==H)return;
   saved(unsaved()?tr('Modifications non enregistrées.','Changes not saved.'):keep?tr('Direction enregistrée. Vous la retrouverez dans Marketing, avec « Idées et message ».','Direction saved. Find it again in Marketing, under “Ideas and message”.'):tr('Direction effacée : la proposition automatique reviendra à la prochaine ouverture.','Direction cleared: the automatic suggestion will come back next time.'));
- }).catch(function(e){if(S.help===H)saved(tr('Non enregistrée : ','Not saved: ')+(e&&e.message||tr('erreur','error')));}).then(function(){b.disabled=false;});
+ }).catch(function(e){if(S.help===H)saved(tr('Non enregistrée : ','Not saved: ')+(e&&e.message||tr('erreur','error')));}).then(function(){promptSaving=false;b.disabled=false;});
 }
 function copy(id,ok){
  var el=$(id),done=function(){say(ok);},byHand=function(){el.focus();el.select();say(tr('Texte sélectionné : copiez-le avec Ctrl + C.','Text selected: copy it with Ctrl + C.'));};

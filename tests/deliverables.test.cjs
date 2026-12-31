@@ -25,7 +25,7 @@ test('the client area only asks the server, and the admin card stores files unde
   assert.match(c,/h \+= deliverablesBlock\(q\);\n      h \+= officialDocs\(q\);/);
   assert.match(a,/base='u\/livrables\/'\+d\.QID\+'\/'\+id/);
   assert.match(a,/if\(f\.size>MAX\)/);
-  assert.match(read('admin/suivi.html'),/<script src="deliverables\.js\?v=20261221" defer><\/script>/);
+  assert.match(read('admin/suivi.html'),/<script src="deliverables\.js\?v=20261231cancel59" defer><\/script>/);
   assert.match(read('admin/sb.js'),/fnAny: function \(name, body\)/);
 });
 test('flyers too: PDF and images, the client area learns only the kind, the download keeps its type (21 Dec 2026)',()=>{
