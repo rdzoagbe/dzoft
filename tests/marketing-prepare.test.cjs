@@ -45,7 +45,7 @@ test('the new number counts quotes in the bin; the message follows the client’
  assert.match(P.message({name:'Camille Exemple',services:['video','social']}),/une vidéo de présentation et la gestion de vos réseaux sociaux/);
 });
 test('two writes only (the new draft, the private direction), and the link never reaches the client',()=>{
- assert.deepEqual([...src.matchAll(/sb\.(insert|update|remove|rpc|fn)\(/g)].map(m=>m[1]).sort(),['insert','update']);
+ assert.deepEqual([...src.matchAll(/sb\.(insert|update|remove|rpc|fn)\(/g)].map(m=>m[1]).sort(),['insert','insert','update'],'draft insert + brief_snapshot-column fallback + private direction');
  assert.match(src,/sb\.update\('quotes',H\.quote\.id,\{video_direction:keep\}\)/,'the direction alone, on the new quote');
  assert.doesNotMatch(read('admin/linked-quotes.js'),/sb\.(insert|update|remove|rpc|fn)\(/);
  for(const page of ['espace/index.html','admin/devis.html','assets/dzoft-documents.js'])assert.doesNotMatch(read(page),/video_direction/,page);
