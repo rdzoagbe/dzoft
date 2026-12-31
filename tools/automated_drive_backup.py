@@ -164,6 +164,24 @@ def urllib_http(method: str, url: str, headers: dict, body: bytes | None):
         return exc.code, {k.lower(): v for k, v in exc.headers.items()}, exc.read()
 
 
+def drive_url(path: str, params: dict | None = None) -> str:
+    """Build a Drive API URL with every query value percent-encoded.
+
+    Raw concatenation put a literal space in ``orderBy=createdTime desc``,
+    which urllib rejects as a control character. urlencode encodes spaces,
+    commas, parentheses and quotes in q/fields/orderBy consistently.
+    """
+    url = "https://www.googleapis.com" + path
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    return url
+
+
+def drive_file_url(file_id: str, params: dict | None = None) -> str:
+    return drive_url(
+        "/drive/v3/files/" + urllib.parse.quote(file_id, safe=""), params)
+
+
 class DriveClient:
     """Minimal Google Drive v3 client, scope drive.file, refresh-token auth."""
 
@@ -220,23 +238,27 @@ class DriveClient:
         name = self.config.folder_name.replace("\\", "\\\\").replace("'", "\\'")
         query = ("name='" + name + "' and mimeType='application/vnd.google-apps.folder'"
                  " and trashed=false")
-        url = ("https://www.googleapis.com/drive/v3/files?q=" + urllib.parse.quote(query)
-               + "&fields=files(id,name,createdTime)&spaces=drive&orderBy=createdTime")
+        url = drive_url("/drive/v3/files", {
+            "q": query, "fields": "files(id,name,createdTime)",
+            "spaces": "drive", "orderBy": "createdTime"})
         found = self._json("GET", url).get("files") or []
         if found:
             return found[0]["id"]
         created = self._json(
-            "POST", "https://www.googleapis.com/drive/v3/files?fields=id,name",
+            "POST", drive_url("/drive/v3/files", {"fields": "id,name"}),
             {"name": self.config.folder_name,
              "mimeType": "application/vnd.google-apps.folder",
              "description": "Sauvegardes automatiques DZOFT chiffrées (AES-256-GCM)."})
         return created["id"]
 
     def list_folder_files(self, folder_id: str) -> list[dict]:
-        query = "'" + folder_id + "' in parents and trashed=false"
-        url = ("https://www.googleapis.com/drive/v3/files?q=" + urllib.parse.quote(query)
-               + "&fields=files(id,name,size,md5Checksum,createdTime)"
-                 "&spaces=drive&pageSize=1000&orderBy=createdTime desc")
+        safe_id = folder_id.replace("\\", "\\\\").replace("'", "\\'")
+        query = "'" + safe_id + "' in parents and trashed=false"
+        url = drive_url("/drive/v3/files", {
+            "q": query,
+            "fields": "files(id,name,size,md5Checksum,createdTime)",
+            "spaces": "drive", "pageSize": 1000,
+            "orderBy": "createdTime desc"})
         return self._json("GET", url).get("files") or []
 
     def upload(self, folder_id: str, name: str, data: bytes) -> dict:
@@ -246,8 +268,9 @@ class DriveClient:
                     "description": "Sauvegarde automatique DZOFT chiffrée (AES-256-GCM)."}
         _, headers, _ = self._call(
             "POST",
-            "https://www.googleapis.com/upload/drive/v3/files"
-            "?uploadType=resumable&fields=id,name,size,md5Checksum,createdTime",
+            drive_url("/upload/drive/v3/files", {
+                "uploadType": "resumable",
+                "fields": "id,name,size,md5Checksum,createdTime"}),
             self._auth({"Content-Type": "application/json",
                         "X-Upload-Content-Type": "application/octet-stream",
                         "X-Upload-Content-Length": str(len(data))}),
@@ -281,18 +304,17 @@ class DriveClient:
 
     def metadata(self, file_id: str) -> dict:
         return self._json(
-            "GET", "https://www.googleapis.com/drive/v3/files/" + urllib.parse.quote(file_id)
-            + "?fields=id,name,size,md5Checksum,createdTime")
+            "GET", drive_file_url(file_id, {
+                "fields": "id,name,size,md5Checksum,createdTime"}))
 
     def download(self, file_id: str) -> bytes:
         _, _, payload = self._call(
-            "GET", "https://www.googleapis.com/drive/v3/files/"
-            + urllib.parse.quote(file_id) + "?alt=media", self._auth())
+            "GET", drive_file_url(file_id, {"alt": "media"}), self._auth())
         return payload
 
     def delete(self, file_id: str) -> None:
         self._call("DELETE",
-                   "https://www.googleapis.com/drive/v3/files/" + urllib.parse.quote(file_id),
+                   drive_file_url(file_id),
                    self._auth(), None, ok=(200, 204))
 
 

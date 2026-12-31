@@ -73,6 +73,7 @@ class FakeDrive:
         self.files = {}          # id -> {name, data, createdTime, parents}
         self.deleted = []
         self.rpc = []
+        self.urls = []
         self.corrupt = corrupt_download
         self._seq = 0
         self._sessions = {}
@@ -92,6 +93,7 @@ class FakeDrive:
                 "createdTime": item["createdTime"]}
 
     def __call__(self, method, url, headers, body):
+        self.urls.append(url)
         parsed = urllib.parse.urlparse(url)
         path, query = parsed.path, urllib.parse.parse_qs(parsed.query)
         if url.startswith("https://oauth2.googleapis.com/token"):
@@ -131,6 +133,38 @@ class FakeDrive:
             return 204, {}, b""
         raise AssertionError("unexpected request " + method + " " + url)
 
+
+
+class DriveUrlEncodingTests(unittest.TestCase):
+    def test_order_by_desc_is_percent_encoded(self):
+        fake = FakeDrive(existing=[("dzoft-auto-20261201-031700Z.dzoftbak",
+                                    "2026-12-01T03:17:00.000Z")])
+        client = auto.DriveClient(auto.config_from_env(dict(ENV)), http=fake)
+        client.list_folder_files("folder-1")
+        url = fake.urls[-1]
+        self.assertNotIn(" ", url)
+        self.assertIn("orderBy=createdTime+desc", url)
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        self.assertEqual(query["orderBy"], ["createdTime desc"])
+        self.assertEqual(query["fields"],
+                         ["files(id,name,size,md5Checksum,createdTime)"])
+        self.assertEqual(query["q"], ["'folder-1' in parents and trashed=false"])
+
+    def test_all_drive_urls_have_no_raw_spaces_or_unencoded_ids(self):
+        fake = FakeDrive()
+        client = auto.DriveClient(auto.config_from_env(dict(ENV)), http=fake)
+        self.assertEqual(client.find_or_create_folder(), "folder-1")
+        for url in fake.urls:
+            self.assertNotIn(" ", url)
+        weird = auto.drive_file_url("a/b c?d", {"alt": "media"})
+        self.assertIn("/drive/v3/files/a%2Fb%20c%3Fd?alt=media", weird)
+        upload = auto.drive_url("/upload/drive/v3/files", {
+            "uploadType": "resumable",
+            "fields": "id,name,size,md5Checksum,createdTime"})
+        self.assertNotIn(" ", upload)
+        self.assertEqual(
+            urllib.parse.parse_qs(urllib.parse.urlparse(upload).query)["fields"],
+            ["id,name,size,md5Checksum,createdTime"])
 
 class ConfigTests(unittest.TestCase):
     def test_missing_secrets_named_without_values(self):
