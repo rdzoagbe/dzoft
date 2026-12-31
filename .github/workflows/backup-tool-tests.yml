@@ -20,6 +20,9 @@ on:
       - "tests/test_recovery_launcher.py"
       - "tools/automated_drive_backup.py"
       - "tools/google_drive_oauth_setup.py"
+      - "tools/restore_drill.py"
+      - "tests/test_restore_drill.py"
+      - ".github/workflows/restore-drill.yml"
       - "tests/test_automated_drive_backup.py"
       - ".github/workflows/automated-drive-backup.yml"
       - "supabase/migrations/20261231120000_automated_backup_runs.sql"
@@ -45,6 +48,9 @@ on:
       - "tests/test_recovery_launcher.py"
       - "tools/automated_drive_backup.py"
       - "tools/google_drive_oauth_setup.py"
+      - "tools/restore_drill.py"
+      - "tests/test_restore_drill.py"
+      - ".github/workflows/restore-drill.yml"
       - "tests/test_automated_drive_backup.py"
       - ".github/workflows/automated-drive-backup.yml"
       - "supabase/migrations/20261231120000_automated_backup_runs.sql"
@@ -65,11 +71,12 @@ jobs:
       - name: Install pinned cryptography dependency
         run: python -m pip install cryptography==46.0.4
       - name: Check Python syntax
-        run: python -m py_compile tools/automated_drive_backup.py tools/google_drive_oauth_setup.py tests/test_automated_drive_backup.py tools/backup_dzoft.py tools/backup_dzoft_native.py tools/backup_dzoft_auth.py tests/test_backup_dzoft.py tests/test_backup_native.py tests/test_backup_auth_recovery.py tools/preflight_dzoft_restore.py tools/check_dzoft_recovery.py tests/test_restore_preflight.py tests/test_recovery_evidence.py tools/restore_dzoft_lab_schema.py tests/test_restore_lab_schema.py tests/test_recovery_launcher.py
+        run: python -m py_compile tools/automated_drive_backup.py tools/google_drive_oauth_setup.py tests/test_automated_drive_backup.py tools/restore_drill.py tests/test_restore_drill.py tools/backup_dzoft.py tools/backup_dzoft_native.py tools/backup_dzoft_auth.py tests/test_backup_dzoft.py tests/test_backup_native.py tests/test_backup_auth_recovery.py tools/preflight_dzoft_restore.py tools/check_dzoft_recovery.py tests/test_restore_preflight.py tests/test_recovery_evidence.py tools/restore_dzoft_lab_schema.py tests/test_restore_lab_schema.py tests/test_recovery_launcher.py
       - name: Exercise encryption and fake Supabase CLI
         run: |
           python -m unittest discover -s tests -p "test_backup_*.py" -v
           python -m unittest discover -s tests -p "test_automated_drive_backup.py" -v
+          python -m unittest discover -s tests -p "test_restore_drill.py" -v
           python -m unittest discover -s tests -p "test_restore_preflight.py" -v
           python -m unittest discover -s tests -p "test_recovery_evidence.py" -v
           python -m unittest discover -s tests -p "test_restore_lab_schema.py" -v

@@ -1,0 +1,83 @@
+name: DZOFT ephemeral restore drill
+
+# Manual only, main only: downloads the newest encrypted backup pair from
+# Drive, decrypts/verifies it, restores schema+data into an ephemeral
+# Supabase Postgres service container, prints counts/hashes only.
+# The service container and runner are destroyed at job end (teardown).
+# Pull requests never run this, so fork PRs can never reach the secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write # failure alert issue only
+
+concurrency:
+  group: dzoft-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  restore-drill:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: supabase/postgres:17
+        env:
+          POSTGRES_PASSWORD: drill-ephemeral-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 24
+    env:
+      DZOFT_BACKUP_PASSPHRASE: ${{ secrets.DZOFT_BACKUP_PASSPHRASE }}
+      GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+      GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+      GOOGLE_DRIVE_FOLDER_NAME: ${{ vars.GOOGLE_DRIVE_FOLDER_NAME }}
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: drill-ephemeral-only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned cryptography dependency
+        run: python -m pip install cryptography==46.0.4
+      - name: Check required secrets are configured (names only)
+        run: python tools/restore_drill.py --check-config
+      - name: Install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Ephemeral restore drill (counts and hashes only)
+        run: python tools/restore_drill.py
+      # No artifact upload: decrypted data never leaves the runner, and the
+      # service container is destroyed with the job.
+      - name: Close the failure alert issue after a successful drill
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          num=$(gh issue list --state open --search 'in:title "DZOFT restore drill failed"' --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "Restore drill succeeded again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID — closing this alert."
+            gh issue close "$num"
+          fi
+      - name: Open or update the failure alert issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          num=$(gh issue list --state open --search 'in:title "DZOFT restore drill failed"' --json number --jq '.[0].number // empty')
+          body="The ephemeral restore drill failed. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID — check the log (counts/hashes and secret names only, never values or client data), then see docs/automated-drive-backup.md."
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title "DZOFT restore drill failed" --body "$body"
+          fi
