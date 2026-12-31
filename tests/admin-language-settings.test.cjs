@@ -36,14 +36,14 @@ test('language selector remains first and uses accessible, full-size two-card op
  assert.match(css,/@media\(max-width:650px\)/);
 });
 
-test('language selection exists only in Settings and persists across private pages',()=>{
+test('language selection is in Settings and on each private page header, and persists (all-pages translator, 31 Dec 2026)',()=>{
  const auth=html.match(/<section class="auth" id="auth" hidden>([\s\S]*?)<\/section>/);
  assert.ok(auth);
  assert.doesNotMatch(auth[1],/lang-switch-app|data-dzoft-lang/);
  const project=read('admin/suivi.html');
  const projectHeader=project.match(/<header class="top">([\s\S]*?)<\/header>/);
  assert.ok(projectHeader);
- assert.doesNotMatch(projectHeader[1],/lang-switch-app|data-dzoft-lang/);
+ assert.match(projectHeader[1],/lang-switch-app/);assert.match(projectHeader[1],/data-dzoft-lang="en"/);
  assert.match(project,/dzoft-language\.js\?v=/);
  assert.match(lang,/storageKey='dzoft-ui-locale'/);
  assert.match(lang,/localStorage\.setItem\(storageKey,locale\)/);
