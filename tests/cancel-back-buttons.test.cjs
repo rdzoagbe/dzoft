@@ -11,14 +11,14 @@ test('admin: two-step setup, payment settings and new-password screen can be lef
  // Cancel is locked while a code is being checked, so it can never delete a factor just verified.
  assert.match(html,/mfaBusy = true; \$\('mfa-ok'\)\.disabled = \$\('mfa-cancel'\)\.disabled = true;/);
  assert.match(html,/id="p-cancel" type="button">Annuler les modifications</);
- assert.match(html,/\$\('p-cancel'\)\.onclick = function\(\)\{ PAY\.forEach\(function\(k\)\{ \$\('p-' \+ k\)\.value = savedPay\[k\] \|\| ''; \}\);/);
+ assert.match(html,/\$\('p-cancel'\)\.onclick = function\(\)\{ if \(\$\('p-save'\)\.disabled\) return; PAY\.forEach\(function\(k\)\{ \$\('p-' \+ k\)\.value = savedPay\[k\] \|\| ''; \}\);/);
  const np=html.slice(html.indexOf('<form id="f-newpass"'),html.indexOf('</form>',html.indexOf('<form id="f-newpass"')));
  assert.match(np,/<button class="lnk go-login" type="button">Retour à la connexion<\/button>/);
 });
 
 test('work items: edit and publish have Annuler, which never saves nor publishes',()=>{
  const js=read('admin/work-items.js');
- assert.match(js,/editCancel\.onclick=function\(\)\{editInput\.value=item\.title;cat\.value=item\.category;edit\.open=false;\};/);
+ assert.match(js,/editCancel\.onclick=function\(\)\{if\(editSave\.disabled\)return;editInput\.value=item\.title;cat\.value=item\.category;edit\.open=false;\};/);
  assert.match(js,/pubCancel\.onclick=function\(\)\{if\(pubBtn\.disabled\)return;pubText\.value='';/);
  assert.doesNotMatch(js.slice(js.indexOf('pubCancel.onclick'),js.indexOf('pubCancel.onclick')+200),/rpc\(/);
 });

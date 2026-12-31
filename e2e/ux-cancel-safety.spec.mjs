@@ -56,3 +56,48 @@ test('supplementary client request Cancel cannot conceal an ongoing server save'
  await expect.poll(()=>page.evaluate(()=>document.getElementById('dzoft-client-changes').__dzoftChangeBusy)).toBe(false);
  await expect(card).toContainText('Action enregistrée.');
 });
+
+// 31 Dec 2026 (#59 follow-up): quote send review. Synthetic quote only; the
+// send write is held open so Back/Escape can be tried mid-flight. Runs on
+// both projects (desktop 1365px, phone 390px) in French and English.
+for(const lang of ['fr','en']){
+ test('quote send review ('+lang+'): Back before sending changes nothing, Back/Escape cannot hide a send in flight',async({page})=>{
+  await page.addInitScript(l=>{try{localStorage.setItem('dzoft-ui-locale',l);}catch(_){}},lang);
+  await page.route('**/admin/sb.js*',route=>route.fulfill({
+   status:200,contentType:'application/javascript',
+   body:`window.__sendCalls=0;window.__resolvers=[];
+    window.RDsb={session:()=>({user:{id:'test-owner'}}),aal:()=>'aal2',mfaFresh:()=>true,PORTAL:'https://example.invalid/espace/',
+     select:(table)=>Promise.resolve(table==='quotes'?[{id:'synthetic-quote',numero:'D-SYNTHETIC',client_id:null,status:'brouillon',shared:false,row_version:1,
+       data:{f:{num:'D-SYNTHETIC',cname:'Synthetic Client',deppct:'50'},lines:[{l:'Site vitrine',q:1,p:1000,u:'forfait'}],acc:[]}}]:[]),
+     updateVersioned:()=>{window.__sendCalls++;
+       if(window.__holdSend)return new Promise(r=>window.__resolvers.push(()=>r({row_version:2})));
+       return Promise.resolve({row_version:2});},
+     update:()=>Promise.resolve({}),fn:()=>Promise.resolve({ok:true})};`
+  }));
+  await page.goto('admin/devis.html?q=synthetic-quote',{waitUntil:'domcontentloaded'});
+  const dialog=page.locator('#qw-send-dialog'),back=page.locator('#qw-send-back'),confirm=page.locator('#qw-send-confirm');
+  await page.locator('#b-send-review').click();
+  await expect(dialog).toHaveAttribute('open','');
+  await expect(back).toHaveText(lang==='en'?'Back to the editor':'Retour à l’éditeur');
+  // Back before confirming: nothing sent, editor still editable.
+  await back.click();
+  await expect(dialog).not.toHaveAttribute('open','');
+  await expect(page.locator('#b-send-review')).toBeEnabled();
+  // Confirm with the write held open: Back disabled, Escape refused.
+  await page.evaluate(()=>{window.__holdSend=true;});
+  await page.locator('#b-send-review').click();
+  await page.locator('#qw-ch-wa').check(); // WhatsApp path: no mail popup fallback can navigate the test page away
+  await confirm.click();
+  await expect(back).toBeDisabled();
+  await expect(confirm).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAttribute('open','');
+  // Let every held write land; only then does the dialog close, locked.
+  await page.evaluate(async()=>{
+   window.__holdSend=false;
+   for(let i=0;i<20;i++){const rs=window.__resolvers.splice(0);if(!rs.length)break;rs.forEach(r=>r());await new Promise(r=>setTimeout(r,50));}
+  });
+  await expect(dialog).not.toHaveAttribute('open','');
+  await expect(page.locator('#b-send-review')).toBeDisabled();
+ });
+}
