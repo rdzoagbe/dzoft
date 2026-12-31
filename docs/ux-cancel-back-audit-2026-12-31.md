@@ -37,7 +37,7 @@ an issued invoice.
 ## Regression coverage
 
 `tests/ux-cancel-acceptance-20261231.test.cjs` pins the three fixes, the
-already-safe surfaces, and the cache bumps (`?v=20261231-cancel59`) so the
+already-safe surfaces, and the cache bumps (`?v=20261231cancel59`) so the
 installed PWA picks the new scripts up.
 
 ## Still required before closing #59
