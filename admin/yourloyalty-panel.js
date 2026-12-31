@@ -52,7 +52,7 @@ function suspendForm(s){
   +'<p class="yl-form-note">'+esc(tr('La page publique du commerce et la création de cartes seront fermées jusqu’au rétablissement.','The shop’s public page and card creation will be closed until it is restored.'))+'</p>'
   +(ui.error?'<p class="yl-form-error" role="alert">'+esc(ui.error)+'</p>':'')
   +'<div class="yl-form-actions"><button type="submit" class="btn main"'+(ui.sending?' disabled':'')+'>'+esc(tr('Suspendre le commerce','Suspend the shop'))+'</button>'
-  +'<button type="button" class="btn line" data-yl="close">'+esc(tr('Fermer sans rien changer','Close without changing anything'))+'</button></div></form>';
+  +'<button type="button" class="btn line" data-yl="close"'+(ui.sending?' disabled':'')+'>'+esc(tr('Fermer sans rien changer','Close without changing anything'))+'</button></div></form>';
 }
 function shopActions(s){
  if(!s.id)return '';
@@ -182,7 +182,7 @@ function trialForm(s){
   +'<p class="yl-form-note">'+esc(tr('Les jours s’ajoutent à la fin de l’essai, ou à aujourd’hui s’il est déjà terminé. La ligne est gardée dans le journal.','The days are added to the end of the trial, or to today if it has already ended. The line is kept in the journal.'))+'</p>'
   +(ui.error?'<p class="yl-form-error" role="alert">'+esc(ui.error)+'</p>':'')
   +'<div class="yl-form-actions"><button type="submit" class="btn main"'+(ui.sending?' disabled':'')+'>'+esc(tr('Prolonger l’essai','Extend the trial'))+'</button>'
-  +'<button type="button" class="btn line" data-yl="close">'+esc(tr('Fermer sans rien changer','Close without changing anything'))+'</button></div></form>';
+  +'<button type="button" class="btn line" data-yl="close"'+(ui.sending?' disabled':'')+'>'+esc(tr('Fermer sans rien changer','Close without changing anything'))+'</button></div></form>';
 }
 /* A payment keeps its cents: 29,00 €. Dash when the amount is not a number. */
 function money(c){if(typeof c!=='number'||!isFinite(c))return '—';try{return new Intl.NumberFormat(tr('fr-FR','en-GB'),{style:'currency',currency:'EUR'}).format(c/100);}catch(e){return (c/100).toFixed(2)+' €';}}
@@ -371,6 +371,7 @@ document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-yl]');if(!b||!b.closest('#yl-console'))return;
  var what=b.getAttribute('data-yl'),id=b.getAttribute('data-id')||'';
  if(what==='refresh'){ui.notice='';load();loadShop();}
+ else if(ui.sending&&(what==='close'||what==='suspend'||what==='trial'||what==='filter'||what==='tile'))return; // an action is on its way: it must not look cancelled
  else if(what==='suspend'){ui.open=ui.open===id?'':id;ui.trial=false;ui.error='';ui.notice='';render();if(ui.open)focusReason();}
  else if(what==='trial'){ui.trial=!ui.trial;ui.open='';ui.error='';ui.notice='';render();if(ui.trial)try{page().querySelector('#yl-days').focus();}catch(e){}}
  else if(what==='close'){ui.open='';ui.trial=false;ui.error='';render();}
@@ -399,7 +400,7 @@ document.addEventListener('submit',function(ev){
 /* Going from the list to a shop, from a shop to another, or back: forms close, and the shop in the address is read. */
 global.addEventListener('hashchange',function(){ui.open='';ui.trial=false;ui.error='';ui.notice='';if(shopInAddress())loadShop();else{one={id:'',status:'idle',data:null,code:''};render();}});
 document.addEventListener('input',function(ev){
- var t=ev.target;if(!t||t.id!=='yl-search')return;
+ var t=ev.target;if(!t||t.id!=='yl-search'||ui.sending)return;
  ui.q=String(t.value||'');ui.open='';paintRows();
 });
 document.addEventListener('dzoft:locale-change',function(){if(started)render();});
