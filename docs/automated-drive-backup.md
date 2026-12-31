@@ -34,7 +34,9 @@ once the migration is applied, enqueue an owner push notification.
 You will create 7 GitHub Actions secrets. **Never paste any of these values
 into chat, e-mail, an issue or a file in the repo.** Type/paste each one
 directly into GitHub: repo `rdzoagbe/dzoft` → **Settings → Secrets and
-variables → Actions → New repository secret**.
+variables → Actions → New repository secret**. Surrounding whitespace picked
+up while pasting is trimmed by the backup script before use (so keep the
+passphrase in your password manager without leading/trailing spaces).
 
 | Secret | Where it comes from |
 | --- | --- |

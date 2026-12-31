@@ -84,8 +84,18 @@ class Config:
                             self.google_refresh_token, self.service_role_key) if v]
 
 
+def env_value(env: dict, name: str, default: str = "") -> str:
+    """Env value with surrounding whitespace removed.
+
+    Secrets pasted into GitHub often pick up a leading/trailing space or
+    newline; left in place that breaks HTTP headers/URLs (control-character
+    errors) and token exchanges. Internal characters are never touched.
+    """
+    return (env.get(name) or default).strip()
+
+
 def missing_secrets(env: dict) -> list[str]:
-    return [name for name in REQUIRED_SECRETS if not (env.get(name) or "").strip()]
+    return [name for name in REQUIRED_SECRETS if not env_value(env, name)]
 
 
 def config_from_env(env: dict | None = None) -> Config:
@@ -96,36 +106,39 @@ def config_from_env(env: dict | None = None) -> Config:
             "Missing required secret(s): " + ", ".join(missing) +
             ". Set them as GitHub Actions repository secrets (see "
             "docs/automated-drive-backup.md). No backup was attempted.")
-    passphrase = env["DZOFT_BACKUP_PASSPHRASE"]
+    passphrase = env_value(env, "DZOFT_BACKUP_PASSPHRASE")
     if len(passphrase) < 16:
         raise AutomatedBackupError(
             "DZOFT_BACKUP_PASSPHRASE must be at least 16 characters.")
     try:
-        port = int(env.get("SUPABASE_DB_PORT") or DEFAULT_DB_PORT)
-        retention = int(env.get("DZOFT_BACKUP_RETENTION") or RETENTION_KEEP)
+        port = int(env_value(env, "SUPABASE_DB_PORT") or DEFAULT_DB_PORT)
+        retention = int(env_value(env, "DZOFT_BACKUP_RETENTION") or RETENTION_KEEP)
     except ValueError as exc:
         raise AutomatedBackupError("SUPABASE_DB_PORT / DZOFT_BACKUP_RETENTION must be numbers.") from exc
     if not 1 <= retention <= 52:
         raise AutomatedBackupError("DZOFT_BACKUP_RETENTION must be between 1 and 52.")
     host, user = native.checked_target(
-        env.get("SUPABASE_DB_HOST") or DEFAULT_DB_HOST,
-        env.get("SUPABASE_DB_USER") or DEFAULT_DB_USER, port)
+        env_value(env, "SUPABASE_DB_HOST") or DEFAULT_DB_HOST,
+        env_value(env, "SUPABASE_DB_USER") or DEFAULT_DB_USER, port)
     run_url = ""
-    if env.get("GITHUB_SERVER_URL") and env.get("GITHUB_REPOSITORY") and env.get("GITHUB_RUN_ID"):
-        run_url = (env["GITHUB_SERVER_URL"].rstrip("/") + "/" + env["GITHUB_REPOSITORY"]
-                   + "/actions/runs/" + env["GITHUB_RUN_ID"])
+    server_url = env_value(env, "GITHUB_SERVER_URL")
+    repository = env_value(env, "GITHUB_REPOSITORY")
+    run_id = env_value(env, "GITHUB_RUN_ID")
+    if server_url and repository and run_id:
+        run_url = (server_url.rstrip("/") + "/" + repository
+                   + "/actions/runs/" + run_id)
     return Config(
         passphrase=passphrase,
-        supabase_access_token=env["SUPABASE_ACCESS_TOKEN"],
-        db_password=env["SUPABASE_DB_PASSWORD"],
-        google_client_id=env["GOOGLE_OAUTH_CLIENT_ID"],
-        google_client_secret=env["GOOGLE_OAUTH_CLIENT_SECRET"],
-        google_refresh_token=env["GOOGLE_OAUTH_REFRESH_TOKEN"],
+        supabase_access_token=env_value(env, "SUPABASE_ACCESS_TOKEN"),
+        db_password=env_value(env, "SUPABASE_DB_PASSWORD"),
+        google_client_id=env_value(env, "GOOGLE_OAUTH_CLIENT_ID"),
+        google_client_secret=env_value(env, "GOOGLE_OAUTH_CLIENT_SECRET"),
+        google_refresh_token=env_value(env, "GOOGLE_OAUTH_REFRESH_TOKEN"),
         db_host=host, db_user=user, db_port=port,
-        folder_name=(env.get("GOOGLE_DRIVE_FOLDER_NAME") or FOLDER_NAME).strip() or FOLDER_NAME,
-        folder_id=(env.get("GOOGLE_DRIVE_FOLDER_ID") or "").strip(),
+        folder_name=env_value(env, "GOOGLE_DRIVE_FOLDER_NAME") or FOLDER_NAME,
+        folder_id=env_value(env, "GOOGLE_DRIVE_FOLDER_ID"),
         retention=retention,
-        service_role_key=(env.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip(),
+        service_role_key=env_value(env, "SUPABASE_SERVICE_ROLE_KEY"),
         github_run_url=run_url,
     )
 
@@ -357,8 +370,10 @@ def build_archives(config: Config, workdir: Path, *,
     dest.mkdir(parents=True, exist_ok=True, mode=0o700)
 
     os.environ["DZOFT_BACKUP_NONINTERACTIVE"] = "1"
-    os.environ.setdefault("SUPABASE_ACCESS_TOKEN", config.supabase_access_token)
-    os.environ.setdefault("SUPABASE_DB_PASSWORD", config.db_password)
+    # Overwrite, not setdefault: the raw env may carry pasted whitespace,
+    # the config values are already stripped.
+    os.environ["SUPABASE_ACCESS_TOKEN"] = config.supabase_access_token
+    os.environ["SUPABASE_DB_PASSWORD"] = config.db_password
     args = argparse.Namespace(destination=dest, skip_storage=False,
                               expected_storage_count=count, passphrase_env=None)
     produced = (backup_fn or backup.do_backup)(args, passphrase=config.passphrase)
@@ -479,7 +494,7 @@ def main(argv=None) -> int:
         for name in REQUIRED_SECRETS:
             print(name + ": " + ("MISSING" if name in missing else "present"))
         print("SUPABASE_SERVICE_ROLE_KEY: "
-              + ("present" if os.environ.get("SUPABASE_SERVICE_ROLE_KEY") else "absent (optional, Settings status off)"))
+              + ("present" if env_value(os.environ, "SUPABASE_SERVICE_ROLE_KEY") else "absent (optional, Settings status off)"))
         if missing:
             print("ERROR: set the missing GitHub Actions secrets; see docs/automated-drive-backup.md",
                   file=sys.stderr)
