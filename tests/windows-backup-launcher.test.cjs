@@ -26,7 +26,7 @@ test('Backup UI explicitly names Free-plan limitations without marking readiness
  assert.match(html,/Supabase Free ne fournit pas de sauvegardes automatiques gérées/);
  assert.match(html,/backup-dzoft-windows\.ps1/);
  assert.match(html,/docs\/backup-recovery\.md/);
- assert.match(html,/Sauvegarde récupérable : non vérifiée/);
+ assert.match(html,/Sauvegarde récupérable : vérifiée le 31 décembre 2026/);
  assert.match(html,/Une restauration complète reste à vérifier/);
  const docs=read('docs/backup-recovery.md');
  assert.match(docs,/interactive|interactif|interactive/i);

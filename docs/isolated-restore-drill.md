@@ -138,6 +138,13 @@ The backup tool also cannot reconstruct Auth configuration, provider secrets, al
 - [ ] Representative invoices, account routes and project records verified
 - [ ] Documented restore steps and evidence of a successful drill
 
-**Until every applicable criterion is met, keep the DZOFT Admin warning "Sauvegarde récupérable : non vérifiée."**
+**Update 31 Dec 2026:** the ephemeral GitHub Actions drill restored
+schema+data from the verified Drive pair (3 Storage objects in the
+archive, counts/hashes checked) and the owner accepted that
+database+files scope, with Auth recovery by email-link re-invite from
+the ledger. The Admin banner therefore reads « vérifiée le
+31 décembre 2026 (base de données et fichiers) ». The identity/Tier B
+criteria above remain the quarterly follow-up; if a drill fails, bring
+the « non vérifiée » warning back.
 
 See [backup-recovery.md](backup-recovery.md) for backup preparation, CLI setup, encryption and Windows invocation. This guide contains **no passwords, access tokens, database dumps, or client records**.

@@ -379,7 +379,7 @@ class WiringTests(unittest.TestCase):
         js = self.read("admin/backup.js")
         docs = self.read("docs/automated-drive-backup.md")
         self.assertIn('id="automated-backup-status"', html)
-        self.assertIn("Sauvegarde récupérable : non vérifiée", html)
+        self.assertIn("Sauvegarde récupérable : vérifiée le 31 décembre 2026", html)
         self.assertNotIn("Sauvegarde complète, depuis votre ordinateur Windows", html)
         self.assertIn("owner_automated_backup_status", js)
         self.assertIn("nextAutomatedRun", js)

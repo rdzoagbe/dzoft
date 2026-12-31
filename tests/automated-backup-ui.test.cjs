@@ -14,7 +14,7 @@ test('Settings shows automated backup status with pre-migration fallback', () =>
   assert.match(html, /id="backup-box"/);
   assert.match(html, /Sauvegarde complète manuelle \(secours\)/);
   assert.doesNotMatch(html, /Sauvegarde complète, depuis votre ordinateur Windows/);
-  assert.match(html, /Sauvegarde récupérable : non vérifiée/);
+  assert.match(html, /Sauvegarde récupérable : vérifiée le 31 décembre 2026/);
   assert.match(js, /owner_automated_backup_status/);
   assert.match(js, /pas encore activée/);
   assert.match(js, /10\*864e5/); // stale after 10 days

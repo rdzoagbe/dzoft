@@ -35,7 +35,7 @@ tests: `tests/phase3-dossier-brandkit.test.cjs`.
   own assets from their espace (account required; secret-link guests are told
   to sign in or use Messages). Cancel/Back paths on every form. FR/EN parity.
 
-## Storage & migration (NOT applied)
+## Storage & migration (applied 31 Dec 2026)
 
 `supabase/migrations/20261229190000_brand_kit.sql` — additive only:
 `brand_kits` (one per client) + `brand_assets`, owner RLS, client access only

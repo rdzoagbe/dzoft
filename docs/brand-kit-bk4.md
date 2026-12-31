@@ -40,7 +40,7 @@ files under `assets/`. Archived versions are listed, not copied. A file
 that cannot be retrieved is named in the README and the status line —
 the export still downloads, never silently partial.
 
-## Migration — held, not applied
+## Migration — applied 31 Dec 2026
 
 `supabase/migrations/20261230090000_brand_kit_bk4.sql` adds
 `marketing_use`, `rights_expires_at`, `rights_detail` to `brand_assets`

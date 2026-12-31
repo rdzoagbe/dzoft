@@ -217,10 +217,14 @@ Supabase Pro, Team, and Enterprise plans include daily managed database backups 
 
 ## Checklist: when can the warning be removed?
 
-- [ ] A real encrypted archive exists off-site and off Supabase.
-- [ ] Owner can decrypt it and verify its integrity.
-- [ ] All Storage objects are included or separately backed up.
-- [ ] Auth and private schema recovery have been validated.
-- [ ] Full isolated restoration of application data and files succeeded.
+- [x] A real encrypted archive exists off-site and off Supabase (Drive, weekly, keep-8; first verified pair 31 Dec 2026).
+- [x] Owner can decrypt it and verify its integrity (decrypt-verified after upload and in the drill).
+- [x] All Storage objects are included (3 `client-files` objects, count- and hash-verified).
+- [ ] Auth and private schema recovery validated end-to-end (Tier B) — owner accepted email-link re-invite from the Auth ledger for now; quarterly follow-up.
+- [x] Isolated restoration of application data succeeded (ephemeral Postgres, 31 Dec 2026); files verified inside the archive.
 
-Until then, the DZOFT Admin Settings message **Sauvegarde récupérable : non vérifiée** must remain visible. Schema/code in GitHub and matching row counts are **not** backups.
+On that accepted database+files scope the Admin banner reads
+**Sauvegarde récupérable : vérifiée le 31 décembre 2026 (base de données
+et fichiers)**. If a quarterly drill fails, bring the « non vérifiée »
+warning back until it passes. Schema/code in GitHub and matching row
+counts alone are **not** backups.
