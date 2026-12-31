@@ -2792,6 +2792,38 @@ test('Marketing, prepare from a project: one draft with the Catalogue prices, li
  await expect(page.locator('#marketing table').last()).toContainText('D-2026-014');
  expect(errors).toEqual([]);
 });
+test('Marketing, prepare with analysis: AI-video lines at prix à fixer, composed draft, nothing sent',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const d=await openPrepare(page);
+ await d.locator('[data-service="videoai"]').check();
+ await expect(d.locator('[data-mkp="create"]')).toBeDisabled(); // analyse first
+ await d.locator('#mkp-intent').fill('Deux vidéos IA : une histoire et le lieu connecté avec QR code, sans paroles, pas de tournage');
+ await d.locator('[data-mkp="analyse"]').click();
+ await expect(d.locator('#mkp-analysis')).toContainText('Vidéo 1 — histoire');
+ await expect(d.locator('#mkp-analysis')).toContainText('Vidéo 2 — lieu connecté');
+ await expect(d.locator('#mkp-analysis')).toContainText('Ce devis ne comprend pas');
+ await expect(d.locator('#mkp-excl')).toHaveValue(/voix off/);
+ await expect(d.locator('#mkp-conditions')).toHaveValue(/intelligence artificielle/);
+ await expect(d.locator('[data-mkp="create"]')).toBeDisabled(); // prices still à fixer
+ const prices=d.locator('[data-line-price]');
+ for(let i=0;i<await prices.count();i++){
+  if(await prices.nth(i).inputValue()==='')await prices.nth(i).fill('100');}
+ await expect(d.locator('#mkp-total')).toContainText('Total');
+ await d.locator('[data-mkp="create"]').click();
+ await expect(d.locator('#mkp-title')).toContainText('créé');
+ const [made]=await page.evaluate(()=>window.__inserted);
+ expect(made.source_quote_id).toBe(PRJ);
+ expect(made.total).toBeGreaterThan(500);
+ expect(made.data.f.deppct).toBe('50');
+ expect(made.data.f.notes).toContain('intelligence artificielle');
+ expect(made.brief_snapshot.kind).toBe('prepare-from-project');
+ expect(JSON.stringify(made.data)).not.toContain('brief_snapshot');
+ expect(made).not.toHaveProperty('shared');expect(made).not.toHaveProperty('sent_at');
+ const calls=await page.evaluate(()=>window.__syntheticCalls.filter(c=>/^(insert|update|remove):/.test(c)));
+ expect(calls).toEqual(['insert:quotes']);
+ expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ expect(errors).toEqual([]);
+});
 test('Marketing list: a video quote without its title line, linked quotes and extras are shown; prices appear once',async({page})=>{
  await syntheticOwner(page);
  await page.goto('admin/?prepareFixture=1#/marketing',{waitUntil:'domcontentloaded'});
