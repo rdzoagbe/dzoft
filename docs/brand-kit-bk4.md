@@ -20,7 +20,7 @@ checkout (the previous pass stopped at an execution-risk check).
   « Enregistrer les droits ». Owner-managed only; the client espace never
   edits rights.
 - Persistence degrades safely: device cache always; BK4 columns when the
-  held migration is applied; otherwise JSON in the BK1 `rights` text column
+  BK4 migration is applied (31 Dec 2026); otherwise JSON in the BK1 `rights` text column
   with `consent` mirrored to its boolean. No page breaks pre-migration.
 
 ## Expiry reminders
@@ -45,7 +45,7 @@ the export still downloads, never silently partial.
 `supabase/migrations/20261230090000_brand_kit_bk4.sql` adds
 `marketing_use`, `rights_expires_at`, `rights_detail` to `brand_assets`
 (additive; existing owner RLS covers writes). Apply after the restore
-drill (#72), with BK1–BK3.
+drill (#72), with BK1–BK3 — done 31 Dec 2026.
 
 ## Phase 5 safe text items (same PR)
 
