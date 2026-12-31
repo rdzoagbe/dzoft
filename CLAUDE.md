@@ -166,7 +166,7 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   **Toute modification de texte sur une page du site doit être reportée dans `en/`.** Dans le formulaire anglais, les valeurs envoyées restent en français (admin) ;
   seuls les libellés sont traduits. `en/cgv.html` : traduction des CGV, pour information (bandeau :
   la version française fait foi), idem `en/confidentialite.html` ; **toute modification de `cgv.html` ou
-  `confidentialite.html` doit être reportée dans `en/`**. Démos : en français seulement.
+  `confidentialite.html` doit être reportée dans `en/`**. Toutes les pages ont un sélecteur FR/EN (31 déc. 2026, demande de Roland) : démos et `tools/demo-video/fournil.html` traduits sur place par `assets/dzoft-page-language.js` + dictionnaire `window.DzoftPageEnglish` dans la page (tout nouveau texte visible doit y avoir sa ligne), `404.html` et `admin/offline.html` bilingues en dur, sélecteur visible aussi sur `admin/devis.html` et `admin/suivi.html` ; choix partagé `dzoft-ui-locale`. Exceptions : fichier de vérification Google (aucun texte) et `admin/projet.html` (redirection immédiate, repli bilingue). Test `tests/i18n-all-pages.test.cjs` (parité FR/EN, aucune fuite de français dans les démos, mention « la version française fait foi »).
 - `espace/` espace client (connexion par compte ou par lien secret `#<portal_token>`) :
   devis signé avec un code e-mail, avancement, validation des étapes, factures, documents,
   messages, suivi mensuel, avis (+ renvoi vers l'avis Google, proposé quelle que soit la note).
