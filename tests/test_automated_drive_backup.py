@@ -166,6 +166,14 @@ class DriveUrlEncodingTests(unittest.TestCase):
             urllib.parse.parse_qs(urllib.parse.urlparse(upload).query)["fields"],
             ["id,name,size,md5Checksum,createdTime"])
 
+    def test_drive_url_normalises_missing_leading_slash(self):
+        # Regression: "files" concatenated onto the host gave
+        # www.googleapis.comfiles and DNS resolution failed.
+        url = auto.drive_url("drive/v3/files", {"q": "x"})
+        parsed = urllib.parse.urlparse(url)
+        self.assertEqual(parsed.netloc, "www.googleapis.com")
+        self.assertEqual(parsed.path, "/drive/v3/files")
+
 class ConfigTests(unittest.TestCase):
     def test_missing_secrets_named_without_values(self):
         self.assertEqual(auto.missing_secrets({}), list(auto.REQUIRED_SECRETS))

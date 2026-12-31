@@ -57,6 +57,7 @@ class FakeDrive:
         self.blobs = {"2": bak, "3": auth}
 
     def _json(self, method, url, obj=None, ok=(200,)):
+        self.last_url = url
         return {"files": [{"id": "folder1", "name": "x"}]}
 
     def list_folder_files(self, folder_id):
@@ -78,6 +79,15 @@ class RestoreDrillTests(unittest.TestCase):
         stamp, bak, auth = drill.newest_pair(FakeDrive(b"", b"").files)
         self.assertEqual(stamp, "20261231-185350Z")
         self.assertEqual((bak["id"], auth["id"]), ("2", "3"))
+
+    def test_find_folder_url_host_and_path(self):
+        # Regression (drill run #2): drive_url("files", ...) built host
+        # www.googleapis.comfiles -> DNS "Name or service not known".
+        fake = FakeDrive(b"", b"")
+        self.assertEqual(
+            drill.find_folder_id(fake, self.config()), "folder1")
+        self.assertTrue(fake.last_url.startswith(
+            "https://www.googleapis.com/drive/v3/files?"), fake.last_url)
 
     def test_missing_secret_names_only(self):
         with self.assertRaises(drill.DrillError) as ctx:
