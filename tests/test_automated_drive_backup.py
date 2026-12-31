@@ -148,6 +148,63 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.retention, 8)
         self.assertEqual(config.folder_name, "DZOFT – Sauvegardes automatiques")
 
+    def test_env_whitespace_stripped_from_secrets_and_config(self):
+        padded = {name: "  " + value + "\n" for name, value in ENV.items()}
+        padded.update({
+            "SUPABASE_SERVICE_ROLE_KEY": "\tservice-synthetic ",
+            "SUPABASE_DB_HOST": " aws-1-eu-west-3.pooler.supabase.com ",
+            "SUPABASE_DB_USER": " postgres.rzghbvmszbjlqkdjzpxc\n",
+            "SUPABASE_DB_PORT": " 5432 ",
+            "DZOFT_BACKUP_RETENTION": " 8\n",
+            "GOOGLE_DRIVE_FOLDER_NAME": "  Sauvegardes test  ",
+            "GOOGLE_DRIVE_FOLDER_ID": " folder-1 ",
+            "GITHUB_SERVER_URL": " https://github.com/ ",
+            "GITHUB_REPOSITORY": " rdzoagbe/dzoft ",
+            "GITHUB_RUN_ID": " 123 ",
+        })
+        config = auto.config_from_env(padded)
+        self.assertEqual(config.passphrase, PASS)
+        self.assertEqual(config.supabase_access_token, ENV["SUPABASE_ACCESS_TOKEN"])
+        self.assertEqual(config.db_password, ENV["SUPABASE_DB_PASSWORD"])
+        self.assertEqual(config.google_client_id, ENV["GOOGLE_OAUTH_CLIENT_ID"])
+        self.assertEqual(config.google_client_secret, ENV["GOOGLE_OAUTH_CLIENT_SECRET"])
+        self.assertEqual(config.google_refresh_token, ENV["GOOGLE_OAUTH_REFRESH_TOKEN"])
+        self.assertEqual(config.service_role_key, "service-synthetic")
+        self.assertEqual(config.db_host, "aws-1-eu-west-3.pooler.supabase.com")
+        self.assertEqual(config.db_user, "postgres.rzghbvmszbjlqkdjzpxc")
+        self.assertEqual(config.db_port, 5432)
+        self.assertEqual(config.retention, 8)
+        self.assertEqual(config.folder_name, "Sauvegardes test")
+        self.assertEqual(config.folder_id, "folder-1")
+        self.assertEqual(config.github_run_url,
+                         "https://github.com/rdzoagbe/dzoft/actions/runs/123")
+        for value in config.secret_values():
+            self.assertEqual(value, value.strip())
+
+    def test_whitespace_only_secret_counts_as_missing(self):
+        env = dict(ENV, GOOGLE_OAUTH_REFRESH_TOKEN="  \n\t ")
+        self.assertEqual(auto.missing_secrets(env), ["GOOGLE_OAUTH_REFRESH_TOKEN"])
+        with self.assertRaises(auto.AutomatedBackupError) as ctx:
+            auto.config_from_env(env)
+        self.assertIn("GOOGLE_OAUTH_REFRESH_TOKEN", str(ctx.exception))
+
+    def test_check_config_accepts_padded_secrets(self):
+        import contextlib
+        import io
+        import os
+        from unittest import mock
+        padded = {name: " " + value + "\n" for name, value in ENV.items()}
+        padded["SUPABASE_SERVICE_ROLE_KEY"] = "   "
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, padded, clear=True):
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(auto.main(["--check-config"]), 0)
+        text = out.getvalue()
+        self.assertIn("Configuration OK", text)
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY: absent", text)
+        for value in ENV.values():
+            self.assertNotIn(value, text)
+
     def test_short_passphrase_and_bad_target_rejected(self):
         with self.assertRaises(auto.AutomatedBackupError):
             auto.config_from_env(dict(ENV, DZOFT_BACKUP_PASSPHRASE="too-short"))
@@ -203,7 +260,7 @@ class DriveTests(unittest.TestCase):
         self.assertEqual(fake.rpc[0]["p_storage_files"], 1)
         self.assertNotIn(PASS, json.dumps(fake.rpc))
 
-    def test_failed_verification_never_deletes(self):
+    def test_failed_verification_never_deletes_old_backups(self):
         old = [("dzoft-auto-2026%02d01-031700Z.dzoftbak" % m,
                 "2026-%02d-01T03:17:00.000Z" % m) for m in range(1, 12)]
         fake = FakeDrive(existing=old, corrupt_download=True)
@@ -211,7 +268,12 @@ class DriveTests(unittest.TestCase):
         with self.assertRaises(auto.AutomatedBackupError):
             auto.run(config, drive=auto.DriveClient(config, http=fake),
                      build_fn=lambda cfg, workdir: fake_archives(), http=fake)
-        self.assertEqual(fake.deleted, [])
+        # Only the unverified new upload is removed (so it cannot consume a
+        # retention slot); every older backup stays, retention never runs.
+        self.assertEqual(fake.deleted, ["dzoft-auto-20261231-031700Z.dzoftbak"])
+        names = {f["name"] for f in fake.files.values()}
+        for name, _ in old:
+            self.assertIn(name, names)
 
     def test_retention_candidates_only_automated_names(self):
         files = [{"id": str(i), "name": "dzoft-auto-202601%02d-031700Z.dzoftbak" % i,
