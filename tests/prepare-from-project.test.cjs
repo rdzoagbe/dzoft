@@ -7,13 +7,13 @@ const PC=require('../assets/project-context.js');
 const QC=require('../assets/quote-composer.js');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 
-test('UPZONE golden case: exact AI-video line set, prix à fixer, billing question',()=>{
+test('LIEU EXEMPLE golden case: exact AI-video line set, prix à fixer, billing question',()=>{
  const r=QC.compose({
   intent:'Deux vidéos IA : une histoire 30-45s et le lieu connecté 10-15s avec QR code, sans paroles, pas de tournage',
   services:['videoai'],
-  facts:[{kind:'name',value:'UPZONE'},{kind:'feature',value:'Accès par QR code'}],
-  billing:{person:'Rodney Exemple',org:'MA FORCE 75',warning:true}});
- assert.equal(r.title,'Vidéos IA — UPZONE');
+  facts:[{kind:'name',value:'LIEU EXEMPLE'},{kind:'feature',value:'Accès par QR code'}],
+  billing:{person:'Robin Exemple',org:'SALLE EXEMPLE 75',warning:true}});
+ assert.equal(r.title,'Vidéos IA — LIEU EXEMPLE');
  assert.deepEqual(r.lines.filter(l=>!l.h).map(l=>[l.l,l.q,l.p]),[
   ['Storyboard et direction créative',1,null],
   ['Vidéo 1 — histoire (30 à 45 secondes)',1,null],
@@ -29,7 +29,7 @@ test('UPZONE golden case: exact AI-video line set, prix à fixer, billing questi
  assert.ok(!r.lines.some(l=>/voix off/i.test(l.l)));
  assert.ok(r.exclusions.some(x=>/tournage/.test(x)));
  assert.ok(r.conditions.some(x=>/intelligence artificielle/.test(x)));
- assert.ok(r.questions.some(x=>/MA FORCE 75/.test(x)&&/Rodney/.test(x)),
+ assert.ok(r.questions.some(x=>/SALLE EXEMPLE 75/.test(x)&&/Robin/.test(x)),
   'billing entity must be chosen before sending');
  assert.equal(QC.totals(r.lines).toFix,7,'no invented AI price');
 });
@@ -51,20 +51,20 @@ test('time mode, negations and legal flags',()=>{
 test('project context: sources, provenance, unticked source excluded, rights',()=>{
  const ctx=PC.assemble({
   sources:{github:true,site:true,brand:true,history:false},
-  githubScan:{repo:'exemple/upzone',candidates:[
-   {type:'name',value:'UPZONE',path:'README.md'},
+  githubScan:{repo:'exemple/lieu-exemple',candidates:[
+   {type:'name',value:'LIEU EXEMPLE',path:'README.md'},
    {type:'colour',value:'#112233',path:'assets/style.css'},
    {type:'asset',kind:'logo',variant:'principal',path:'logo.png'}]},
   commitThemes:PC.commitThemes(['feat: QR entry','fix: menu','chore: deps']),
   siteFacts:PC.factsFromSiteHtml(
-   '<title>UPZONE — lieu connecté</title><meta name="description" content="Scannez le QR code">'
+   '<title>LIEU EXEMPLE — lieu connecté</title><meta name="description" content="Scannez le QR code">'
    +'<h1>Bienvenue</h1><p>QR code et réservation</p>','https://example.com/'),
-  kit:{identity:{displayName:'UPZONE',baseline:'Le lieu connecté',website:'https://example.com'},
+  kit:{identity:{displayName:'LIEU EXEMPLE',baseline:'Le lieu connecté',website:'https://example.com'},
    colours:{primary:'#445566'}},
   assets:[{kind:'photo',rightsDetail:{use:'marketing',consent:false}},
           {kind:'logo',variant:'blanc',rightsDetail:{use:'internal'}}],
-  project:{numero:'D-TEST-1',accepted_data:{f:{cname:'Rodney Exemple',corg:'MA FORCE 75'}}},
-  client:{nom:'Rodney Exemple',entreprise:'MA FORCE 75'}});
+  project:{numero:'D-TEST-1',accepted_data:{f:{cname:'Robin Exemple',corg:'SALLE EXEMPLE 75'}}},
+  client:{nom:'Robin Exemple',entreprise:'SALLE EXEMPLE 75'}});
  assert.ok(ctx.facts.some(f=>f.source.startsWith('GitHub')));
  assert.ok(ctx.facts.some(f=>f.kind==='feature'&&/QR code/.test(f.value)));
  assert.ok(ctx.facts.some(f=>f.kind==='updates'));
@@ -101,11 +101,11 @@ test('composed draft: conditions in notes, snapshot private, client data clean',
  vm.createContext(ctx);vm.runInContext(src,ctx);
  const P=ctx.DzoftMarketingPrepare;
  const composed=QC.compose({intent:'Deux vidéos IA sans paroles',services:['videoai'],
-  facts:[{kind:'name',value:'UPZONE'}],billing:{warning:false}});
+  facts:[{kind:'name',value:'LIEU EXEMPLE'}],billing:{warning:false}});
  composed.lines.forEach(l=>{if(l.p==null)l.p=100;});
  const d=P.draft({project:{id:'p1',numero:'D-TEST-1',client_id:'c1',
-   accepted_data:{f:{cname:'Rodney Exemple',corg:'MA FORCE 75'},lines:[]}},
-  client:{nom:'Rodney Exemple',entreprise:'MA FORCE 75',email:'r@example.com'},
+   accepted_data:{f:{cname:'Robin Exemple',corg:'SALLE EXEMPLE 75'},lines:[]}},
+  client:{nom:'Robin Exemple',entreprise:'SALLE EXEMPLE 75',email:'r@example.com'},
   services:['videoai'],blocks:[],summary:composed.summary,composed,
   snapshot:{version:1,questions:composed.questions},number:'D-TEST-2',
   now:new Date('2026-12-31T12:00:00Z')});

@@ -38,7 +38,7 @@ existing Relire & envoyer flow.
 
 ## Composer rules (`assets/quote-composer.js`)
 
-- Deterministic templates. AI-video family = the UPZONE set:
+- Deterministic templates. AI-video family = the LIEU EXEMPLE set:
   storyboard, Vidéo 1 histoire 30–45 s, Vidéo 2 lieu connecté
   10–15 s (when two videos / QR intent), génération IA cohérente ×n,
   montage ×n, musique sous licence ×n, déclinaisons 9:16 + 16:9 ×n,
@@ -59,6 +59,6 @@ Private repos (token/OAuth decision), sitemap reading, AI rewrite of
 summary/scenes (catalogue-constrained), Dossier › Créer entry point,
 AI-video day rate / catalogue ids once Roland sets prices.
 
-Tests: `tests/prepare-from-project.test.cjs` (UPZONE golden case,
+Tests: `tests/prepare-from-project.test.cjs` (LIEU EXEMPLE golden case,
 negations, SSRF guards, provenance, private snapshot), e2e
 « prepare with analysis » in `e2e/synthetic-admin.spec.mjs`.

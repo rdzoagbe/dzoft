@@ -178,7 +178,7 @@
   var c=client||{},f=((project&&(project.accepted_data||project.data))||{}).f||{};
   var person=clean(c.nom||f.cname||'',120),org=clean(c.entreprise||f.corg||'',120);
   /* A person AND a differently-named organisation: the quote must say who
-     is billed (UPZONE case: the venue company vs the person). Draft is
+     is billed (LIEU EXEMPLE case: the venue company vs the person). Draft is
      allowed; the choice is required before sending. */
   var warning=!!(person&&org&&plain(person)!==plain(org));
   return {person:person,org:org,warning:warning};
