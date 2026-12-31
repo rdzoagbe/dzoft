@@ -7,7 +7,7 @@
    « APERÇU », final file in PDF). The database refuses any other extension. */
 (function(){
 'use strict';
-var MAX=52428800,TYPES={'video/mp4':'mp4','application/pdf':'pdf','image/png':'png','image/jpeg':'jpg'},box=document.createElement('section');
+var busy=false,MAX=52428800,TYPES={'video/mp4':'mp4','application/pdf':'pdf','image/png':'png','image/jpeg':'jpg'},box=document.createElement('section');
 box.id='c-deliverables';box.className='card';box.setAttribute('data-no-translate','');
 var en=function(){return document.documentElement.lang==='en';},tr=function(fr,e){return en()?e:fr;};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -46,7 +46,8 @@ function render(){
    '<option value="">'+esc(tr('Tout de suite, sans condition','At once, no condition'))+'</option></select></label>'+
   '<label>'+esc(tr('Aperçu, avec la marque « APERÇU » (MP4, PNG, JPG ou PDF)','Preview, with the « APERÇU » mark (MP4, PNG, JPG or PDF)'))+'<input type="file" accept="video/mp4,image/png,image/jpeg,application/pdf,.mp4,.png,.jpg,.jpeg,.pdf" data-dv-preview-file></label>'+
   '<label>'+esc(tr('Fichier final (MP4, PDF, PNG ou JPG ; facultatif pour l’instant)','Final file (MP4, PDF, PNG or JPG; optional for now)'))+'<input type="file" accept="video/mp4,application/pdf,image/png,image/jpeg,.mp4,.pdf,.png,.jpg,.jpeg" data-dv-final-file></label>'+
-  '<p><button class="btn main" type="button" data-dv-save>'+esc(tr('Enregistrer le livrable','Save deliverable'))+'</button></p><p class="muted" data-dv-out role="status"></p></details>';
+  '<p><button class="btn main" type="button" data-dv-save>'+esc(tr('Enregistrer le livrable','Save deliverable'))+'</button> '+
+  '<button class="btn line" type="button" data-dv-cancel>'+esc(tr('Annuler sans rien envoyer','Cancel without sending anything'))+'</button></p><p class="muted" data-dv-out role="status"></p></details>';
 }
 function save(items){var d=data();return d.sb.update('quotes',d.QID,{deliverables:items}).then(function(){d.Q.deliverables=items;render();});}
 // The file's type, from the browser or else from its name (some computers send no type for .mp4 files).
@@ -70,29 +71,49 @@ box.addEventListener('click',function(e){
  var d=data(),li=e.target.closest('[data-dv]'),item=li&&list().filter(function(x){return x.id===li.dataset.dv;})[0];
  var openBtn=e.target.closest('[data-dv-open]');
  if(openBtn&&item){var w=window.open('','_blank');d.sb.files.link(item[openBtn.dataset.dvOpen]).then(function(u){w.location=u;},function(){w.close();});return;}
+ if(e.target.closest('[data-dv-cancel]')){
+  if(busy)return; // an upload is on its way: it cannot be made to look cancelled
+  var det=box.querySelector('.dv-new');
+  ['[data-dv-title]','[data-dv-preview-file]','[data-dv-final-file]'].forEach(function(s){var el=box.querySelector(s);if(el)el.value='';});
+  var out0=box.querySelector('[data-dv-out]');if(out0)out0.textContent='';
+  if(det){det.open=false;var sum=det.querySelector('summary');if(sum)sum.focus();}
+  return;
+ }
  if(e.target.closest('[data-dv-rm]')&&item){
+  if(busy)return;
   if(!confirm(tr('Retirer « '+item.t+' » de l’espace du client ? Les fichiers seront supprimés.','Remove “'+item.t+'” from the client area? The files will be deleted.')))return;
-  var paths=[item.preview,item.final].filter(Boolean);
-  save(list().filter(function(x){return x.id!==item.id;})).then(function(){return Promise.all(paths.map(function(p){return d.sb.files.remove(p).catch(function(){});}));});
+  var paths=[item.preview,item.final].filter(Boolean),rmBtn=e.target.closest('[data-dv-rm]');
+  busy=true;if(rmBtn){rmBtn.disabled=true;rmBtn.setAttribute('aria-busy','true');}
+  save(list().filter(function(x){return x.id!==item.id;})).then(function(){return Promise.all(paths.map(function(p){return d.sb.files.remove(p).catch(function(){});}));})
+   .then(function(){busy=false;},function(err){busy=false;render();
+    var det2=box.querySelector('.dv-new'),o2=box.querySelector('[data-dv-out]');
+    if(det2)det2.open=true;
+    if(o2)o2.textContent=tr('Retrait impossible : rien n’a été supprimé. ','Could not remove it: nothing was deleted. ')+((err&&err.message)||'');});
   return;
  }
  if(e.target.closest('[data-dv-save]')){
+  if(busy)return;
   var q=function(s){return box.querySelector(s);},out=q('[data-dv-out]'),title=q('[data-dv-title]').value.trim()||tr('Vidéo de présentation','Presentation video');
   var pf=q('[data-dv-preview-file]').files[0],ff=q('[data-dv-final-file]').files[0],inv=q('[data-dv-inv]').value;
   if(!pf&&!ff){out.textContent=tr('Ajoutez au moins l’aperçu ou le fichier final.','Add at least the preview or the final file.');return;}
   var bad=checkFile(pf)||checkFile(ff);if(bad){out.textContent=bad;return;}
   var id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())).slice(0,8),base='u/livrables/'+d.QID+'/'+id;
   var item2={id:id,t:title.slice(0,120),inv:inv,at:new Date().toISOString()},btn=e.target.closest('[data-dv-save]');
-  btn.disabled=true;btn.setAttribute('aria-busy','true');var btnText=btn.textContent;btn.textContent=tr('Envoi en cours…','Uploading…');out.textContent=tr('Envoi des fichiers… (une vidéo peut prendre une minute)','Uploading… (a video can take a minute)');
+  busy=true;btn.disabled=true;btn.setAttribute('aria-busy','true');
+  var cancelBtn=box.querySelector('[data-dv-cancel]');if(cancelBtn)cancelBtn.disabled=true;
+  box.querySelectorAll('[data-dv-rm]').forEach(function(b){b.disabled=true;});var btnText=btn.textContent;btn.textContent=tr('Envoi en cours…','Uploading…');out.textContent=tr('Envoi des fichiers… (une vidéo peut prendre une minute)','Uploading… (a video can take a minute)');
   var pp=pf&&base+'-apercu.'+ext(pf),fp=ff&&base+'-final.'+ext(ff);
   (pf?upload(pp,pf).then(function(){item2.preview=pp;}):Promise.resolve())
    .then(function(){return ff?upload(fp,ff).then(function(){item2.final=fp;}):null;})
    .then(function(){return save(list().concat([item2]));})
-   .then(function(){var o=box.querySelector('[data-dv-out]');if(o){o.closest('details').open=true;o.textContent=tr('✓ Livrable ajouté : le client le voit dans son espace.','✓ Deliverable added: the client sees it in their area.');}},
-     function(err){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=btnText;out.textContent=tr('Envoi impossible : ','Upload failed: ')+((err&&err.message)||'');});
+   .then(function(){busy=false;var o=box.querySelector('[data-dv-out]');if(o){o.closest('details').open=true;o.textContent=tr('✓ Livrable ajouté : le client le voit dans son espace.','✓ Deliverable added: the client sees it in their area.');}},
+     function(err){busy=false;btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=btnText;
+      var cb=box.querySelector('[data-dv-cancel]');if(cb)cb.disabled=false;
+      box.querySelectorAll('[data-dv-rm]').forEach(function(b){b.disabled=false;});
+      out.textContent=tr('Envoi impossible : ','Upload failed: ')+((err&&err.message)||'');});
  }
 });
-document.addEventListener('dzoft:project-data',render);
-document.addEventListener('dzoft:locale-change',render);
+document.addEventListener('dzoft:project-data',function(){if(!busy)render();});
+document.addEventListener('dzoft:locale-change',function(){if(!busy)render();});
 render();
 })();
