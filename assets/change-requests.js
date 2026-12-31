@@ -575,7 +575,8 @@ function bindOwner(root,options){
     q('[data-share-body]').value=message;
     updatePreview();
   };
-  q('[data-share-close]').onclick=function(){d.close();};
+  q('[data-share-close]').onclick=function(){if(!busy)d.close();};
+  d.addEventListener('cancel',function(e){if(busy)e.preventDefault();}); // Escape cannot hide a confirm in flight (#59)
   d.addEventListener('close',function(){d.remove();});
   q('[data-share-outlook]').onclick=function(){
     var to=q('[data-share-email]').value.trim(),title=q('[data-share-subject]').value.trim(),body=q('[data-share-body]').value.trim();
@@ -603,7 +604,7 @@ function bindOwner(root,options){
     q('[data-share-confirm]').onclick=function(){
       if(!q('[data-share-checked]').checked||busy)return;
       if(!global.confirm('Avez-vous réellement envoyé ce message vous-même ? Le client pourra ensuite consulter et signer la proposition. DZOFT n’enverra pas d’e-mail.'))return;
-      q('[data-share-confirm]').disabled=true;busy=true;root.__dzoftChangeBusy=true;
+      q('[data-share-confirm]').disabled=true;q('[data-share-close]').disabled=true;busy=true;root.__dzoftChangeBusy=true;
       sb.rpc('owner_mark_change_shared_manually',{p_request:proposal.id,p_version:proposal.proposal_version},true)
         .then(function(){
           if(d.open)d.close();
@@ -612,7 +613,7 @@ function bindOwner(root,options){
         }).catch(function(err){
           q('[data-share-status]').textContent=stateError(err,en);
           q('[data-share-confirm]').disabled=false;
-        }).finally(function(){busy=false;root.__dzoftChangeBusy=false;});
+        }).finally(function(){busy=false;root.__dzoftChangeBusy=false;var cb=q('[data-share-close]');if(cb)cb.disabled=false;});
     };
   }
   d.showModal();

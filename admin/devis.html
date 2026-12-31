@@ -1294,38 +1294,47 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     var d=$('qw-send-dialog');
     if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
   }
+  var qwSending=false;
+  function qwSendBusy(on){
+    qwSending=on;
+    $('qw-send-confirm').disabled=on;$('qw-send-back').disabled=on;
+    $('qw-send-confirm').setAttribute('aria-busy',String(on));
+  }
   function closeSendReview(){
+    if(qwSending)return; // a send is on its way: Back must not make it look cancelled (#59)
     var d=$('qw-send-dialog');if(d.close)d.close();else d.removeAttribute('open');
     $('b-send-review').focus();
   }
+  $('qw-send-dialog').addEventListener('cancel',function(e){if(qwSending)e.preventDefault();});
   $('b-send-review').onclick=openSendReview;
   $('qw-send-back').onclick=closeSendReview;
   $('qw-send-confirm').onclick=function(){
     var en=qwEn(),btn=this;
+    if(qwSending)return;
     var espace=$('qw-ch-espace').checked,mail=$('qw-ch-mail').checked,wa=$('qw-ch-wa').checked;
     if(!espace&&!mail&&!wa){alert(en?'Choose at least one way to send.':'Choisissez au moins un moyen d’envoi.');return;}
-    btn.disabled=true;
+    var days=parseInt($('qw-validity').value,10)||30; // frozen at confirm: later edits cannot change this send
+    qwSendBusy(true);
     /* Wait for the autosave queue first; only then lock + patch, so the send
        expects the row_version the autosave returned, never the stale one. */
     drainRemote().then(function(drained){
     if(!drained){
-      btn.disabled=false;
+      qwSendBusy(false);
       alert(en?'The last changes could not be saved, so nothing was sent. Retry the save or reload the page first.'
                :'Les dernières modifications n’ont pas pu être enregistrées : rien n’a été envoyé. Réessayez l’enregistrement ou rechargez la page d’abord.');
       return;
     }
-    var days=parseInt($('qw-validity').value,10)||30,v=new Date();v.setDate(v.getDate()+days);
+    var v=new Date();v.setDate(v.getDate()+days);
     $('valid').value=iso(v);
     var channel=espace?'espace':mail?'email':'whatsapp';
     var locked=window.DzoftQuoteWorkspace.lockData(currentData(),new Date().toISOString(),channel);
     var finish=function(){
       state.qw=locked.qw;quoteLocked=true;QSHARED=QSHARED||espace;
       if(quoteRow){quoteRow.shared=QSHARED;quoteRow.status='envoyé';quoteRow.sent_at=quoteRow.sent_at||locked.qw.lockedAt;}
-      closeSendReview();applyLock();totals();
+      qwSendBusy(false);closeSendReview();applyLock();totals();
       showSync(en?'Version sent and locked':'Version envoyée et verrouillée',false);
       if(mail)$('b-mail').click();
       if(wa)$('b-wa').click();
-      btn.disabled=false;
     };
     if(!QID){
       try{localStorage.setItem(KEY,JSON.stringify(locked));}catch(e){}
@@ -1346,7 +1355,7 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
           return sb.update('leads',leadId,{status:'devis envoyé'});}).catch(function(){return null;});
       return leadUpdate.then(function(){return sb.fn('process-notification-outbox',{}).catch(function(){return null;});});
     }).then(finish,function(e){
-      btn.disabled=false;
+      qwSendBusy(false);
       alert((en?'Sending failed, nothing was locked: ':'Envoi impossible, rien n’a été verrouillé : ')+(e&&e.message||''));
     });
     });

@@ -131,12 +131,12 @@ function render(){
    var editSave=el('button','btn sm line',t('Enregistrer','Save'));editSave.type='submit';
    // Cancel (18 Nov 2026): puts back the saved title and category and closes, without saving.
    var editCancel=el('button','btn sm ghost',t('Annuler','Cancel'));editCancel.type='button';
-   editCancel.onclick=function(){editInput.value=item.title;cat.value=item.category;edit.open=false;};
+   editCancel.onclick=function(){if(editSave.disabled)return;editInput.value=item.title;cat.value=item.category;edit.open=false;};
    editForm.append(editInput,cat,editSave,editCancel);edit.append(editForm);
-   editForm.onsubmit=function(ev){ev.preventDefault();editSave.disabled=true;
+   editForm.onsubmit=function(ev){ev.preventDefault();editSave.disabled=true;editCancel.disabled=true;
     save({id:item.id,title:editInput.value.trim(),status:item.status,category:cat.value},function(){load();})
       .catch(function(){message(t('Modification non enregistrée.','Edit not saved.'),true);})
-      .finally(function(){editSave.disabled=false;});
+      .finally(function(){editSave.disabled=false;editCancel.disabled=false;});
    };
    actions.append(edit);
    if(item.status==='done'){

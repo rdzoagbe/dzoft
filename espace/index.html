@@ -364,7 +364,7 @@ footer{max-width:1180px}
 <script src="../assets/dzoft-documents.js?v=20261121-excl&mail=20261228"></script>
 <link rel="stylesheet" href="simplified-client.css?v=20261229-phase3b">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261231"></script><script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../admin/brand-kit-store.js?v=20261229-bk2"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261231&c59=20261231"></script><script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../admin/brand-kit-store.js?v=20261229-bk2"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -1156,7 +1156,7 @@ footer{max-width:1180px}
       '<label for="wd-name">' + L('Votre nom et prénom', 'Your full name') + '</label><input id="wd-name" autocomplete="name" maxlength="120" value="' + esc((D.client || {}).nom || '') + '">' +
       '<label for="wd-mail">' + L('E-mail pour recevoir l’accusé de réception', 'Email address for the acknowledgement') + '</label><input id="wd-mail" type="email" autocomplete="email" maxlength="254" value="' + esc(email) + '">' +
       '<p class="wd-say">' + L('En confirmant, vous déclarez renoncer au contrat choisi. Les sommes déjà versées vous sont remboursées sous 14 jours au plus tard. Si vous aviez demandé un démarrage immédiat, le travail déjà réalisé reste dû.', 'By confirming, you declare that you withdraw from the chosen contract. Sums already paid are refunded within 14 days at most. If you asked for work to start right away, the work already done remains payable.') + ' <a href="' + TERMS_URL + '#a6" target="_blank" rel="noopener">' + L('Article 6 des CGV', 'Article 6 of the terms') + '</a></p>' +
-      '<div class="row"><button class="btn main" type="button" id="wd-go">' + L('Confirmer la rétractation', 'Confirm the withdrawal') + '</button><a class="btn line" href="#/accueil">' + L('Retour sans rien changer', 'Go back, change nothing') + '</a></div><p class="msgline" id="wd-msg" role="status" aria-live="polite"></p></section>';
+      '<div class="row"><button class="btn main" type="button" id="wd-go">' + L('Confirmer la rétractation', 'Confirm the withdrawal') + '</button><a class="btn line" id="wd-back" href="#/accueil">' + L('Retour sans rien changer', 'Go back, change nothing') + '</a></div><p class="msgline" id="wd-msg" role="status" aria-live="polite"></p></section>';
   };
   VIEWS.demandes = function(){
     var rq = D.requests || [], qs = quotes(), h = head(L('Mes demandes', 'My requests'), L('Ce que vous m’avez envoyé depuis le site.', 'What you sent me from the website.'));
@@ -1232,7 +1232,7 @@ footer{max-width:1180px}
        before the additive migration the call simply fails and nothing else changes. */
     if (!q.accepted_at) { try { call('mark_quote_viewed', { p_quote: q.id }).catch(function(){}); } catch(e){} }
     if ($('q-question-send')) {
-      $('q-question-cancel').onclick = function(){ $('q-question').value=''; $('q-question-msg').textContent=''; $('q-question').focus(); };
+      $('q-question-cancel').onclick = function(){ if ($('q-question-send').disabled) return; $('q-question').value=''; $('q-question-msg').textContent=''; $('q-question').focus(); };
       $('q-question-send').onclick = function(){
         var body=$('q-question').value.trim(),b=this,m=$('q-question-msg');
         if(!body){$('q-question').focus();return;}
@@ -1289,17 +1289,20 @@ footer{max-width:1180px}
     if ($('wd-retry')) $('wd-retry').onclick = function(){ this.disabled = true; loadWithdrawals(); };
     if (!$('wd-go')) return;
     var say = function(t, ok){ var e = $('wd-msg'); if (e) { e.textContent = t; e.className = 'msgline ' + (ok ? 'ok' : 'err'); } };
+    var wdBusy = false;
+    if ($('wd-back')) $('wd-back').onclick = function(e){ if (wdBusy) e.preventDefault(); };
     $('wd-go').onclick = function(){
       var b = this, c = document.querySelector('[name="wd-c"]:checked'), nm = $('wd-name').value.trim(), mail = $('wd-mail').value.trim();
       if (!c) return say(L('Choisissez le contrat.', 'Choose the contract.'));
       if (nm.length < 2) { $('wd-name').focus(); return say(L('Indiquez votre nom et votre prénom.', 'Enter your full name.')); }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { $('wd-mail').focus(); return say(L('Indiquez une adresse e-mail valable.', 'Enter a valid email address.')); }
       var k = c.value.split('/');
-      b.disabled = true; say(L('Envoi de votre déclaration…', 'Sending your declaration…'), true);
+      wdBusy = true; b.disabled = true; if ($('wd-back')) $('wd-back').setAttribute('aria-disabled', 'true');
+      say(L('Envoi de votre déclaration…', 'Sending your declaration…'), true);
       call('withdraw', { p_quote: k[0], p_change: k[1] || null, p_name: nm, p_email: mail }).then(function(){
         location.hash = '#/renoncer'; return loadWithdrawals();
       }, function(e){
-        b.disabled = false;
+        wdBusy = false; b.disabled = false; if ($('wd-back')) $('wd-back').removeAttribute('aria-disabled');
         say(/délai/.test(e && e.message || '') ? L('Le délai de rétractation de ce contrat est terminé.', 'The cancellation period of this contract is over.') : L('Votre déclaration n’est pas partie. Réessayez, ou écrivez à contact@dzoft.com : cela a la même valeur.', 'Your declaration was not sent. Try again, or write to contact@dzoft.com: it has the same effect.'));
       });
     };
