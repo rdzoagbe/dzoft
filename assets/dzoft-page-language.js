@@ -27,16 +27,59 @@
   var originalAttrs = new WeakMap(), renderedAttrs = new WeakMap();
   var busy = false;
 
+  /* French date words inside composed sentences (summaries, day buttons). */
+  var dateWords = { lundi:'Monday', mardi:'Tuesday', mercredi:'Wednesday', jeudi:'Thursday', vendredi:'Friday', samedi:'Saturday', dimanche:'Sunday',
+    'lun.':'Mon', 'mar.':'Tue', 'mer.':'Wed', 'jeu.':'Thu', 'ven.':'Fri', 'sam.':'Sat', 'dim.':'Sun',
+    janvier:'January', 'février':'February', mars:'March', avril:'April', mai:'May', juin:'June', juillet:'July', 'août':'August',
+    septembre:'September', octobre:'October', novembre:'November', 'décembre':'December',
+    'janv.':'Jan', 'févr.':'Feb', 'avr.':'Apr', 'juil.':'Jul', 'sept.':'Sep', 'oct.':'Oct', 'nov.':'Nov', 'déc.':'Dec' };
+  function dateEnglish(core) {
+    var changed = false;
+    var out = core.replace(/[A-Za-zÀ-ÿ]+\.?/g, function (w) {
+      var en = dateWords[w.toLowerCase()];
+      if (en) { changed = true; return en; }
+      return w;
+    });
+    return changed ? out : null;
+  }
+  function coreEnglish(core, depth) {
+    if (dict[core] != null) return dict[core];
+    for (var i = 0; i < patterns.length; i++) {
+      if (patterns[i][0].test(core)) {
+        var repl = patterns[i][1];
+        if (typeof repl === 'function') return core.replace(patterns[i][0], repl);
+        /* Captures (a service, a date, a name) are translated too, never copied
+           verbatim: "Votre rendez-vous : Coupe…, vendredi 2 janvier à 9 h 30." */
+        return core.replace(patterns[i][0], function () {
+          var args = arguments, out = repl;
+          for (var n = 1; n < args.length - 2; n++) {
+            var cap = String(args[n] == null ? '' : args[n]);
+            var en = (depth || 0) < 3 ? coreEnglish(cap.trim(), (depth || 0) + 1) : null;
+            out = out.split('$' + n).join(en != null ? en : cap);
+          }
+          return out;
+        });
+      }
+    }
+    /* Composed labels: "Coupe, shampooing, coiffage · 48 €" */
+    if (core.indexOf(' · ') > -1 && (depth || 0) < 3) {
+      var changed = false;
+      var parts = core.split(' · ').map(function (part) {
+        var en = coreEnglish(part.trim(), (depth || 0) + 1);
+        if (en != null) { changed = true; return en; }
+        return part;
+      });
+      if (changed) return parts.join(' · ');
+    }
+    return dateEnglish(core);
+  }
   function translate(raw) {
     if (locale !== 'en') return raw;
     var lead = (raw.match(/^\s*/) || [''])[0], tail = (raw.match(/\s*$/) || [''])[0];
     var core = raw.trim().replace(/\s+/g, ' ');
     if (!core) return raw;
-    if (dict[core] != null) return lead + dict[core] + tail;
-    for (var i = 0; i < patterns.length; i++) {
-      if (patterns[i][0].test(core)) return lead + core.replace(patterns[i][0], patterns[i][1]) + tail;
-    }
-    return raw;
+    var out = coreEnglish(core, 0);
+    return out == null ? raw : lead + out + tail;
   }
 
   function process(root) {
