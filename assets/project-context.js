@@ -138,15 +138,53 @@
    var ctl=new AbortController();opts.signal=ctl.signal;
    timer=setTimeout(function(){ctl.abort();},8000);}
   return fetchFn(url,opts).then(function(r){
-   if(timer)clearTimeout(timer);
    if(!r.ok)throw new Error('Le site a répondu '+r.status+'.');
-   return r.text();
+   return r.text(); /* timer stays armed until the body is consumed */
   }).then(function(text){
+   if(timer)clearTimeout(timer);
    return {url:url,facts:factsFromSiteHtml(String(text||'').slice(0,MAX_SITE_CHARS),url)};
   },function(err){if(timer)clearTimeout(timer);throw err;});
  }
 
- /* ---- Brand kit + rights ---- */
+ /* ---- Brand kit + rights (same persisted shapes as BK4:
+    rightsDetail {use,consent:'yes'|'no'|'na',expiresAt}, legacy JSON in
+    rights, scalar marketing_use/consent fallbacks) ---- */
+ var REASON_FR={'expired':'droits expirés','internal-only':'usage interne seulement',
+  'consent-refused':'consentement des personnes refusé',
+  'consent-unknown':'consentement des personnes non confirmé'};
+ function normaliseRights(asset){
+  asset=asset||{};
+  var raw=asset.rightsDetail||asset.rights_detail||null;
+  if(!raw&&typeof asset.rights==='string'&&asset.rights.trim().charAt(0)==='{'){
+   try{raw=JSON.parse(asset.rights);}catch(e){raw=null;}}
+  raw=raw&&typeof raw==='object'?raw:{};
+  var hasDetail=['use','consent','expiresAt','expires_at','note']
+   .some(function(k){return k in raw;});
+  if(!hasDetail&&typeof asset.rights==='string'&&asset.rights.trim().charAt(0)==='{'){
+   try{var parsed=JSON.parse(asset.rights);
+    if(parsed&&typeof parsed==='object'){raw=parsed;hasDetail=true;}}catch(e){}}
+  var use=['allowed','internal'].indexOf(raw.use)>=0?raw.use:
+   hasDetail?'unknown':
+   asset.marketing_use===true?'allowed':
+   asset.marketing_use===false?'internal':'unknown';
+  var consent=['yes','no','na'].indexOf(raw.consent)>=0?raw.consent:
+   hasDetail?'unknown':
+   asset.consent===true?'yes':asset.consent===false?'no':'unknown';
+  var exp=String(hasDetail?(raw.expiresAt||raw.expires_at||'')
+   :(asset.rights_expires_at||'')).slice(0,10);
+  return {use:use,consent:consent,
+   expiresAt:/^\d{4}-\d{2}-\d{2}$/.test(exp)?exp:''};
+ }
+ function rightsStatus(asset,now){
+  var r=normaliseRights(asset),reasons=[];
+  var t=(now?new Date(now):new Date()).toISOString().slice(0,10);
+  if(r.expiresAt&&r.expiresAt<t)reasons.push('expired');
+  if(r.use==='internal')reasons.push('internal-only');
+  if(asset&&asset.kind==='photo'){
+   if(r.consent==='no')reasons.push('consent-refused');
+   else if(r.consent==='unknown')reasons.push('consent-unknown');}
+  return {rights:r,usable:reasons.length===0,reasons:reasons};
+ }
  function factsFromBrandKit(kit,assets,now){
   var out=[],id=(kit&&kit.identity)||{},src='Marque & assets';
   fact(out,'name','Nom du produit',id.displayName,src,'kit de marque');
@@ -158,17 +196,13 @@
     fact(out,'colour','Couleur '+k,String(colours[k]).toLowerCase(),src,'kit de marque');});
   var today=now||new Date();
   (assets||[]).filter(function(a){return a&&!a.archived_at;}).forEach(function(a){
-   var d=a.rightsDetail||a.rights_detail||{};
-   var use=d.use||a.marketing_use||'',consent=d.consent!=null?d.consent:a.consent;
-   var expires=d.expiresAt||a.rights_expires_at||'';
-   if(a.kind==='logo')fact(out,'logo','Logo disponible',
+   var st=rightsStatus(a,today);
+   if(a.kind==='logo'&&st.usable)fact(out,'logo','Logo disponible',
     'Logo '+(a.variant||'principal'),src,'kit de marque');
-   if(expires&&new Date(expires)<today)
-    fact(out,'rights','Droit expiré','« '+(a.kind||'asset')+' » : droit expiré le '+expires,src,'droits BK4');
-   else if(use==='internal'||use==='interne')
-    fact(out,'rights','Usage interne seulement','« '+(a.kind||'asset')+' » : usage interne seulement',src,'droits BK4');
-   else if(a.kind==='photo'&&consent!==true)
-    fact(out,'rights','Consentement photo à vérifier','Photo sans consentement confirmé',src,'droits BK4');
+   st.reasons.forEach(function(reason){
+    fact(out,'rights','Droit à régler',
+     '« '+(a.kind||'asset')+' '+(a.variant||'')+' » : '+REASON_FR[reason],
+     src,'droits BK4');});
   });
   return out;
  }
@@ -225,5 +259,6 @@
   commitThemes:commitThemes,fetchCommitThemes:fetchCommitThemes,
   safeSiteUrl:safeSiteUrl,factsFromSiteHtml:factsFromSiteHtml,
   fetchSiteFacts:fetchSiteFacts,factsFromBrandKit:factsFromBrandKit,
-  factsFromHistory:factsFromHistory,billingOf:billingOf,assemble:assemble};
+  factsFromHistory:factsFromHistory,billingOf:billingOf,assemble:assemble,
+  normaliseRights:normaliseRights,rightsStatus:rightsStatus};
 });

@@ -118,7 +118,7 @@ function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOSt
 function draft(o){
  var q=o.project,c=o.client||{},old=signed(q).f||{},comp=o.composed||null;
  var ls=comp?comp.lines.map(function(l){return l.h?{h:1,l:l.l,s:l.s||''}:
-   Object.assign({l:l.l,s:l.s||'',q:Number(l.q)||1,u:l.u||'forfait',p:Number(l.p)||0,o:false},
+   Object.assign({l:l.l,s:l.s||'',q:l.q==null||isNaN(Number(l.q))?1:Number(l.q),u:l.u||'forfait',p:Number(l.p)||0,o:false},
     l.qpId?{qpId:l.qpId}:{});}):
   lines(o.services,o.blocks,{parts:o.parts,options:o.options});
  var t=totals(ls),now=o.now||new Date(),end=new Date(now);end.setDate(end.getDate()+30);
@@ -225,14 +225,19 @@ function build(){
  dlg.addEventListener('change',function(ev){
   if(ev.target.id==='mkp-project'){var q=project();S.analysis=null;S.summaryTouched=false;
    $('#mkp-summary').value=q?summary(q):'';var r=$('#mkp-repo');if(r)r.value=q&&q.github_repo||'';
-   var ab=$('#mkp-analysis');if(ab)ab.innerHTML='';}
+   var ab=$('#mkp-analysis');if(ab)ab.innerHTML='';
+   var st=$('#mkp-site');if(st)st.value='';}
   if(ev.target.dataset&&ev.target.dataset.fact!==undefined&&S.analysis)recompose(true);
   if(ev.target.id==='mkp-mode'&&S.analysis){S.analysis.mode=ev.target.value;recompose(true);}
   var s=ev.target.dataset&&ev.target.dataset.service;
   if(s&&ev.target.checked&&/^flyer/.test(s))dlg.querySelectorAll('[data-service^="flyer"]').forEach(function(x){if(x!==ev.target)x.checked=false;});
   var o=ev.target.dataset&&ev.target.dataset.option;
   if(o&&ev.target.checked&&/^s\d/.test(o))dlg.querySelectorAll('[data-option^="s6"],[data-option^="s9"]').forEach(function(x){if(x!==ev.target)x.checked=false;});
-  if(S.mode==='form'){var v=$('#mkp-video');if(v)v.hidden=picked().indexOf('video')<0;refresh();}
+  if(S.mode==='form'){var v=$('#mkp-video');if(v)v.hidden=picked().indexOf('video')<0;
+   var d=ev.target.dataset||{};
+   if(S.analysis&&(d.service!==undefined||d.part!==undefined||d.option!==undefined)){
+    try{recompose(true);}catch(e){say(e.message);} }
+   else refresh();}
  });
  dlg.addEventListener('input',function(ev){
   if(ev.target.id==='mkp-summary')S.summaryTouched=true;
@@ -327,7 +332,7 @@ function editedLines(){
   if(l.h)return l;
   var q=dlg.querySelector('[data-line-qty="'+i+'"]'),p=dlg.querySelector('[data-line-price="'+i+'"]');
   var price=p&&p.value!==''?Number(p.value):(l.p==null?null:Number(l.p));
-  return Object.assign({},l,{q:q?Number(q.value)||1:l.q,p:price,priceToFix:price==null});
+  return Object.assign({},l,{q:q&&q.value!==''&&isFinite(Number(q.value))?Number(q.value):l.q,p:price,priceToFix:price==null});
  });
 }
 function composedNow(){
@@ -347,7 +352,8 @@ function renderAnalysis(){
    'Billing entity to choose before sending: “'+A.billing.org+'” or “'+A.billing.person+'”? The draft can still be created.'))+'</p>':'')+
   '<fieldset class="mkp-facts"><legend>'+esc(tr('Faits retenus (décochez ce qui ne doit pas entrer dans le devis)','Facts kept (untick anything that must not enter the quote)'))+'</legend>'+
   (A.facts.length?A.facts.map(function(f){
-   return '<label><input type="checkbox" data-fact="'+esc(f.id)+'" checked><span><b>'+esc(f.label)+' :</b> '+esc(f.value)+' <span class="mkp-chip" title="'+esc(f.detail||'')+'">'+esc(f.source)+'</span></span></label>';}).join('')
+   var on=(A.tickedFacts||A.facts).some(function(x){return x.id===f.id;});
+   return '<label><input type="checkbox" data-fact="'+esc(f.id)+'"'+(on?' checked':'')+'><span><b>'+esc(f.label)+' :</b> '+esc(f.value)+' <span class="mkp-chip" title="'+esc(f.detail||'')+'">'+esc(f.source)+'</span></span></label>';}).join('')
    :'<p>'+esc(tr('Aucun fait trouvé : le brouillon partira de votre texte seul.','No fact found: the draft will start from your text alone.'))+'</p>')+'</fieldset>'+
   (picked().indexOf('videoai')>=0?'<label for="mkp-mode">'+esc(tr('Prix des vidéos IA','AI video pricing'))+'</label><select id="mkp-mode">'+
    '<option value="lines"'+(A.mode==='lines'?' selected':'')+'>'+esc(tr('Ligne par ligne (prix à fixer)','Line by line (prices to set)'))+'</option>'+
@@ -381,6 +387,15 @@ function recompose(keepPrices){
   pricingMode:A.mode,projectTitle:title(project()),
   priceFor:function(id,label){var b=find(S.blocks,label,id);
    return b?{price:b.price,description:b.description,unit:b.unit}:null;}});
+ if(picked().indexOf('video')>=0){
+  var detailed=videoLines(S.blocks,inside()).map(function(l){
+   return Object.assign({},l,{source:'catalogue',priceToFix:false});});
+  var out=[],done=false;
+  A.composed.lines.forEach(function(l){
+   if(l.qpId==='video.anim'){if(!done){out=out.concat(detailed);done=true;}}
+   else out.push(l);});
+  if(!done)out=detailed.concat(out);
+  A.composed.lines=out;}
  A.composed.lines.forEach(function(l){if(!l.h&&l.p==null&&old[l.l]!=null){l.p=old[l.l];l.priceToFix=false;}});
  if(!S.summaryTouched)$('#mkp-summary').value=A.composed.summary;
  renderAnalysis();

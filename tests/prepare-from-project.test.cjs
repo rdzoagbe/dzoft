@@ -118,6 +118,11 @@ test('composed draft: conditions in notes, snapshot private, client data clean',
  assert.ok(!JSON.stringify(d.data.lines).includes('source'),
   'provenance never reaches the client data');
  assert.equal(d.data.f.valid,'2027-01-30','30-day validity');
+ composed.lines[1].q=0;
+ const zero=P.draft({project:{id:'p1',numero:'D-TEST-1',client_id:'c1',data:{f:{},lines:[]}},
+  client:{},services:['videoai'],blocks:[],summary:'s',composed,number:'D-TEST-9',
+  now:new Date('2026-12-31T12:00:00Z')});
+ assert.equal(zero.data.lines[1].q,0,'a valid zero quantity is preserved, not charged as one');
  /* Classic path unchanged: no snapshot key. */
  const classic=P.draft({project:{id:'p1',numero:'D-TEST-1',client_id:'c1',data:{f:{},lines:[]}},
   client:{},services:['plan'],blocks:[{label:'Plan marketing',price:300}],
@@ -133,4 +138,20 @@ test('page wiring: modules load before marketing-prepare, analysis is owner-trig
  assert.match(src,/data-mkp="analyse"/);
  assert.match(src,/scanRepo\(repo,global\.fetch/,'public GitHub scan reused from BK2');
  assert.doesNotMatch(read('espace/index.html'),/brief_snapshot|project-context/);
+});
+
+test('BK4 rights shapes: consent yes/na, scalar marketing_use, legacy JSON',()=>{
+ const facts=PC.factsFromBrandKit({identity:{},colours:{}},[
+  {kind:'photo',variant:'equipe',rightsDetail:{use:'allowed',consent:'yes'}},
+  {kind:'photo',variant:'lieu',rightsDetail:{use:'allowed',consent:'na'}},
+  {kind:'logo',variant:'principal',marketing_use:false},
+  {kind:'logo',variant:'blanc',rights:JSON.stringify({use:'internal',consent:'na'})},
+  {kind:'logo',variant:'icone',rightsDetail:{use:'allowed',consent:'na',expiresAt:'2020-01-01'}}],
+  new Date('2026-12-31T12:00:00Z'));
+ const rights=facts.filter(f=>f.kind==='rights').map(f=>f.value).join(' | ');
+ assert.doesNotMatch(rights,/equipe|lieu/,'approved / no-people photos are not flagged');
+ assert.match(rights,/principal.*usage interne/,'scalar marketing_use:false honoured');
+ assert.match(rights,/blanc.*usage interne/,'legacy rights JSON honoured');
+ assert.match(rights,/icone.*droits expirés/);
+ assert.ok(!facts.some(f=>f.kind==='logo'),'restricted logos are not offered as available');
 });
