@@ -27,7 +27,7 @@ The client must have a linked `auth.users` account, since the private Storage RL
 ## Legal and archival limitations
 This PDF is a printable representation of an issued DZOFT invoice, **not** a validated French Factur-X/UBL/CII e-invoice and **not** a substitute for an accredited French e-invoicing platform where required. Verify mandatory information (seller/buyer identity, SIREN where applicable, category, payment terms, tax regime and any applicable B2B penalties) before treating it as the final accounting document.
 
-**Storing an invoice in Supabase is not an independent backup.** A verified encrypted off-site export and isolated restore test remain outstanding; see `docs/backup-recovery.md`. Do not mark disaster recovery as complete merely because PDFs are downloadable.
+**Storing an invoice in Supabase is not an independent backup.** The verified encrypted off-site export and isolated restore test were completed on 31 Dec 2026 (database + files scope); see `docs/automated-drive-backup.md`. Do not mark disaster recovery as complete merely because PDFs are downloadable.
 
 ## Tests
 - `tests/invoice-pdf-archive.test.cjs`: PDF bytes, issued number/date, security contract and client download existing path.
