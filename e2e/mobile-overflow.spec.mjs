@@ -90,3 +90,17 @@ for(const width of WIDTHS)test('Client espace and public pages fit '+width+'px',
   }
  }
 });
+for(const width of [390,1280])test('Passkey banner sits below top bar at '+width+'px',async({page})=>{
+ await syntheticOwner(page);
+ await page.setViewportSize({width,height:900});
+ await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});
+ await page.waitForTimeout(500);
+ await page.evaluate(()=>{const b=document.getElementById('passkey-prompt');b.hidden=false;window.scrollTo(0,0);});
+ const m=await page.evaluate(()=>{const b=document.getElementById('passkey-prompt').getBoundingClientRect(),t=document.querySelector('#app .top').getBoundingClientRect(),main=document.querySelector('#app main').getBoundingClientRect();return{bannerTop:b.top,bannerLeft:b.left,bannerRight:b.right,topBottom:t.bottom,mainLeft:main.left,mainRight:main.right,display:getComputedStyle(document.getElementById('passkey-prompt')).display};});
+ expect(m.display).toBe('flex');
+ expect(m.bannerTop).toBeGreaterThanOrEqual(m.topBottom);
+ expect(m.bannerLeft).toBeGreaterThanOrEqual(m.mainLeft);
+ expect(m.bannerRight).toBeLessThanOrEqual(m.mainRight+1);
+ await page.evaluate(()=>{document.getElementById('passkey-prompt').hidden=true;});
+ await expect(page.locator('#passkey-prompt')).toBeHidden();
+});
