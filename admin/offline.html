@@ -4,7 +4,29 @@
 <title>Hors connexion · DZOFT</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1020;color:#fff;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:24px;box-sizing:border-box;text-align:center}
 img{width:72px;height:72px;border-radius:16px}h1{font-size:22px;margin:18px 0 6px}p{color:#c7cede;margin:0 0 20px}
-button{font:inherit;font-weight:600;background:#4361EE;color:#fff;border:0;border-radius:8px;padding:12px 22px;min-height:44px}</style></head>
-<body><main><img src="icons/admin-192.png" alt=""><h1>Pas de connexion</h1>
+.retry{font:inherit;font-weight:600;background:#4361EE;color:#fff;border:0;border-radius:8px;padding:12px 22px;min-height:44px}.lang{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;margin-top:18px}.lang button{border:0;background:transparent;color:#cfd8ea;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;font:600 13px inherit}.lang button[aria-pressed="true"]{background:#fff;color:#141828}.lang button:focus-visible{outline:3px solid #7aa2ff;outline-offset:2px}</style></head>
+<body><main><img src="icons/admin-192.png" alt="">
+<div data-lang-block="fr"><h1>Pas de connexion</h1>
 <p>L’espace privé a besoin d’Internet pour afficher vos demandes et vos projets.</p>
-<button type="button" onclick="location.reload()">Réessayer</button></main></body></html>
+<button class="retry" type="button" onclick="location.reload()">Réessayer</button></div>
+<div data-lang-block="en" lang="en" hidden><h1>No connection</h1>
+<p>The private workspace needs an internet connection to show your requests and projects.</p>
+<button class="retry" type="button" onclick="location.reload()">Try again</button></div>
+<div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-page-lang="fr" aria-pressed="true" aria-label="Français">FR</button><button type="button" data-page-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
+</main>
+<script>
+(function(){
+  var titles={"fr": "Hors connexion · DZOFT", "en": "Offline · DZOFT"};
+  function set(next){
+    var lang=next==='en'?'en':'fr';
+    document.documentElement.lang=lang;document.title=titles[lang];
+    document.querySelectorAll('[data-lang-block]').forEach(function(b){b.hidden=b.dataset.langBlock!==lang;});
+    document.querySelectorAll('[data-page-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pageLang===lang));});
+    try{localStorage.setItem('dzoft-ui-locale',lang);}catch(_){}
+  }
+  document.querySelectorAll('[data-page-lang]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.pageLang);});});
+  var saved='fr';try{saved=localStorage.getItem('dzoft-ui-locale')||'fr';}catch(_){}
+  set(saved);
+})();
+</script>
+</body></html>

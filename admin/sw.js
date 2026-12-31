@@ -1,7 +1,7 @@
 /* DZOFT Admin PWA: update-aware, privacy-preserving, network-first.
    Never cache Supabase responses, sessions, private HTML or client data.
    Cache only the small static OFFLINE notice for connectivity failures. */
-var CACHE = 'dzoft-admin-offline-v20261115';
+var CACHE = 'dzoft-admin-offline-v20261231-all-pages';
 var OFFLINE = 'offline.html';
 
 self.addEventListener('install', function(e){

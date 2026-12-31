@@ -59,7 +59,7 @@ test('private progress is the default and client sharing requires explicit revie
  assert.doesNotMatch(client,/tracking-audience|progress_draft/);
 });
 
-test('only Settings changes private workspace language across all admin pages',()=>{
+test('Settings and each admin page header change the language, persisted across pages (31 Dec 2026)',()=>{
  const home=read('admin/index.html'),project=read('admin/suivi.html'),lang=read('assets/dzoft-language.js');
  const auth=home.match(/<section class="auth" id="auth" hidden>([\s\S]*?)<\/section>/);
  assert.ok(auth);
@@ -67,7 +67,7 @@ test('only Settings changes private workspace language across all admin pages',(
  assert.match(home,/id="admin-language-settings"/);
  const projectHeader=project.match(/<header class="top">([\s\S]*?)<\/header>/);
  assert.ok(projectHeader);
- assert.doesNotMatch(projectHeader[1],/data-dzoft-lang|lang-switch-app/);
+ assert.match(projectHeader[1],/data-dzoft-lang="fr"/);assert.match(projectHeader[1],/data-dzoft-lang="en"/);
  assert.match(lang,/storageKey='dzoft-ui-locale'/);
  assert.match(lang,/localStorage\.setItem\(storageKey,locale\)/);
  assert.match(lang,/saved=localStorage\.getItem\(storageKey\)/);
