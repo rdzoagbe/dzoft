@@ -1,6 +1,6 @@
 # DZOFT — Supabase Auth recovery and account re-association
 
-**Status (15 November 2026): Recovery procedure prepared; no live Auth export, migration, re-enrollment or isolated restore has been performed.**
+**Status (31 December 2026): the automated encrypted Drive backup is live and decrypt-verified, the ephemeral isolated restore of database + `client-files` succeeded, and the held migrations were applied (#72 closed on that accepted scope). The Auth identity ledger ships with each automated backup; a full Tier B Auth/TOTP/client-isolation drill remains a quarterly follow-up (#263). The assessment below is the original 15 November 2026 snapshot.**
 
 This is the missing identity layer after the verified encrypted application-data backup. A PostgreSQL `public` + `private` dump is **not** a backup of Supabase-managed Auth users, passwords, passkey private keys, MFA secrets, sessions, OAuth/SMTP configuration or project secrets.
 
@@ -88,12 +88,12 @@ Run a new ledger capture whenever account registration, deletion, owner authoriz
 ### Security and recovery gaps that remain
 
 - The ledger is **identity-mapping metadata**, not a functioning Auth database backup. It does not restore passwords, sessions, registered passkeys, MFA secrets or verified email-provider access.
-- Full restoration of the app's custom-format PostgreSQL archive has **not been tested**. A successful `pg_restore --list` or decryption is insufficient evidence of recoverability.
+- Database + files restoration was exercised in the ephemeral isolated drill on 31 Dec 2026; what remains untested is the full Tier B identity layer (account re-association, TOTP, client isolation — #263). A successful `pg_restore --list` or decryption alone is still insufficient evidence of recoverability.
 - The live project has **7** Edge Functions while the repository currently contains **6** function directories. `brevo-diag` is deployed but absent from the GitHub source directories; its recovery source and whether it is actually needed must be reviewed without exposing environment secrets.
 - Review dashboard Auth configuration (redirect/site URLs, MFA settings, passkey RP ID, email templates, auth providers), Edge Function secrets, scheduled jobs, webhook settings, Brevo credentials and storage bucket policies in a separate **non-secret configuration checklist**. No passwords or secrets belong in this public repository.
 - The complete encrypted ledger should be retained independently of the original SSD. A copied archive is not an isolated restore test.
 
-**Current go/no-go: Disaster recovery remains NOT VERIFIED** until account re-association, authorization behavior and application data restoration are successfully exercised in an isolated environment.
+**Current go/no-go: database + files recovery is VERIFIED (31 Dec 2026, banner « Sauvegarde récupérable : vérifiée le 31 décembre 2026 (base de données et fichiers) »).** Full identity recovery (account re-association, authorization behavior, TOTP) is not yet exercised end-to-end — that is the Tier B quarterly follow-up (#263); if a quarterly drill fails, bring the « non vérifiée » warning back.
 
 ## Supabase references
 
