@@ -415,10 +415,22 @@ function wireBrand(client){
    var text=form.querySelector('[data-colour="'+picker.dataset.colourPicker+'"]');
    if(text)text.value=picker.value;});});
  var cancel=document.getElementById('dz-brand-cancel');
- if(cancel)cancel.onclick=function(){renderDossier();};
+ var saveBtn=document.getElementById('dz-brand-save');
+ var backLink=form.querySelector('.dz-actions a');
+ var kitBusy=false;
+ var setKitBusy=function(on){
+  kitBusy=on;
+  if(saveBtn){saveBtn.disabled=on;saveBtn.setAttribute('aria-busy',String(on));}
+  if(cancel)cancel.disabled=on;
+  if(backLink)backLink.setAttribute('aria-disabled',String(on));
+ };
+ if(backLink)backLink.addEventListener('click',function(e){if(kitBusy)e.preventDefault();});
+ if(cancel)cancel.onclick=function(){if(kitBusy)return;renderDossier();};
  form.onsubmit=function(e){
   e.preventDefault();
+  if(kitBusy)return;
   var kit=readKitForm(client),msg=document.getElementById('dz-brand-msg');
+  setKitBusy(true);
   msg.textContent=tr('Enregistrement…','Saving…');
   Store.saveOwner(client,kit,kitState.kitId).then(function(r){
    kitState.kit=kit;kitState.mode=r.mode;if(r.kitId)kitState.kitId=r.kitId;
@@ -426,19 +438,20 @@ function wireBrand(client){
    var m=document.getElementById('dz-brand-msg');
    if(m)m.textContent=r.mode==='db'?tr('Kit enregistré ✓','Kit saved ✓')
     :tr('Kit enregistré sur cet appareil ✓','Kit saved on this device ✓');
-  },function(err){msg.textContent=tr('Échec : ','Failed: ')+((err&&err.message)||err);});
+  },function(err){setKitBusy(false);msg.textContent=tr('Échec : ','Failed: ')+((err&&err.message)||err);});
  };
  var upload=function(inputId,kind,variantOf){
   var input=document.getElementById(inputId);
   if(!input)return;
   input.onchange=function(){
    var file=input.files&&input.files[0];input.value='';
-   if(!file)return;
+   if(!file||kitBusy)return;
+   setKitBusy(true);
    var msg=document.getElementById('dz-upload-msg');
    if(msg)msg.textContent=tr('Envoi en cours…','Uploading…');
    var label=input.closest('label');
    if(label){label.setAttribute('aria-busy','true');label.style.pointerEvents='none';label.style.opacity='.6';}
-   var done=function(){if(label){label.removeAttribute('aria-busy');label.style.pointerEvents='';label.style.opacity='';}};
+   var done=function(){setKitBusy(false);if(label){label.removeAttribute('aria-busy');label.style.pointerEvents='';label.style.opacity='';}};
    /* Save the kit first so the asset can attach to it when the table exists. */
    var submitted=readKitForm(client);
    Store.saveOwner(client,submitted,kitState.kitId).then(function(r){

@@ -503,7 +503,7 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive">
 <script src="../assets/pricing-catalogue.js?v=20261229"></script>
 <script src="../assets/quote-workspace.js?v=20261229-phase1"></script>
-<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229"></script>
+<script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229&c59=20261231"></script>
 <script>
 (function(){
   var sb = window.RDsb, $ = function(id){ return document.getElementById(id); };
@@ -1404,7 +1404,9 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       re.disabled = part || !canReissue;
     };
     d.addEventListener('change', sync); sync();
-    q('[data-cancel]').onclick = function(){ d.close(); };
+    var issuing = false;
+    q('[data-cancel]').onclick = function(){ if (!issuing) d.close(); };
+    d.addEventListener('cancel', function(e){ if (issuing) e.preventDefault(); }); // Escape cannot hide an issue in flight (#59)
     d.addEventListener('close', function(){ d.remove(); });
     q('[data-go]').onclick = function(){
       var part = q('[name=kind][value=part]').checked, effect = q('[name=effect]:checked').value, reason = q('[name=reason]').value.trim();
@@ -1417,13 +1419,13 @@ main{max-width:980px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:14px}
       if (reason.length < 5) { out.textContent = 'Écrivez le motif (5 caractères au moins) : il figure sur l’avoir.'; return; }
       var value = part ? amount : info.open;
       if (!confirm('Émettre un avoir de ' + eur(value) + ' sur la facture ' + x.num + ' ?\n\n' + (effect === 'reissue' ? 'La facture sera annulée en entier ; vous pourrez ensuite émettre la facture correcte.' : 'Le client devra ' + eur(value) + ' de moins.') + '\n\nL’avoir ne pourra plus être modifié ni supprimé.')) return;
-      q('[data-go]').disabled = true; out.textContent = 'Émission de l’avoir…';
+      issuing = true; q('[data-go]').disabled = true; q('[data-cancel]').disabled = true; out.textContent = 'Émission de l’avoir…';
       sb.rpc('issue_credit_note', { p_quote: QID, p_invoice: x.id, p_amount: part ? amount : null, p_effect: effect, p_reason: reason, p_request_key: key }, true).then(function(cn){
         d.close();
         toast('Avoir ' + cn.number + ' émis (' + eur(cn.amount) + ').' + (effect === 'reissue' ? ' Vous pouvez maintenant émettre la facture correcte.' : ''));
         return load();
       }).catch(function(err){
-        q('[data-go]').disabled = false;
+        issuing = false; q('[data-go]').disabled = false; q('[data-cancel]').disabled = false;
         var m = String(err && err.message || '');
         out.textContent = /unpaid balance|Nothing left/.test(m) ? 'Le montant dépasse ce qui reste à payer sur cette facture. Rechargez la page.' :
           /re-issue/.test(m) ? 'Pour refaire la facture, elle doit être annulée en entier et sans paiement.' :
@@ -1994,7 +1996,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="project-summary.js?v=20261229-rows"></script>
 <script src="project-workspace-tabs.js?v=20261215-money2" defer></script>
 <script src="github-journal.js?v=20261215-repo" defer></script>
-<script src="work-items.js?v=20261215-repo" defer></script>
+<script src="work-items.js?v=20261231cancel59b" defer></script>
 <script src="project-follow.js?v=20261215-money2&en=20261231" defer></script>
 <script src="feature-told.js?v=20261215" defer></script>
 <script src="feature-progress.js?v=20261215-told&en=20261231" defer></script>

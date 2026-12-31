@@ -40,7 +40,7 @@ test('admin: « Annuler ou réduire (avoir) » on each issued invoice with somet
  const html=read('admin/suivi.html');
  assert.match(html,/official && creditInfo\(x\)\.open > 0 \? '<button class="btn sm line" type="button" data-a="credit-note">'/);
  assert.match(html,/la loi demande un <b>avoir<\/b>/);
- assert.match(html,/q\('\[data-cancel\]'\)\.onclick = function\(\)\{ d\.close\(\); \};/);
+ assert.match(html,/q\('\[data-cancel\]'\)\.onclick = function\(\)\{ if \(!issuing\) d\.close\(\); \};/); // Cancel issues nothing, and cannot hide an issue in flight (#59)
  assert.match(html,/sb\.rpc\('issue_credit_note', \{ p_quote: QID, p_invoice: x\.id, p_amount: part \? amount : null, p_effect: effect, p_reason: reason, p_request_key: key \}, true\)/);
  // Figures come from the server (project_tracking), never from a flag stored in the invoice record.
  assert.match(html,/sb\.rpc\('project_tracking', \{ p_quote: QID \}, true\)/);

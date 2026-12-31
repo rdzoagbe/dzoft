@@ -31,8 +31,8 @@ an issued invoice.
 | Case finder, create menu | OK: Escape closes, focus returns. Pinned. |
 | November surfaces (payments, pending status, invoice link/send, settings, MFA, client portal, change requests, work items, message draft) | Re-checked in source; existing guards and tests retained, including the invoice-send dialog's busy-locked Close/Escape. |
 | Public quote wizard (`devis.html` / `en/quote.html`) | OK: Retour at each step, send buttons disabled while sending. |
-| Quote send review (`admin/devis.html`, `#qw-send-dialog`) | **Known gap, not fixed here:** confirm disables itself, but « Retour à l'éditeur »/Escape stay live during the async lock+patch, so backing out mid-send can look like nothing was sent while the version locks (and mail/WhatsApp then open). `admin/devis.html` is being edited by PR #265; fix right after it merges with the same busy pattern as the invoice-send dialog. |
-| Credit-note dialog (`admin/suivi.html`) | Not touched: issued-invoice correction is #64 scope. Its Cancel should get the same in-flight lock as part of that work. |
+| Quote send review (`admin/devis.html`, `#qw-send-dialog`) | Known gap at first pass (`admin/devis.html` was being edited by PR #265); **fixed in the follow-up below** once #265 merged. |
+| Credit-note dialog (`admin/suivi.html`) | Issued-invoice correction semantics stay #64 scope; the UI-only in-flight Cancel lock was added in the follow-up below (no RPC/amount change). |
 
 ## Regression coverage
 
@@ -40,12 +40,46 @@ an issued invoice.
 already-safe surfaces, and the cache bumps (`?v=20261231cancel59`) so the
 installed PWA picks the new scripts up.
 
+## Follow-up evidence pass, 31 December 2026 (after PR #265 merged)
+
+Re-audited every dialog/form submit path in admin, client espace and the
+shared assets (dialogs, `method="dialog"` forms, submit handlers, async
+writes with a Cancel/Back/Close beside them). Remaining in-flight escapes
+found and fixed with the same busy pattern (escape visible but
+disabled/guarded, Escape refused, outcome shown, failure re-enables):
+
+| Surface | Gap fixed |
+| --- | --- |
+| Quote send review (`admin/devis.html`) | « Retour à l'éditeur »/Escape live during drain+lock+patch; validity read after the drain. Now Back+confirm disabled, Escape refused, choices frozen at confirm. |
+| Credit-note dialog (`admin/suivi.html`) | Annuler/Escape live while issuing. UI lock only; RPC, amounts and #64 correction semantics untouched. |
+| Manual-share dialog (`assets/change-requests.js`) | Fermer/Escape live while confirming a manual send. |
+| Brand kit form (`admin/dossier-brandkit.js`) | Annuler/Retour/save live during save and logo/photo upload (upload implicitly saves the kit); double submit possible. |
+| Work-item edit (`admin/work-items.js`) | Annuler live during save (the publish form already guarded it). |
+| Client espace (`espace/index.html`) | Question Annuler live during send; withdrawal « Retour sans rien changer » live during the declaration. |
+| Settings payment + paste-a-request (`admin/index.html`) | Annuler live during save/insert; double submit possible. |
+
+Evidence, synthetic data only (no production records, receipts, messages
+or invoices):
+
+- `tests/ux-cancel-evidence-20261231b.test.cjs` pins each fix, the FR/EN
+  labels (page text + `admin/english.js` dictionary / `tr()` / `L()`
+  pairs) and the PWA cache bumps (`20261231cancel59b`, `c59=20261231`).
+- `e2e/ux-cancel-safety.spec.mjs` now also drives the quote send review in
+  a real browser, French and English, on both Playwright projects
+  (desktop 1365 px and phone 390 px, touch): Back before confirming
+  closes with nothing sent and the editor still editable; with the send
+  write held open, Back/confirm are disabled and Escape does not close
+  the dialog; once the write lands the dialog closes and the version is
+  locked. Existing specs cover the priced-line delete confirmation and
+  the client change-request Cancel during a held save, also on both
+  projects; `e2e/mobile-overflow.spec.mjs` covers 360/390/430 px fit.
+
 ## Still required before closing #59
 
 - Signed-in owner + client pass in French and English, desktop and the
-  installed phone PWA (~390 px): open each form, Cancel, confirm nothing
-  changed; start a save/upload, confirm Cancel/Escape cannot hide it and
-  the outcome is shown.
-- The quote send-review busy lock above, after PR #265 merges.
-- No real receipts, messages or invoices should be created for this check;
-  use draft/disposable fixtures.
+  installed phone PWA (~390 px), with draft/disposable fixtures only:
+  open each form, Cancel, confirm nothing changed; start a save/upload,
+  confirm Cancel/Escape cannot hide it and the outcome is shown. The
+  synthetic browser evidence above does not replace this human pass on
+  the real installed app.
+- No real receipts, messages or invoices should be created for this check.
