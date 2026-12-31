@@ -26,7 +26,7 @@ test('deliverables: upload/removal cannot be double-submitted or raced, failure 
 
 test('yourloyalty panel: Close is disabled and guarded while an action is sending',()=>{
  const js=read('admin/yourloyalty-panel.js');
- assert.equal((js.match(/data-yl="close"'\+\\(ui\.sending\?' disabled':''\\)/g)||[]).length,2);
+ assert.equal((js.match(/data-yl="close"'\+\(ui\.sending\?' disabled':''\)/g)||[]).length,2);
  assert.match(js,/else if\(ui\.sending&&\(what==='close'\|\|what==='suspend'\|\|what==='trial'\|\|what==='filter'\|\|what==='tile'\)\)return;/);
  assert.match(js,/t\.id!=='yl-search'\|\|ui\.sending/);
 });
