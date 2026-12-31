@@ -25,9 +25,20 @@ migration below is applied. Failures also open/update a GitHub issue titled
 “DZOFT automated backup failed” (closed automatically by the next success) and,
 once the migration is applied, enqueue an owner push notification.
 
-> **Honest status:** until the isolated restore drill (#72) passes, the banner
-> stays **« Sauvegarde récupérable : non vérifiée »**. An encrypted file in Drive
-> is not yet a proven restore. See “Restore test plan” below.
+> **Verified status (31 Dec 2026):** backup run #4 uploaded and
+> decrypt-verified the pair `dzoft-auto-20261231-185350Z` (3 Storage
+> objects), the status migration is applied, and ephemeral restore drill
+> run #3 (https://github.com/rdzoagbe/dzoft/actions/runs/53027618088)
+> restored schema+data into throwaway Postgres with counts/hashes
+> verified. The owner explicitly accepted this **database + files** scope
+> for #72: sign-in accounts are re-provisioned by email-link re-invite
+> from the Auth ledger (see `docs/auth-recovery.md`); a full Tier B
+> Auth/TOTP/client-isolation drill remains a quarterly follow-up, not a
+> blocker. The banner now reads « Sauvegarde récupérable : vérifiée le
+> 31 décembre 2026 (base de données et fichiers) ». Held migrations
+> (row_version/actor, brand kit BK1–BK4, collaboration) were applied
+> 31 Dec 2026 in dependency order; collaboration stays flag-gated off
+> (`?collab=1`) with no team members, so it grants nobody access yet.
 
 ## One-time setup (Oheneba, ~20 minutes)
 
@@ -88,16 +99,15 @@ sign-in (loopback + PKCE, `drive.file` only), then shows the refresh token
 **once, in that terminal only**. Paste it straight into the GitHub secret
 `GOOGLE_OAUTH_REFRESH_TOKEN`, then clear the terminal. Do not keep it in a file.
 
-### 3. Apply the status migration (held until approved)
+### 3. Status migration (applied 31 Dec 2026)
 
 `supabase/migrations/20261231120000_automated_backup_runs.sql` adds
 `private.automated_backup_runs`, the service-role-only
 `record_automated_backup_run(...)` and the owner-only
 `owner_automated_backup_status()`. It is additive and contains no backup data.
-Like the other held migrations it is **not applied automatically**: apply it
-only with the restore-drill go-ahead. Before that, the backup still runs and
-the GitHub issue alert still works; Settings shows “pas encore activée” and
-status recording is skipped with a warning.
+It is **not applied automatically** by the workflow; it was applied
+manually on 31 Dec 2026 after the first successful backup run, and the
+successful run was recorded so Settings shows the last success.
 
 ### 4. First run + verify
 
@@ -143,14 +153,15 @@ service image is pinned to an exact published tag
 (`supabase/postgres:17.12.0.013`); Supabase does not publish a bare
 `supabase/postgres:17` tag, so keep the full version when updating it.
 
-> **Partial drill — database stage only.** A green run proves the newest
-> pair decrypts/verifies and its schema+data restore into a throwaway
-> Postgres. It does **not** restore Storage objects, re-associate Auth
-> accounts, or test login/authorization, so it is not by itself the
-> end-to-end isolated-restore evidence for #72. Keep the
-> « Sauvegarde récupérable : non vérifiée » banner until those remaining
-> recovery checks in the restore test plan below also pass; record the
-> drill's date/run URL in the drill notes as database-stage evidence.
+> **Scope — database + files.** A green run proves the newest pair
+> decrypts/verifies (including the archived Storage objects and their
+> aggregate hash) and its schema+data restore into a throwaway Postgres.
+> It does **not** re-upload Storage objects into a live bucket,
+> re-associate Auth accounts, or test login/authorization. Run #3 on
+> 31 Dec 2026 passed, and the owner accepted this scope for #72 with
+> Auth recovery by email-link re-invite from the ledger; the full
+> Tier B drill (Auth/TOTP/client isolation) stays a quarterly
+> follow-up. Record each drill's date/run URL in the drill notes.
 
 ## Restore test plan (isolated — never production)
 
@@ -168,8 +179,9 @@ service image is pinned to an exact published tag
    the ledger maps old IDs/e-mails to client/lead references), re-link, and
    run the app smoke checks (sign-in, quotes, invoices, PDFs).
 5. Record date, file stamps, counts and outcome in the restore-drill notes
-   (#72). Only then may the « non vérifiée » banner come down. Repeat at
-   least quarterly and after any passphrase/secret rotation.
+   (#72). Repeat at least quarterly and after any passphrase/secret
+   rotation; if a drill fails, restore the « non vérifiée » banner until
+   it passes again.
 
 ## Failure playbook
 

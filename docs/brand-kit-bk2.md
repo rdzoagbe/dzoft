@@ -35,8 +35,8 @@ upload stays, fonts name-only, YourLoyalty auto-pull later (BK3).
 ## Migration
 `supabase/migrations/20261229210000_brand_kit_bk2.sql` is additive
 (provenance/version/used_in columns, ICO allowed, register RPC archives
-the previous version) and is **not applied** — it goes after the BK1
-migration and the restore drill. Until then provenance/version live in
+the previous version) and was **applied 31 Dec 2026** after the BK1
+migration and restore-drill acceptance. Until then provenance/version live in
 the device cache (labelled in the UI) and db writes retry without the
 BK2 columns, so pre-migration and BK1-only pages keep working. ICO
 favicons may be rejected by storage until that migration; the UI says so

@@ -41,7 +41,7 @@ test('MFA, passkey, recovery and archived terms still available and functional',
  assert.match(html,/sb\.mfa\.challenge\(mfaFactor\)/);
  assert.match(html,/href="\.\.\/cgv\.html"/);
  assert.match(html,/href="\.\.\/cgv-2026-10\.html"/);
- assert.match(html,/non vérifiée/);
+ assert.match(html,/vérifiée le 31 décembre 2026/);
  assert.match(html,/médiateur de la consommation/);
  assert.doesNotMatch(read('espace/index.html'),/settings-redesign\.css/);
 });

@@ -49,8 +49,7 @@ Design: `row_version` (internal write counter — not the client-facing quote
 `version` v1/v2) + `updated_by` (auth.uid) + `updated_actor`
 (`owner|client|system`) + `updated_at`, on `quotes` (devis **and** projet),
 `clients`, `leads`. Stamped by a BEFORE INSERT/UPDATE trigger
-(`supabase/migrations/20261229180000_row_version_actor.sql`, **additive, not
-applied**): the counter is always `old+1`, a client cannot forge or rewind it.
+(`supabase/migrations/20261229180000_row_version_actor.sql`, **additive; applied 31 Dec 2026 after restore-drill acceptance**: the counter is always `old+1`, a client cannot forge or rewind it.
 RLS untouched; portal payloads list fields explicitly, so nothing new reaches
 clients.
 

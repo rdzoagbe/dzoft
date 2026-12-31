@@ -6,7 +6,7 @@ friction #1. Daily sign-in stays code-free (owner decision, 26 Dec);
 sensitive actions get a fresh step-up instead.
 
 **Status of this change:** design + staged plan + flag-gated preview UI +
-additive migration file. **No production migration applied, no access
+additive migration file. **Migration applied 31 Dec 2026 after restore-drill acceptance; flag stays off, no team members, no access
 granted to anyone.** The preview (`?collab=1` on a device) validates
 invites/queue/comments locally and is labelled as such; it sends nothing.
 

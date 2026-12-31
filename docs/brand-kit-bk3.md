@@ -46,11 +46,11 @@ linked. BK4 (rights enforcement, kit export, expiry reminders) remains later.
   asset (`used_in`, device cache pre-migration; `brand_asset_uses` table
   after BK3 migration).
 
-## Migration — held, not applied
+## Migration — applied 31 Dec 2026
 
 `supabase/migrations/20261229220000_brand_kit_bk3.sql` adds
 `brand_asset_uses` and `brand_bridge_proposals` (owner-only RLS, additive).
-Apply after the restore drill (#72), with BK1/BK2 migrations. Pages work
+Applied after the restore drill (#72) acceptance, with BK1/BK2 migrations. Pages work
 without it.
 
 ## Manual test
