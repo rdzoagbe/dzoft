@@ -30,3 +30,9 @@ test('the quote is protected, and a choice without a value keeps its French valu
  assert.match(read('admin/devis.html'),/<main class="sheet" id="sheet" data-no-translate>/);
  assert.match(read('assets/dzoft-language.js'),/o\.tagName==='OPTION'&&!o\.hasAttribute\('value'\)/);
 });
+test('i18n audit 31 Dec 2026 labels are English, admin and client area',()=>{
+ assert.equal(t('Terminé'),'Done');assert.equal(t('Fidélité'),'Loyalty');
+ assert.equal(t('Créer le brouillon'),'Create the draft');assert.equal(t('Chef de projet'),'Project manager');
+ const s=read('assets/dzoft-language.js');
+ for(const pair of ["'Mes devis':'My quotes'","'Ma fidélité':'My loyalty'","'Vos factures':'Your invoices'"])assert.ok(s.includes(pair),pair);
+});
