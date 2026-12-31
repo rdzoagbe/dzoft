@@ -91,28 +91,62 @@ def newest_pair(files):
     return stamp, pairs[stamp]["dzoftbak"], pairs[stamp]["dzoftauth"]
 
 
+# Allowlisted psql error categories. The raw message is never returned:
+# COPY/constraint errors can echo row values, and a quoted value containing
+# a newline or embedded quotes defeats line-based redaction.
+_PSQL_ERROR_CATEGORIES = (
+    ("duplicate key", "duplicate key / unique constraint violation"),
+    ("unique constraint", "duplicate key / unique constraint violation"),
+    ("foreign key constraint", "foreign key constraint violation"),
+    ("violates check constraint", "check constraint violation"),
+    ("null value in column", "not-null constraint violation"),
+    ("invalid input syntax", "invalid input syntax"),
+    ("permission denied", "permission denied"),
+    ("does not exist", "missing database object"),
+    ("already exists", "database object already exists"),
+    ("syntax error", "SQL syntax error"),
+    ("connection", "database connection failure"),
+    ("out of memory", "database out of memory"),
+    ("no space left", "database disk full"),
+)
+
+
 def sanitize_psql_error(stderr: bytes, config) -> str:
-    """First ERROR line only, quoted literals removed (COPY echoes row data)."""
-    for line in stderr.decode("utf-8", "replace").splitlines():
-        if "ERROR:" in line:
-            message = line.split("ERROR:", 1)[1].strip()
-            message = re.sub(r'"[^"]*"', '"…"', message)
-            message = re.sub(r"'[^']*'", "'…'", message)
-            return automated.scrub(message, config)
-    return "psql failed without an ERROR line."
+    """Allowlisted error category only; never any part of the raw message."""
+    text = stderr.decode("utf-8", "replace")
+    if "ERROR:" not in text:
+        return "psql failed without an ERROR line."
+    lowered = text.lower()
+    for needle, category in _PSQL_ERROR_CATEGORIES:
+        if needle in lowered:
+            return category + " (details redacted)."
+    return "psql error (details redacted)."
 
 
 def pg_env(env=None):
     env = os.environ if env is None else env
-    out = dict(env)
-    out.setdefault("PGHOST", "127.0.0.1")
-    out.setdefault("PGPORT", "5432")
-    out.setdefault("PGUSER", "postgres")
-    out.setdefault("PGDATABASE", "postgres")
+    # Drop every inherited PG* variable, then set only the connection
+    # parameters the drill itself controls. Inherited overrides such as
+    # PGHOSTADDR (which libpq prefers over PGHOST), PGSERVICE/PGSERVICEFILE
+    # or PGOPTIONS could otherwise redirect the restore SQL to a
+    # non-disposable database despite the local-host guard below. Backup
+    # secrets are likewise kept out of the psql child process.
+    out = {name: value for name, value in env.items()
+           if not name.startswith("PG") and name not in REQUIRED}
+    out["PGHOST"] = env.get("PGHOST") or "127.0.0.1"
+    out["PGPORT"] = env.get("PGPORT") or "5432"
+    out["PGUSER"] = env.get("PGUSER") or "postgres"
+    out["PGDATABASE"] = env.get("PGDATABASE") or "postgres"
+    if env.get("PGPASSWORD"):
+        out["PGPASSWORD"] = env["PGPASSWORD"]
     out["PGCONNECT_TIMEOUT"] = "10"
+    out["PGPASSFILE"] = os.devnull
+    out["PGSERVICEFILE"] = os.devnull
     # Guard: the drill must never point at production.
     if out["PGHOST"] not in ("127.0.0.1", "localhost", "::1", "postgres"):
         raise DrillError("Refusing non-local PGHOST for restore drill.")
+    if not out["PGPORT"].isdigit() or not 1 <= int(out["PGPORT"]) <= 65535:
+        raise DrillError("Refusing invalid PGPORT for restore drill.")
     return out
 
 
@@ -162,7 +196,11 @@ def drill(config, *, drive=None, env=None, psql="psql", runner=subprocess.run):
     print("Auth accounts in ledger:", inventory["active_user_count"])
     print("Storage objects in archive:", manifest["storage"]["files"],
           "| status:", manifest["storage"]["status"])
-    if manifest["storage"]["status"] != "exported":
+    # "verified_empty_by_cli" is the producer's independently verified
+    # empty-bucket state (zero objects, validated by verified_archive);
+    # skipped/not-exported Storage remains incomplete and is rejected.
+    if manifest["storage"]["status"] not in ("exported",
+                                              "verified_empty_by_cli"):
         raise DrillError("Storage was not exported in this backup; drill incomplete.")
 
     with zipfile.ZipFile(io.BytesIO(plain)) as z:
@@ -188,8 +226,10 @@ def drill(config, *, drive=None, env=None, psql="psql", runner=subprocess.run):
             print("Table count:", row)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-    print("PASS: ephemeral restore drill completed; database is destroyed "
-          "with the runner.")
+    print("PASS: ephemeral database-stage restore drill completed "
+          "(partial: Storage objects, Auth re-association and login are "
+          "not restored by this drill); database is destroyed with the "
+          "runner.")
     return stamp
 
 

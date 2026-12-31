@@ -14,17 +14,21 @@ import restore_drill as drill  # noqa: E402
 PASS = "correct horse battery staple drill"
 
 
-def make_pair():
+def make_pair(storage_status="exported"):
     members = {
         "database/schema.sql": b"create table public.t(id int);",
         "database/data.sql": b"insert into public.t values (1);",
         "database/roles.sql": b"-- roles",
-        "storage/client-files/a.pdf": b"%PDF-fake",
         "storage/remote-listing.txt": b"a.pdf",
     }
+    files = 0
+    if storage_status == "exported":
+        members["storage/client-files/a.pdf"] = b"%PDF-fake"
+        files = 1
     plain = backup.build_zip(members, backup.PROJECT_REF,
-                             {"bucket": backup.BUCKET, "status": "exported",
-                              "files": 1})
+                             {"bucket": backup.BUCKET,
+                              "status": storage_status,
+                              "files": files})
     bak = backup.seal(plain, PASS)
     inventory = {"format": auth_backup.FORMAT,
                  "source_project_ref": backup.PROJECT_REF,
@@ -84,12 +88,54 @@ class RestoreDrillTests(unittest.TestCase):
         with self.assertRaises(drill.DrillError):
             drill.pg_env({"PGHOST": "aws-1-eu-west-3.pooler.supabase.com"})
 
+    def test_pg_env_strips_inherited_overrides(self):
+        out = drill.pg_env({
+            "PGHOST": "127.0.0.1",
+            "PGHOSTADDR": "203.0.113.10",
+            "PGSERVICE": "production",
+            "PGSERVICEFILE": "/tmp/pg_service.conf",
+            "PGOPTIONS": "-c role=service_role",
+            "PGPASSFILE": "/tmp/.pgpass",
+            "PGSSLMODE": "require",
+            "DZOFT_BACKUP_PASSPHRASE": PASS,
+            "PATH": "/usr/bin",
+        })
+        self.assertEqual(out["PGHOST"], "127.0.0.1")
+        for name in ("PGHOSTADDR", "PGSERVICE", "PGOPTIONS", "PGSSLMODE",
+                     "DZOFT_BACKUP_PASSPHRASE"):
+            self.assertNotIn(name, out)
+        self.assertNotEqual(out["PGSERVICEFILE"], "/tmp/pg_service.conf")
+        self.assertNotEqual(out["PGPASSFILE"], "/tmp/.pgpass")
+        self.assertEqual(out["PATH"], "/usr/bin")
+
     def test_sanitizes_copy_error_data(self):
         err = b'psql: ERROR: duplicate key "client@example.com" value \'secret-row\'\nCONTEXT: COPY t, line 1: "x"'
         out = drill.sanitize_psql_error(err, self.config())
+        self.assertEqual(
+            out, "duplicate key / unique constraint violation "
+                 "(details redacted).")
         self.assertNotIn("client@example.com", out)
         self.assertNotIn("secret-row", out)
         self.assertNotIn("CONTEXT", out)
+
+    def test_sanitizes_multiline_and_embedded_quote_errors(self):
+        # A quoted value containing a newline leaves the opening quote
+        # unmatched on its first line; embedded quotes likewise expose
+        # the text between matched pairs under regex redaction.
+        cases = [
+            b'psql: ERROR: invalid input syntax for type integer: '
+            b'"customer@example.invalid\nsecond-line"',
+            b'psql: ERROR: invalid input syntax for type integer: '
+            b'"a"b customer@example.invalid c"d"',
+            b"psql: ERROR: duplicate key value violates unique constraint "
+            b'"t_pkey"\nDETAIL: Key (email)=(customer@example.invalid) '
+            b"already exists.",
+        ]
+        for err in cases:
+            out = drill.sanitize_psql_error(err, self.config())
+            self.assertNotIn("customer@example.invalid", out)
+            self.assertNotIn("second-line", out)
+            self.assertTrue(out.endswith("(details redacted)."), out)
 
     def test_full_drill_fake_psql(self):
         bak, auth = make_pair()
@@ -116,7 +162,37 @@ class RestoreDrillTests(unittest.TestCase):
         self.assertIn("Table count: public.t=1", text)
         self.assertNotIn("owner@example.invalid", text)
         self.assertNotIn(PASS, text)
+        self.assertIn("database-stage restore drill", text)
         self.assertEqual(len(calls), 3)
+
+    def run_drill(self, storage_status):
+        bak, auth = make_pair(storage_status)
+
+        def runner(argv, **kwargs):
+            if "-c" in argv:
+                return SimpleNamespace(returncode=0, stderr=b"",
+                                       stdout=b"public.t=1\n")
+            return SimpleNamespace(returncode=0, stderr=b"", stdout=b"")
+
+        out = io.StringIO()
+        old = sys.stdout
+        sys.stdout = out
+        try:
+            stamp = drill.drill(self.config(), drive=FakeDrive(bak, auth),
+                                env={"PGHOST": "127.0.0.1"}, runner=runner)
+        finally:
+            sys.stdout = old
+        return stamp, out.getvalue()
+
+    def test_verified_empty_storage_accepted(self):
+        stamp, text = self.run_drill("verified_empty_by_cli")
+        self.assertEqual(stamp, "20261231-185350Z")
+        self.assertIn("Storage objects in archive: 0", text)
+        self.assertIn("Schema restore: PASS", text)
+
+    def test_skipped_storage_rejected(self):
+        with self.assertRaises(drill.DrillError):
+            self.run_drill("skipped_by_operator")
 
 
 if __name__ == "__main__":

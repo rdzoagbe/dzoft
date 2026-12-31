@@ -138,9 +138,16 @@ verifies both archives, restores schema+data into an ephemeral Supabase
 Postgres service container, and prints only table counts and hashes.
 Decrypted data never leaves the runner; the container is destroyed with
 the job. `roles.sql` is hash-verified but not applied (it can create LOGIN
-roles; the Supabase image already provides the platform roles). A green
-run is the isolated-restore evidence for #72; record its date/run URL in
-the drill notes before removing the « non vérifiée » banner.
+roles; the Supabase image already provides the platform roles).
+
+> **Partial drill — database stage only.** A green run proves the newest
+> pair decrypts/verifies and its schema+data restore into a throwaway
+> Postgres. It does **not** restore Storage objects, re-associate Auth
+> accounts, or test login/authorization, so it is not by itself the
+> end-to-end isolated-restore evidence for #72. Keep the
+> « Sauvegarde récupérable : non vérifiée » banner until those remaining
+> recovery checks in the restore test plan below also pass; record the
+> drill's date/run URL in the drill notes as database-stage evidence.
 
 ## Restore test plan (isolated — never production)
 
