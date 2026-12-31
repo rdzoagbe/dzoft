@@ -91,6 +91,43 @@ function uploadFile(token,parent,name,text){
     {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:body});
 }
 function fileName(data){return 'dzoft-sauvegarde-'+String(data.exported_at||new Date().toISOString()).slice(0,19).replace(/[:T]/g,'-')+'.dzoftbak';}
+/* Automated weekly Drive backup (31 Dec 2026): status only. The job itself runs in GitHub
+   Actions (Sundays 03:17 UTC, keep 8 of each file type, encrypted before upload) and records
+   each run through a service-role RPC; this page only reads the owner-only status. Before the
+   migration is applied the RPC does not exist and the fallback text says so plainly. */
+function nextAutomatedRun(from){
+  var d=new Date(from||Date.now());
+  var next=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),3,17,0));
+  var add=(7-next.getUTCDay())%7; // days until Sunday
+  next.setUTCDate(next.getUTCDate()+add);
+  if(next.getTime()<=d.getTime())next.setUTCDate(next.getUTCDate()+7);
+  return next;
+}
+function refreshAutomated(sb){
+  var status=$('automated-backup-status'),detail=$('automated-backup-detail');
+  if(!status)return;
+  var next=tr('Prochaine sauvegarde automatique : ','Next automatic backup: ')+day(nextAutomatedRun().toISOString())+'.';
+  sb.rpc('owner_automated_backup_status',{},true).then(function(s){
+    s=s||{};
+    if(s.last_success_at){
+      var stale=!!s.stale||(Date.now()-new Date(s.last_success_at).getTime())>10*864e5;
+      status.textContent=tr('Dernière sauvegarde automatique réussie : ','Last successful automatic backup: ')+day(s.last_success_at)+'.'+(stale?tr(' Attention : plus de 10 jours sans succès.',' Warning: no success for over 10 days.'):'');
+      status.className='backup-status '+(stale?'is-due':'is-ok');
+    }else{
+      status.textContent=tr('Aucune sauvegarde automatique réussie pour l’instant.','No successful automatic backup yet.');
+      status.className='backup-status is-due';
+    }
+    var bits=[next];
+    if(s.last_status==='failure')bits.push(tr('Dernier essai en échec','Last attempt failed')+(s.last_recorded_at?' ('+day(s.last_recorded_at)+')':'')+(s.last_detail?' : '+s.last_detail:'')+'.');
+    if(s.last_backup_file)bits.push(tr('Fichier : ','File: ')+s.last_backup_file+(s.last_auth_file?' + '+s.last_auth_file:'')+'.');
+    if(detail)detail.textContent=bits.join(' ');
+  },function(){
+    // Migration not applied yet (held with the restore drill) or status unavailable.
+    status.textContent=tr('Sauvegarde automatique pas encore activée : configuration et migration en attente (voir le guide).','Automatic backup not active yet: setup and migration pending (see the guide).');
+    status.className='backup-status is-due';
+    if(detail)detail.textContent=next;
+  });
+}
 function bind(sb){
   var box=$('backup-box');if(!box||box.dataset.bound)return;box.dataset.bound='1';
   var status=$('backup-status'),msg=$('backup-msg'),check=$('backup-check-result'),clientId='';
@@ -116,6 +153,7 @@ function bind(sb){
   }
   sb.select('settings','select=google_client_id&id=eq.1').then(function(r){clientId=(r&&r[0]&&r[0].google_client_id)||'';$('backup-drive-client').value=clientId;showDrive();},function(){showDrive();});
   refresh();
+  refreshAutomated(sb);
   function passOk(){
     var p1=$('backup-pass').value,p2=$('backup-pass2').value;msg.textContent='';
     if(p1.length<MIN_PASS){msg.textContent=tr('Choisissez un mot de passe d’au moins '+MIN_PASS+' caractères.','Choose a password of at least '+MIN_PASS+' characters.');return null;}
@@ -184,5 +222,5 @@ function bind(sb){
     };r.readAsText(f);
   });
 }
-global.DzoftBackup={bind:bind,encrypt:encrypt,decrypt:decrypt};
+global.DzoftBackup={bind:bind,encrypt:encrypt,decrypt:decrypt,nextAutomatedRun:nextAutomatedRun};
 })(window);

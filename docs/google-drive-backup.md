@@ -13,6 +13,10 @@ What DZOFT can and cannot do with your Drive:
 
 Google renames these menus from time to time; if a name differs slightly, look for the closest one.
 
+> This page is the **manual** browser backup. The **automated weekly** backup
+> (separate Desktop OAuth client, app published “In production”, refresh token
+> in GitHub secrets) is documented in `docs/automated-drive-backup.md`.
+
 ## 1. Create the Google access (in your Google account)
 
 1. Open <https://console.cloud.google.com/> with the Google account whose Drive should receive the backups.
