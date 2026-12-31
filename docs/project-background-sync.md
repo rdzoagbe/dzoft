@@ -36,9 +36,9 @@ In **DZOFT Admin → Projects → the pilot project → Private project journal*
 - Cron and Edge Function errors should be inspected in the Supabase dashboard; aggregate status is not a full error log.
 - If stopping background activity, deactivate the `dzoft_project_background_git` schedule in **Supabase → Cron**. Revoke/rotate the purpose-specific token if it may be compromised, then redeploy/reconfigure the caller.
 
-## Data backup readiness: still NOT verified
+## Data backup readiness: verified 31 Dec 2026 (database + files)
 
-**A working backup tool is not a backup.** The Free-plan project does not provide automatic managed daily backups. A real encrypted database export, off-site copy, separate client Storage object backup, and an isolated restore drill remain the next required owner-side recovery controls.
+**A working backup tool is not a backup** — so this was verified end-to-end: the automated encrypted Drive backup (database, `client-files` Storage objects and Auth ledger) is live and decrypt-verified, and the ephemeral isolated restore drill passed on 31 Dec 2026 (#72 closed on that scope; Tier B Auth/TOTP drill is the quarterly follow-up, #263). See `docs/automated-drive-backup.md`.
 
 See [the DZOFT backup guide](backup-recovery.md) for a Windows walkthrough. No production client export was copied into GitHub or used in automated tests, and no unverified recovery status is marked completed.
 
@@ -52,4 +52,4 @@ See [the DZOFT backup guide](backup-recovery.md) for a Windows walkthrough. No p
 - [x] Private sync status shows the successful run; **0** newly published client updates or emails and unchanged client/quote/payment/email fingerprints.
 - [x] Verify functional security on the live database with rollback-only test fixtures; keep actual first run as a separate smoke check.
 - [ ] Independently confirm the next scheduled invocation completes (the tested successful run was manually triggered).
-- [ ] Create a real encrypted off-site backup and test recovery independently.
+- [x] Create a real encrypted off-site backup and test recovery independently (automated Drive backup live + isolated restore verified, 31 Dec 2026).

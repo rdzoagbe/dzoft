@@ -19,7 +19,7 @@ Only the currently approved pilot GitHub project has this automatic source. The 
 
 GitHub category evidence is coarse: it does not confirm what exact feature was implemented, deployed, tested, or accepted. New development categories may take up to about 30 minutes to reach the backend if the owner does not open or manually refresh the project.
 
-Background automation does not constitute a tested independent backup. The encrypted off-site backup and restoration drill remain outstanding.
+Background automation does not constitute a tested independent backup. (The encrypted off-site backup and isolated restoration drill were verified separately on 31 Dec 2026 — see `docs/automated-drive-backup.md`.)
 
 ## Tests
 
