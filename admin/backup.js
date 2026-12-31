@@ -106,7 +106,7 @@ function nextAutomatedRun(from){
 function refreshAutomated(sb){
   var status=$('automated-backup-status'),detail=$('automated-backup-detail');
   if(!status)return;
-  var next=tr('Prochaine sauvegarde automatique : ','Next automatic backup: ')+day(nextAutomatedRun().toISOString())+' (UTC).';
+  var next=tr('Prochaine sauvegarde automatique : ','Next automatic backup: ')+day(nextAutomatedRun().toISOString())+'.';
   sb.rpc('owner_automated_backup_status',{},true).then(function(s){
     s=s||{};
     if(s.last_success_at){

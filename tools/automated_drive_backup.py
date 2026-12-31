@@ -444,10 +444,17 @@ def run(config: Config, *, drive: DriveClient | None = None,
     with tempfile.TemporaryDirectory(prefix="dzoft-auto-backup-") as scratch:
         built = build_fn(config, Path(scratch))
         folder_id = drive.find_or_create_folder()
-        up_backup = drive.upload(folder_id, built.backup_name, built.backup_bytes)
-        verify_uploaded(drive, up_backup, built.backup_name, built.backup_bytes, config)
-        up_auth = drive.upload(folder_id, built.auth_name, built.auth_bytes)
-        verify_uploaded(drive, up_auth, built.auth_name, built.auth_bytes, config)
+        uploaded = []
+        try:
+            up_backup = drive.upload(folder_id, built.backup_name, built.backup_bytes); uploaded.append(up_backup)
+            verify_uploaded(drive, up_backup, built.backup_name, built.backup_bytes, config)
+            up_auth = drive.upload(folder_id, built.auth_name, built.auth_bytes); uploaded.append(up_auth)
+            verify_uploaded(drive, up_auth, built.auth_name, built.auth_bytes, config)
+        except Exception:
+            for item in uploaded:
+                try: drive.delete(item["id"])
+                except Exception: pass
+            raise
         # Retention only after BOTH uploads verified by re-download + decrypt.
         doomed = retention_candidates(drive.list_folder_files(folder_id), config.retention)
         for item in doomed:
