@@ -138,7 +138,10 @@ verifies both archives, restores schema+data into an ephemeral Supabase
 Postgres service container, and prints only table counts and hashes.
 Decrypted data never leaves the runner; the container is destroyed with
 the job. `roles.sql` is hash-verified but not applied (it can create LOGIN
-roles; the Supabase image already provides the platform roles).
+roles; the Supabase image already provides the platform roles). The
+service image is pinned to an exact published tag
+(`supabase/postgres:17.12.0.013`); Supabase does not publish a bare
+`supabase/postgres:17` tag, so keep the full version when updating it.
 
 > **Partial drill — database stage only.** A green run proves the newest
 > pair decrypts/verifies and its schema+data restore into a throwaway
