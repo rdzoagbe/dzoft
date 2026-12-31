@@ -170,7 +170,13 @@ def drive_url(path: str, params: dict | None = None) -> str:
     Raw concatenation put a literal space in ``orderBy=createdTime desc``,
     which urllib rejects as a control character. urlencode encodes spaces,
     commas, parentheses and quotes in q/fields/orderBy consistently.
+
+    A path without its leading slash is normalised: concatenating
+    "files" produced host "www.googleapis.comfiles", which fails DNS
+    resolution (restore drill run #2).
     """
+    if not path.startswith("/"):
+        path = "/" + path
     url = "https://www.googleapis.com" + path
     if params:
         url += "?" + urllib.parse.urlencode(params)

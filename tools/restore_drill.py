@@ -68,7 +68,7 @@ def find_folder_id(drive, config):
     name = config.folder_name.replace("\\", "\\\\").replace("'", "\\'")
     query = ("name='" + name + "' and mimeType='application/vnd.google-apps.folder'"
              " and trashed=false")
-    url = automated.drive_url("files", {
+    url = automated.drive_url("/drive/v3/files", {
         "q": query, "fields": "files(id,name,createdTime)",
         "spaces": "drive", "orderBy": "createdTime"})
     found = drive._json("GET", url).get("files") or []
