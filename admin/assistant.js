@@ -1,7 +1,7 @@
 /* DZOFT admin · assistant (2 Jan 2027, Roland's request: type a request, it reads the projects and helps decide what to do).
    The page only shows: the server function « admin-assistant » checks the owner, reads the records, hides the names and asks
    Claude. It can change nothing, and neither can this page: no write, no message, no quote is made from an answer.
-   Switched off until Roland approves the privacy text (docs/admin-assistant.md): the page then says so and shows one invented
+   Switched off until Roland told his clients and created the account (docs/admin-assistant.md): the page then says so and shows one invented
    example. Questions and answers stay in this page's memory and are gone when it closes. */
 (function(global){
 'use strict';
@@ -58,7 +58,7 @@ function body(){
   +esc(tr('Écrivez la demande d’un client. L’assistant lit le projet et vos tarifs, puis vous propose comment la traiter.','Type a client’s request. The assistant reads the project and your prices, then suggests how to handle it.'))+'</p></header>';
  if(ui.state==='idle'||ui.state==='checking')return h+'<p class="as-note" role="status">'+esc(tr('Vérification…','Checking…'))+'</p>';
  if(off)return h+'<div class="as-off" role="status"><strong>'+esc(tr('L’assistant est éteint','The assistant is switched off'))+'</strong><p>'
-  +esc(tr('Aucune donnée n’est envoyée. Il sera allumé après votre accord sur le texte de confidentialité et la création de votre compte Anthropic.','No data is sent. It will be switched on once you approve the privacy text and create your Anthropic account.'))+'</p></div>'
+  +esc(tr('Aucune donnée n’est envoyée. Il sera allumé une fois vos clients prévenus et votre compte Anthropic créé.','No data is sent. It will be switched on once your clients are told and your Anthropic account exists.'))+'</p></div>'
   +'<h3 class="as-sub">'+esc(tr('Exemple inventé','Invented example'))+'</h3>'+turn(tr(EXAMPLE.q[0],EXAMPLE.q[1]),tr(EXAMPLE.a[0],EXAMPLE.a[1]));
  return h+'<div class="as-thread" aria-live="polite">'+ui.thread.map(function(t,i){return turn(t.q,t.a,sources(t,i));}).join('')
   +(ui.busy?'<p class="as-note">'+esc(tr('L’assistant lit vos données… cela peut prendre une minute ou deux.','The assistant is reading your records… this can take a minute or two.'))+'</p>':'')+'</div>'

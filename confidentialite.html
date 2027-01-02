@@ -48,6 +48,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:va
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
 th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px 8px 8px 0;color:var(--ink2)}
 th{color:var(--ink);font-size:13px}
+/* Phone: each row reads from top to bottom, nothing is cut on the right. */
+@media screen and (max-width:640px){.tw thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tw table,.tw tbody,.tw tr,.tw td{display:block;width:auto;min-width:0}.tw tr{border-bottom:1px solid var(--line);padding:10px 0}.tw td{border:0;padding:2px 0;overflow-wrap:anywhere}.tw td:first-child{font-weight:600;color:var(--ink)}}
 .tw{overflow-x:auto}
 .lang{display:flex;align-items:center;font-size:13.5px;font-weight:700;letter-spacing:.03em}
 .lang a{color:#8fa3b8;text-decoration:none;padding:6px 4px;border-radius:6px}
@@ -61,7 +63,7 @@ th{color:var(--ink);font-size:13px}
 <main>
 <article class="doc"><button type="button" class="noprint" onclick="window.print()">Imprimer ou PDF</button>
   <h1>Politique de confidentialité</h1>
-  <p class="meta">Mise à jour le 28 décembre 2026</p>
+  <p class="meta">Mise à jour le 2 janvier 2027</p>
   <nav class="toc" aria-label="Sommaire">
     <a href="#p1">1. Qui est responsable</a><a href="#p2">2. Données collectées</a><a href="#p3">3. Pourquoi et sur quelle base</a>
     <a href="#p4">4. Durées de conservation</a><a href="#p5">5. Prestataires</a><a href="#p6">6. Sécurité</a>
@@ -95,6 +97,7 @@ th{color:var(--ink);font-size:13px}
       <tr><td>Facturation et comptabilité</td><td>Obligation légale</td></tr>
       <tr><td>Vous prévenir par e-mail des changements importants du projet et des messages</td><td>Exécution du contrat</td></tr>
       <tr><td>Recevoir une copie séparée des changements importants et des actions du client</td><td>Intérêt légitime : organiser, suivre et conserver une trace du projet</td></tr>
+      <tr><td>Analyser une demande avec un outil d’intelligence artificielle, pour préparer ma réponse ou un devis</td><td>Intérêt légitime : organiser et préparer le travail. Aucune décision n’est prise automatiquement : je relis et je décide.</td></tr>
     </tbody>
   </table></div>
 
@@ -119,6 +122,7 @@ th{color:var(--ink);font-size:13px}
       <tr><td>Formspree, Inc.</td><td>Réception et stockage des demandes envoyées par le formulaire de devis, puis transfert à DZOFT</td><td>États-Unis, encadré par les clauses contractuelles types</td></tr>
       <tr><td>GitHub, Inc.</td><td>Hébergement du site. Ses serveurs enregistrent l’adresse IP des visiteurs pour la sécurité.</td><td>États-Unis, encadré par le Data Privacy Framework et les clauses contractuelles types</td></tr>
       <tr><td>Google (Agenda)</td><td>Prise de rendez-vous pour un appel : prénom, nom, e-mail et téléphone que vous indiquez en réservant</td><td>Union européenne et États-Unis, encadré par le Data Privacy Framework et les clauses contractuelles types</td></tr>
+      <tr><td>Anthropic Ireland, Limited</td><td>Assistant d’intelligence artificielle réservé à DZOFT : contenu utile du projet (devis, demandes, messages, étapes, montants). Les noms et coordonnées connus sont masqués avant l’envoi ; un texte libre peut encore contenir une information personnelle. Anthropic s’engage à ne pas entraîner ses modèles avec ces contenus.</td><td>Traitement possible hors de l’Union européenne, notamment aux États-Unis, encadré par les clauses contractuelles types</td></tr>
       <tr><td>Revolut Bank UAB</td><td>Paiement en ligne d’une facture, seulement si vous utilisez le lien de paiement</td><td>Lituanie (Union européenne)</td></tr>
     </tbody>
   </table></div>
