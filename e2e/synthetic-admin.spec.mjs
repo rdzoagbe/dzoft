@@ -1,5 +1,9 @@
 import {test,expect} from '@playwright/test';
 
+// Next quote numero after the 2026 fixtures (011/012/013): numbering resets
+// each year, so in 2027+ the prepared draft is D-<year>-001, not D-2026-014.
+const NEXT_QUOTE_NUMERO='D-'+new Date().getFullYear()+'-'+(new Date().getFullYear()===2026?'014':'001');
+
 // A fake, in-memory owner and quote. This suite never signs into Supabase,
 // never reads the client's actual notes, never writes payments or sends an email.
 const syntheticSb = `
@@ -2764,9 +2768,9 @@ test('Marketing, prepare from a project: one draft with the Catalogue prices, li
  const before=await page.evaluate(id=>JSON.stringify(window.__pq.find(q=>q.id===id)),PRJ);
  const called=await page.evaluate(()=>(window.__fnCalls||[]).length);
  await d.locator('[data-mkp="create"]').click();
- await expect(d.locator('#mkp-title')).toContainText('D-2026-014');
+ await expect(d.locator('#mkp-title')).toContainText(NEXT_QUOTE_NUMERO);
  const [made]=await page.evaluate(()=>window.__inserted);
- expect(made).toMatchObject({numero:'D-2026-014',client_id:'fictional-client',source_quote_id:PRJ,total:450});
+ expect(made).toMatchObject({numero:NEXT_QUOTE_NUMERO,client_id:'fictional-client',source_quote_id:PRJ,total:450});
  expect(made).not.toHaveProperty('shared');expect(made).not.toHaveProperty('sent_at');
  expect(made.data.f).toMatchObject({cname:'Camille Exemple',caddr:'2 rue Fictive, 75000 Paris',ccontact:'camille.75@example.com · +33 6 11 22 33 44',novat:true,deppct:'100',fix:'Deux séries de corrections avant le fichier final ; aucune après sa remise'});
  // The private direction is on screen only: no trace of it in what is saved, and no client data in it.
@@ -2789,7 +2793,7 @@ test('Marketing, prepare from a project: one draft with the Catalogue prices, li
  expect(await page.evaluate(id=>JSON.stringify(window.__pq.find(q=>q.id===id)),PRJ)).toBe(before);
  expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await d.getByRole('button',{name:'Fermer'}).click();
- await expect(page.locator('#marketing table').last()).toContainText('D-2026-014');
+ await expect(page.locator('#marketing table').last()).toContainText(NEXT_QUOTE_NUMERO);
  expect(errors).toEqual([]);
 });
 test('Marketing, prepare with analysis: AI-video lines at prix à fixer, composed draft, nothing sent',async({page})=>{
@@ -2909,7 +2913,7 @@ test('Marketing: the private video direction is saved with its quote, found agai
  expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await d.getByRole('button',{name:'Fermer'}).click();await expect(d).toBeHidden();expect(asked).toHaveLength(2);
  // Found again from the list, with its line breaks.
- const again=page.locator('#marketing table').last().locator('tbody tr').filter({hasText:'D-2026-014'}).locator('[data-a="ideas"]');
+ const again=page.locator('#marketing table').last().locator('tbody tr').filter({hasText:NEXT_QUOTE_NUMERO}).locator('[data-a="ideas"]');
  await again.click();await expect(box).toHaveValue(mine);await expect(note).toHaveText('Votre version enregistrée.');
  await box.fill('autre');await page.keyboard.press('Escape');await expect.poll(()=>asked.length).toBe(3);await expect(d).toBeVisible();
  answer=true;await d.getByRole('button',{name:'Fermer'}).click();await expect(d).toBeHidden();
@@ -2938,7 +2942,7 @@ for(const en of [false,true])test('Marketing list: a draft has its own delete bu
  await page.locator('#mkp-dialog .sd-pick-actions [value="cancel"]').click(); // a second draft; the list is read again
  await expect(list.locator('[data-a="mk-del"]')).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await del.click();await expect(row).toHaveCount(0);await expect(list).toContainText('D-2026-014');
+ await del.click();await expect(row).toHaveCount(0);await expect(list).toContainText(NEXT_QUOTE_NUMERO);
  expect(await gone()).toEqual(['D-2026-013']); // only the chosen one
 });
 
