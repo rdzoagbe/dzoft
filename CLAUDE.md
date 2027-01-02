@@ -382,6 +382,10 @@ et le prévenir ensuite ; demander d’abord pour ce qui touche ses comptes, les
   à l’enregistrement. `data-no-translate` protège un bloc, `data-translate` y rouvre un contrôle : dans l’éditeur, le devis reste en français (signé par le
   client), les boutons sont traduits. Langue posée dès le `<head>` (sinon des blocs se dessinaient en français). Tests `tests/admin-english.test.cjs`,
   e2e « Admin in English » (tous les écrans).
+- Assistant (2 janv. 2027, demande de Roland) : page `#/assistant` (`admin/assistant.js`, ouverte depuis Paramètres, pas d’entrée de menu tant qu’il est éteint) et fonction Edge
+  `admin-assistant` (propriétaire, lecture seule avec sa propre session, noms et coordonnées masqués, aucune question enregistrée, `claude-opus-5-5`). ÉTEINT : fonction non déployée,
+  migration `20270102090000_assistant_usage.sql` non appliquée. Ne jamais l’allumer avant que Roland ait approuvé le texte de confidentialité et prévenu ses clients : ordre et
+  texte proposé dans `docs/admin-assistant.md`. Ne jamais lui donner d’outil qui écrit ou envoie. Tests `tests/admin-assistant.test.cjs`, `tests/assistant-usage.sql`, e2e « Assistant ».
 - `assets/rd-booking.js` (lien Google Agenda), `assets/rd-reviews.js` (avis publiés),
   `assets/rd-steps.js`, `assets/dzoft-experience.css` (charte de l’espace client et de l’admin),
   `assets/dzoft-studio-pages.css` (style studio de Services, Méthode, FAQ, Devis et leurs versions `en/`), `assets/dzoft-motion.js` (apparitions au défilement, désactivées

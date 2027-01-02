@@ -36,7 +36,7 @@ var titles={
  'vue-globale':['Aujourd’hui','Today'],
  'yourloyalty':['Fidélité','Loyalty'],
  'dossiers':['Clients','Clients'],
- 'clients':['Dossiers','Clients'],'dossier':['Dossier client','Client dossier'],'corbeille':['Corbeille','Trash'],
+ 'clients':['Dossiers','Clients'],'assistant':['Assistant','Assistant'],'dossier':['Dossier client','Client dossier'],'corbeille':['Corbeille','Trash'],
  'demandes':['Demandes reçues','Requests'],
  'devis':['Devis','Quotes'],
  'projets':['Projets','Projects'],
