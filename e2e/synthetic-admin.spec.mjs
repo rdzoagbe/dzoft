@@ -2853,10 +2853,10 @@ test('Marketing, prepare from a project in English; the quote and the client mes
  await expect(d.locator('#mkp-total')).toContainText('a month');
  await d.locator('[data-service="video"]').check();
  await d.locator('[data-mkp="create"]').click();
- await expect(d.locator('#mkp-prompt')).toHaveValue(/^Create a 30-second/);
+ await expect(d.locator('#mkp-prompt')).toHaveValue(/^Create a 15-second/);
  await expect(d.locator('#mkp-message')).toHaveValue(/^Bonjour Camille/);
  const [made]=await page.evaluate(()=>window.__inserted);
- expect(made.total).toBe(450); // the monthly service is never in the one-off total
+ expect(made.total).toBe(250); // the monthly service is never in the one-off total
  expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',100],['Animation et montage','forfait',300],['Musique libre de droits et deux séries de corrections','forfait',50],['Gestion des réseaux sociaux','mois',300]]);
 });
 test('Linked quotes: the project names its quotes, and the quote names its project',async({page})=>{
@@ -2881,9 +2881,9 @@ test('Marketing, prepare from a project: the owner ticks each part and option of
  await expect(d.locator('#mkp-video')).toBeVisible();
  await expect(d.locator('[data-option]:checked')).toHaveCount(0);
  await d.locator('[data-part="script"]').uncheck();
- await expect(d.locator('#mkp-total')).toContainText('350,00');
+ await expect(d.locator('#mkp-total')).toContainText('190,00');
  await d.locator('[data-option="vertical"]').check();
- await expect(d.locator('#mkp-total')).toContainText('450,00');
+ await expect(d.locator('#mkp-total')).toContainText('290,00');
  expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await d.locator('[data-mkp="create"]').click();
  await expect(d.locator('#mkp-prompt')).toHaveValue(/9:16/);

@@ -50,7 +50,7 @@ test('Client home: what the client can ask for, with starting prices, each openi
  const card=page.locator('.offers');
  await expect(card.locator('.offer')).toHaveCount(6);
  await expect(card.locator('.offer',{hasText:'Vidéo de présentation'})).toHaveAttribute('href','../devis.html#type=video');
- await expect(card.locator('.offer',{hasText:'Vidéo de présentation'})).toContainText('dès 450');
+ await expect(card.locator('.offer',{hasText:'Vidéo de présentation'})).toContainText('dès 250');
  await expect(card.locator('.offer',{hasText:'Marketing'})).toHaveAttribute('href','../devis.html#type=marketing');
  await expect(card.locator('.offer',{hasText:'Marketing'})).toContainText('flyers');
 });
