@@ -15,7 +15,7 @@
  if(root)root.DzoftPricingCatalogue=api;
 })(typeof window!=='undefined'?window:null,function(){
  'use strict';
- var VERSION='2026-12-29.1';
+ var VERSION='2027-01-02.1';
  /* Item shape: id, fr/en labels, desc, family, unit ('forfait'|'mois'), low/high internal range,
     price = default point (mid-range when the brief is vague, per the approved decision),
     words = FR+EN synonyms for the brief analyser ('*' = stem), steps = work breakdown,
@@ -121,16 +121,22 @@
    desc:'Mises à jour, compatibilité nouvelles versions Android/iOS, petites corrections. Sans engagement.',
    words:['suivi et maintenance','maintenance application','app maintenance']}),
   /* ---- video ---- */
-  it('video.anim','Vidéo de présentation','Presentation video','video',450,450,450,{
-   desc:'Vidéo animée jusqu’à 30 secondes, format horizontal (16:9), fichier MP4 en haute définition.',
+  /* Video duration ladder (2 Jan 2027, Roland): total price per video, one format included —
+     15 s 250 € · 30 s 350 € · 45 s 450 € · 60 s 500 € · 1 min 15 550 € · 1 min 30 600 €.
+     Extras: voice-over +150 €, subtitles +50 €, each extra format +100 €. */
+  it('video.anim','Vidéo de présentation','Presentation video','video',250,250,250,{
+   desc:'Vidéo animée jusqu’à 15 secondes, un format au choix (16:9, 9:16 ou carré), fichier MP4 en haute définition.',
    words:['video de presentation','video animee','animation video','animated video','explainer','motion design','courte video','short video'],
-   parts:[['Script','Écrit avec vous et validé avant la production',100],
-          ['Animation et montage','Textes, photos et écrans, à vos couleurs, avec votre logo',300],
-          ['Musique libre de droits et deux séries de corrections','Corrections demandées avant le fichier final',50]],
+   parts:[['Script','Écrit avec vous et validé avant la production',60],
+          ['Animation et montage','Textes, photos et écrans, à vos couleurs, avec votre logo',150],
+          ['Musique libre de droits et deux séries de corrections','Corrections demandées avant le fichier final',40]],
    excl:['Toute modification après la remise du fichier final (nouveau devis)'],
    questions:['Quelle durée, et où la vidéo sera-t-elle diffusée ?','Textes, logo et photos : déjà prêts ?']}),
-  it('video.len60','Durée jusqu’à 60 secondes (vidéo animée)','Up to 60 seconds instead of 30','video',300,300,300,{words:['60 secondes','60 seconds','une minute']}),
-  it('video.len90','Durée jusqu’à 90 secondes (vidéo animée)','Up to 90 seconds instead of 30','video',550,550,550,{words:['90 secondes','90 seconds']}),
+  it('video.len30','Vidéo animée jusqu’à 30 secondes','Animated video up to 30 seconds','video',350,350,350,{desc:'Prix total de la vidéo (script, animation, musique, deux séries de corrections), un format au choix.',words:['30 secondes','30 seconds']}),
+  it('video.len45','Vidéo animée jusqu’à 45 secondes','Animated video up to 45 seconds','video',450,450,450,{desc:'Prix total de la vidéo (script, animation, musique, deux séries de corrections), un format au choix.',words:['45 secondes','45 seconds']}),
+  it('video.len60','Vidéo animée jusqu’à 60 secondes','Animated video up to 60 seconds','video',500,500,500,{desc:'Prix total de la vidéo (script, animation, musique, deux séries de corrections), un format au choix.',words:['60 secondes','60 seconds']}),
+  it('video.len75','Vidéo animée jusqu’à 1 minute 15','Animated video up to 1 minute 15','video',550,550,550,{desc:'Prix total de la vidéo (script, animation, musique, deux séries de corrections), un format au choix.',words:['75 secondes','75 seconds','1 minute 15','une minute quinze']}),
+  it('video.len90','Vidéo animée jusqu’à 1 minute 30','Animated video up to 1 minute 30','video',600,600,600,{desc:'Prix total de la vidéo (script, animation, musique, deux séries de corrections), un format au choix.',words:['90 secondes','90 seconds','1 minute 30','une minute trente']}),
   it('video.editing','Montage de vos propres images','Editing of your own footage','video',300,300,300,{
    words:['montage de mes videos','monter mes videos','editing my footage','edit my videos'],
    questions:['Combien d’images ou de rushes, et quelle durée finale ?']}),
@@ -159,7 +165,7 @@
    words:['voix off','voice over','voiceover'],
    questions:['Voix femme ou homme, quel ton ? Le texte est-il déjà écrit ?']}),
   it('video.subs','Sous-titres','Subtitles','video-option',50,50,50,{words:['sous titres','subtitles','captions']}),
-  it('video.square','Format carré','Square format','video-option',80,80,80,{proposed:true,words:['format carre','square format','1 1']}),
+  it('video.square','Format supplémentaire (carré ou autre)','Extra format (square or other)','video-option',100,100,100,{proposed:true,words:['format carre','square format','1 1']}),
   it('video.thumbnail','Miniature','Thumbnail','video-option',50,50,50,{proposed:true,words:['miniature','thumbnail']}),
   it('video.cutdown','Déclinaison courte 15 secondes','15-second cutdown','video-option',120,120,120,{proposed:true,words:['declinaison courte','version courte','cutdown']}),
   /* ---- marketing V1: strategy, identity, print, social, Google, loyalty ---- */
@@ -252,8 +258,8 @@
    desc:'Profils + 10 posts + 2 reels + calendrier 1 mois. Composants absorbés.',
    words:['pack reseaux demarrage','social starter pack'],
    absorbs:['mkt.social.profils','mkt.social.pack-posts','mkt.social.reel','mkt.social.calendrier']}),
-  it('mkt.pack.video','Pack vidéo lancement','Video launch pack','pack',950,1150,1050,{proposed:true,
-   desc:'Vidéo animée 60 s + vertical + sous-titres + miniature + déclinaison 15 s. Composants absorbés.',
+  it('mkt.pack.video','Pack vidéo lancement','Video launch pack','pack',750,900,800,{proposed:true,
+   desc:'Vidéo animée 60 s (500 €) + format vertical + sous-titres + miniature + déclinaison 15 s. Composants absorbés.',
    words:['pack video lancement','video launch pack'],
    absorbs:['video.anim','video.len60','video.vertical','video.subs','video.thumbnail','video.cutdown'],
    excl:['Toute modification après la remise du fichier final (nouveau devis)']}),

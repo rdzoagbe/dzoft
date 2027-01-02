@@ -76,7 +76,7 @@ test('the page says it is not a quote, in French and in English',()=>{
   for(const page of ['devis.html','en/quote.html']){
     const html=read(page);
     assert.match(html,/<div class="full estimate" id="estimate"><div data-estimate-body><\/div><\/div>/);
-    assert.match(html,/assets\/dzoft-estimate\.js\?v=8/);
+    assert.match(html,/assets\/dzoft-estimate\.js\?v=9/);
     assert.ok(html.includes("add('Estimation vue sur le site : ', 'Estimate shown on the site: ', estimate.line())"));
   }
   assert.ok(read('admin/index.html').includes("['Estimation vue sur le site', 'Estimate shown on the site', 'Estimation vue sur le site', 'p']"));
@@ -113,43 +113,49 @@ test('the quote page is three short steps and the long brief stays closed',()=>{
   }
 });
 
-test('video: Roland\'s prices (21 Dec 2026), equal on the estimator, the video page and Services',()=>{
+test('video: Roland\'s duration ladder (2 Jan 2027), equal on the estimator, the video page and Services',()=>{
   const K='Vidéo de présentation',k=E.KINDS[K];
-  assert.strictEqual(k.from,450);
+  assert.strictEqual(k.from,250);
   const low=(ids,picks)=>E.compute(K,ids,picks).low;
-  assert.strictEqual(low([],{}),450);
-  assert.strictEqual(low([],{len:'60'}),750);
-  assert.strictEqual(low([],{len:'90'}),1000);
+  // total price per length, one format included: 15/30/45/60/75/90 s
+  for(const [len,price] of [['15',250],['30',350],['45',450],['60',500],['75',550],['90',600]])
+    assert.strictEqual(low([],{len}),price,'len '+len);
+  assert.strictEqual(low([],{}),250);
   assert.strictEqual(low([],{style:'edit'}),300);
   assert.strictEqual(low([],{style:'edit',len:'90'}),300,'editing has one starting price whatever the length');
-  assert.strictEqual(low(['vertical','english','voice','subs'],{}),450+100+100+150+50);
-  // always « à partir de », never a ceiling; filming, 3D and long videos show no figure
-  assert.strictEqual(text(E.range(E.compute(K,['voice'],{len:'60'}),false)),'À partir de 900 €');
+  // extras: extra format +100, English +100, voice-over +150, subtitles +50
+  assert.strictEqual(low(['vertical','english','voice','subs'],{}),250+100+100+150+50);
+  assert.strictEqual(low(['voice','subs'],{len:'90'}),600+150+50);
+  // always « à partir de », never a ceiling; filming, 3D and over 1 min 30 show no figure
+  assert.strictEqual(text(E.range(E.compute(K,['voice'],{len:'60'}),false)),'À partir de 650 €');
   for(const picks of [{style:'real'},{style:'3d'},{len:'more'}]){
     assert.strictEqual(text(E.range(E.compute(K,[],picks),false)),'Sur devis');
     assert.strictEqual(text(E.range(E.compute(K,['voice'],picks),true)),'Priced on request');
   }
   // an unknown choice falls back to the starting price
-  assert.strictEqual(low([],{style:'constructor',len:'__proto__'}),450);
+  assert.strictEqual(low([],{style:'constructor',len:'__proto__'}),250);
   // payment: a « from » price under 500 € states both cases of article 4
   assert.match(E.payNote(E.compute(K,[],{}),false),/en dessous de 500 € ; à partir de 500 €, 50 %/);
   assert.match(E.payNote(E.compute(K,[],{len:'60'}),false),/^Paiement : 50 % avant le démarrage/);
   assert.match(E.payNote(E.compute(K,[],{style:'3d'}),false),/en dessous de 500 €/);
-  assert.strictEqual(text(E.summary(K,['subs'],false,{len:'60',goal:'ad'})),'À partir de 800 € (vidéo : Animation de textes, de photos et d’écrans, Jusqu’à 60 secondes, Publicité pour les réseaux sociaux ; options : Sous-titres)');
+  assert.strictEqual(text(E.summary(K,['subs'],false,{len:'60',goal:'ad'})),'À partir de 550 € (vidéo : Animation de textes, de photos et d’écrans, Jusqu’à 60 secondes, Publicité pour les réseaux sociaux ; options : Sous-titres)');
   const fr=text(read('video.html')),en=text(read('en/video.html'));
-  for(const t of ['jusqu’à 30 secondes dès 450 €','jusqu’à 60 secondes dès 750 €','jusqu’à 90 secondes dès 1 000 €','Montage de vos propres images dès 300 €','+ 150 €','Sous-titres + 50 €','sur devis'])assert.ok(fr.includes(t),'video.html: '+t);
-  for(const t of ['up to 30 seconds from €450','up to 60 seconds from €750','up to 90 seconds from €1,000','Editing of your own footage from €300','+ €150','Subtitles + €50','on request'])assert.ok(en.includes(t),'en/video.html: '+t);
+  for(const t of ['jusqu’à 15 secondes dès 250 €','jusqu’à 30 secondes dès 350 €','jusqu’à 45 secondes dès 450 €','jusqu’à 60 secondes dès 500 €','jusqu’à 1 minute 15 dès 550 €','jusqu’à 1 minute 30 dès 600 €','Montage de vos propres images dès 300 €','+ 150 €','Sous-titres + 50 €','sur devis'])assert.ok(fr.includes(t),'video.html: '+t);
+  for(const t of ['up to 15 seconds from €250','up to 30 seconds from €350','up to 45 seconds from €450','up to 60 seconds from €500','up to 1 minute 15 from €550','up to 1 minute 30 from €600','Editing of your own footage from €300','+ €150','Subtitles + €50','on request'])assert.ok(en.includes(t),'en/video.html: '+t);
   assert.ok(fr.includes('Deux allers-retours')&&en.includes('Two rounds of changes'));
   assert.ok(read('assets/dzoft-estimate.js').includes('deux séries de corrections'));
-  assert.match(text(read('services.html')),/Vidéo de présentation[\s\S]*?dès 450 €/);
+  assert.match(text(read('services.html')),/Vidéo de présentation[\s\S]*?dès 250 €/);
   // the link from the video page opens the quote page on the video type
   assert.ok(read('video.html').includes('href="./devis.html#type=video"')&&read('en/video.html').includes('href="./quote.html#type=video"'));
   assert.ok(read('assets/quote-prefill.js').includes("video: 'Vidéo de présentation'"));
-  // quote editor: the preset comes from the single pricing catalogue and is the 30-second base price
+  // quote editor: the preset comes from the single pricing catalogue and is the 15-second base price
   const C=require('../assets/pricing-catalogue.js');
   const preset=C.presets().find(x=>x.id==='video.anim');
-  assert.strictEqual(preset.parts.reduce((a,x)=>a+x.p,0),450);
+  assert.strictEqual(preset.parts.reduce((a,x)=>a+x.p,0),250);
   assert.match(read('admin/devis.html'),/DzoftPricingCatalogue\.presets\(\)/);
+  // catalogue ladder + extras, the same source the assistant and the calculator read
+  for(const [id,price] of [['video.anim',250],['video.len30',350],['video.len45',450],['video.len60',500],['video.len75',550],['video.len90',600],['video.voice',150],['video.subs',50],['video.vertical',100],['video.square',100]])
+    assert.strictEqual(C.byId(id).price,price,id);
 });
 
 test('video: nothing more once the final file is delivered (21 Dec 2026, Roland)',()=>{

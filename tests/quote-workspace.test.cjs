@@ -49,11 +49,11 @@ test('next action and stats: who waits for what, in one glance',()=>{
  assert.equal(W.filterRows(rows,{term:'introuvable',now:NOW}).length,0);
 });
 
-test('templates price from the single catalogue; launch = 1 530 € + 300 €/month',()=>{
+test('templates price from the single catalogue; launch = 1 330 € + 300 €/month',()=>{
  const tpls=W.templates(C);
  assert.deepEqual(tpls.map(t=>t.key),['site','app','lancement','video3d','social','fidelite']);
  const launchTpl=tpls.find(t=>t.key==='lancement');
- assert.equal(launchTpl.once,1530);assert.equal(launchTpl.monthly,300);
+ assert.equal(launchTpl.once,1330);assert.equal(launchTpl.monthly,300);
  assert.ok(launchTpl.exclusions.some(e=>/impression/i.test(e)),'printing excluded in writing');
  const social=tpls.find(t=>t.key==='social');
  assert.equal(social.monthly,300,'defined social pack, monthly separate');

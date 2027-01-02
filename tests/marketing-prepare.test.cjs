@@ -5,16 +5,16 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const src=read('admin/marketing-prepare.js');
 const ctx={document:{documentElement:{lang:'fr'}},console};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
 const P=ctx.DzoftMarketingPrepare,plain=x=>JSON.parse(JSON.stringify(x));
-const blocks=[{label:'Vidéo de présentation',price:450},{label:'Flyer recto',price:150},{label:'Flyer recto verso',price:250},{label:'Plan marketing',price:300},{label:'Gestion des réseaux sociaux',price:300,unit:'mois'}];
+const blocks=[{label:'Vidéo de présentation',price:250},{label:'Flyer recto',price:150},{label:'Flyer recto verso',price:250},{label:'Plan marketing',price:300},{label:'Gestion des réseaux sociaux',price:300,unit:'mois'}];
 const project={id:'p1',numero:'D-TEST-1',client_id:'c1',accepted_at:'2026-11-02T10:00:00Z',steps:[{done:true}],data:{f:{cname:'Mauvaise version'},lines:[]},
  accepted_data:{f:{cname:'Camille Exemple',caddr:'2 rue Fictive',myaddr:'1 rue Inventée',desc:'Appli de Camille Exemple, 06 11 22 33 44, camille@example.com : réserver un créneau et payer 99 €.'},lines:[{h:1,l:'Application mobile'},{l:'Écrans',q:1,p:500}]}};
 const make=(services,blk,pick)=>plain(P.draft({...(pick||{}),project,client:{nom:'Camille Exemple',email:'camille@example.com',phone:'+33 6 11 22 33 44'},services,blocks:blk||blocks,summary:'Résumé',number:'D-TEST-2',now:new Date('2026-12-23T12:00:00Z')}));
 
 test('the draft follows the Catalogue, the payment rule and the usual exclusions',()=>{
  const v=make(['video']);
- assert.equal(v.total,450);assert.equal(v.source_quote_id,'p1');assert.equal(v.data.f.deppct,'100');assert.equal(v.data.f.novat,true);
+ assert.equal(v.total,250);assert.equal(v.source_quote_id,'p1');assert.equal(v.data.f.deppct,'100');assert.equal(v.data.f.novat,true);
  assert.deepEqual(Object.keys(v).sort(),['client_id','data','lead_id','numero','source_quote_id','total'],'never shared, sent, signed or invoiced');
- const both=make(['video','plan']);assert.equal(both.total,750);assert.equal(both.data.f.deppct,'50');
+ const both=make(['video','plan']);assert.equal(both.total,550);assert.equal(both.data.f.deppct,'50');
  assert.equal(make(['flyer1']).data.f.excl,'L’impression des flyers et les frais d’envoi');
  const s=make(['social']);assert.equal(s.total,0);assert.equal(s.data.lines[0].u,'mois');assert.equal(s.data.f.depauto,false);assert.match(s.data.f.pay,/chaque mois/);
  assert.equal(make(['video'],[{label:'Vidéo de présentation',price:500}]).total,500,'a price changed in the Catalogue is followed');
@@ -63,15 +63,15 @@ test('Catalogue: the base video is not offered twice, a monthly price is never a
 });
 
 test('only what is ticked goes into the quote: parts of the video and Catalogue options',()=>{
- const all=blocks.concat([{label:'Version verticale (Instagram, TikTok, Stories)',price:100},{label:'Durée jusqu’à 60 secondes (vidéo animée)',price:300}]);
+ const all=blocks.concat([{label:'Version verticale (Instagram, TikTok, Stories)',price:100},{label:'Vidéo animée jusqu’à 60 secondes',price:500}]);
  const names=v=>v.data.lines.filter(l=>!l.h).map(l=>l.l);
  const base=make(['video'],all);
  assert.deepEqual(names(base),['Script','Animation et montage','Musique libre de droits et deux séries de corrections'],'no option is ever added by itself');
  const v=make(['video'],all,{parts:['edit','music'],options:['vertical']});
  assert.deepEqual(names(v),['Animation et montage','Musique libre de droits et deux séries de corrections','Version verticale (Instagram, TikTok, Stories)']);
- assert.equal(v.total,450);assert.doesNotMatch(JSON.stringify(v.data.lines),/[Ss]cript/,'an unticked part is not described anywhere');
+ assert.equal(v.total,290);assert.doesNotMatch(JSON.stringify(v.data.lines),/[Ss]cript/,'an unticked part is not described anywhere');
  const long=make(['video'],all,{options:['s60']});
- assert.equal(long.total,750);assert.doesNotMatch(long.data.lines[0].s,/30 secondes/);
+ assert.equal(long.total,500,'the duration price is the total, not an add-on');assert.doesNotMatch(long.data.lines[0].s,/15 secondes/);
  assert.deepEqual(plain(P.videoFacts({data:long.data})),{seconds:60,vertical:false});
  assert.match(P.videoDirection(project,true,{seconds:60,vertical:true}),/^Create a 60-second[^\n]*9:16/);
  assert.throws(()=>make(['video'],all,{options:['voice']}),/Catalogue/);

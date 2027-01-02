@@ -17,8 +17,9 @@
  'use strict';
  /* Prices live in assets/pricing-catalogue.js (single versioned source, 29 Dec 2026):
     this file only turns them into the public range estimator. */
- /* Video (21 Dec 2026, Roland's prices): one choice per group. « base » = starting price of a style, « add » = what a
-    length adds to an animated video, « quote » = priced case by case (filming, 3D, long videos): no figure is shown.
+ /* Video (2 Jan 2027, Roland's duration ladder): one choice per group. « base » = starting price of a style,
+    « total » = TOTAL price of an animated video of that length (15 s 250 € … 1 min 30 600 €, one format included),
+    « quote » = priced case by case (filming, 3D, over 1 min 30): no figure is shown.
     Editing the client's own footage has one starting price whatever the length. */
  var VIDEO_GROUPS=[
   {id:'goal',fr:'À quoi servira la vidéo ?',en:'What is the video for?',items:[
@@ -33,10 +34,13 @@
    {id:'real',fr:'Personnes réelles filmées',en:'Real people on camera',quote:true},
    {id:'3d',fr:'Animation 3D',en:'3D animation',quote:true}]},
   {id:'len',fr:'Quelle durée ?',en:'How long?',items:[
-   {id:'30',fr:'Jusqu’à 30 secondes',en:'Up to 30 seconds',add:0},
-   {id:'60',fr:'Jusqu’à 60 secondes',en:'Up to 60 seconds',add:C.byId('video.len60').price},
-   {id:'90',fr:'Jusqu’à 90 secondes',en:'Up to 90 seconds',add:C.byId('video.len90').price},
-   {id:'more',fr:'Plus de 90 secondes',en:'More than 90 seconds',quote:true}]}
+   {id:'15',fr:'Jusqu’à 15 secondes',en:'Up to 15 seconds',total:C.byId('video.anim').price},
+   {id:'30',fr:'Jusqu’à 30 secondes',en:'Up to 30 seconds',total:C.byId('video.len30').price},
+   {id:'45',fr:'Jusqu’à 45 secondes',en:'Up to 45 seconds',total:C.byId('video.len45').price},
+   {id:'60',fr:'Jusqu’à 60 secondes',en:'Up to 60 seconds',total:C.byId('video.len60').price},
+   {id:'75',fr:'Jusqu’à 1 minute 15',en:'Up to 1 minute 15',total:C.byId('video.len75').price},
+   {id:'90',fr:'Jusqu’à 1 minute 30',en:'Up to 1 minute 30',total:C.byId('video.len90').price},
+   {id:'more',fr:'Plus de 1 minute 30',en:'More than 1 minute 30',quote:true}]}
  ];
  /* Marketing (21 Dec 2026, Roland's prices: plan 300 €, flyer 150 € / 250 €, social media 300 € a month). The two questions
     describe the request only: they change no price. Monthly options (« month ») are shown apart, never added to the one-off total. */
@@ -78,7 +82,7 @@
    out.picked=pick;out.open=true; // « à partir de »: the quote may be higher, never a ceiling
    if(pick.style){
     low=high=pick.style.base||k.from;
-    if(pick.style.id==='anim'){low+=pick.len.add||0;high=low;}
+    if(pick.style.id==='anim'&&pick.len.total){low=high=pick.len.total;}
     out.quote=!!(pick.style.quote||pick.len.quote);
    }else low=high=0; // marketing: the price is what is ticked
   }

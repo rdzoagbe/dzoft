@@ -68,7 +68,7 @@ const syntheticSb = `
      const m=/[?&]?id=eq\\.([^&]+)/.exec(query||'');return JSON.parse(JSON.stringify(m?window.__pq.filter(x=>x.id===decodeURIComponent(m[1])):/deleted_at=is.null/.test(query||'')?window.__pq.filter(x=>!x.deleted_at):window.__pq));
     }
     if(table==='clients')return [{id:'fictional-client',nom:'Camille Exemple',entreprise:'Café Inventé',email:'camille.75@example.com',phone:'+33 6 11 22 33 44',contact:'camille.75@example.com',adresse:'',user_id:null,lang:'fr'}];
-    if(table==='settings')return [{id:1,payment:{},price_tiers:[],price_blocks:[{label:'Vidéo de présentation',price:450,scope:'extra',words:['video de presentation'],description:'Vidéo animée jusqu’à 30 secondes.'},{label:'Version verticale (Instagram, TikTok, Stories)',price:100,scope:'extra',words:['verticale']},{label:'Plan marketing',price:300,scope:'extra',words:['plan marketing']},{label:'Flyer recto',price:150,scope:'extra',words:['flyer']},{label:'Flyer recto verso',price:250,scope:'extra',words:['recto verso']},{label:'Gestion des réseaux sociaux',price:300,unit:'mois',scope:'extra',words:['reseaux sociaux']}]}];
+    if(table==='settings')return [{id:1,payment:{},price_tiers:[],price_blocks:[{label:'Vidéo de présentation',price:250,scope:'extra',words:['video de presentation'],description:'Vidéo animée jusqu’à 15 secondes.'},{label:'Version verticale (Instagram, TikTok, Stories)',price:100,scope:'extra',words:['verticale']},{label:'Plan marketing',price:300,scope:'extra',words:['plan marketing']},{label:'Flyer recto',price:150,scope:'extra',words:['flyer']},{label:'Flyer recto verso',price:250,scope:'extra',words:['recto verso']},{label:'Gestion des réseaux sociaux',price:300,unit:'mois',scope:'extra',words:['reseaux sociaux']}]}];
    }
    if(table==='quotes'&&location.search.includes('marketingFixture=1'))return [Object.assign({},quote,{data:{lines:[{h:1,l:'Flyer recto'},{l:'Conception et mise en page',q:1,p:120}]}})];
    if(table==='quotes')return location.search.includes('twoProjects=1')?[quote,Object.assign({},quote,{id:'d1e2f3a4-0000-4000-8000-000000000002',numero:'D-SYNTHETIC-002'})]:[quote];
@@ -2770,7 +2770,7 @@ test('Marketing, prepare from a project: one draft with the Catalogue prices, li
  await d.locator('[data-mkp="create"]').click();
  await expect(d.locator('#mkp-title')).toContainText(NEXT_QUOTE_NUMERO);
  const [made]=await page.evaluate(()=>window.__inserted);
- expect(made).toMatchObject({numero:NEXT_QUOTE_NUMERO,client_id:'fictional-client',source_quote_id:PRJ,total:450});
+ expect(made).toMatchObject({numero:NEXT_QUOTE_NUMERO,client_id:'fictional-client',source_quote_id:PRJ,total:250});
  expect(made).not.toHaveProperty('shared');expect(made).not.toHaveProperty('sent_at');
  expect(made.data.f).toMatchObject({cname:'Camille Exemple',caddr:'2 rue Fictive, 75000 Paris',ccontact:'camille.75@example.com · +33 6 11 22 33 44',novat:true,deppct:'100',fix:'Deux séries de corrections avant le fichier final ; aucune après sa remise'});
  // The private direction is on screen only: no trace of it in what is saved, and no client data in it.
@@ -2853,11 +2853,11 @@ test('Marketing, prepare from a project in English; the quote and the client mes
  await expect(d.locator('#mkp-total')).toContainText('a month');
  await d.locator('[data-service="video"]').check();
  await d.locator('[data-mkp="create"]').click();
- await expect(d.locator('#mkp-prompt')).toHaveValue(/^Create a 30-second/);
+ await expect(d.locator('#mkp-prompt')).toHaveValue(/^Create a 15-second/);
  await expect(d.locator('#mkp-message')).toHaveValue(/^Bonjour Camille/);
  const [made]=await page.evaluate(()=>window.__inserted);
- expect(made.total).toBe(450); // the monthly service is never in the one-off total
- expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',100],['Animation et montage','forfait',300],['Musique libre de droits et deux séries de corrections','forfait',50],['Gestion des réseaux sociaux','mois',300]]);
+ expect(made.total).toBe(250); // the monthly service is never in the one-off total
+ expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',60],['Animation et montage','forfait',150],['Musique libre de droits et deux séries de corrections','forfait',40],['Gestion des réseaux sociaux','mois',300]]);
 });
 test('Linked quotes: the project names its quotes, and the quote names its project',async({page})=>{
  await syntheticOwner(page);
@@ -2881,9 +2881,9 @@ test('Marketing, prepare from a project: the owner ticks each part and option of
  await expect(d.locator('#mkp-video')).toBeVisible();
  await expect(d.locator('[data-option]:checked')).toHaveCount(0);
  await d.locator('[data-part="script"]').uncheck();
- await expect(d.locator('#mkp-total')).toContainText('350,00');
+ await expect(d.locator('#mkp-total')).toContainText('190,00');
  await d.locator('[data-option="vertical"]').check();
- await expect(d.locator('#mkp-total')).toContainText('450,00');
+ await expect(d.locator('#mkp-total')).toContainText('290,00');
  expect(await d.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await d.locator('[data-mkp="create"]').click();
  await expect(d.locator('#mkp-prompt')).toHaveValue(/9:16/);

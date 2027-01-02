@@ -35,17 +35,20 @@ var SERVICES=[
    options of the Catalogue, each with its own box. Only what is ticked goes into the quote. The parts are those of the quote
    editor; they are offered one by one only while they add up to the Catalogue price, else the video is one line. */
 var PARTS=[
- {id:'script',l:'Script',s:'Écrit avec vous et validé avant la production',p:100,en:'Script'},
- {id:'edit',l:'Animation et montage',s:'Textes, photos et écrans, à vos couleurs, avec votre logo',p:300,en:'Animation and editing'},
- {id:'music',l:'Musique libre de droits et deux séries de corrections',s:'Corrections demandées avant le fichier final',p:50,en:'Royalty-free music and two rounds of corrections'}
+ {id:'script',l:'Script',s:'Écrit avec vous et validé avant la production',p:60,en:'Script'},
+ {id:'edit',l:'Animation et montage',s:'Textes, photos et écrans, à vos couleurs, avec votre logo',p:150,en:'Animation and editing'},
+ {id:'music',l:'Musique libre de droits et deux séries de corrections',s:'Corrections demandées avant le fichier final',p:40,en:'Royalty-free music and two rounds of corrections'}
 ];
 var OPTIONS=[
  {id:'vertical',catalogueId:'video.vertical',label:'Version verticale (Instagram, TikTok, Stories)',en:'Vertical version (Instagram, TikTok, Stories)'},
  {id:'english',catalogueId:'video.english',label:'Version anglaise',en:'English version'},
  {id:'voice',catalogueId:'video.voice',label:'Voix off',en:'Voice-over'},
  {id:'subs',catalogueId:'video.subs',label:'Sous-titres',en:'Subtitles'},
- {id:'s60',catalogueId:'video.len60',label:'Durée jusqu’à 60 secondes (vidéo animée)',en:'Up to 60 seconds instead of 30',group:'len'},
- {id:'s90',catalogueId:'video.len90',label:'Durée jusqu’à 90 secondes (vidéo animée)',en:'Up to 90 seconds instead of 30',group:'len'}
+ {id:'s30',catalogueId:'video.len30',label:'Vidéo animée jusqu’à 30 secondes',en:'Animated video up to 30 seconds',group:'len',seconds:30},
+ {id:'s45',catalogueId:'video.len45',label:'Vidéo animée jusqu’à 45 secondes',en:'Animated video up to 45 seconds',group:'len',seconds:45},
+ {id:'s60',catalogueId:'video.len60',label:'Vidéo animée jusqu’à 60 secondes',en:'Animated video up to 60 seconds',group:'len',seconds:60},
+ {id:'s75',catalogueId:'video.len75',label:'Vidéo animée jusqu’à 1 minute 15',en:'Animated video up to 1 minute 15',group:'len',seconds:75},
+ {id:'s90',catalogueId:'video.len90',label:'Vidéo animée jusqu’à 1 minute 30',en:'Animated video up to 1 minute 30',group:'len',seconds:90}
 ];
 /* Same sentences as the quote editor (admin/devis.html): tests/marketing-prepare.test.cjs keeps them equal. */
 var FIX='Gratuites pendant 1 mois après la livraison',VIDEO_FIX='Deux séries de corrections avant le fichier final ; aucune après sa remise';
@@ -87,13 +90,19 @@ function find(blocks,label,catalogueId){
 function chosen(ids){return SERVICES.filter(function(s){return ids.indexOf(s.id)>=0;});}
 function hasParts(blocks){var b=find(blocks,'Vidéo de présentation','video.anim');return !!b&&Number(b.price)===PARTS.reduce(function(n,x){return n+x.p;},0);}
 function videoLines(blocks,pick){
- var parts=pick&&pick.parts||PARTS.map(function(x){return x.id;}),options=pick&&pick.options||[],long=options.indexOf('s60')>=0||options.indexOf('s90')>=0,out;
- if(hasParts(blocks)){
-  out=[{h:1,l:'Vidéo de présentation',s:'Vidéo animée'+(long?'':' jusqu’à 30 secondes')+', format horizontal (16:9), fichier MP4 en haute définition.',qpBase:'video'}];
+ var parts=pick&&pick.parts||PARTS.map(function(x){return x.id;}),options=pick&&pick.options||[],out;
+ /* Duration ladder (2 Jan 2027): a ticked duration is the TOTAL price of the video, replacing the 15-second parts. */
+ var lenOpt=OPTIONS.filter(function(x){return x.group==='len'&&options.indexOf(x.id)>=0;})[0];
+ if(lenOpt){
+  var lb=find(blocks,lenOpt.label,lenOpt.catalogueId);if(!lb)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+lenOpt.label);
+  out=[{h:1,l:'Vidéo de présentation',s:'Vidéo animée, un format au choix, fichier MP4 en haute définition.',qpBase:'video'},
+       {l:lenOpt.label,s:String(lb.description||''),q:1,u:'forfait',p:Number(lb.price),o:false}];
+ }else if(hasParts(blocks)){
+  out=[{h:1,l:'Vidéo de présentation',s:'Vidéo animée jusqu’à 15 secondes, un format au choix, fichier MP4 en haute définition.',qpBase:'video'}];
   PARTS.forEach(function(x){if(parts.indexOf(x.id)>=0)out.push({l:x.l,s:x.s,q:1,u:'forfait',p:x.p,o:false});});
  }else out=lines(['video'],blocks,null,true);
  OPTIONS.forEach(function(x){
-  if(options.indexOf(x.id)<0)return;
+  if(x.group==='len'||options.indexOf(x.id)<0)return;
   var b=find(blocks,x.label,x.catalogueId);if(!b)throw new Error(tr('Prix absent du Catalogue : ','Price missing from the Catalogue: ')+x.label);
   out.push({l:x.label,s:String(b.description||''),q:1,u:'forfait',p:Number(b.price),o:false});
  });
@@ -164,11 +173,11 @@ var THEMES=[
  [/notification|alerte/,'une notification arrive au bon moment','a notification arrives at the right time']];
 /* Length and formats sold in the quote, read from its own lines. */
 function videoFacts(quote){
- var t=((quote&&signed(quote).lines)||[]).map(function(l){return plain(l&&l.l);}).join(' | ');
- return {seconds:/90 secondes/.test(t)?90:/60 secondes/.test(t)?60:30,vertical:/version verticale/.test(t)};
+ var t=((quote&&signed(quote).lines)||[]).map(function(l){return plain(((l&&l.l)||'')+' '+((l&&l.s)||''));}).join(' | ');
+ return {seconds:/1 minute 30|90 secondes/.test(t)?90:/1 minute 15|75 secondes/.test(t)?75:/60 secondes/.test(t)?60:/45 secondes/.test(t)?45:/30 secondes/.test(t)?30:15,vertical:/version verticale/.test(t)};
 }
 function videoDirection(q,en,facts){
- facts=facts||{seconds:30,vertical:false};
+ facts=facts||{seconds:15,vertical:false};
  var d=signed(q),text=plain([].concat((d.lines||[]).map(function(l){return (l&&l.l||'')+' '+(l&&l.s||'');}),d.f&&d.f.desc||'').join(' ')),heads=plain(headings(q).join(' ')||title(q)),i=en?2:1;
  var kind=KIND.filter(function(k){return k[0].test(heads);})[0]||KIND.filter(function(k){return k[0].test(text);})[0];
  var themes=THEMES.filter(function(t){return t[0].test(text);}).slice(0,4).map(function(t){return t[i];});
