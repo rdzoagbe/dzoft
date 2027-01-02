@@ -285,3 +285,11 @@ body.dzoft-admin #app #v-assistant .as-form label{display:block;font-weight:700;
 body.dzoft-admin #app #v-assistant .as-form textarea{width:100%;box-sizing:border-box;border:1px solid #8a91ad;border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 body.dzoft-admin #app #v-assistant .as-form .as-note{margin-top:10px}
 body.dzoft-admin #app #v-assistant .as-error{margin:0;color:#b3261e;font-weight:700;font-size:13px}
+body.dzoft-admin #app #v-assistant .as-q{background:#eef1ff;border-radius:12px;padding:10px 12px}
+body.dzoft-admin #app #v-assistant .as-a h4{background:#16204A;color:#fff;border-radius:8px;padding:5px 10px;display:inline-block}
+body.dzoft-admin #app #v-assistant .as-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+body.dzoft-admin #app #v-assistant .as-thumb{max-width:180px;max-height:140px;border-radius:10px;border:1px solid #d5daf0}
+body.dzoft-admin #app #v-assistant .as-thumb.sm{max-width:36px;max-height:36px;vertical-align:middle;margin-right:6px}
+body.dzoft-admin #app #v-assistant .as-filechip{display:inline-flex;align-items:center;gap:6px;background:#f5f7ff;border:1px solid #d5daf0;border-radius:999px;padding:5px 10px;font-size:13px}
+body.dzoft-admin #app #v-assistant .as-pending{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+body.dzoft-admin #app #v-assistant .as-attach{cursor:pointer;display:inline-flex;align-items:center;min-height:44px}
