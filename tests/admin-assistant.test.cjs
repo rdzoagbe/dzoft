@@ -113,3 +113,6 @@ test('the privacy page and the terms name the provider before the assistant can 
  // Signed versions never change.
  for(const v of ['2026-10','2026-11','2026-12'])assert.doesNotMatch(read('cgv-'+v+'.html'),/hors de l’Union européenne : voir/);
 });
+test('on a phone, the privacy tables are stacked: where the data goes is never cut off',()=>{
+ for(const f of ['confidentialite.html','en/confidentialite.html'])assert.match(read(f),/@media screen and \(max-width:640px\)\{\.tw thead[^\n]*\.tw td\{display:block/);
+});
