@@ -5,7 +5,7 @@ const {stripTypeScriptTypes}=require('node:module');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const source=read('supabase/functions/admin-assistant/index.ts');
 const src=stripTypeScriptTypes(source.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+
- '\n;globalThis.__t={redactor,readers,answer,cleanPrices,cleanHistory,projectFacts,TOOLS,SYSTEM,MODEL};';
+ '\n;globalThis.__t={redactor,readers,answer,cleanPrices,cleanHistory,cleanFiles,projectFacts,TOOLS,SYSTEM,MODEL};';
 const QID='0f1e2d3c-4b5a-4697-8877-665544332211',CID='11111111-2222-4333-8444-555555555555';
 const CLIENT={id:CID,nom:'Zoé Exemplaire',entreprise:'Atelier Fictif',adresse:'12 rue Inventée, 75000 Paris',lang:'en'};
 const QUOTE={id:QID,numero:'D-2026-900',client_id:CID,status:'accepté',total:600,accepted_total:600,accepted_at:'2026-12-01T09:00:00Z',sent_at:null,created_at:'2026-11-30T09:00:00Z',
@@ -115,4 +115,16 @@ test('the privacy page and the terms name the provider before the assistant can 
 });
 test('on a phone, the privacy tables are stacked: where the data goes is never cut off',()=>{
  for(const f of ['confidentialite.html','en/confidentialite.html'])assert.match(read(f),/@media screen and \(max-width:640px\)\{\.tw thead[^\n]*\.tw td\{display:block/);
+});
+
+test('v2: attached image reaches the model, bad files are dropped, structured sections',async()=>{
+ const img='A'.repeat(400);
+ const w=world({replies:[reply('end_turn',[text('## Projet identifié\n[Client 1] D-2026-900\n## Brouillon de message\n> Salut !')])]});
+ const r=await w.call({action:'ask',question:'Regarde cette image',files:[{name:'rodney.png',type:'image/png',data:img},{name:'x.exe',type:'application/x-msdownload',data:img}]});
+ assert.equal(r.status,200);
+ const blocks=w.sent[0].messages.at(-1).content;
+ assert.equal(blocks[0].type,'image');assert.equal(blocks[0].source.media_type,'image/png');assert.equal(blocks.length,2);
+ assert.match(w.t.SYSTEM,/Projet identifié/);assert.match(w.t.SYSTEM,/Brouillon de message/);
+ const pageSrc=read('admin/assistant.js');
+ assert.match(pageSrc,/as-file/);assert.match(pageSrc,/shiftKey/);assert.match(pageSrc,/paste/);assert.match(pageSrc,/copydraft/);
 });
