@@ -178,7 +178,7 @@ export async function answer(client: any, tools: any, red: any, question: string
   const end = now() + DEADLINE_MS, usage = { input: 0, output: 0 };
   const messages: any[] = history.flatMap((t) => [{ role: "user", content: red.hide(t.q) }, { role: "assistant", content: red.hide(t.a) }]);
   const blocks: any[] = files.map((f) => FILE_TYPES[f.type] === "text"
-    ? { type: "text", text: "[Fichier joint: " + f.name + "]\n" + clip(atob(f.data.replace(/\s/g,"")), 20000) }
+    ? { type: "text", text: red.hide("[Fichier joint: " + f.name + "]\n" + clip(new TextDecoder().decode(Uint8Array.from(atob(f.data.replace(/\s/g,"")), (c) => c.charCodeAt(0))), 20000)) }
     : { type: FILE_TYPES[f.type], source: { type: "base64", media_type: f.type, data: f.data.replace(/\s/g,"") } });
   blocks.push({ type: "text", text: red.hide(question) });
   messages.push({ role: "user", content: blocks });

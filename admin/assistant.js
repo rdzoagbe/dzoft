@@ -74,8 +74,8 @@ function body(){
   +'<div class="as-actions"><label class="btn line as-attach">📎 '+esc(tr('Joindre image / fichier','Attach image / file'))+'<input type="file" id="as-file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain" multiple hidden'+(ui.busy?' disabled':'')+'></label>'
   +'<button type="submit" class="btn main"'+(ui.busy?' disabled':'')+'>'+esc(tr('Demander ⏎','Ask ⏎'))+'</button>'
   +(ui.thread.length?'<button type="button" class="btn line" data-as="clear"'+(ui.busy?' disabled':'')+'>'+esc(tr('Effacer et recommencer','Clear and start again'))+'</button>':'')+'</div>'
-  +'<p class="as-note">'+esc(tr('Il peut se tromper : vérifiez avant d’utiliser une réponse. Les noms et coordonnées connus sont masqués avant l’envoi à Anthropic ; évitez d’écrire d’autres informations personnelles.'+(ui.limit?' '+ui.limit+' questions par jour au plus.':''),
-   'It can be wrong: check before using an answer. Known names and contact details are hidden before anything is sent to Anthropic; avoid typing other personal details.'+(ui.limit?' '+ui.limit+' questions a day at most.':'')))+'</p></form>';
+  +'<p class="as-note">'+esc(tr('Il peut se tromper : vérifiez avant d’utiliser une réponse. Les noms et coordonnées connus sont masqués avant l’envoi à Anthropic ; une image jointe part telle quelle, vérifiez ce qu’elle montre.'+(ui.limit?' '+ui.limit+' questions par jour au plus.':''),
+   'It can be wrong: check before using an answer. Known names and contact details are hidden before anything is sent to Anthropic; an attached image goes as-is, check what it shows.'+(ui.limit?' '+ui.limit+' questions a day at most.':'')))+'</p></form>';
 }
 function draw(){var box=document.getElementById('as-page');if(box)box.innerHTML=body();}
 function keep(){var t=document.getElementById('as-q');if(t)ui.draft=t.value;}
