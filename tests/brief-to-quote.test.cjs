@@ -173,3 +173,9 @@ test('review fixes: clause guards, overrides, explicit pack, priced sur-devis, E
  const en=A.questionsText(A.analyse('I want a showcase website.'),'en','');
  assert.doesNotMatch(en,/Combien de pages/);assert.match(en,/How many pages/);
 });
+
+test('video ladder review fixes: editing keeps its price, pack absorbs base', () => {
+  assert.equal(A.analyse('Editing my footage, 30 seconds.').totals.once, 300);
+  assert.equal(A.analyse('Montage de mes vidéos, 60 secondes.').totals.once, 300);
+  assert.equal(A.analyse('Vidéo animée. Pack vidéo lancement.').totals.once, 800);
+});

@@ -173,7 +173,7 @@ var THEMES=[
  [/notification|alerte/,'une notification arrive au bon moment','a notification arrives at the right time']];
 /* Length and formats sold in the quote, read from its own lines. */
 function videoFacts(quote){
- var t=((quote&&signed(quote).lines)||[]).map(function(l){return plain(l&&l.l);}).join(' | ');
+ var t=((quote&&signed(quote).lines)||[]).map(function(l){return plain(((l&&l.l)||'')+' '+((l&&l.s)||''));}).join(' | ');
  return {seconds:/1 minute 30|90 secondes/.test(t)?90:/1 minute 15|75 secondes/.test(t)?75:/60 secondes/.test(t)?60:/45 secondes/.test(t)?45:/30 secondes/.test(t)?30:15,vertical:/version verticale/.test(t)};
 }
 function videoDirection(q,en,facts){

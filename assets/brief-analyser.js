@@ -196,7 +196,9 @@
   if(has('opt.content')&&!has('mkt.contenu.textes'))push(C.byId('opt.content'));
   /* ---- video: 3D XOR animated for one deliverable ---- */
   var seconds=durationSeconds(text);
-  var is3d=has('video.3d'),isAnim=has('video.anim')||has('video.len30')||has('video.len45')||has('video.len60')||has('video.len75')||has('video.len90'),isEditing=has('video.editing'),isTournage=has('video.tournage');
+  var is3d=has('video.3d'),isEditing=has('video.editing'),isTournage=has('video.tournage'),
+   /* A bare duration only infers animation when no explicit style was asked. */
+   isAnim=has('video.anim')||(!isEditing&&!isTournage&&(has('video.len30')||has('video.len45')||has('video.len60')||has('video.len75')||has('video.len90')));
   if(is3d){
    types.push('Vidéo 3D de présentation'+(seconds?' — '+seconds+' s':''));
    var item=C.byId('video.3d'),tranches=seconds&&seconds>30?Math.ceil((seconds-30)/30):0;

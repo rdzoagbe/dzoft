@@ -56,6 +56,7 @@
    seen[stableId]=true;
    var item={id:stableId,label:String(block.label).trim(),description:String(block.description||'').slice(0,400),
     price:price,scope:SCOPES.includes(block.scope)?block.scope:'extra',unit:block.unit==='mois'?'mois':'forfait'};
+   if(/^video\.len(30|45|60|75|90)$/.test(stableId)&&C&&C.byId('video.anim'))item.baseCredit=C.byId('video.anim').price; /* duration tier = total price, replaces the 15s base */
    (isIncluded(item,kind)?included:extras).push(item);
   });
   /* Flyer recto XOR recto-verso: keep the two-sided one when both match. */
@@ -105,7 +106,7 @@
   function updateTotal(){
    if(!last)return;
    var p=chosenPackage(),extra=0;
-   last.extras.forEach(function(x){var check=root.querySelector('[data-qpc-select="'+x.id+'"]');if(check&&check.checked&&!check.disabled&&x.unit!=='mois')extra+=x.price; // a monthly service is never in the one-off total
+   last.extras.forEach(function(x){var check=root.querySelector('[data-qpc-select="'+x.id+'"]');if(check&&check.checked&&!check.disabled&&x.unit!=='mois')extra+=x.price-(p.key==='video'&&x.baseCredit?x.baseCredit:0); // a monthly service is never in the one-off total
   });
    // This is an estimate of the package + selected extras, not a replacement for
    // totals()/VAT/deposit from the original quotation editor.

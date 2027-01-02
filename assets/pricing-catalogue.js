@@ -261,7 +261,7 @@
   it('mkt.pack.video','Pack vidéo lancement','Video launch pack','pack',750,900,800,{proposed:true,
    desc:'Vidéo animée 60 s (500 €) + format vertical + sous-titres + miniature + déclinaison 15 s. Composants absorbés.',
    words:['pack video lancement','video launch pack'],
-   absorbs:['video.len60','video.vertical','video.subs','video.thumbnail','video.cutdown'],
+   absorbs:['video.anim','video.len60','video.vertical','video.subs','video.thumbnail','video.cutdown'],
    excl:['Toute modification après la remise du fichier final (nouveau devis)']}),
   it('mkt.pack.print','Pack print commerce','Business print pack','pack',550,750,650,{proposed:true,
    desc:'Flyer recto-verso + affiche + carte de visite + PLV comptoir. Composants absorbés, impression exclue.',
