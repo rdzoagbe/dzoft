@@ -8,7 +8,7 @@
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var adminEn=function(){return document.documentElement.lang==='en';};
 var tr=function(fr,en){return adminEn()?en:fr;};
-var ui={state:'idle',limit:null,busy:false,error:'',draft:'',thread:[],wait:null,files:[]};
+var ui={state:'idle',limit:null,busy:false,error:'',draft:'',thread:[],wait:null,files:[],pending:0};
 var MAX_FILES=3,MAX_FILE=3*1024*1024,FILE_TYPES=['image/png','image/jpeg','image/webp','image/gif','application/pdf','text/plain'];
 /* The answer is text: escaped first, then titles, lists and bold only. Never a link or an image from the text. */
 function format(text){
@@ -69,7 +69,7 @@ function body(){
   +(ui.busy?'<p class="as-note">'+esc(tr('L’assistant lit vos données… cela peut prendre une minute ou deux.','The assistant is reading your records… this can take a minute or two.'))+'</p>':'')+'</div>'
   +(ui.error?'<p class="as-error" role="alert">'+esc(ui.error)+'</p>':'')
   +'<form class="as-form" data-as-form><label for="as-q">'+esc(ui.thread.length?tr('Votre question suivante','Your next question'):tr('Votre demande','Your request'))+'</label>'
-  +'<textarea id="as-q" rows="4" maxlength="4000" required'+(ui.busy?' disabled':'')+' placeholder="'+esc(tr('Collez la demande du client, joignez son image… Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne.','Paste the client request, attach their image… Enter to send, Shift+Enter for a new line.'))+'">'+esc(ui.draft)+'</textarea>'
+  +'<textarea id="as-q" rows="4" maxlength="4000"'+(ui.busy?' disabled':'')+' placeholder="'+esc(tr('Collez la demande du client, joignez son image… Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne.','Paste the client request, attach their image… Enter to send, Shift+Enter for a new line.'))+'">'+esc(ui.draft)+'</textarea>'
   +(ui.files.length?'<div class="as-pending">'+ui.files.map(function(f,i){return '<span class="as-filechip">'+(f.type.indexOf('image/')===0?'<img class="as-thumb sm" alt="" src="'+f.url+'">':'')+esc(f.name)+'<button type="button" data-as="rmfile" data-i="'+i+'" aria-label="'+esc(tr('Retirer','Remove'))+'">×</button></span>';}).join('')+'</div>':'')
   +'<div class="as-actions"><label class="btn line as-attach">📎 '+esc(tr('Joindre image / fichier','Attach image / file'))+'<input type="file" id="as-file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain" multiple hidden'+(ui.busy?' disabled':'')+'></label>'
   +'<button type="submit" class="btn main"'+(ui.busy?' disabled':'')+'>'+esc(tr('Demander','Ask'))+'</button>'
@@ -92,7 +92,7 @@ function ask(question){
  ui.busy=true;ui.error='';draw();
  return Promise.resolve(global.RDsb.select('settings','select=price_blocks&id=eq.1')).then(function(rows){
   return global.RDsb.fn('admin-assistant',{action:'ask',question:question,files:sentFiles.map(function(f){return {name:f.name,type:f.type,data:f.data};}),prices:prices(rows&&rows[0]&&rows[0].price_blocks),
-   history:ui.thread.slice(-3).map(function(t){return {q:t.q,a:t.a};})});
+   history:ui.thread.slice(-3).map(function(t){return {q:t.q+((t.files&&t.files.length)?' [fichiers joints: '+t.files.map(function(f){return f.name;}).join(', ')+']':''),a:t.a};})});
  }).then(function(r){
   if(!r||!r.answer)throw new Error('unavailable');
   ui.thread.push({q:question,a:String(r.answer),cut:!!r.cut,files:sentFiles,sources:(Array.isArray(r.sources)?r.sources:[]).filter(function(s){return s&&/^[0-9a-f-]{36}$/i.test(s.id);})});ui.draft='';ui.files=[];
@@ -103,10 +103,10 @@ function here(){return /^#\/?assistant$/.test(location.hash);}
 function open(){if(here()&&ui.state==='idle'&&global.RDsb&&global.RDsb.session())check();else if(here())draw();}
 function addFiles(list){
  Array.prototype.slice.call(list||[]).forEach(function(f){
-  if(ui.files.length>=MAX_FILES){ui.error=tr('3 fichiers maximum.','3 files at most.');return;}
+  if(ui.files.length+ui.pending>=MAX_FILES){ui.error=tr('3 fichiers maximum.','3 files at most.');return;}
   if(FILE_TYPES.indexOf(f.type)<0){ui.error=tr('Format non accepté : image, PDF ou texte.','Unsupported format: image, PDF or text.');return;}
   if(f.size>MAX_FILE){ui.error=tr('Fichier trop lourd (3 Mo max) : ','File too large (3 MB max): ')+f.name;return;}
-  var r=new FileReader();r.onload=function(){var url=String(r.result);ui.files.push({name:f.name||'image',type:f.type,data:url.split(',')[1]||'',url:url});ui.error='';keep();draw();};r.readAsDataURL(f);
+  ui.pending++;var r=new FileReader();r.onload=function(){ui.pending--;var url=String(r.result);ui.files.push({name:f.name||'image',type:f.type,data:url.split(',')[1]||'',url:url});ui.error='';keep();draw();};r.onerror=function(){ui.pending--;};r.readAsDataURL(f);
  });
 }
 function attach(){

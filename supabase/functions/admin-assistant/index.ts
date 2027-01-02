@@ -170,7 +170,7 @@ export const cleanPrices = (v: unknown) => list(v).slice(0, 200).map((p) => ({ n
   per: p?.per === "month" ? "month" : "once", proposed: p?.proposed === true })).filter((p) => p.name && p.price !== null && p.price >= 0);
 export const FILE_TYPES: Record<string,string> = {"image/png":"image","image/jpeg":"image","image/webp":"image","image/gif":"image","application/pdf":"document","text/plain":"text"};
 export const cleanFiles = (v: unknown) => list(v).slice(0,3).map((f) => ({ name: clip(f?.name,120), type: String(f?.type??""), data: String(f?.data??"") }))
-  .filter((f) => FILE_TYPES[f.type] && /^[A-Za-z0-9+/=\s]+$/.test(f.data) && f.data.length > 100 && f.data.length < 4_500_000);
+  .filter((f) => FILE_TYPES[f.type] && /^[A-Za-z0-9+/=\s]+$/.test(f.data) && f.data.length > 4 && f.data.length < 4_500_000);
 export const cleanHistory = (v: unknown) => list(v).slice(-3).map((t) => ({ q: clip(t?.q, 4000), a: clip(t?.a, 12000) })).filter((t) => t.q && t.a);
 
 // Question → reads → answer. Stops by itself: a fixed number of rounds and one deadline for the whole exchange.
