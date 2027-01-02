@@ -372,9 +372,9 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
 </dialog>
 
 <script src="sb.js?v=20261226-nocode"></script>
-<script src="../assets/pricing-catalogue.js?v=20261229"></script>
-<script src="../assets/brief-analyser.js?v=20261229"></script>
-<script src="../assets/quote-pricing.js?v=20261119-initial1&en=20261229"></script>
+<script src="../assets/pricing-catalogue.js?v=20270102"></script>
+<script src="../assets/brief-analyser.js?v=20270102"></script>
+<script src="../assets/quote-pricing.js?v=20270102"></script>
 <script src="brief-quote.js?v=20261229"></script>
 <script src="../assets/quote-workspace.js?v=20261229-phase1"></script><script src="../assets/phase3-shell.js?v=20270102-navflat"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="brand-kit-store.js?v=20261229-bk2"></script>
 <script>
@@ -865,12 +865,16 @@ a.tb{text-decoration:none;display:inline-flex;align-items:center}
     else if(addedBase){
       var preset=PRESETS[selected.presetIndex];
       next.push({h:1,l:preset.l,s:preset.s,qpBase:selected.key,pf:preset.pf});
-      preset.parts.forEach(function(x){next.push({l:x[0],s:x[1],q:1,u:'forfait',p:x[2],k:x[3]});});
+      /* A duration tier is the TOTAL price: it replaces the 15-second base parts. */
+      if(!(selected.key==='video'&&plan.extras.some(function(x){return x.baseCredit;})))
+        preset.parts.forEach(function(x){next.push({l:x[0],s:x[1],q:1,u:'forfait',p:x[2],k:x[3]});});
       if(preset.l==='Vidéo de présentation')videoTerms();
     }
     // What a flyer's price never covers is written once in « Ce devis ne comprend pas ».
     if(plan.extras.some(function(x){return /^Flyer/i.test(String(x.label||''));}))addExcl(MARKETING_EXCL.print);
     if(plan.extras.some(function(x){return /réseaux sociaux/i.test(String(x.label||''));}))addExcl(MARKETING_EXCL.ads);
+    if(selected.key==='video'&&plan.extras.some(function(x){return x.baseCredit;}))
+      next=next.filter(function(l){return !/^video\.anim\.part/.test(String(l.qpId||l.k||''));});
     var count=0;
     function addItems(items,section){
       var additions=[];

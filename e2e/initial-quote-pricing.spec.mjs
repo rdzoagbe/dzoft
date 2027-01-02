@@ -174,7 +174,7 @@ test('Quote calculator: video and marketing are base choices; a flyer from the C
  await page.goto('admin/devis.html',{waitUntil:'domcontentloaded'});
  await page.locator('#b-estimate').click();
  const kind=page.locator('#qpc-kind');
- await expect(kind.locator('option')).toHaveText([/Application web installable/,/Application mobile/,/Site vitrine/,/Page de présentation/,/Vidéo de présentation · 450,00/,/Marketing \(prestations au choix dans le Catalogue\) · 0,00/]);
+ await expect(kind.locator('option')).toHaveText([/Application web installable/,/Application mobile/,/Site vitrine/,/Page de présentation/,/Vidéo de présentation · 250,00/,/Marketing \(prestations au choix dans le Catalogue\) · 0,00/]);
  await kind.selectOption('marketing');
  await page.locator('[data-qpc-request]').fill('Un flyer pour mon ouverture.');
  await page.locator('[data-qpc-detect]').click();

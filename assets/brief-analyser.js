@@ -139,7 +139,11 @@
   return t.monthly>0?base+(en?' ':' ; ')+monthlySentence:base;
  }
  function durationSeconds(text){
-  var norm=normalize(text),m=norm.match(/(\d{1,3})\s*(secondes|seconds|sec|s)\b/);
+  var norm=normalize(text),m=norm.match(/(\d{1,2})\s*(?:minutes|minute|min)\s*(\d{1,2})\s*(?:secondes|seconds|sec|s)?\b/);
+  if(m)return parseInt(m[1],10)*60+parseInt(m[2],10);
+  m=String(text||'').match(/(\d{1,2})\s*:\s*([0-5]\d)\b/); /* 1:30 */
+  if(m)return parseInt(m[1],10)*60+parseInt(m[2],10);
+  m=norm.match(/(\d{1,3})\s*(secondes|seconds|sec|s)\b/);
   if(m)return parseInt(m[1],10);
   m=norm.match(/(\d{1,2})\s*(minutes|minute|min)\b/);
   return m?parseInt(m[1],10)*60:null;
@@ -192,7 +196,9 @@
   if(has('opt.content')&&!has('mkt.contenu.textes'))push(C.byId('opt.content'));
   /* ---- video: 3D XOR animated for one deliverable ---- */
   var seconds=durationSeconds(text);
-  var is3d=has('video.3d'),isAnim=has('video.anim'),isEditing=has('video.editing'),isTournage=has('video.tournage');
+  var is3d=has('video.3d'),isEditing=has('video.editing'),isTournage=has('video.tournage'),
+   /* A bare duration only infers animation when no explicit style was asked. */
+   isAnim=has('video.anim')||(!isEditing&&!isTournage&&(has('video.len30')||has('video.len45')||has('video.len60')||has('video.len75')||has('video.len90')));
   if(is3d){
    types.push('Vidéo 3D de présentation'+(seconds?' — '+seconds+' s':''));
    var item=C.byId('video.3d'),tranches=seconds&&seconds>30?Math.ceil((seconds-30)/30):0;
@@ -210,19 +216,27 @@
    stepLines[2].low+=wantLow-lowSum;stepLines[2].high+=wantHigh-highSum;
    addQuestions(item);addExcl(item);
    if(!seconds)questions.push('Quelle durée exacte pour la vidéo 3D (30, 45, 60 secondes…) ?');
-   if(isAnim)excluded.push({id:'video.anim',label:'Vidéo animée',state:'negated',
+   if(wanted['video.anim'])excluded.push({id:'video.anim',label:'Vidéo animée',state:'negated',
     evidence:wanted['video.anim'].evidence,reason:'Un seul style par vidéo : la 3D est retenue, l’animée n’est pas facturée en plus.'});
   }else if(isAnim){
    types.push('Vidéo animée de présentation'+(seconds?' — '+seconds+' s':''));
-   pushParts(C.byId('video.anim'));
-   if(seconds&&seconds>90){
-    lines.push(lineFrom(C.byId('video.anim'),{id:'video.long',label:'Durée au-delà de 90 secondes — sur devis',
-     price:0,low:0,high:0,evidence:wanted['video.anim'].evidence,confidence:'low'}));
-    lines[lines.length-1].surDevis=true;
-    questions.push('Durée au-delà de 90 secondes : quel est le contenu exact, minute par minute ?');
-   }else if(seconds&&seconds>60)push(C.byId('video.len90'));
-   else if(seconds&&seconds>30)push(C.byId('video.len60'));
-   if(!seconds)questions.push('Quelle durée pour la vidéo (30, 60, 90 secondes) ?');
+   /* Duration ladder (2 Jan 2027): the tier price is the TOTAL for the video, never an add-on. */
+   var ev=(wanted['video.anim']||wanted['video.len30']||wanted['video.len45']||wanted['video.len60']||wanted['video.len75']||wanted['video.len90']||{}).evidence||'';
+   if(!seconds||seconds<=15)pushParts(C.byId('video.anim'));
+   else if(seconds<=30)push(C.byId('video.len30'),{evidence:ev});
+   else if(seconds<=45)push(C.byId('video.len45'),{evidence:ev});
+   else if(seconds<=60)push(C.byId('video.len60'),{evidence:ev});
+   else if(seconds<=75)push(C.byId('video.len75'),{evidence:ev});
+   else{
+    push(C.byId('video.len90'),{evidence:ev});
+    if(seconds>90){
+     lines.push(lineFrom(C.byId('video.anim'),{id:'video.long',label:'Durée au-delà de 1 minute 30 — sur devis',
+      price:0,low:0,high:0,evidence:ev,confidence:'low'}));
+     lines[lines.length-1].surDevis=true;
+     questions.push('Durée au-delà de 1 minute 30 : quel est le contenu exact, minute par minute ?');
+    }
+   }
+   if(!seconds)questions.push('Quelle durée pour la vidéo (15, 30, 45, 60 secondes, 1 minute 15 ou 1 minute 30) ?');
   }else if(isEditing){types.push('Montage vidéo');push(C.byId('video.editing'));}
   if(isTournage){types.push('Tournage personnes réelles');push(C.byId('video.tournage'));}
   ['video.voice','video.subs','video.vertical','video.english','video.square','video.thumbnail','video.cutdown']

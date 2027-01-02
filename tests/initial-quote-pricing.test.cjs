@@ -53,7 +53,7 @@ test('new quotation editor is explicitly owner-only and signed quotes cannot use
  const html=read('admin/devis.html');
  assert.match(html,/id="b-estimate"/);
  assert.match(html,/id="quote-estimator"/);
- assert.match(html,/quote-pricing\.js\?v=20261119-initial1/);
+ assert.match(html,/quote-pricing\.js\?v=20270102/);
  assert.match(html,/quote-pricing\.css\?v=20261119-initial1/);
  assert.match(html,/quoteAccepted = !!q\.accepted_at/);
  assert.match(html,/if\(!quoteLoaded\|\|quoteAccepted\)/);
@@ -79,4 +79,13 @@ test('catalogue can create and maintain metadata on the existing settings.price_
  assert.match(source,/price_blocks:next\.slice\(0,200\)/);
  assert.doesNotMatch(source,/drop table|alter table|update public\.quotes/);
  new vm.Script(source,{filename:'assets/change-requests.js'});
+});
+
+test('video duration tier replaces the 15s base (baseCredit), never stacks on it',()=>{
+ const r=pricing.analyze('60 secondes','video',pricing.catalogueBlocks([]));
+ assert.equal(r.extras.length,1);
+ assert.equal(r.extras[0].id,'video.len60');
+ assert.equal(r.extras[0].price,500);
+ assert.equal(r.extras[0].baseCredit,250);
+ assert.match(read('admin/devis.html'),/baseCredit/);
 });

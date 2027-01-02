@@ -63,7 +63,7 @@ test('surfaces added since November already carry a safe escape (regression pins
 });
 
 test('changed scripts are cache-bumped so the installed PWA picks them up',()=>{
- assert.match(read('admin/index.html'),/marketing-prepare\.js\?v=20261231-prepare/);
+ assert.match(read('admin/index.html'),/marketing-prepare\.js\?v=20270102/);
  assert.match(read('admin/index.html'),/yourloyalty-panel\.js\?v=20261231cancel59/);
  assert.match(read('admin/suivi.html'),/deliverables\.js\?v=20261231cancel59/);
 });
