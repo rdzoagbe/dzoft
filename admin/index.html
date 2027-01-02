@@ -647,10 +647,10 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <a class="btn sm main" href="#/catalogue" data-fr="Ouvrir le Catalogue et les tarifs" data-en="Open the Catalogue &amp; prices">Ouvrir le Catalogue et les tarifs</a>
         </div>
 
-        <h3 class="settings-group" id="settings-group-assistant" tabindex="-1" data-fr="Assistant" data-en="Assistant">Assistant</h3>
+        <h3 class="settings-group" id="settings-group-corbeille" tabindex="-1" data-fr="Corbeille" data-en="Trash">Corbeille</h3>
         <div class="settings-fold settings-link-card">
-          <p data-fr="Écrivez la demande d’un client : l’assistant lit le projet et vos tarifs, puis vous aide à décider. Il ne modifie et n’envoie rien." data-en="Type a client’s request: the assistant reads the project and your prices, then helps you decide. It changes and sends nothing.">Écrivez la demande d’un client : l’assistant lit le projet et vos tarifs, puis vous aide à décider. Il ne modifie et n’envoie rien.</p>
-          <a class="btn sm line" href="#/assistant" data-fr="Ouvrir l’assistant" data-en="Open the assistant">Ouvrir l’assistant</a>
+          <p data-fr="Demandes et devis supprimés : restaurez-les ou supprimez-les définitivement." data-en="Deleted requests and quotes: restore them or delete them for good.">Demandes et devis supprimés : restaurez-les ou supprimez-les définitivement.</p>
+          <a class="btn sm line" href="#/corbeille" data-fr="Ouvrir la corbeille" data-en="Open the trash">Ouvrir la corbeille</a>
         </div>
 
         <h3 class="settings-group" id="settings-group-equipe" tabindex="-1" data-fr="Équipe" data-en="Team">Équipe</h3>
@@ -725,7 +725,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <div id="trash"></div>
     </section>
     <!-- yourloyalty console (19 Dec 2026): opened from the dashboard card, drawn by yourloyalty-panel.js. -->
-    <!-- Assistant (2 Jan 2027): drawn by assistant.js, opened from Paramètres while it is switched off. -->
+    <!-- Assistant (2 Jan 2027): drawn by assistant.js, opened from the navigation like the other entries. -->
     <section id="v-assistant" aria-labelledby="as-title" hidden><div class="as-page" id="as-page" data-no-translate></div></section>
     <section id="v-loyalty" aria-labelledby="yl-title" hidden><div class="yl-console" id="yl-console" data-no-translate></div></section>
   </main>
@@ -1103,7 +1103,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   }
   /* Counters of the former sidebar tabs. The unified menu (workspace-nav-v6.js) replaces those tabs,
      so a missing counter is skipped: it must never stop the page from drawing its data. */
-  var BADGE_ROUTE = {'n-new':'clients', 'n-msg':'messages', 'n-trash':'corbeille'};
+  var BADGE_ROUTE = {'n-new':'clients', 'n-msg':'messages', 'n-trash':'parametres'}; // Corbeille lives in Paramètres (2 Jan 2027)
   function badge(id, n){
     var e = $(id); if (e) { e.hidden = !n; e.textContent = n; }
     // The unified menu shows the same counters; it may load after this, so the value is kept for it.
@@ -2583,7 +2583,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="simplified-ui.js?v=20261229-argent"></script>
 <script src="feature-told.js?v=20261215"></script>
 <script src="case-finder.js?v=20261229-global-search-lock"></script>
-<script src="installed-app-menu.js?v=20261229-nav"></script>
+<script src="installed-app-menu.js?v=20270102-navflat"></script>
 <script src="update-notice.js?v=20261120-sessionlock3"></script>
 <script src="today-actions.js?v=20261115-clean3"></script>
 <script src="dashboard-v3.js?v=20261215-first&wd=20261223"></script>
@@ -2599,7 +2599,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="unified-app-shell.js?v=20270102-assistant"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229&c59=20261231"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
-<script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk4.js?v=20261230-bk4"></script><script src="../assets/brand-kit-bk3.js?v=20261230-bk4"></script><script src="brand-kit-store.js?v=20261230-bk4"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261231cancel59b"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20270102-assistant"></script>
+<script src="../assets/phase3-shell.js?v=20270102-navflat"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk4.js?v=20261230-bk4"></script><script src="../assets/brand-kit-bk3.js?v=20261230-bk4"></script><script src="brand-kit-store.js?v=20261230-bk4"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261231cancel59b"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20270102-navflat"></script>
 <script src="create-menu.js?v=20270102"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>
 </body>

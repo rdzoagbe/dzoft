@@ -9,7 +9,7 @@ test('the project page and the quote editor load the same menu version',()=>{
   for(const f of ['admin/suivi.html','admin/devis.html']){
     const html=read(f);
     assert.match(html,/editor-navigation\.css\?v=20261229-phase3/,f);
-    assert.match(html,/editor-navigation\.js\?v=20261229-(?:phase3|nav)/,f);
+    assert.match(html,/editor-navigation\.js\?v=(?:20261229-(?:phase3|nav)|20270102-navflat)/,f);
   }
 });
 

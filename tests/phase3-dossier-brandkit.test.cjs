@@ -8,11 +8,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const P=require('../assets/phase3-shell.js');
 const NOW=new Date('2026-12-29T12:00:00');
 
-test('admin nav is eight top-level entries plus Plus (Catalogue/Paramètres/Corbeille), every route reachable',()=>{
+test('admin nav is ten flat entries incl. Assistant, no Plus, every route reachable',()=>{
  assert.deepEqual(P.ADMIN_PRIMARY.map(r=>r.slug),
-  ['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite']);
- assert.deepEqual(P.ADMIN_PLUS.map(r=>r.slug),
-  ['catalogue','parametres','corbeille']);
+  ['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite','assistant','parametres']);
+ assert.deepEqual(P.ADMIN_PLUS,[]);
  const argent=P.ADMIN_PRIMARY.find(r=>r.slug==='comptabilite');
  assert.equal(argent.fr,'Argent');assert.equal(argent.en,'Accounts');
  assert.equal(P.ADMIN_PRIMARY[0].fr,'Aujourd’hui');
@@ -22,8 +21,8 @@ test('admin nav is eight top-level entries plus Plus (Catalogue/Paramètres/Corb
  assert.match(nav,/dzoft-v6-plus/);
  assert.match(nav,/dossier:'clients'/);
  const editor=read('admin/editor-navigation.js');
- assert.match(editor,/dzoft-editor-plus/);
- for(const slug of ['marketing','yourloyalty','comptabilite','catalogue','parametres','corbeille'])
+ assert.doesNotMatch(editor,/dzoft-editor-plus|inPlus/);
+ for(const slug of ['marketing','yourloyalty','comptabilite','assistant','parametres'])
   assert.ok(editor.includes("./#/"+slug),slug);
  assert.match(editor,/tableau-de-bord\|clients\|devis\|projets\|messages/);
 });

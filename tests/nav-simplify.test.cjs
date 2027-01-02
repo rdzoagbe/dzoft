@@ -7,18 +7,21 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const P=require('../assets/phase3-shell.js');
 
-test('Plus holds only Catalogue, Paramètres, Corbeille in every nav owner',()=>{
- assert.deepEqual(P.ADMIN_PLUS.map(r=>r.slug),['catalogue','parametres','corbeille']);
- assert.deepEqual(P.ADMIN_PRIMARY.map(r=>r.slug).slice(5),['marketing','yourloyalty','comptabilite']);
+test('ten flat entries incl. Assistant in every nav owner, Catalogue/Corbeille merged',()=>{
+ assert.deepEqual(P.ADMIN_PLUS,[]);
+ assert.deepEqual(P.ADMIN_PRIMARY.map(r=>r.slug).slice(5),['marketing','yourloyalty','comptabilite','assistant','parametres']);
  for(const f of ['admin/workspace-nav-v6.js','admin/editor-navigation.js','admin/installed-app-menu.js']){
   const src=read(f);
-  for(const slug of ['marketing','yourloyalty','comptabilite','catalogue','parametres','corbeille'])
+  for(const slug of ['marketing','yourloyalty','comptabilite','assistant','parametres'])
    assert.ok(src.includes(slug),f+' '+slug);
-  assert.doesNotMatch(src,/marketing[^\n]*inPlus|yourloyalty[^\n]*inPlus|comptabilite[^\n]*inPlus/,f);
+  assert.doesNotMatch(src,/slug:'catalogue'|slug:'corbeille'|#\/catalogue|#\/corbeille/,f);
  }
  const editor=read('admin/editor-navigation.js');
- assert.match(editor,/\{plus:true\},\n  \{route:'\.\/#\/catalogue'/);
- /* Phone bar unchanged: five entries + Plus opens everything. */
+ assert.doesNotMatch(editor,/inPlus|dzoft-editor-plus/);
+ const html=read('admin/index.html');
+ assert.match(html,/id="b-qcatalogue" href="#\/catalogue"/);
+ assert.match(html,/id="settings-group-corbeille"[\s\S]*?href="#\/corbeille"/);
+ assert.doesNotMatch(html,/id="settings-group-assistant"/);
  assert.deepEqual(P.ADMIN_PHONE,['tableau-de-bord','clients','devis','projets','messages']);
 });
 

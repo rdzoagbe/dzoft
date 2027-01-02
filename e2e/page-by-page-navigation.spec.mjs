@@ -1,11 +1,11 @@
 import {test,expect} from '@playwright/test';
 
-// Safe navigation (29 Dec 2026): eight top-level entries (incl. Marketing, Fidélité, Argent) + Plus (Catalogue, Paramètres, Corbeille).
+// Flat navigation (2 Jan 2027): ten entries incl. Assistant; Catalogue under Devis, Corbeille under Paramètres.
 const routes=[
  ['tableau-de-bord','v-dash'],
  ['clients','v-dossiers'],['devis','v-dossiers'],['projets','v-dossiers'],['messages','v-inbox'],
  ['marketing','v-marketing'],['yourloyalty','v-loyalty'],['comptabilite','v-finance'],
- ['catalogue','v-catalogue'],['parametres','v-settings'],['corbeille','v-trash']
+ ['assistant','v-assistant'],['parametres','v-settings']
 ];
 const OLD=[['paiements','comptabilite','v-finance'],['factures','comptabilite','v-finance'],['rapports','tableau-de-bord','v-dash'],['journal','projets','v-dossiers'],['documents','projets','v-dossiers']];
 async function reveal(page){
@@ -15,14 +15,14 @@ async function reveal(page){
   document.querySelector('#app').hidden=false;
  });
 }
-test('the eight top-level entries plus Plus each open exactly one page within the new shell',async({page},info)=>{
+test('the ten flat entries each open exactly one page within the new shell',async({page},info)=>{
  test.skip(info.project.name.includes('mobile'),'Desktop sidebar navigation');
  await reveal(page);
- await expect(page.locator('#app .side .dzoft-v6-link[data-route]')).toHaveCount(11); // 8 + Plus(3); the Plus summary shares the link class
+ await expect(page.locator('#app .side .dzoft-v6-link[data-route]')).toHaveCount(10);
+ await expect(page.locator('#app .side .dzoft-v6-plus-summary')).toHaveCount(0);
  for(const [slug,panel] of routes){
   const item=page.locator('#app .side .dzoft-v6-link[data-route="'+slug+'"]');
   await expect(item,'Route missing: '+slug).toHaveCount(1);
-  if(!(await item.isVisible()))await page.locator('#app .side .dzoft-v6-plus-summary').click(); // Phase 3: under Plus
   await item.click();
   await expect(page).toHaveURL(new RegExp('#/'+slug+'$'));
   await expect(page.locator('#'+panel),'Destination not visible: '+slug).toBeVisible();
@@ -47,7 +47,7 @@ test('old addresses open their new place, and Catalogue opens from Devis',async(
  await page.locator('#b-qcatalogue').click();
  await expect(page).toHaveURL(/#\/catalogue$/);
  await expect(page.locator('#v-catalogue h1')).not.toBeEmpty();
- await expect(page.locator('#app .side .dzoft-v6-link[data-route="catalogue"]')).toHaveAttribute('aria-current','page'); // Phase 3: Catalogue is its own Plus entry
+ await expect(page.locator('#app .side .dzoft-v6-link[data-route="devis"]')).toHaveAttribute('aria-current','page'); // Catalogue merged into Devis
 });
 test('installed mobile menu includes every canonical route and closes after navigation',async({page},info)=>{
  test.skip(!info.project.name.includes('mobile'),'Mobile-only');

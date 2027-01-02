@@ -23,7 +23,7 @@ var icons={};
 });
 // Keep the early installed-PWA menu identical to the seven canonical Admin routes.
 // workspace-nav-v6.js reuses these same destinations when it finishes loading.
-/* Safe navigation: eight top-level entries + Plus (Catalogue/Paramètres/Corbeille), same destinations as workspace-nav-v6. */
+/* Safe navigation: ten flat entries, Assistant included, same destinations as workspace-nav-v6. */
 var groups=[
  {fr:'Navigation',en:'Navigation',items:[
   {key:'dash',slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today'},
@@ -33,11 +33,9 @@ var groups=[
   {key:'inbox',slug:'messages',fr:'Messages',en:'Messages'},
   {key:'marketing',slug:'marketing',fr:'Marketing',en:'Marketing'},
   {key:'loyalty',slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'},
-  {key:'finance',slug:'comptabilite',fr:'Argent',en:'Accounts'}]},
- {fr:'Plus',en:'More',items:[
-  {key:'catalogue',slug:'catalogue',fr:'Catalogue',en:'Catalogue'},
-  {key:'settings',slug:'parametres',fr:'Paramètres',en:'Settings'},
-  {key:'trash',slug:'corbeille',fr:'Corbeille',en:'Trash'}]},
+  {key:'finance',slug:'comptabilite',fr:'Argent',en:'Accounts'},
+  {key:'assistant',slug:'assistant',fr:'Assistant',en:'Assistant'},
+  {key:'settings',slug:'parametres',fr:'Paramètres',en:'Settings'}]},
  {fr:'Compte',en:'Account',items:[
   {key:'site',url:'../?workspace=admin',fr:'Voir le site',en:'View website'},
   {key:'logout',action:'logout',fr:'Déconnexion',en:'Log out'}]}

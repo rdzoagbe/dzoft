@@ -8,10 +8,10 @@ var english=function(){return document.documentElement.lang==='en';};
    journal and documents live in the project page, not in this menu. Old addresses still work:
    factures and paiements open Comptabilité, catalogue opens under Devis, rapports opens the dashboard,
    journal and documents open Projets. */
-/* Safe navigation (29 Dec 2026): eight top-level entries + « Plus ».
-   Marketing, Fidélité and Argent (EN: Accounts) were flattened out of Plus;
-   Plus keeps only Catalogue, Paramètres and Corbeille. The phone bar still
-   shows five entries + Plus, which opens every entry.
+/* Safe navigation (29 Dec 2026, flattened 2 Jan 2027): ten flat entries,
+   Assistant included like the others. Catalogue merged into Devis and
+   Corbeille into Paramètres, so there is no « Plus » group; the phone bar
+   still shows five entries + Plus, which opens every entry.
    Every old address keeps working (ALIAS below + the dashboard OLD_ROUTES). */
 var PRIMARY=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PRIMARY)||[
  {slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today',glyph:'⌂'},
@@ -21,16 +21,14 @@ var PRIMARY=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PRIMARY)||[
  {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
  {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
  {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
- {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'}
+ {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'},
+ {slug:'assistant',fr:'Assistant',en:'Assistant',glyph:'◈'},
+ {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}
 ];
-var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[
- {slug:'catalogue',fr:'Catalogue',en:'Catalogue',glyph:'▦'},
- {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'},
- {slug:'corbeille',fr:'Corbeille',en:'Trash',glyph:'🗑'}
-];
+var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[];
 var routes=PRIMARY.concat(PLUS);
 var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',dossier:'clients',
- factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',assistant:'parametres'};
+ factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',catalogue:'devis',corbeille:'parametres'};
 var home=function(slug){return '#/'+slug;};
 var url=function(item){return home(item.slug);};
 var nav=document.querySelector('#app .side');
@@ -77,7 +75,7 @@ var plusIcon=document.createElement('span');plusIcon.className='dzoft-v6-icon';p
 var plusLabel=document.createElement('span');plusLabel.className='dzoft-v6-label';
 plusSummary.append(plusIcon,plusLabel);plusBox.appendChild(plusSummary);
 PLUS.forEach(function(item){buildLink(item,plusBox);});
-nav.appendChild(plusBox);
+if(PLUS.length)nav.appendChild(plusBox);
 /* Phone: the bottom-bar « Plus » button owns opening, so the group stays open
    and CSS hides its links until the bar is expanded. */
 try{if(window.matchMedia&&window.matchMedia('(max-width:650px)').matches)plusBox.open=true;}catch(e){}

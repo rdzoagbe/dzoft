@@ -1,6 +1,6 @@
 # Assistant de l’admin (2 janv. 2027)
 
-Page `#/assistant` (ouverte depuis Paramètres) : Roland écrit la demande d’un client, l’assistant lit le projet et ses tarifs, puis propose comment la traiter.
+Page `#/assistant` (entrée « Assistant » de la navigation, comme les autres) : Roland écrit la demande d’un client, l’assistant lit le projet et ses tarifs, puis propose comment la traiter.
 **Éteint** : ni la fonction ni la migration ne sont installées dans Supabase, et aucune clé n’existe.
 
 ## Ce qu’il peut faire
