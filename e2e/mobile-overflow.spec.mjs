@@ -104,3 +104,41 @@ for(const width of [390,1280])test('Passkey banner sits below top bar at '+width
  await page.evaluate(()=>{document.getElementById('passkey-prompt').hidden=true;});
  await expect(page.locator('#passkey-prompt')).toBeHidden();
 });
+// « + Créer » menus on a phone (2 Jan 2027): the installed header puts the
+// button top-left; right-aligning its 280px menu pushed the items off the
+// left edge, leaving a blank white panel. Admin + dossier menus, and the
+// installed ☰ panel, must open fully inside the viewport with items visible.
+for(const width of WIDTHS)test('Créer menus open inside the viewport at '+width+'px',async({page},testInfo)=>{
+ test.skip(!testInfo.project.name.includes('mobile'),'Mobile-only menu check');
+ await syntheticOwner(page);
+ await page.setViewportSize({width,height:800});
+ const menuGeometry=selector=>page.evaluate(sel=>{
+  const menu=document.querySelector(sel),r=menu.getBoundingClientRect();
+  return{left:r.left,right:r.right,width:r.width,
+   items:[...menu.querySelectorAll('.dz-create-item b')].map(b=>b.textContent)};
+ },selector);
+ const expectInside=(m,label)=>{
+  expect(m.left,label+' left edge on screen at '+width+'px').toBeGreaterThanOrEqual(0);
+  expect(m.right,label+' right edge on screen at '+width+'px').toBeLessThanOrEqual(width+1);
+  expect(m.items,label+' items visible at '+width+'px').toEqual(['Devis','Flyer','Post','Vidéo']);
+ };
+ await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});
+ await page.waitForTimeout(500);
+ await page.locator('#dz-create-admin summary').click();
+ await page.waitForTimeout(150);
+ expectInside(await menuGeometry('#dz-create-admin .dz-create-menu'),'admin Créer menu');
+ await page.locator('#dz-create-admin summary').click();
+ // Installed ☰ panel: anchored to the right-hand hamburger, also on screen.
+ await page.locator('.installed-app-menu summary').click();
+ await page.waitForTimeout(150);
+ const panel=await page.evaluate(()=>{const r=document.querySelector('.installed-app-menu-panel').getBoundingClientRect();return{left:r.left,right:r.right};});
+ expect(panel.left,'installed menu left edge at '+width+'px').toBeGreaterThanOrEqual(0);
+ expect(panel.right,'installed menu right edge at '+width+'px').toBeLessThanOrEqual(width+1);
+ await page.locator('.installed-app-menu summary').click();
+ // Dossier « Créer »: same menu, wherever the dossier actions wrap.
+ await page.goto('admin/#/dossier/fictional-client',{waitUntil:'domcontentloaded'});
+ await page.waitForSelector('.dz-create-dossier summary',{timeout:5000});
+ await page.locator('.dz-create-dossier summary').click();
+ await page.waitForTimeout(150);
+ expectInside(await menuGeometry('.dz-create-dossier .dz-create-menu'),'dossier Créer menu');
+});

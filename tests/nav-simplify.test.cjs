@@ -38,8 +38,8 @@ test('one money concept: FR Argent, EN Accounts, route #/comptabilite preserved'
 
 test('one Créer entry in admin header and dossier, linking existing flows only',()=>{
  const js=read('admin/create-menu.js'),html=read('admin/index.html');
- assert.match(html,/create-menu\.js\?v=20261229/);
- assert.match(html,/create-menu\.css\?v=20261229/);
+ assert.match(html,/create-menu\.js\?v=20270102/);
+ assert.match(html,/create-menu\.css\?v=20270102/);
  for(const id of ['devis','flyer','post','video'])assert.ok(js.includes("id:'"+id+"'"),id);
  assert.match(js,/dz-create-admin/);
  assert.match(js,/dzoft:dossier-rendered/);
@@ -60,6 +60,14 @@ test('one Créer entry in admin header and dossier, linking existing flows only'
  const css=read('admin/create-menu.css');
  assert.match(css,/min-height:48px/); // touch targets
  assert.match(css,/100vw - 24px/); // menu fits a phone
+ /* Installed-mobile header puts « Créer » top-left: menu opens rightwards,
+    never right-aligned off the left edge (blank white panel, 2 Jan 2027). */
+ assert.match(css,/dzoft-installed-mobile #app \.top \.in>\.dz-create-admin \.dz-create-menu\{left:0;right:auto\}/);
+ assert.doesNotMatch(css,/\.dz-create-menu\{right:-4px\}/);
+ /* Every « Créer » menu (admin + dossier) is clamped into the viewport. */
+ assert.match(js,/addEventListener\('toggle',place\)/);
+ assert.match(js,/window\.innerWidth-width-margin/);
+ assert.match(js,/menu\.style\.right='auto'/);
 });
 
 test('settings grouped Compte/Entreprise/Prix/Équipe/Sauvegarde with route anchors',()=>{

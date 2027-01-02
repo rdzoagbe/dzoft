@@ -14,10 +14,13 @@
 .dz-create-dossier .dz-create-btn{min-height:36px;padding:7px 14px;font-size:13px}
 @media(max-width:650px){
  .dz-create-admin .dz-create-btn{min-height:40px;padding:8px 13px}
- .dz-create-menu{right:-4px}
 }
 /* Installed mobile app: the header hides everything except the ☰ menu;
-   « Créer » stays visible next to it. */
+   « Créer » stays visible at the TOP-LEFT, so its menu must open rightwards
+   (left:0) — right:0 pushed the items off the left edge and left a blank
+   white panel (2 Jan 2027). create-menu.js also clamps every « Créer »
+   menu (admin + dossier) inside the viewport on open/resize. */
 @media(max-width:980px){
  body.dzoft-admin.dzoft-installed-mobile #app .top .in>.dz-create-admin{display:block!important;margin-right:10px}
+ body.dzoft-admin.dzoft-installed-mobile #app .top .in>.dz-create-admin .dz-create-menu{left:0;right:auto}
 }

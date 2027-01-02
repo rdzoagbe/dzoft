@@ -84,13 +84,35 @@ function build(extraClass){
   });
  }
  wrap._paint=paint;paint();
+ /* Keep the menu inside the viewport wherever the button sits: right-aligned
+    on desktop (button near the right edge), but the installed-mobile header
+    puts « Créer » top-left and a dossier button can land anywhere on a phone,
+    where right:0 pushed the items off-screen leaving a blank panel. */
+ function place(){
+  if(!wrap.open)return;
+  var rect=wrap.getBoundingClientRect(),width=menu.offsetWidth;
+  if(!width)return;
+  var margin=12,maxLeft=Math.max(margin,window.innerWidth-width-margin);
+  var desired=rect.right-width;
+  if(desired<margin)desired=rect.left;
+  var left=Math.min(Math.max(desired,margin),maxLeft);
+  menu.style.left=(left-rect.left)+'px';menu.style.right='auto';
+ }
+ wrap._place=place;
+ wrap.addEventListener('toggle',place);
  wrap.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&wrap.open){wrap.open=false;summary.focus();}
  });
  return wrap;
 }
 var menus=[];
-function paintAll(){menus.forEach(function(m){if(m.isConnected)m._paint();});}
+function paintAll(){menus=menus.filter(function(m){return m.isConnected;});menus.forEach(function(m){m._paint();});}
+/* One shared resize listener (dossier re-renders replace their menu often;
+   per-menu listeners would accumulate on detached nodes). */
+window.addEventListener('resize',function(){
+ menus=menus.filter(function(m){return m.isConnected;});
+ menus.forEach(function(m){if(m.open)m._place();});
+});
 /* Admin header: one entry, always visible once signed in. */
 var header=document.querySelector('#app .top .in');
 if(header&&!document.getElementById('dz-create-admin')){
@@ -106,6 +128,7 @@ function dossierMenu(){
  if(!actions||actions.querySelector('.dz-create'))return;
  var m=build('dz-create-dossier');
  actions.insertBefore(m,actions.firstChild);
+ menus=menus.filter(function(x){return x.isConnected;});
  menus.push(m);
 }
 window.addEventListener('dzoft:dossier-rendered',dossierMenu); // dossier-brandkit dispatches on window
