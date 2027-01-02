@@ -41,7 +41,7 @@ test('the panel talks only to the owner-checked function, and holds no secret',(
  assert.match(html,/loyalty:'yourloyalty',dossier:'dossier'\}/);
  assert.match(js,/<a class="btn main" href="#\/yourloyalty">/);
  const nav=read('admin/workspace-nav-v6.js');
- assert.match(nav,/\{slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,11); // Phase 3: 5 + Plus
+ assert.match(nav,/\{slug:'yourloyalty',fr:'Fidélité',en:'Loyalty'/);assert.strictEqual((nav.match(/\{slug:'/g)||[]).length,10); // flat nav incl. Assistant
  assert.ok(html.indexOf('id="sd-stats"')<html.indexOf('id="sd-yourloyalty"'),'under the dashboard figures');
  assert.match(js,/RDsb\.fn\('yourloyalty-summary',\{\}\)/);
  assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|\.insert\(|\.update\(|\.rpc\(|Bearer|secret\s*[:=]/i);
