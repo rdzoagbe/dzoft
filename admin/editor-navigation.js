@@ -14,7 +14,7 @@
  /* Same entries, same order and same names as the dashboard (Fidélité added 26 Dec 2026, Phase 1) and the « Dossier client » page (17 Nov 2026).
     The quote editor shows « Devis » as current; the « Outils du projet » page shows « Projets ». */
  var q=encodeURIComponent(quote);
- /* Safe navigation (29 Dec 2026): same eight top-level entries + « Plus » (Catalogue/Paramètres/Corbeille) as the dashboard. */
+ /* Safe navigation (flattened 2 Jan 2027): same ten flat entries as the dashboard, Assistant included; Catalogue under Devis, Corbeille under Paramètres. */
  var paths=[
   {route:'./#/tableau-de-bord',fr:'Aujourd’hui',en:'Today',icon:'⌂'},
   {route:'./#/clients',fr:'Dossiers',en:'Clients',icon:'♧'},
@@ -24,10 +24,8 @@
   {route:'./#/marketing',fr:'Marketing',en:'Marketing',icon:'✦'},
   {route:'./#/yourloyalty',fr:'Fidélité',en:'Loyalty',icon:'♡'},
   {route:'./#/comptabilite',fr:'Argent',en:'Accounts',icon:'▧'},
-  {plus:true},
-  {route:'./#/catalogue',fr:'Catalogue',en:'Catalogue',icon:'▦',inPlus:true},
-  {route:'./#/parametres',fr:'Paramètres',en:'Settings',icon:'⚙',inPlus:true},
-  {route:'./#/corbeille',fr:'Corbeille',en:'Trash',icon:'🗑',inPlus:true}
+  {route:'./#/assistant',fr:'Assistant',en:'Assistant',icon:'◈'},
+  {route:'./#/parametres',fr:'Paramètres',en:'Settings',icon:'⚙'}
  ];
  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]});};
  var linkHtml=function(p){
@@ -35,9 +33,7 @@
     ' data-fr="'+esc(p.fr)+'" data-en="'+esc(p.en)+'"><span aria-hidden="true">'+esc(p.icon)+'</span><span class="dzoft-editor-item-label">'+esc(p.fr)+'</span>'+'</a>';
  };
  aside.innerHTML='<a class="dzoft-editor-logo" href="./#/tableau-de-bord"><img alt="" src="../assets/dzoft-favicon.svg"><strong>DZOFT</strong></a>'+
-  '<nav aria-label="Navigation principale">'+paths.filter(function(p){return p.route&&!p.inPlus;}).map(linkHtml).join('')+
-  '<details class="dzoft-editor-plus"><summary data-fr="Plus" data-en="More"><span aria-hidden="true">⋯</span><span class="dzoft-editor-item-label">Plus</span></summary>'+
-  paths.filter(function(p){return p.inPlus;}).map(linkHtml).join('')+'</details></nav>';
+  '<nav aria-label="Navigation principale">'+paths.filter(function(p){return p.route;}).map(linkHtml).join('')+'</nav>';
  var toggle=document.createElement('button');
  toggle.type='button';toggle.className='dzoft-editor-menu-toggle';toggle.setAttribute('aria-label','Ouvrir la navigation');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','dzoft-editor-sidebar');toggle.textContent='☰';
  /* Phone (15 Dec 2026): the same dark top bar and the same bottom bar as the dashboard, so every admin page opens and

@@ -567,11 +567,12 @@ test('Owner home offers a single workspace search and safe quick actions',async(
  await expect(search).toBeVisible();
  await search.fill('Synthetic');
  await expect(page.locator('.dzoft-case-result').first()).toBeVisible();
- // A money tile leads to billing; Phase 3: the trash is a Plus entry.
+ // A money tile leads to billing; the trash lives in Paramètres.
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  await page.locator('#sd-stats [data-go="finance"]').first().click();
  await expect(page.locator('#v-finance')).toBeVisible();
- await expect(page.locator('#app .side [data-route="corbeille"]')).toHaveCount(1);
+ await expect(page.locator('#app .side [data-route="corbeille"]')).toHaveCount(0);
+ await expect(page.locator('#app .side [data-route="assistant"]')).toHaveCount(1);
  expect(errors).toEqual([]);
 });
 
@@ -674,9 +675,9 @@ test('Desktop shows sidebar navigation once and keeps direct logout; mobile reta
  const logout=page.locator('#app .top #b-out');
  if(testInfo.project.name.includes('desktop')){
    await expect(side).toBeVisible();
-   await side.locator('.dzoft-v6-plus-summary').click(); // Phase 3: Paramètres is under Plus
    await expect(side.locator('[data-route="parametres"]')).toBeVisible();
-   await expect(side.locator('.dzoft-v6-link[data-route]')).toHaveCount(11);
+   await expect(side.locator('[data-route="assistant"]')).toBeVisible();
+   await expect(side.locator('.dzoft-v6-link[data-route]')).toHaveCount(10);
    await expect(headerMenu).toBeHidden();
    await expect(logout).toBeVisible();
    await expect(page.locator('#dzoft-installed-app-menu')).toBeHidden();
@@ -1064,7 +1065,7 @@ test('The project page has the dashboard menu and a way back to Projets',async({
  await page.goto('admin/suivi.html?q='+q,{waitUntil:'domcontentloaded'});
  const side=page.locator('#dzoft-editor-sidebar');
  await expect(side.locator('a[aria-current="page"]')).toHaveAttribute('href','./#/projets');
- await expect(side.locator('nav a')).toHaveCount(11); // safe navigation: 8 + Plus(3)
+ await expect(side.locator('nav a')).toHaveCount(10); // flat navigation: 10 incl. Assistant
  await expect(side).toContainText('Argent');
  await expect(page.locator('#suivi-back')).toHaveText(/Projets/);
  await expect(page.locator('#ttl')).toHaveText(/^Projet · D-SYNTHETIC-001/);
@@ -1104,7 +1105,7 @@ test('Admin polish: no repeated summary line on the project page, a quiet bin co
  await page.locator('[data-workspace-action="extra"]').click();
  await expect(page.locator('#project-panel-billing')).toBeVisible();
  await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});
- const bin=page.locator('#app .side [data-count-for="corbeille"]');
+ const bin=page.locator('#app .side [data-count-for="parametres"]');
  if(await bin.count()&&await bin.isVisible()){
   const bg=await bin.evaluate(e=>getComputedStyle(e).backgroundColor);
   expect(bg).not.toBe('rgb(255, 90, 106)');
@@ -1643,7 +1644,7 @@ test('Same phone header and bottom bar on the project page and the quote editor 
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded','true');
   expect(await aside.evaluate(a=>a.inert)).toBe(false);
-  await expect(aside.locator('nav a')).toHaveCount(11); // safe navigation: 8 + Plus(3)
+  await expect(aside.locator('nav a')).toHaveCount(10); // flat navigation: 10 incl. Assistant
   await expect(aside.locator('a[href]').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(more).toHaveAttribute('aria-expanded','false');await expect(more).toBeFocused();
@@ -2285,7 +2286,7 @@ test('yourloyalty: a short card on the dashboard, the whole console on its own p
  // The console page: the dashboard is hidden and the Fidélité entry (added Phase 1) is the current one.
  const p=page.locator('#yl-console');await expect(p).toBeVisible();
  await expect(page.locator('#v-dash')).toBeHidden();
- await expect(page.locator('#app .side a.dzoft-v6-link[data-route]')).toHaveCount(11); // safe navigation: 8 + Plus(3)
+ await expect(page.locator('#app .side a.dzoft-v6-link[data-route]')).toHaveCount(10); // flat navigation: 10 incl. Assistant
  await expect(page.locator('#app .side a[data-route="yourloyalty"]')).toHaveAttribute('aria-current','page');
  await expect(p.locator('.yl-tile')).toHaveCount(6);
  await expect(p.locator('.yl-head')).toContainText('1 chose à regarder.');
@@ -2557,7 +2558,7 @@ test('Marketing: menu entry, requests with their vision, quotes with marketing l
  await page.goto('admin/?marketingFixture=1&flyerCatalogue=1#/tableau-de-bord',{waitUntil:'domcontentloaded'});
  const entry=page.locator('#app .side [data-route="marketing"]');
  await expect(entry).toHaveText(/Marketing/);
- if(!(await entry.isVisible())){const summary=page.locator('#app .side .dzoft-v6-plus-summary');if(await summary.isVisible())await summary.click();else await page.locator('#app .side .dzoft-v6-more').click();} // under « Plus »
+ if(!(await entry.isVisible()))await page.locator('#app .side .dzoft-v6-more').click(); // phone bar « Plus »
  await entry.click();
  await expect(page).toHaveURL(/#\/marketing$/);
  await expect(entry).toHaveAttribute('aria-current','page');
@@ -3001,9 +3002,11 @@ for(const en of [false,true])test('Assistant: off it sends nothing, on it asks o
   if(body.action==='status')return Promise.resolve({on,limit:20});window.__asked.push(body);
   if(window.__asked.length===2)return Promise.reject(Object.assign(new Error('daily_limit'),{status:429}));
   return Promise.resolve({answer:'## Prix\n- **50 €** <img src=x onerror="window.__bad=1">',cut:false,sources:[{id:'0f1e2d3c-4b5a-4697-8877-665544332211',number:'D-SYNTHETIC-001'}]});};},on);
- // Off: reached from Paramètres, one invented example, no form.
- await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});await expect(page.locator('#v-settings')).toBeVisible();await answerWith(false);
- await page.locator('#v-settings a[href="#/assistant"]').click();
+ // Off: reached from the navigation like the others, one invented example, no form.
+ await page.goto('admin/#/tableau-de-bord',{waitUntil:'domcontentloaded'});await answerWith(false);
+ const navAssistant=page.locator('#app .side [data-route="assistant"]');
+ if(!(await navAssistant.isVisible()))await page.locator('#app .side .dzoft-v6-more').click();
+ await navAssistant.click();
  const p=page.locator('#as-page');await expect(p).toContainText(en?'The assistant is switched off':'L’assistant est éteint');
  await expect(page.locator('#dzoft-header-section')).toHaveText('Assistant');await expect(p.locator('form')).toHaveCount(0);expect(await page.evaluate(()=>window.__asked.length)).toBe(0);await fits();
  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/off-'+info.project.name+(en?'-en':'')+'.png',fullPage:true});

@@ -12,11 +12,13 @@ const tabs=file('admin/project-workspace-tabs.js'),editorNav=file('admin/editor-
 // 21 Dec 2026 (Roland's request): an eighth, Marketing, for videos, flyers, marketing plans and social media.
 // 26 Dec 2026 (Phase 1): a ninth, Fidélité. 29 Dec 2026 (Phase 3): five primary + Plus
 // then safe navigation flattened Marketing/Fidélité/Argent to top level: 8 + Plus(Catalogue, Paramètres, Corbeille) = eleven.
-const routes=['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite','catalogue','parametres','corbeille'];
+const routes=['tableau-de-bord','clients','devis','projets','messages','marketing','yourloyalty','comptabilite','assistant','parametres'];
 
-test('one canonical navigation list: eight top-level plus Plus (safe navigation)',()=>{
+test('one canonical navigation list: ten flat entries incl. Assistant, no Plus',()=>{
  routes.forEach(slug=>assert.ok(nav.includes("slug:'"+slug+"'"),'missing '+slug));
- assert.equal((nav.match(/\{slug:'/g)||[]).length,11);
+ assert.equal((nav.match(/\{slug:'/g)||[]).length,10);
+ assert.ok(!nav.includes("slug:'catalogue'")&&!nav.includes("slug:'corbeille'"),'merged entries still in menu');
+ assert.match(nav,/catalogue:'devis',corbeille:'parametres'/);
  for(const old of ["slug:'factures'","slug:'paiements'","slug:'journal'","slug:'documents'","slug:'rapports'"])
   assert.ok(!nav.includes(old),'old entry still in the menu: '+old);
  assert.match(nav,/nav\.replaceChildren\(\)/);

@@ -54,9 +54,9 @@ test('the current section is shown again once every late script has built its se
  for(const late of ['simplified-ui.js','workspace-panels-v7.js'])assert.ok(admin.indexOf(late)<reapply,late+' runs before the route is re-applied');
 });
 
-test('menu counters: new requests on Clients, unread messages on Messages, trash on Corbeille (Phase 3: its own Plus entry)',()=>{
+test('menu counters: new requests on Clients, unread messages on Messages, trash on Paramètres (Corbeille merged there)',()=>{
  assert.match(nav,/\{slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'\}/);
- assert.match(admin,/var BADGE_ROUTE = \{'n-new':'clients', 'n-msg':'messages', 'n-trash':'corbeille'\};/);
+ assert.match(admin,/var BADGE_ROUTE = \{'n-new':'clients', 'n-msg':'messages', 'n-trash':'parametres'\};/);
  // Values reported before the menu exists are kept and painted when it is built.
  assert.match(admin,/window\.DzoftMenuCounts\[BADGE_ROUTE\[id\]\] = n;/);
  assert.match(nav,/translate\(\);\npaintAllCounts\(\);/);

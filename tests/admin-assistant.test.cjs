@@ -102,7 +102,7 @@ test('the page says it is off, in both languages, and every problem has its sent
  for(const [lang,re] of [['fr',/L’assistant est éteint[\s\S]*Aucune donnée n’est envoyée/],['en',/switched off[\s\S]*No data is sent/]]){const A=page(lang).DzoftAssistant;
   A.ui.state='off';assert.match(A.body(),re);assert.doesNotMatch(A.body(),/<form/);A.ui.state='on';assert.match(A.body(),/<form/);
   assert.equal(new Set(['switched_off','daily_limit','bad_question','too_slow','refused','key_refused','busy','forbidden','other'].map(A.problem)).size,9);}
- const html=read('admin/index.html');assert.match(html,/<section id="v-assistant"[^>]*hidden>/);assert.match(html,/href="#\/assistant"/);
+ const html=read('admin/index.html');assert.match(html,/<section id="v-assistant"[^>]*hidden>/);assert.match(read('admin/workspace-nav-v6.js'),/slug:'assistant'/);assert.doesNotMatch(html,/id="settings-group-assistant"/);
 });
 test('the privacy page and the terms name the provider before the assistant can be switched on (text approved by Roland, 2 Jan 2027)',()=>{
  const fr=read('confidentialite.html'),en=read('en/confidentialite.html');

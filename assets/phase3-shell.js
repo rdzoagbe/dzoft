@@ -11,12 +11,14 @@
 })(typeof window!=='undefined'?window:null,function(){
  'use strict';
 
- /* ---------- navigation: admin 8 + Plus, client 4 + Paiements ----------
+ /* ---------- navigation: admin 10 flat, client 4 + Paiements ----------
     Safe-navigation simplification (29 Dec 2026): Marketing, Fidélité and
-    Argent are top-level; « Plus » keeps only Catalogue, Paramètres and
-    Corbeille. One money concept, one name per language: FR « Argent »,
-    EN « Accounts » (the page intro keeps « comptabilité / accounting » as
-    the descriptor). Routes are unchanged (#/comptabilite still works). */
+    Argent are top-level. Assistant + nav merge (2 Jan 2027): Assistant is a
+    daily tool, so it sits in the navigation like the others, not in
+    Paramètres; Catalogue merges into Devis (its tab + Paramètres › Prix)
+    and Corbeille into Paramètres, so « Plus » disappears and Paramètres is
+    flat. Routes are unchanged (#/catalogue and #/corbeille still work and
+    highlight their parent). One money concept: FR « Argent », EN « Accounts ». */
  var ADMIN_PRIMARY=[
   {slug:'tableau-de-bord',fr:'Aujourd’hui',en:'Today',glyph:'⌂'},
   {slug:'clients',fr:'Dossiers',en:'Clients',glyph:'♧'},
@@ -25,13 +27,11 @@
   {slug:'messages',fr:'Messages',en:'Messages',glyph:'☏'},
   {slug:'marketing',fr:'Marketing',en:'Marketing',glyph:'✦'},
   {slug:'yourloyalty',fr:'Fidélité',en:'Loyalty',glyph:'♡'},
-  {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'}
+  {slug:'comptabilite',fr:'Argent',en:'Accounts',glyph:'▧'},
+  {slug:'assistant',fr:'Assistant',en:'Assistant',glyph:'◈'},
+  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'}
  ];
- var ADMIN_PLUS=[
-  {slug:'catalogue',fr:'Catalogue',en:'Catalogue',glyph:'▦'},
-  {slug:'parametres',fr:'Paramètres',en:'Settings',glyph:'⚙'},
-  {slug:'corbeille',fr:'Corbeille',en:'Trash',glyph:'🗑'}
- ];
+ var ADMIN_PLUS=[];
  /* Phone bar: five entries + Plus (the Plus panel opens every entry, incl. Marketing/Fidélité/Argent). */
  var ADMIN_PHONE=['tableau-de-bord','clients','devis','projets','messages'];
  var CLIENT_PRIMARY=['accueil','projets','messages','compte'];

@@ -60,7 +60,7 @@ test('client names open the Phase 3 client dossier hub, not the legacy editing m
 });
 test('project page uses the same primary destinations as main workspace', () => {
   const editorNav=readFileSync(new URL('../admin/editor-navigation.js',import.meta.url),'utf8');
-  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/catalogue','./#/parametres','./#/corbeille'])
+  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/assistant','./#/parametres'])
     assert.ok(editorNav.includes("route:'"+path+"'"),path);
 });
 
@@ -85,7 +85,7 @@ test('specialized quote and project editors share nav without replacing secure w
     assert.match(html,/editor-navigation\.js/);
   }
   // Same seven entries as the dashboard (17 Nov 2026); a project's own sections live in the project page.
-  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/catalogue','./#/parametres','./#/corbeille'])
+  for(const path of ['./#/tableau-de-bord','./#/clients','./#/devis','./#/projets','./#/messages','./#/marketing','./#/yourloyalty','./#/comptabilite','./#/assistant','./#/parametres'])
     assert.ok(editorNav.includes(path),'missing route '+path);
   for(const old of ['./#/paiements','./#/factures','./#/rapports','./#/journal','./#/documents','#work/c-journal','#work/c-docs','ce projet'])
     assert.ok(!editorNav.includes(old),'old menu entry still present: '+old);
@@ -146,7 +146,7 @@ test('installed mobile app exposes global overview and closes on project links',
   assert.match(mobile, /slug:'tableau-de-bord'/);
   assert.match(mobile, /\.dzoft-mobile-project a\[href\]/);
   assert.match(mobile, /menu\.open=false/);
-  assert.match(admin, /installed-app-menu\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261119-audit-nav|20261229-nav)/);
+  assert.match(admin, /installed-app-menu\.js\?v=(?:20261116-nav-audit1|20261117-nav7|20261119-audit-nav|20261229-nav|20270102-navflat)/);
 });
 test('all visible sidebar destinations map to real app views', () => {
   for(const value of ['tableau-de-bord','vue-globale','dossiers','demandes','clients','devis','projets','messages','comptabilite','parametres','corbeille']) {
