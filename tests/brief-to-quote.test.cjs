@@ -36,11 +36,11 @@ test('mockup example B: 3D video 45 s + voice + vertical = 2 030 €, internal r
  assert.ok(!r.lines.some(l=>l.include&&/^video\.anim/.test(l.id)),'3D XOR animated for one deliverable');
 });
 
-test('mockup example C: marketing launch = 1 530 € + 300 €/month, pack absorbs, photo/ads sur devis',()=>{
+test('mockup example C: marketing launch = 1 330 € + 300 €/month (15 s video at the 2 Jan 2027 ladder), pack absorbs, photo/ads sur devis',()=>{
  const r=A.analyse(BRIEF_C);
- assert.equal(r.totals.once,1530);
+ assert.equal(r.totals.once,1330);
  assert.equal(r.totals.monthly,300);
- assert.equal(r.totals.deposit,765);
+ assert.equal(r.totals.deposit,665);
  const pack=r.lines.find(l=>l.id==='mkt.pack.lancement');
  assert.ok(pack&&pack.include&&pack.price===890);
  for(const id of ['mkt.identite.logo','mkt.seo.google-business','mkt.social.profils'])
@@ -140,7 +140,7 @@ test('admin wiring: tabs, choice dialog, quick action, review modal, cancel path
   assert.ok(index.includes(s),s);
  assert.match(index,/value="cancel"[^>]*formnovalidate>Annuler/,'cancel creates nothing (#59)');
  assert.match(devis,/id="b-brief"/);assert.match(devis,/id="brief-quote"/);
- assert.match(devis,/pricing-catalogue\.js\?v=20261229/);
+ assert.match(devis,/pricing-catalogue\.js\?v=20270102/);
  assert.match(panel,/data-bq-review/,'mandatory review modal');
  assert.match(panel,/Retour à la révision/,'back path (#59)');
  assert.match(panel,/Annuler sans rien changer/,'cancel path (#59)');

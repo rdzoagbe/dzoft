@@ -20,7 +20,7 @@ test('marketing prices are Roland’s, and the monthly service stays apart',()=>
   assert.match(E.payNote(E.compute('Marketing',['social'],{})),/^Gestion des réseaux sociaux : facturée chaque mois\.$/);
   assert.match(E.summary('Marketing',['flyer1'],false,{goal:'clients',for:'dzoft'}),/marketing : Attirer plus de clients, Un site ou une application réalisé par DZOFT ; services : Flyer recto/);
   // The video estimate is unchanged.
-  assert.equal(n(E.range(E.compute('Vidéo de présentation',['voice'],{style:'anim',len:'60'}))),n('À partir de 900 €'));
+  assert.equal(n(E.range(E.compute('Vidéo de présentation',['voice'],{style:'anim',len:'60'}))),n('À partir de 650 €'));
 });
 
 test('both quote pages offer Marketing, ask for the vision and send the brief lines the admin reads',()=>{

@@ -9,8 +9,8 @@ test('app and payment options use the checked ranges (single pricing catalogue)'
  }
  assert.match(js,/pricing-catalogue\.js/,'the estimator reads the catalogue, it holds no prices of its own');
  for(const f of ['devis.html','en/quote.html','espace/index.html'])
-  assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/pricing-catalogue\.js\?v=20261229/,f);
+  assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/pricing-catalogue\.js\?v=20270102/,f);
 });
 test('both quote pages load the new version',()=>{
- for(const f of ['devis.html','en/quote.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/dzoft-estimate\.js\?v=8/);
+ for(const f of ['devis.html','en/quote.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),/dzoft-estimate\.js\?v=9/);
 });
