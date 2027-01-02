@@ -2857,7 +2857,7 @@ test('Marketing, prepare from a project in English; the quote and the client mes
  await expect(d.locator('#mkp-message')).toHaveValue(/^Bonjour Camille/);
  const [made]=await page.evaluate(()=>window.__inserted);
  expect(made.total).toBe(250); // the monthly service is never in the one-off total
- expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',100],['Animation et montage','forfait',300],['Musique libre de droits et deux séries de corrections','forfait',50],['Gestion des réseaux sociaux','mois',300]]);
+ expect(made.data.lines.filter(l=>!l.h).map(l=>[l.l,l.u,l.p])).toEqual([['Script','forfait',60],['Animation et montage','forfait',150],['Musique libre de droits et deux séries de corrections','forfait',40],['Gestion des réseaux sociaux','mois',300]]);
 });
 test('Linked quotes: the project names its quotes, and the quote names its project',async({page})=>{
  await syntheticOwner(page);
