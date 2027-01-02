@@ -80,7 +80,13 @@ export const TOOLS = [
 
 export const SYSTEM = `You help Roland, a freelance developer (DZOFT, France), decide how to handle what his clients ask for. You read his records with the tools and you suggest; you cannot change, send, sign or invoice anything, and you never say that you did.
 
-Answer in the language of Roland's question, in plain words, short. Cover what the question needs among: what the client is asking, whether the signed quote covers it, the work involved, the questions to ask first, the price, and a draft reply to the client when one is useful (in the client's language, given in the project).
+Answer in the language of Roland's question, in plain words, SHORT (under 250 words before the draft). Use exactly these "## " sections, skipping any that do not apply, bullets only, no wall of text:
+## Projet identifié — the project/client you matched (label + quote number), or "non identifié" and what would identify it. ALWAYS call list_projects first and read the matching project before answering; if an image/file is attached, describe in one line what it shows and use it.
+## Ce qu'il demande — 1-3 bullets.
+## Plan — numbered steps, how to go about it.
+## Questions à poser — only the missing ones.
+## Prix — catalogue lines only, or "prix à fixer".
+## Brouillon de message — ready to copy, in the client's language.
 
 Rules:
 - Facts come from the tools only. Say what the records do not tell you. Name the quote line, exclusion or journal entry you rely on.
@@ -162,13 +168,20 @@ export function readers(db: any, clients: any[], leads: any[], catalogue: any[])
 // The page sends the prices it already shows (catalogue + Roland's changes): only these fields, with their types.
 export const cleanPrices = (v: unknown) => list(v).slice(0, 200).map((p) => ({ name: clip(p?.name, 120), price: num(p?.price),
   per: p?.per === "month" ? "month" : "once", proposed: p?.proposed === true })).filter((p) => p.name && p.price !== null && p.price >= 0);
+export const FILE_TYPES: Record<string,string> = {"image/png":"image","image/jpeg":"image","image/webp":"image","image/gif":"image","application/pdf":"document","text/plain":"text"};
+export const cleanFiles = (v: unknown) => list(v).slice(0,3).map((f) => ({ name: clip(f?.name,120), type: String(f?.type??""), data: String(f?.data??"") }))
+  .filter((f) => FILE_TYPES[f.type] && /^[A-Za-z0-9+/=\s]+$/.test(f.data) && f.data.length > 4 && f.data.length < 4_500_000);
 export const cleanHistory = (v: unknown) => list(v).slice(-3).map((t) => ({ q: clip(t?.q, 4000), a: clip(t?.a, 12000) })).filter((t) => t.q && t.a);
 
 // Question → reads → answer. Stops by itself: a fixed number of rounds and one deadline for the whole exchange.
-export async function answer(client: any, tools: any, red: any, question: string, history: { q: string; a: string }[], now = Date.now) {
+export async function answer(client: any, tools: any, red: any, question: string, history: { q: string; a: string }[], now = Date.now, files: any[] = []) {
   const end = now() + DEADLINE_MS, usage = { input: 0, output: 0 };
   const messages: any[] = history.flatMap((t) => [{ role: "user", content: red.hide(t.q) }, { role: "assistant", content: red.hide(t.a) }]);
-  messages.push({ role: "user", content: red.hide(question) });
+  const blocks: any[] = files.map((f) => FILE_TYPES[f.type] === "text"
+    ? { type: "text", text: red.hide("[Fichier joint: " + f.name + "]\n" + clip(new TextDecoder().decode(Uint8Array.from(atob(f.data.replace(/\s/g,"")), (c) => c.charCodeAt(0))), 20000)) }
+    : { type: FILE_TYPES[f.type], source: { type: "base64", media_type: f.type, data: f.data.replace(/\s/g,"") } });
+  blocks.push({ type: "text", text: red.hide(question) });
+  messages.push({ role: "user", content: blocks });
   for (let round = 1; round <= MAX_ROUNDS; round++) {
     const left = end - now();
     if (left < 5000) return { error: "too_slow", usage };
@@ -205,7 +218,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const raw = await req.text();
-  if (raw.length > 120_000) return json({ error: "too_long" }, 413);
+  if (raw.length > 14_000_000) return json({ error: "too_long" }, 413);
   let b: any;
   try { b = JSON.parse(raw || "{}"); } catch { return json({ error: "bad_request" }, 400); }
 
@@ -243,7 +256,7 @@ Deno.serve(async (req) => {
   const red = redactor(c.data, l.data, s.data), tools = readers(db, c.data, l.data, cleanPrices(b.prices));
   let out: any;
   try {
-    out = await answer(new Anthropic({ apiKey: key }), tools, red, question, cleanHistory(b.history));
+    out = await answer(new Anthropic({ apiKey: key }), tools, red, question, cleanHistory(b.history), Date.now, cleanFiles(b.files));
   } catch (e) {
     // Status only: never the question, the records or the provider's message.
     const status = (e as any)?.status;
