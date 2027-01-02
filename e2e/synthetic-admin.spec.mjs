@@ -2993,3 +2993,30 @@ test('Phase 3: Aujourd’hui inbox, client dossier tabs and brand kit fallback',
  await expect(dossier.locator('a[href="#/messages/fictional-client"]').first()).toBeVisible();
  expect(errors).toEqual([]);
 });
+for(const en of [false,true])test('Assistant: off it sends nothing, on it asks once, shows the answer as text and opens the project read'+(en?' (English)':''),async({page},info)=>{
+ await syntheticOwner(page);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ if(en)await page.addInitScript(()=>localStorage.setItem('dzoft-ui-locale','en'));
+ const fits=async()=>{const w=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);expect(w[0]).toBeLessThanOrEqual(w[1]+1);};
+ const answerWith=on=>page.evaluate(on=>{const f=window.RDsb.fn;window.__asked=[];window.RDsb.fn=(name,body)=>{if(name!=='admin-assistant')return f(name,body);
+  if(body.action==='status')return Promise.resolve({on,limit:20});window.__asked.push(body);
+  if(window.__asked.length===2)return Promise.reject(Object.assign(new Error('daily_limit'),{status:429}));
+  return Promise.resolve({answer:'## Prix\n- **50 €** <img src=x onerror="window.__bad=1">',cut:false,sources:[{id:'0f1e2d3c-4b5a-4697-8877-665544332211',number:'D-SYNTHETIC-001'}]});};},on);
+ // Off: reached from Paramètres, one invented example, no form.
+ await page.goto('admin/#/parametres',{waitUntil:'domcontentloaded'});await expect(page.locator('#v-settings')).toBeVisible();await answerWith(false);
+ await page.locator('#v-settings a[href="#/assistant"]').click();
+ const p=page.locator('#as-page');await expect(p).toContainText(en?'The assistant is switched off':'L’assistant est éteint');
+ await expect(page.locator('#dzoft-header-section')).toHaveText('Assistant');await expect(p.locator('form')).toHaveCount(0);expect(await page.evaluate(()=>window.__asked.length)).toBe(0);await fits();
+ if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/off-'+info.project.name+(en?'-en':'')+'.png',fullPage:true});
+ // On.
+ await page.reload({waitUntil:'domcontentloaded'});await page.evaluate(()=>{window.DzoftAssistant.ui.state='idle';location.hash='#/parametres';});await answerWith(true);
+ await page.evaluate(()=>{window.DzoftAssistant.ui.state='idle';location.hash='#/assistant';});
+ await p.locator('#as-q').fill('Réservation en ligne ?');await p.getByRole('button',{name:en?'Ask':'Demander',exact:true}).click();
+ await expect(p.locator('.as-a strong')).toHaveText('50 €');await expect(p.locator('.as-a img')).toHaveCount(0);expect(await page.evaluate(()=>window.__bad)).toBeUndefined();
+ const sent=await page.evaluate(()=>window.__asked[0]);expect(sent.question).toBe('Réservation en ligne ?');expect(sent.prices.length).toBeGreaterThan(20);expect(sent.history).toEqual([]);
+ await expect(p.locator('.as-foot a')).toHaveAttribute('href','suivi.html?q=0f1e2d3c-4b5a-4697-8877-665544332211');await expect(p.locator('#as-q')).toHaveValue('');await fits();
+ if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/on-'+info.project.name+(en?'-en':'')+'.png',fullPage:true});
+ // A refusal keeps the question and the earlier answer.
+ await p.locator('#as-q').fill('Et le délai ?');await p.getByRole('button',{name:en?'Ask':'Demander',exact:true}).click();
+ await expect(p.getByRole('alert')).toContainText(en?'Today’s limit':'Limite de questions');await expect(p.locator('#as-q')).toHaveValue('Et le délai ?');await expect(p.locator('.as-turn')).toHaveCount(1);
+ expect(errors).toEqual([]);
+});

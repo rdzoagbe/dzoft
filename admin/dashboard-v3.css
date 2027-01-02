@@ -265,3 +265,23 @@ body.dzoft-admin .mkp-video{margin:0 0 6px;padding:4px 12px 8px 30px;background:
 body.dzoft-admin #mkp-dialog .mkp-video p{margin:10px 0 0;font-size:12px;font-weight:650;color:#5b6178}
 body.dzoft-admin .mkp-video label{font-size:13.5px}
 body.dzoft-admin .mkp-video label:last-child{border-bottom:0}
+/* Assistant page (2 Jan 2027) */
+body.dzoft-admin #app #v-assistant .as-page{display:grid;gap:14px;max-width:820px}
+body.dzoft-admin #app #v-assistant .as-head h2{margin:0 0 4px;font-size:22px}
+body.dzoft-admin #app #v-assistant .as-head p,body.dzoft-admin #app #v-assistant .as-note{margin:0;color:#5a607a;font-size:13px;line-height:1.5}
+body.dzoft-admin #app #v-assistant .as-sub{margin:6px 0 0;font-size:14px}
+body.dzoft-admin #app #v-assistant .as-off{border:1px solid #d5daf0;border-left:4px solid #4361EE;border-radius:12px;background:#f5f7ff;padding:14px 16px}
+body.dzoft-admin #app #v-assistant .as-off p{margin:4px 0 0;font-size:13px;line-height:1.5}
+body.dzoft-admin #app #v-assistant .as-thread{display:grid;gap:14px}
+body.dzoft-admin #app #v-assistant .as-turn{border:1px solid #e2e5f2;border-radius:15px;background:#fff;padding:16px;min-width:0;overflow-wrap:anywhere}
+body.dzoft-admin #app #v-assistant .as-q{margin:0 0 10px;font-weight:700;font-size:14px;white-space:pre-wrap}
+body.dzoft-admin #app #v-assistant .as-a{font-size:14px;line-height:1.6}
+body.dzoft-admin #app #v-assistant .as-a h4{margin:12px 0 4px;font-size:14px;color:#16204A}
+body.dzoft-admin #app #v-assistant .as-a p{margin:0 0 8px}
+body.dzoft-admin #app #v-assistant .as-a ul{margin:0 0 8px;padding-left:20px}
+body.dzoft-admin #app #v-assistant .as-foot,body.dzoft-admin #app #v-assistant .as-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+body.dzoft-admin #app #v-assistant .as-foot .btn,body.dzoft-admin #app #v-assistant .as-actions .btn{min-height:44px}
+body.dzoft-admin #app #v-assistant .as-form label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+body.dzoft-admin #app #v-assistant .as-form textarea{width:100%;box-sizing:border-box;border:1px solid #8a91ad;border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+body.dzoft-admin #app #v-assistant .as-form .as-note{margin-top:10px}
+body.dzoft-admin #app #v-assistant .as-error{margin:0;color:#b3261e;font-weight:700;font-size:13px}

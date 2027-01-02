@@ -30,7 +30,7 @@ var PLUS=(window.DzoftPhase3&&window.DzoftPhase3.ADMIN_PLUS)||[
 ];
 var routes=PRIMARY.concat(PLUS);
 var ALIAS={'vue-globale':'tableau-de-bord','vue-classique':'tableau-de-bord',rapports:'tableau-de-bord',dossiers:'clients',demandes:'clients',dossier:'clients',
- factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets'};
+ factures:'comptabilite',paiements:'comptabilite',journal:'projets',documents:'projets',assistant:'parametres'};
 var home=function(slug){return '#/'+slug;};
 var url=function(item){return home(item.slug);};
 var nav=document.querySelector('#app .side');

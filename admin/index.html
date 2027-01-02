@@ -283,7 +283,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
 <link rel="stylesheet" href="settings-redesign.css?v=20261229-groups"><link rel="stylesheet" href="create-menu.css?v=20270102">
 <link rel="stylesheet" href="workspace-home.css?v=20261117-blue">
 <link rel="stylesheet" href="workspace-epuree.css?v=20261117-blue">
-<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20261229-yltiles&choose=20261223">
+<link rel="stylesheet" href="workspace-flow.css?v=20261117-blue"><link rel="stylesheet" href="workspace-unified.css?v=20261117-blue"><link rel="stylesheet" href="client-links.css?v=20261117-blue"><link rel="stylesheet" href="dashboard-v3.css?v=20270102-assistant">
 <link rel="stylesheet" href="../assets/change-requests.css?v=20261121-archive"><link rel="stylesheet" href="unified-app-shell.css?v=20261231-banner">
 <link rel="stylesheet" href="workspace-pages-v4.css?v=20261117-blue"><link rel="stylesheet" href="global-view-v5.css?v=20261117-blue"><link rel="stylesheet" href="workspace-v6.css?v=20261229-nav"><link rel="stylesheet" href="dossier-brandkit.css?v=20261230-bk4">
 <link rel="stylesheet" href="../assets/mobile-fit.css?v=20261229">
@@ -647,6 +647,12 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
           <a class="btn sm main" href="#/catalogue" data-fr="Ouvrir le Catalogue et les tarifs" data-en="Open the Catalogue &amp; prices">Ouvrir le Catalogue et les tarifs</a>
         </div>
 
+        <h3 class="settings-group" id="settings-group-assistant" tabindex="-1" data-fr="Assistant" data-en="Assistant">Assistant</h3>
+        <div class="settings-fold settings-link-card">
+          <p data-fr="Écrivez la demande d’un client : l’assistant lit le projet et vos tarifs, puis vous aide à décider. Il ne modifie et n’envoie rien." data-en="Type a client’s request: the assistant reads the project and your prices, then helps you decide. It changes and sends nothing.">Écrivez la demande d’un client : l’assistant lit le projet et vos tarifs, puis vous aide à décider. Il ne modifie et n’envoie rien.</p>
+          <a class="btn sm line" href="#/assistant" data-fr="Ouvrir l’assistant" data-en="Open the assistant">Ouvrir l’assistant</a>
+        </div>
+
         <h3 class="settings-group" id="settings-group-equipe" tabindex="-1" data-fr="Équipe" data-en="Team">Équipe</h3>
         <div class="settings-fold settings-link-card">
           <p data-fr="L’accès d’une deuxième personne se prépare dans l’aperçu Équipe (sur cet appareil seulement, rien n’est envoyé ni enregistré dans la base) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé. L’aperçu est éteint par défaut." data-en="A second person’s access is prepared in the Team preview (this device only, nothing is sent or saved to the database): invite by e-mail, role and scope chosen before sending, never a shared password. The preview is off by default.">L’accès d’une deuxième personne se prépare dans l’aperçu Équipe (sur cet appareil seulement, rien n’est envoyé ni enregistré dans la base) : invitation par e-mail, rôle et périmètre choisis avant l’envoi, jamais de mot de passe partagé. L’aperçu est éteint par défaut.</p>
@@ -719,6 +725,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       <div id="trash"></div>
     </section>
     <!-- yourloyalty console (19 Dec 2026): opened from the dashboard card, drawn by yourloyalty-panel.js. -->
+    <!-- Assistant (2 Jan 2027): drawn by assistant.js, opened from Paramètres while it is switched off. -->
+    <section id="v-assistant" aria-labelledby="as-title" hidden><div class="as-page" id="as-page" data-no-translate></div></section>
     <section id="v-loyalty" aria-labelledby="yl-title" hidden><div class="yl-console" id="yl-console" data-no-translate></div></section>
   </main>
   </div>
@@ -1276,8 +1284,8 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
   /* ---------------- menu (each section has its own address: admin/#/devis…) ---------------- */
   /* Argent / Accounts (finance, route #/comptabilite) holds the receipts book, the invoice register and the
      balances; Catalogue opens under Devis. Old addresses are sent to their new place (OLD_ROUTES). */
-  var VIEWS = ['dash','dossiers','leads','clients','quotes','projects','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'];
-  var SLUG = {dash:'tableau-de-bord',dossiers:'dossiers',leads:'demandes',clients:'clients',quotes:'devis',projects:'projets',marketing:'marketing',inbox:'messages',finance:'comptabilite',settings:'parametres',trash:'corbeille',catalogue:'catalogue',loyalty:'yourloyalty',dossier:'dossier'};
+  var VIEWS = ['dash','dossiers','leads','clients','quotes','projects','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier','assistant'];
+  var SLUG = {dash:'tableau-de-bord',dossiers:'dossiers',leads:'demandes',clients:'clients',quotes:'devis',projects:'projets',marketing:'marketing',inbox:'messages',finance:'comptabilite',settings:'parametres',trash:'corbeille',catalogue:'catalogue',assistant:'assistant',loyalty:'yourloyalty',dossier:'dossier'};
   var OLD_ROUTES = {paiements:'comptabilite',factures:'comptabilite',rapports:'tableau-de-bord',journal:'projets',documents:'projets'};
   var richDetailsLoaded=false,richDetailsLoading=false,richRequest=0;
   function loadRichPanels(){
@@ -1320,7 +1328,7 @@ body.dzoft-admin #app .msgs .v4-message-card.is-current{border-color:#4361EE;box
       if(isGlobal)overview.setAttribute('aria-current','page');
       else overview.removeAttribute('aria-current');
     }
-    ['dash','dossiers','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier'].forEach(function(k){
+    ['dash','dossiers','marketing','inbox','finance','settings','trash','catalogue','loyalty','dossier','assistant'].forEach(function(k){
       var node=$('v-'+k);if(node)node.hidden=grouped?k!=='dossiers':k!==v;
     });
     // The invoice register is part of Argent / Accounts.
@@ -2587,10 +2595,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function(){ na
 <script src="../assets/quote-composer.js?v=20261231-prepare"></script>
 <script src="marketing-prepare.js?v=20261231-prepare"></script>
 <script src="yourloyalty-panel.js?v=20261231cancel59"></script>
-<script src="unified-app-shell.js?v=20261229-argent"></script>
+<script src="assistant.js?v=20270102"></script>
+<script src="unified-app-shell.js?v=20270102-assistant"></script>
 <script src="../assets/change-requests.js?v=20261216-phone&wd=20261223&en=20261229&c59=20261231"></script>
 <script src="workspace-panels-v7.js?v=20261117-onepage"></script>
-<script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk4.js?v=20261230-bk4"></script><script src="../assets/brand-kit-bk3.js?v=20261230-bk4"></script><script src="brand-kit-store.js?v=20261230-bk4"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261231cancel59b"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20261229-nav"></script>
+<script src="../assets/phase3-shell.js?v=20261229-nav"></script><script src="../assets/brand-kit-github.js?v=20261229-bk2"></script><script src="../assets/brand-kit-bk4.js?v=20261230-bk4"></script><script src="../assets/brand-kit-bk3.js?v=20261230-bk4"></script><script src="brand-kit-store.js?v=20261230-bk4"></script><script src="brand-kit-bk3-ui.js?v=20261229-bk3"></script><script src="dossier-brandkit.js?v=20261231cancel59b"></script><script src="../assets/collaboration.js?v=20261229-phase4"></script><script src="collaboration.js?v=20261229-phase4"></script><script src="workspace-nav-v6.js?v=20270102-assistant"></script>
 <script src="create-menu.js?v=20270102"></script>
 <script>if (window.DzoftReapplyRoute) window.DzoftReapplyRoute();</script>
 </body>
