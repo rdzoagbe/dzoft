@@ -16,7 +16,7 @@ Page `#/assistant` (ouverte depuis Paramètres) : Roland écrit la demande d’u
 - Contrat : https://www.anthropic.com/legal/commercial-terms (pas d’entraînement sur les contenus, accord de traitement des données inclus, clauses contractuelles types).
 
 ## Pour l’allumer, dans cet ordre
-1. Roland approuve le texte ci-dessous (relu par son juriste) ; il est publié en français et en anglais, puis ses clients actuels sont prévenus.
+1. Texte approuvé par Roland et publié en français et en anglais le 2 janv. 2027 (relecture du juriste conseillée). **Reste : prévenir les clients actuels.**
 2. Roland crée son compte sur https://platform.claude.com, y fixe une limite de dépense mensuelle, et saisit la clé dans Supabase › Edge Functions › Secrets :
    `ANTHROPIC_API_KEY`. Jamais dans le chat ni dans Git.
 3. Appliquer `20270102090000_assistant_usage.sql` (test `tests/assistant-usage.sql`), déployer `admin-assistant` (Verify JWT activé).
@@ -25,7 +25,7 @@ Page `#/assistant` (ouverte depuis Paramètres) : Roland écrit la demande d’u
 
 Pour éteindre : retirer `ASSISTANT_ENABLED`.
 
-## Texte proposé (NON publié, à valider par Roland et son juriste)
+## Texte publié le 2 janv. 2027
 Confidentialité, article 3 : « Analyser une demande avec un outil d’intelligence artificielle, pour préparer ma réponse ou un devis : intérêt légitime, organiser et
 préparer le travail. Aucune décision n’est prise automatiquement : je relis et je décide. »
 

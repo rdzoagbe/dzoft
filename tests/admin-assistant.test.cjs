@@ -104,6 +104,12 @@ test('the page says it is off, in both languages, and every problem has its sent
   assert.equal(new Set(['switched_off','daily_limit','bad_question','too_slow','refused','key_refused','busy','forbidden','other'].map(A.problem)).size,9);}
  const html=read('admin/index.html');assert.match(html,/<section id="v-assistant"[^>]*hidden>/);assert.match(html,/href="#\/assistant"/);
 });
-test('public pages do not announce it before Roland approved the text',()=>{
- for(const f of ['confidentialite.html','en/confidentialite.html'])assert.doesNotMatch(read(f),/Anthropic/,'when this text is published, follow docs/admin-assistant.md and update this test');
+test('the privacy page and the terms name the provider before the assistant can be switched on (text approved by Roland, 2 Jan 2027)',()=>{
+ const fr=read('confidentialite.html'),en=read('en/confidentialite.html');
+ assert.match(fr,/Anthropic Ireland, Limited<\/td>[^\n]*noms et coordonnées connus sont masqués[^\n]*clauses contractuelles types/);assert.match(fr,/Aucune décision n’est prise automatiquement/);
+ assert.match(en,/Anthropic Ireland, Limited<\/td>[^\n]*hidden before sending[^\n]*standard contractual clauses/);assert.match(en,/No decision is made automatically/);
+ assert.match(read('cgv.html'),/dont un outil d’intelligence artificielle, peuvent en traiter une partie hors de l’Union européenne/);
+ assert.match(read('en/cgv.html'),/including an artificial intelligence tool, may process part of them outside the European Union/);
+ // Signed versions never change.
+ for(const v of ['2026-10','2026-11','2026-12'])assert.doesNotMatch(read('cgv-'+v+'.html'),/hors de l’Union européenne : voir/);
 });
